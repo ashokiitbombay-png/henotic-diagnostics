@@ -70,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <link rel="dns-prefetch" href="https://cdn.henoticdiagnostics.com" />
           {/* PWA — favicon/icon/apple-icon auto-detected by Next.js from src/app/ */}
           <link rel="manifest" href="/manifest.json" />
+          <link rel="alternate" type="text/plain" href="/llms.txt" title="Henotic Diagnostics LLM Context" />
           <meta name="theme-color" content="#1e3a5f" />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -103,8 +104,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             dangerouslySetInnerHTML={{ __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'WebSite',
+              '@id': 'https://www.henoticdiagnostics.com/#website',
               name: 'Henotic Diagnostics',
               url: 'https://www.henoticdiagnostics.com',
+              publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: {
+                  '@type': 'EntryPoint',
+                  urlTemplate: 'https://www.henoticdiagnostics.com/services?q={search_term_string}',
+                },
+                'query-input': 'required name=search_term_string',
+              },
             }) }}
           />
           <SiteHeader />

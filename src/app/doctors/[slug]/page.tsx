@@ -165,7 +165,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ slug: s
                 <Stethoscope size={20} className="text-blue-600" />
                 Clinical Background &amp; Expertise
               </h2>
-              <p className="text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+              <p id="quick-answer" className="text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                 {doc.bio}
               </p>
             </div>

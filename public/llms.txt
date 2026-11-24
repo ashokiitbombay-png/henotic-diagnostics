@@ -1,19 +1,36 @@
 # Henotic Diagnostics
 
-> Henotic Diagnostics is a NABL-accredited medical diagnostic and imaging center in Kharghar, Navi Mumbai, India. Founded in 2012, it offers 400+ diagnostic tests and packages across 18 specialties — including 3.0T MRI, 128-slice CT, Digital PET-CT, 4D Ultrasound, Pathology, Cardiac Diagnostics, NIPT Prenatal Genetics, and Comprehensive Health Checkups — with same-day digital reports and 24/7 operation.
+> Henotic Diagnostics is a NABL-accredited medical diagnostic and imaging network anchored at Sector 15, Kharghar, Navi Mumbai, India. Founded in 2012, it offers 388 indexed clinical services across 18 specialties — including 3.0 Tesla MRI, 128-slice CT, Digital PET-CT, 4D Ultrasound, Automated NABL Pathology, Cardiac Diagnostics, NIPT Prenatal Genetics, and Preventive Health Checkups — fulfilled through 23 flagship and partner centers across Navi Mumbai, Mumbai, Thane, Pune, and Raigad with 24/7 doorstep blood collection and same-day digital reports.
+
+## Documentation & Indexing Feeds
+
+- [Extended LLM Reference (llms-full.txt)](https://www.henoticdiagnostics.com/llms-full.txt): Complete clinical entity profile, 23-center network directory, modality fulfillment matrix, and verified starting prices
+- [XML Sitemap Index](https://www.henoticdiagnostics.com/sitemap.xml): Master index covering 37,677 value- and fulfillment-verified URLs across 8 child sitemaps (`core`, `hubs`, `tier1a-1`, `tier1a-2`, `tier1b`, `tier2-1`, `tier2-2`, `pune`)
+- [HTML Sitemap](https://www.henoticdiagnostics.com/sitemap): Human- and crawler-readable site map of core hubs and regional networks
 
 ## Key Facts
 
 - **Full Name**: Henotic Diagnostics Centre
-- **Type**: Medical Diagnostic & Imaging Center (`DiagnosticLab`)
-- **Location**: Second floor, Millennium Empire, Business Park, Plot No 47, D Mart Rd, Sector 15, Kharghar, Panvel, Maharashtra 410210, India
+- **Type**: Medical Diagnostic & Imaging Network (`DiagnosticLab`)
+- **Headquarters**: Second floor, Millennium Empire, Business Park, Plot No 47, D Mart Rd, Sector 15, Kharghar, Navi Mumbai, Maharashtra 410210, India
+- **Network Footprint**: 23 flagship and partner centers (14 Navi Mumbai, 5 Mumbai, 2 Thane, 2 Pune) + 24/7 home phlebotomy
 - **Phone**: +91 88793 27184 | +91 93728 53584
 - **Email**: info@henoticdiagnostics.com
-- **Hours**: Open 24 hours, all 7 days (00:00–23:59)
-- **Accreditations**: NABL, AERB, PCPNDT, ISO 9001:2015 certified
+- **Hours**: Flagship & booking desk open 24 hours, all 7 days (00:00–23:59)
+- **Accreditations**: NABL (ISO 15189), AERB, PCPNDT, ISO 9001:2015 certified
 - **Rating**: 4.9/5 (1,240+ Google reviews)
-- **Equipment**: 3.0 Tesla MRI Scanner, 128-Slice CT Scanner, Digital PET-CT, 4D Ultrasound, Automated NABL Pathology
-- **Service Area**: Mumbai (South Mumbai, Western Suburbs, Central Suburbs, Eastern Suburbs), Navi Mumbai, Thane, Panvel, Pune, and Raigad
+- **Equipment**: 3.0 Tesla MRI Scanner, 128-Slice CT Scanner, Digital TOF PET-CT, 4D Ultrasound, Automated NABL Pathology
+- **Service Area**: Navi Mumbai, Mumbai (South Mumbai, Western Suburbs, Central Suburbs, Eastern Suburbs), Thane, Panvel, Pune (40 urban hubs), and Raigad
+
+## Partner Center Network & Fulfillment Matrix
+
+| Modalities | Home Sample Pickup | In-Center Hub Fulfillment |
+|---|---|---|
+| Blood Tests, Pathology, Checkups, Genetics & NIPT | 24/7 Doorstep Collection across Navi Mumbai, Mumbai, Thane & Pune | Kharghar Flagship, Turbhe, Vidyavihar, Thane (Naupada), Andheri West, Bavdhan & Thergaon/Wakad (Pune) |
+| Ultrasound, Pregnancy Scans, Doppler & Urology | In-center only (PCPNDT / acoustic exam) | Kharghar (Sector 15), CBD Belapur, Seawoods, Dadar (AV Scan), Andheri West, Panvel, Badlapur & Thergaon/Wakad (Pune) |
+| 128-Slice CT Scan & 3.0T MRI | In-center only (fixed shielded gantry) | Kharghar (Sector 15 & Sector 10), CBD Belapur, Panvel, Roadpali, Sanpada, Dadar (AV Scan) & Badlapur (CT) |
+| 2D Echo, ECG & TMT | In-center / supervised cardiac lab | Kharghar (Sector 15 & Sector 7), CBD Belapur (Sector 11) & Dadar (AV Scan) |
+| Whole-Body Digital PET-CT & Nuclear Medicine | In-center only | Kharghar Flagship, CBD Belapur, Ghatkopar West & Chembur |
 
 ## Core Pages
 
@@ -22,14 +39,15 @@
 - [Clinical Leadership](https://www.henoticdiagnostics.com/leadership): Executive clinical governance and medical quality standards
 - [Contact](https://www.henoticdiagnostics.com/contact): Phone, WhatsApp booking, Google Maps directions, and appointment form
 - [Online Booking Portal](https://www.henoticdiagnostics.com/booking-system): Instant test slot scheduling and center selection
-- [All Services](https://www.henoticdiagnostics.com/services): Complete directory of 400+ (399 indexed) diagnostic services across 18 specialties
-- [Transparent Pricing & Cost Estimator](https://www.henoticdiagnostics.com/pricing): Interactive price calculator for 125+ scans & blood tests with 30–50% savings
-- [Locations Coverage Directory](https://www.henoticdiagnostics.com/locations): Center access and 24/7 home sample collection across Mumbai, Navi Mumbai, Thane, Pune & Raigad
+- [All Services](https://www.henoticdiagnostics.com/services): Complete directory of 388 indexed diagnostic services (399 catalog entries) across 18 specialties
+- [Transparent Pricing & Cost Estimator](https://www.henoticdiagnostics.com/pricing): Interactive price calculator for 155+ scans & blood tests with 30–50% savings
+- [Locations Coverage Directory](https://www.henoticdiagnostics.com/locations): Center access and 24/7 home sample collection across 361 local nodes in Mumbai, Navi Mumbai, Thane, Pune & Raigad
 
 ## Starting Prices (INR)
 
 | Investigation | Starting Price (INR) |
 |---|---|
+| ECG (Electrocardiogram) | ₹200 |
 | CBC (Complete Blood Count) | ₹250 |
 | Full Body / Preventive Health Checkup | ₹1,650 |
 | Ultrasound (Single Part) | ₹1,800 |
@@ -54,7 +72,7 @@
 - [DEXA Bone Scan](https://www.henoticdiagnostics.com/services/dexa-bone-scan): Bone density measurement for osteoporosis screening
 - [Pregnancy Sonography](https://www.henoticdiagnostics.com/services/pregnancy-sonography): NT scan, anomaly scan, growth scan for expectant mothers
 - [Color Doppler](https://www.henoticdiagnostics.com/services/color-doppler): Vascular, carotid, renal, and obstetric doppler studies
-- [Liver Fibroscan](https://www.henoticdiagnostics.com/services/liver-fibroscan): Non-invasive liver stiffness and fibrosis assessment
+- [FibroScan](https://www.henoticdiagnostics.com/services/fibroscan): Non-invasive liver stiffness and fibrosis assessment
 
 ## Clinical Team & Resources
 

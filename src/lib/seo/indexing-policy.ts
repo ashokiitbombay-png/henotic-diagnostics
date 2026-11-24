@@ -9,15 +9,16 @@ export const BASE_URL = 'https://www.henoticdiagnostics.com';
  * Deterministic sitemap lastmod date updated only on structural content/catalog releases
  * (never computed per request via `new Date()`).
  */
-export const SITEMAP_LASTMOD = '2026-11-23';
+export const SITEMAP_LASTMOD = '2026-11-24';
 
-export type LocationTier = '1A' | '1B' | '2' | '3';
+export type LocationTier = '1A' | '1B' | '2' | '2P' | '3';
 
 export interface IndexingDirective {
   index: boolean;
   follow: boolean;
   canonicalUrl: string;
   includeInSitemap: boolean;
+  reason: string;
 }
 
 export interface L3IndexingDirective extends IndexingDirective {
@@ -25,7 +26,7 @@ export interface L3IndexingDirective extends IndexingDirective {
 }
 
 /**
- * Legacy 308 synonym redirects already enforced in next.config.js.
+ * Legacy 301/308 synonym redirects enforced in next.config.js.
  */
 export const REDIRECTED_SYNONYM_SERVICES: Record<string, string> = {
   'ecg-test': 'ecg',
@@ -39,7 +40,7 @@ export const REDIRECTED_SYNONYM_SERVICES: Record<string, string> = {
 };
 
 /**
- * Pure typo / broken-token NIPT slugs 301-redirected in next.config.js (preserving query params).
+ * Pure typo / broken-token NIPT slugs 301-redirected in next.config.js.
  */
 export const TYPO_REDIRECT_SLUGS: Record<string, string> = {
   'nippt': 'nipt-test',
@@ -164,8 +165,7 @@ export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
 };
 
 /**
- * Exact 49 core high-intent services kept indexable across Tier 2 metro catchments
- * and Pune regional L2 hubs.
+ * Baseline 49 core high-intent services (retained as exported subset for compatibility).
  */
 export const TIER2_CORE_SERVICES = new Set<string>([
   // Diagnostic Center & Checkups (7)
@@ -229,90 +229,264 @@ export const TIER2_CORE_SERVICES = new Set<string>([
 ]);
 
 /**
- * Exact 120 clinical services kept indexable across Tier 1B (10.0–24.1 km from Kharghar).
+ * Value- & intent-evaluated Tier 2 metro service set (107 services):
+ * rescues high-demand, priced, and partner/home-collection-fulfillable investigations across
+ * Mumbai and Thane metro corridors while keeping ultra-niche genomic analytes out of Tier 2.
  */
-export const TIER1B_CLINICAL_SERVICES = new Set<string>([
+export const TIER2_VALUE_SERVICES = new Set<string>([
   ...TIER2_CORE_SERVICES,
-  // Diagnostic & Preventive Checkups (10)
-  'radiology-center',
-  'medical-imaging-center',
-  'preventive-health-checkup',
-  'annual-health-checkup',
-  'corporate-health-checkup',
-  'pre-employment-health-checkup',
-  'women-health-checkup',
-  'men-health-checkup',
-  'heart-health-checkup',
-  'cancer-screening',
-  // Pathology & Blood (10)
-  'diabetes-test',
+  // Home-collectable pathology & preventive checkups (17)
   'vitamin-d-test',
   'vitamin-b12-test',
+  'diabetes-test',
   'iron-profile',
   'hormone-test',
   'allergy-test',
   'tumor-marker-test',
   'dengue-test',
-  'urine-test',
-  'infection-test',
-  // Ultrasound & Small Parts (10)
+  'preventive-health-checkup',
+  'women-health-checkup',
+  'men-health-checkup',
+  'heart-health-checkup',
+  'cancer-screening',
+  'corporate-health-checkup',
+  'pre-employment-health-checkup',
+  'karyotype-test',
+  'gut-microbiome-test',
+  // Pregnancy, Ultrasound, Breast & Doppler (21)
   'pelvic-ultrasound',
   'abdomen-pelvis-ultrasound',
   'whole-abdomen-ultrasound',
   'kub-ultrasound',
-  'kidney-ultrasound',
   'thyroid-ultrasound',
   'breast-ultrasound',
-  'neck-ultrasound',
   'transvaginal-ultrasound',
-  'scrotal-ultrasound',
-  // Pregnancy, Fetal & Fertility (10)
   'early-pregnancy-scan',
   'dating-scan',
   'first-trimester-scan',
   'growth-scan',
   'fetal-doppler',
   'fetal-echocardiography',
-  'biophysical-profile',
-  'cervical-length-scan',
-  'hsg-test',
-  'fertility-scan',
-  // Doppler & Breast (7)
-  'arterial-doppler',
-  'venous-doppler',
-  'carotid-doppler',
-  'renal-doppler',
-  'lower-limb-doppler',
   'digital-mammography',
   'sonomammography',
-  // MRI Specialties (8)
+  'carotid-doppler',
+  'venous-doppler',
+  'arterial-doppler',
+  'renal-doppler',
+  'hsg-test',
+  'fertility-scan',
+  // High-demand MRI, CT, PET-CT, Cardiology & Urology (20)
   'cervical-spine-mri',
   'lumbar-spine-mri',
   'whole-spine-mri',
   'pelvis-mri',
   'cardiac-mri',
-  'breast-mri',
   'mri-mrcp',
   'mri-angiography',
-  // CT Specialties (6)
   'hrct-scan',
   'chest-ct-scan',
   'ct-abdomen-pelvis',
   'ct-kub',
   'ct-pns',
   'cardiac-ct-scan',
-  // PET-CT, Nuclear & Cardiology (6)
   'oncology-pet-ct',
   'dtpa-scan',
   'bone-scan',
   'stress-echo',
-  'ambulatory-bp-monitoring',
   '24-hour-holter',
-  // Liver, Genetics, Microbiome, Urology (4)
+  'ambulatory-bp-monitoring',
+  'uroflowmetry',
+]);
+
+/**
+ * Expanded Tier 1B clinical services (148 services) for the 10–24.1 km Navi Mumbai / Uran belt
+ * and Raigad regional hubs, incorporating priced and WP-authored clinical specialties.
+ */
+export const TIER1B_CLINICAL_SERVICES = new Set<string>([
+  ...TIER2_VALUE_SERVICES,
+  // Additional Diagnostic & Preventive Checkups (3)
+  'radiology-center',
+  'medical-imaging-center',
+  'annual-health-checkup',
+  // Additional Pathology & Urine/Infection (2)
+  'urine-test',
+  'infection-test',
+  // Additional Ultrasound, Guided Procedures, Doppler & Fertility (10)
+  'kidney-ultrasound',
+  'neck-ultrasound',
+  'scrotal-ultrasound',
+  'musculoskeletal-ultrasound',
+  'vascular-ultrasound',
+  'guided-fnac',
+  'guided-biopsy',
+  'lower-limb-doppler',
+  'upper-limb-doppler',
+  'ssg-test',
+  // Additional Fetal & Breast MRI (3)
+  'biophysical-profile',
+  'cervical-length-scan',
+  'breast-mri',
+  // Additional MRI, CT & Nuclear Medicine (14)
+  'contrast-mri',
+  'mri-ankle',
+  'mri-pituitary',
+  'ct-pulmonary-angiography',
+  'whole-body-ct-scan',
+  'contrast-ct-scan',
+  'fapi-pet-ct',
+  'dota-pet-ct',
+  'dopa-pet-ct',
+  'mag3-scan',
+  'ec-scan',
+  'spect-scan',
+  'thyroid-scan',
+  'parathyroid-scan',
+  // Additional Cardiology, Liver, Genomics & Urology (9)
+  'dobutamine-stress-echo',
   'fatty-liver-scan',
+  'liver-elastography',
+  'whole-genome-sequencing',
+  'clinical-exome-sequencing',
+  'liquid-biopsy-ngs',
+  'carrier-screening',
+  'chromosomal-microarray',
+  'urodynamic-study',
+]);
+
+/**
+ * Exact 40 high-density Pune metro & IT hubs (Tier 2P) supported by verified Pune partner labs
+ * (Spect Lab Bavdhan, Dr Rajesh Dhake Thergaon/Wakad) and 24/7 doorstep Pune phlebotomy.
+ */
+export const PUNE_TIER2P_LOCATIONS = new Set<string>([
+  'pune-city',
+  'bavdhan',
+  'wakad',
+  'thergaon',
+  'tathawade',
+  'balewadi',
+  'hinjewadi',
+  'kothrud',
+  'pashan',
+  'hinjewadi-phase-1',
+  'hinjewadi-phase-2',
+  'mahalunge',
+  'punawale',
+  'pimple-nilakh',
+  'pimple-saudagar',
+  'sus',
+  'warje',
+  'karve-nagar',
+  'baner',
+  'pimpri-chinchwad',
+  'erandwane',
+  'pimpri',
+  'akurdi',
+  'aundh',
+  'nigdi',
+  'pradhikaran',
+  'pimple-gurav',
+  'kasarwadi',
+  'deccan',
+  'fc-road',
+  'jm-road',
+  'chinchwad',
+  'ravet',
+  'shivajinagar',
+  'koregaon-park',
+  'kalyani-nagar',
+  'viman-nagar',
+  'magarpatta-city',
+  'hadapsar',
+  'kharadi',
+]);
+
+/**
+ * Exact 42 services genuinely fulfillable inside Pune via partner pathology/ultrasound/urology hubs
+ * and 24/7 Pune doorstep sample collection (heavy Kharghar-only MRI/CT/PET scanners stay noindex in Pune).
+ */
+export const PUNE_FULFILLABLE_SERVICES = new Set<string>([
+  'diagnostic-center',
+  'pathology-lab',
+  'blood-test',
+  'home-blood-collection',
+  'cbc-test',
+  'thyroid-test',
+  'lipid-profile',
+  'liver-function-test',
+  'kidney-function-test',
+  'hba1c-test',
+  'vitamin-d-test',
+  'vitamin-b12-test',
+  'diabetes-test',
+  'iron-profile',
+  'hormone-test',
+  'allergy-test',
+  'tumor-marker-test',
+  'dengue-test',
+  'urine-test',
+  'health-checkup',
+  'full-body-check-up',
+  'master-health-checkup',
+  'executive-health-checkup',
+  'senior-citizen-health-checkup',
+  'preventive-health-checkup',
+  'annual-health-checkup',
+  'women-health-checkup',
+  'men-health-checkup',
+  'heart-health-checkup',
+  'cancer-screening',
+  'corporate-health-checkup',
+  'pre-employment-health-checkup',
+  'nipt-test',
+  'whole-exome-sequencing',
   'karyotype-test',
   'gut-microbiome-test',
+  'ultrasound',
+  'sonography',
+  'abdominal-ultrasound',
+  'pelvic-ultrasound',
+  'pregnancy-sonography',
   'uroflowmetry',
+]);
+
+/**
+ * 6 Navi Mumbai commercial/clinical sector slugs anchored directly to Henotic hubs
+ * (Sector 17 Vashi, Sector 11 CBD Belapur, Sector 40 Seawoods, Kharghar Sectors 7/10/12).
+ */
+export const CENTER_ANCHORED_SECTORS = new Set<string>([
+  'vashi-sector-17',
+  'cbd-belapur-sector-11',
+  'seawoods-sector-40',
+  'kharghar-sector-7',
+  'kharghar-sector-10',
+  'kharghar-sector-12',
+]);
+
+/**
+ * Exact 20 flagship services kept independently indexable on the 6 center-anchored sectors
+ * (120 high-intent sector pages); all other sector pages canonicalize to their parent town.
+ */
+export const ANCHOR_SECTOR_FLAGSHIP_SERVICES = new Set<string>([
+  'diagnostic-center',
+  'pathology-lab',
+  'health-checkup',
+  'full-body-check-up',
+  'blood-test',
+  'home-blood-collection',
+  'cbc-test',
+  'thyroid-test',
+  'mri-scan',
+  'mri-brain',
+  'mri-spine',
+  'ct-scan',
+  'hrct-chest',
+  'pet-ct',
+  'ultrasound',
+  'pregnancy-sonography',
+  'mammography',
+  '2d-echo',
+  'ecg',
+  'nipt-test',
 ]);
 
 const URAN_BELT_LOCATIONS = new Set<string>(['uran', 'jnpt-township', 'jasai', 'chirner']);
@@ -329,10 +503,26 @@ export interface CoveredSectorInfo {
 
 /**
  * Returns true for granular Navi Mumbai micro-sector sub-locations (e.g. `kharghar-sector-12`,
- * `kalamboli-sector-10e`) consolidated onto their parent town page to avoid Tier 1A index bloat.
+ * `kalamboli-sector-10e`).
  */
 export function isMicroSectorLocation(locationSlug: string): boolean {
   return MICRO_SECTOR_SLUG_RE.test(locationSlug.toLowerCase());
+}
+
+/**
+ * Resolves the parent town slug inside `regionSlug` for a micro-sector location
+ * (e.g. `kharghar-sector-36` -> `kharghar`), or `null` if no parent town exists.
+ */
+export function getParentTownForMicroSector(
+  regionSlug: string,
+  locationSlug: string
+): string | null {
+  const region = regionSlug.toLowerCase();
+  const loc = locationSlug.toLowerCase();
+  if (!MICRO_SECTOR_SLUG_RE.test(loc)) return null;
+  const candidate = loc.replace(MICRO_SECTOR_SLUG_RE, '');
+  const locs = REGION_LOCATIONS[region] || [];
+  return locs.includes(candidate) ? candidate : null;
 }
 
 /**
@@ -373,6 +563,23 @@ export const CANONICAL_PRIMARY_SERVICES: string[] = services.filter(
 
 const CANONICAL_PRIMARY_SET = new Set<string>(CANONICAL_PRIMARY_SERVICES);
 
+const PRIMARY_TO_ALIASES = new Map<string, string[]>();
+for (const [alias, primary] of Object.entries({
+  ...CANONICAL_VARIANT_TO_PRIMARY,
+  ...REDIRECTED_SYNONYM_SERVICES,
+})) {
+  const arr = PRIMARY_TO_ALIASES.get(primary) || [];
+  arr.push(alias);
+  PRIMARY_TO_ALIASES.set(primary, arr);
+}
+
+/**
+ * Returns known variant/synonym slugs pointing to `primarySlug` (useful for WP failsafe fallback lookup).
+ */
+export function getAliasesForPrimaryService(primarySlug: string): string[] {
+  return PRIMARY_TO_ALIASES.get(primarySlug.toLowerCase()) || [];
+}
+
 /**
  * Resolves redirected synonyms/typos or duplicate variants to their primary service slug.
  */
@@ -392,7 +599,8 @@ export function isCanonicalPrimaryService(serviceSlug: string): boolean {
 }
 
 /**
- * Classifies a region+location into Tier 1A (<=10km), 1B (10-24.1km), Tier 2 (metro), or Tier 3 (outstation).
+ * Classifies a region+location into Tier 1A (<=10km), 1B (10-24.1km), Tier 2 (Mumbai/Thane/Inner Raigad),
+ * Tier 2P (Pune urban/IT partner hubs), or Tier 3 (outstation / rural).
  */
 export function getLocationTier(regionSlug: string, locationSlug: string): LocationTier {
   const region = regionSlug.toLowerCase();
@@ -407,7 +615,7 @@ export function getLocationTier(regionSlug: string, locationSlug: string): Locat
     return '1B';
   }
   if (region === 'pune') {
-    return '3';
+    return PUNE_TIER2P_LOCATIONS.has(location) ? '2P' : '3';
   }
   if (region === 'thane' && THANE_RURAL_TIER3.has(location)) {
     return '3';
@@ -425,7 +633,8 @@ function isPrimaryAllowedForTier(primarySlug: string, tier: LocationTier): boole
   if (!isCanonicalPrimaryService(primarySlug)) return false;
   if (tier === '1A') return true;
   if (tier === '1B') return TIER1B_CLINICAL_SERVICES.has(primarySlug);
-  if (tier === '2') return TIER2_CORE_SERVICES.has(primarySlug);
+  if (tier === '2') return TIER2_VALUE_SERVICES.has(primarySlug);
+  if (tier === '2P') return PUNE_FULFILLABLE_SERVICES.has(primarySlug);
   return false;
 }
 
@@ -434,7 +643,8 @@ function isPrimaryAllowedForRegion(primarySlug: string, regionSlug: string): boo
   if (DEPRECATED_REGIONS.has(regionSlug) || !(regionSlug in REGION_LOCATIONS)) return false;
   if (regionSlug === 'navi-mumbai') return true;
   if (regionSlug === 'raigad') return TIER1B_CLINICAL_SERVICES.has(primarySlug);
-  return TIER2_CORE_SERVICES.has(primarySlug);
+  if (regionSlug === 'pune') return PUNE_FULFILLABLE_SERVICES.has(primarySlug);
+  return TIER2_VALUE_SERVICES.has(primarySlug);
 }
 
 /**
@@ -449,14 +659,30 @@ export function getL1IndexingDirective(serviceSlug: string): IndexingDirective {
       follow: true,
       canonicalUrl: selfUrl,
       includeInSitemap: false,
+      reason: 'redirected-301-synonym-or-typo',
     };
   }
   const exists = ALL_SERVICE_SET.has(s);
+  if (!exists) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'unknown-service-slug',
+    };
+  }
   return {
-    index: exists,
+    index: true,
     follow: true,
     canonicalUrl: selfUrl,
-    includeInSitemap: exists,
+    includeInSitemap: true,
+    reason:
+      s in CANONICAL_VARIANT_TO_PRIMARY
+        ? 'l1-keyword-intent-variant'
+        : HOSPITAL_SURGICAL_SERVICES.has(s)
+          ? 'l1-hospital-surgical-guide'
+          : 'l1-canonical-primary',
   };
 }
 
@@ -475,6 +701,7 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
       follow: true,
       canonicalUrl: selfUrl,
       includeInSitemap: false,
+      reason: 'redirected-301-route',
     };
   }
 
@@ -482,12 +709,12 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
 
   if (s in CANONICAL_VARIANT_TO_PRIMARY) {
     if (primaryIndexable) {
-      // Clean canonical consolidation signal without mixed noindex + cross-canonical
       return {
         index: true,
         follow: true,
         canonicalUrl: `${BASE_URL}/services/${primary}/${r}`,
         includeInSitemap: false,
+        reason: 'variant-canonical-to-primary',
       };
     }
     return {
@@ -495,6 +722,7 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
       follow: true,
       canonicalUrl: selfUrl,
       includeInSitemap: false,
+      reason: r === 'pune' ? 'outstation-no-local-fulfillment' : 'low-local-intent-niche-service',
     };
   }
 
@@ -504,6 +732,7 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
       follow: true,
       canonicalUrl: selfUrl,
       includeInSitemap: false,
+      reason: r === 'pune' ? 'outstation-no-local-fulfillment' : 'low-local-intent-niche-service',
     };
   }
 
@@ -512,6 +741,7 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
     follow: true,
     canonicalUrl: selfUrl,
     includeInSitemap: true,
+    reason: r === 'pune' ? 'pune-partner-fulfillable-hub' : 'l2-regional-hub-indexable',
   };
 }
 
@@ -534,8 +764,7 @@ export function getL3IndexingDirective(
     DEPRECATED_REGIONS.has(r) ||
     (r === 'raigad' && DUPLICATE_RAIGAD_LOCATIONS.has(l)) ||
     s in ALL_REDIRECTED_SERVICE_SLUGS ||
-    HOSPITAL_SURGICAL_SERVICES.has(s) ||
-    isMicroSectorLocation(l)
+    HOSPITAL_SURGICAL_SERVICES.has(s)
   ) {
     return {
       index: false,
@@ -543,6 +772,53 @@ export function getL3IndexingDirective(
       canonicalUrl: selfUrl,
       includeInSitemap: false,
       tier,
+      reason: 'redirected-301-route',
+    };
+  }
+
+  if (isMicroSectorLocation(l)) {
+    if (CENTER_ANCHORED_SECTORS.has(l) && ANCHOR_SECTOR_FLAGSHIP_SERVICES.has(primary)) {
+      if (s in CANONICAL_VARIANT_TO_PRIMARY) {
+        return {
+          index: true,
+          follow: true,
+          canonicalUrl: `${BASE_URL}/services/${primary}/${r}/${l}`,
+          includeInSitemap: false,
+          tier,
+          reason: 'variant-canonical-to-primary',
+        };
+      }
+      if (isCanonicalPrimaryService(s)) {
+        return {
+          index: true,
+          follow: true,
+          canonicalUrl: selfUrl,
+          includeInSitemap: true,
+          tier,
+          reason: 'center-anchored-sector-flagship',
+        };
+      }
+    }
+
+    const parentTown = getParentTownForMicroSector(r, l);
+    if (parentTown && isPrimaryAllowedForTier(primary, getLocationTier(r, parentTown))) {
+      return {
+        index: true,
+        follow: true,
+        canonicalUrl: `${BASE_URL}/services/${primary}/${r}/${parentTown}`,
+        includeInSitemap: false,
+        tier,
+        reason: 'micro-sector-canonical-to-parent',
+      };
+    }
+
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      tier,
+      reason: 'low-local-intent-niche-service',
     };
   }
 
@@ -550,13 +826,13 @@ export function getL3IndexingDirective(
 
   if (s in CANONICAL_VARIANT_TO_PRIMARY) {
     if (primaryAllowed) {
-      // Cross-canonical to matching indexable primary L3 page without conflicting noindex
       return {
         index: true,
         follow: true,
         canonicalUrl: `${BASE_URL}/services/${primary}/${r}/${l}`,
         includeInSitemap: false,
         tier,
+        reason: 'variant-canonical-to-primary',
       };
     }
     return {
@@ -565,6 +841,10 @@ export function getL3IndexingDirective(
       canonicalUrl: selfUrl,
       includeInSitemap: false,
       tier,
+      reason:
+        tier === '3' || tier === '2P'
+          ? 'outstation-no-local-fulfillment'
+          : 'low-local-intent-niche-service',
     };
   }
 
@@ -575,6 +855,14 @@ export function getL3IndexingDirective(
       canonicalUrl: selfUrl,
       includeInSitemap: true,
       tier,
+      reason:
+        tier === '2P'
+          ? 'pune-partner-fulfillable-hub'
+          : tier === '1A'
+            ? 'primary-tier1a-flagship'
+            : tier === '1B'
+              ? 'tier1b-clinical-catchment'
+              : 'tier2-high-intent-clinical',
     };
   }
 
@@ -584,6 +872,10 @@ export function getL3IndexingDirective(
     canonicalUrl: selfUrl,
     includeInSitemap: false,
     tier,
+    reason:
+      tier === '3' || tier === '2P'
+        ? 'outstation-no-local-fulfillment'
+        : 'low-local-intent-niche-service',
   };
 }
 
@@ -611,7 +903,6 @@ export interface NearbyIndexableLocation {
 /**
  * Returns the nearest `limit` indexable L3 sibling locations in the same region,
  * sorted by Haversine distance from `currentLocationSlug`.
- * Automatically resolves variant services to canonical primary and skips noindex/duplicate nodes.
  */
 export function getNearestIndexableLocations(
   serviceSlug: string,

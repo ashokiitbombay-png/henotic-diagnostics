@@ -5,6 +5,7 @@ import {
   getCanonicalServiceSlug,
   getNearestIndexableLocations,
 } from '@/lib/seo/indexing-policy';
+import { resolveNearestFulfillmentHub } from '@/lib/seo/geo-utils';
 
 interface CrossLocationLinksProps {
   service: string;
@@ -35,6 +36,7 @@ export default function CrossLocationLinks({
   const canonicalService = getCanonicalServiceSlug(service);
   const serviceName = formatText(canonicalService);
   const regionDisplayName = REGION_NAMES[region] || formatText(region);
+  const { hub: activeHub } = resolveNearestFulfillmentHub(region, currentLocation, canonicalService);
 
   return (
     <section className="py-8 sm:py-10 px-4 md:px-8">
@@ -45,7 +47,7 @@ export default function CrossLocationLinks({
           </h3>
 
           <p className="text-xs sm:text-sm text-slate-600 font-medium mb-6">
-            Explore nearest <strong className="text-slate-700">{serviceName}</strong> coverage pages coordinated via our Sector 15, Kharghar flagship center
+            Explore nearest <strong className="text-slate-700">{serviceName}</strong> coverage pages coordinated via {activeHub.name} ({activeHub.locality})
           </p>
 
           <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
@@ -73,7 +75,7 @@ export default function CrossLocationLinks({
             <strong className="text-slate-600">{serviceName}</strong> services for{' '}
             <strong className="text-slate-600">{regionDisplayName}</strong> — including{' '}
             {nearestSiblings.slice(0, 4).map((loc) => loc.name).join(', ')} — with
-            in-center imaging at Sector 15, Kharghar, doorstep home blood collection where applicable,
+            in-center care via {activeHub.locality}, doorstep home blood collection where applicable,
             and same-day digital report delivery.
           </p>
         </div>

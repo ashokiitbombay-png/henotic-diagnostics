@@ -147,6 +147,7 @@ function collectTieredUrls(lastmod: string) {
   const tier1aUrls: SitemapUrl[] = [];
   const tier1bUrls: SitemapUrl[] = [];
   const tier2Urls: SitemapUrl[] = [];
+  const puneUrls: SitemapUrl[] = [];
 
   // 1. Core Static Pages (canonical indexable routes only)
   const staticRoutes = [
@@ -163,6 +164,7 @@ function collectTieredUrls(lastmod: string) {
     '/contact',
     '/gallery',
     '/leadership',
+    '/booking-system',
     '/video/corporate-overview',
     '/privacy',
     '/terms',
@@ -294,17 +296,25 @@ function collectTieredUrls(lastmod: string) {
           loc: l3.canonicalUrl,
           lastmod,
           changefreq: 'monthly',
-          priority: l3.tier === '1A' ? (isTopService ? 0.8 : 0.7) : l3.tier === '1B' ? 0.65 : 0.6,
+          priority:
+            l3.tier === '1A'
+              ? isTopService
+                ? 0.8
+                : 0.7
+              : l3.tier === '1B' || l3.tier === '2P'
+                ? 0.65
+                : 0.6,
         };
 
         if (l3.tier === '1A') tier1aUrls.push(entry);
         else if (l3.tier === '1B') tier1bUrls.push(entry);
+        else if (l3.tier === '2P') puneUrls.push(entry);
         else if (l3.tier === '2') tier2Urls.push(entry);
       }
     }
   }
 
-  return { coreUrls, hubUrls, tier1aUrls, tier1bUrls, tier2Urls };
+  return { coreUrls, hubUrls, tier1aUrls, tier1bUrls, tier2Urls, puneUrls };
 }
 
 async function main() {
@@ -323,7 +333,8 @@ async function main() {
     }
   }
 
-  const { coreUrls, hubUrls, tier1aUrls, tier1bUrls, tier2Urls } = collectTieredUrls(lastmod);
+  const { coreUrls, hubUrls, tier1aUrls, tier1bUrls, tier2Urls, puneUrls } =
+    collectTieredUrls(lastmod);
   const writtenFiles: string[] = [];
 
   await writeTierChunks('sitemap-core', coreUrls, writtenFiles);
@@ -331,16 +342,22 @@ async function main() {
   await writeTierChunks('sitemap-tier1a', tier1aUrls, writtenFiles);
   await writeTierChunks('sitemap-tier1b', tier1bUrls, writtenFiles);
   await writeTierChunks('sitemap-tier2', tier2Urls, writtenFiles);
+  await writeTierChunks('sitemap-pune', puneUrls, writtenFiles);
 
   const masterIndexPath = path.join(PUBLIC_DIR, 'sitemap.xml');
   await writeSitemapIndex(masterIndexPath, writtenFiles, lastmod);
 
   const totalUrls =
-    coreUrls.length + hubUrls.length + tier1aUrls.length + tier1bUrls.length + tier2Urls.length;
+    coreUrls.length +
+    hubUrls.length +
+    tier1aUrls.length +
+    tier1bUrls.length +
+    tier2Urls.length +
+    puneUrls.length;
   const duration = ((Date.now() - startTime) / 1000).toFixed(2);
   console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 2 authority sitemaps).`);
   console.log(
-    `Totals: core=${coreUrls.length}, hubs=${hubUrls.length}, tier1a=${tier1aUrls.length}, tier1b=${tier1bUrls.length}, tier2=${tier2Urls.length}, TOTAL=${totalUrls.toLocaleString()} in ${duration}s`
+    `Totals: core=${coreUrls.length}, hubs=${hubUrls.length}, tier1a=${tier1aUrls.length}, tier1b=${tier1bUrls.length}, tier2=${tier2Urls.length}, pune=${puneUrls.length}, TOTAL=${totalUrls.toLocaleString()} in ${duration}s`
   );
 }
 

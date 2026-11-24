@@ -1,7 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { buildLocalLogistics } from '@/lib/seo/local-content-builder';
-import { KHARGHAR_HUB } from '@/lib/seo/geo-utils';
 
 interface ServiceAreaTargetingProps {
   service: string;
@@ -41,9 +40,14 @@ export default function ServiceAreaTargeting({
     homeCollectionTurnaround,
     supportsHomeCollection,
     microNeighborhoods,
+    nearestHub,
+    nearestHubName,
+    nearestHubAddress,
+    nearestHubLocality,
+    nearestHubMapsUrl,
   } = logistics;
 
-  const locLatLongUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${KHARGHAR_HUB.name} from ${locationName} ${pincode}`)}`;
+  const locLatLongUrl = nearestHubMapsUrl;
 
   const badgeLabels = [
     `Local Service Map · PIN ${pincode}`,
@@ -55,18 +59,18 @@ export default function ServiceAreaTargeting({
 
   const headerSubtitles = supportsHomeCollection
     ? [
-        `Home phlebotomy across ${locationName} (${pincode}) synced with our Sector 15, Kharghar automated lab (${distanceLabel} ${compassBearing}).`,
-        `Scheduled sample pickup for PIN ${pincode} households in ${locationName}, routed straight to Kharghar Sector 15 (${estimatedTransitLabel}).`,
-        `24/7 doorstep draw serving ${locationName}, ${cityName} with direct lab accessioning at Millennium Empire, Kharghar.`,
-        `Door-to-lab sample logistics covering ${microNeighborhoods[0] || locationName} (PIN ${pincode}) just ${distanceLabel} from Kharghar.`,
-        `Convenient home visit slots across ${locationName} (${regionName}) coordinated with our NABL flagship in Sector 15, Kharghar.`,
+        `Home phlebotomy across ${locationName} (${pincode}) synced with ${nearestHubName} (${nearestHubLocality}, ${distanceLabel} ${compassBearing}).`,
+        `Scheduled sample pickup for PIN ${pincode} households in ${locationName}, routed via ${nearestHubLocality} (${estimatedTransitLabel}).`,
+        `24/7 doorstep draw serving ${locationName}, ${cityName} with accredited processing at ${nearestHubName}.`,
+        `Door-to-lab sample logistics covering ${microNeighborhoods[0] || locationName} (PIN ${pincode}) just ${distanceLabel} from ${nearestHubLocality}.`,
+        `Convenient home visit slots across ${locationName} (${regionName}) coordinated with ${nearestHubName} in ${nearestHubLocality}.`,
       ]
     : [
-        `In-center ${serviceName} completed at Sector 15, Kharghar — positioned ${distanceLabel} ${compassBearing} from ${locationName} (PIN ${pincode}).`,
-        `Imaging appointments for ${locationName} (${pincode}) run on calibrated equipment in Kharghar Sector 15 (${estimatedTransitLabel}).`,
-        `Fixed clinical scanners in Millennium Empire, Kharghar serve ${locationName}, ${cityName} visitors arriving with confirmed slots.`,
-        `Reserve zero-wait scan windows at Sector 15, Kharghar (${distanceLabel} from ${microNeighborhoods[0] || locationName}, PIN ${pincode}).`,
-        `Stationary diagnostic imaging in Kharghar supporting ${locationName} (${pincode}) residents with digital report release.`,
+        `In-center ${serviceName} completed at ${nearestHubName} (${nearestHubLocality}) — positioned ${distanceLabel} ${compassBearing} from ${locationName} (PIN ${pincode}).`,
+        `Imaging appointments for ${locationName} (${pincode}) run on calibrated equipment via ${nearestHubLocality} (${estimatedTransitLabel}).`,
+        `Dedicated clinical scanners at ${nearestHubName} (${nearestHubLocality}) serve ${locationName}, ${cityName} visitors arriving with confirmed slots.`,
+        `Reserve zero-wait scan windows at ${nearestHubLocality} (${distanceLabel} from ${microNeighborhoods[0] || locationName}, PIN ${pincode}).`,
+        `Stationary diagnostic imaging at ${nearestHubName} supporting ${locationName} (${pincode}) residents with digital report release.`,
       ];
 
   const card1Desc = supportsHomeCollection
@@ -78,11 +82,11 @@ export default function ServiceAreaTargeting({
         `Rapid rider dispatch across ${locationName} (${pincode}) completes sterile draws comfortably at home in minutes.`,
       ][v]
     : [
-        `${serviceName} runs exclusively on stationary AERB/PCPNDT-licensed scanners in Sector 15, Kharghar (${distanceLabel} from ${locationName}).`,
-        `High-field imaging requires dedicated shielding at our Kharghar center—${distanceLabel} ${compassBearing} of PIN ${pincode}.`,
-        `Visitors traveling from ${locationName} complete scans cleanly on calibrated Kharghar flagship systems without wait delays.`,
-        `Dedicated scan slots at Millennium Empire, Sector 15 keep visit durations brief for commuters arriving from PIN ${pincode}.`,
-        `Certified imaging technologists at our Kharghar hub accommodate ${locationName} patients roughly ${estimatedTransitLabel} away.`,
+        `${serviceName} runs exclusively on stationary AERB/PCPNDT-licensed scanners at ${nearestHubName} (${distanceLabel} from ${locationName}).`,
+        `Diagnostic imaging runs inside ${nearestHubLocality}—${distanceLabel} ${compassBearing} of PIN ${pincode}.`,
+        `Visitors traveling from ${locationName} complete scans cleanly at ${nearestHubName} without wait delays.`,
+        `Dedicated scan slots at ${nearestHubLocality} keep visit durations brief for commuters arriving from PIN ${pincode}.`,
+        `Certified technologists at ${nearestHubName} accommodate ${locationName} patients roughly ${estimatedTransitLabel} away.`,
       ][v];
 
   const card2Title = [
@@ -102,11 +106,11 @@ export default function ServiceAreaTargeting({
   ][v];
 
   const card3Desc = [
-    `${travelSummary} Center address: ${KHARGHAR_HUB.streetAddress}, ${KHARGHAR_HUB.addressLocality} ${KHARGHAR_HUB.postalCode}.`,
-    `Route from PIN ${pincode}: ${estimatedTransitLabel}. Visit ${KHARGHAR_HUB.streetAddress}, Kharghar.`,
+    `${travelSummary} Center address: ${nearestHubAddress}.`,
+    `Route from PIN ${pincode}: ${estimatedTransitLabel}. Visit ${nearestHubName}, ${nearestHubAddress}.`,
     `Direction corridor (${compassBearing} from ${locationName}): ${travelSummary}`,
-    `Located at ${KHARGHAR_HUB.streetAddress}, ${KHARGHAR_HUB.postalCode} — ${distanceLabel} from ${microNeighborhoods[0] || locationName}.`,
-    `Open continuously for ${regionName} patients arriving from ${locationName} (${pincode}); ${travelSummary}`,
+    `Located at ${nearestHubAddress} (PIN ${nearestHub.pincode}) — ${distanceLabel} from ${microNeighborhoods[0] || locationName}.`,
+    `Accessible for ${regionName} patients arriving from ${locationName} (${pincode}); ${travelSummary}`,
   ][v];
 
   return (
@@ -128,7 +132,7 @@ export default function ServiceAreaTargeting({
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a href={locLatLongUrl} target="_blank" rel="noopener noreferrer" className="sat-cta">
-                Route to Kharghar ({distanceLabel})
+                Route to {nearestHubLocality} ({distanceLabel})
               </a>
 
               <a href="tel:+918879327184" className="sat-cta-pri">
@@ -142,11 +146,11 @@ export default function ServiceAreaTargeting({
               <h4 className="text-base font-bold text-slate-900 mb-1.5">
                 {supportsHomeCollection
                   ? `Home Sample Visit (${locationName})`
-                  : `In-Center Scan — Kharghar (${distanceLabel})`}
+                  : `In-Center Scan — ${nearestHubLocality} (${distanceLabel})`}
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">{card1Desc}</p>
               <div className="mt-3 text-xs font-semibold text-emerald-700">
-                ✓ {supportsHomeCollection ? `Active in PIN ${pincode}` : `Reserved slot from ${locationName}`}
+                ✓ {supportsHomeCollection ? `Active in PIN ${pincode}` : `Reserved slot at ${nearestHubName}`}
               </div>
             </div>
 
@@ -184,7 +188,7 @@ export default function ServiceAreaTargeting({
 
           <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 font-medium gap-3">
             <span>
-              Browse full Mumbai &amp; Navi Mumbai coverage in our{' '}
+              Browse Mumbai, Navi Mumbai, Thane &amp; Pune coverage in our{' '}
               <Link href="/locations" className="text-blue-600 font-bold hover:underline">
                 Location Directory
               </Link>.

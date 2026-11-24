@@ -358,7 +358,7 @@ export default async function GMCProductPage({ params }: Props) {
             ))}
           </div>
           <p className="mt-4 text-sm text-slate-500 font-medium">
-            Full policy: <Link href="/refund-returns" className="text-blue-600 font-bold hover:underline">Refund & Returns Policy →</Link>
+            Full policy: <Link href="/refund-policy" className="text-blue-600 font-bold hover:underline">Refund & Returns Policy →</Link>
           </p>
         </div>
       </section>

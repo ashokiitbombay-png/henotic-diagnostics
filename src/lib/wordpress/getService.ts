@@ -6,6 +6,19 @@ import type { WordPressService, GetServiceResponse } from "@/types/cms";
 import { getFailsafeData, saveFailsafeData } from "@/lib/wordpress/failsafeStore";
 import { wpCacheThrough } from "@/lib/cache/wp-cache";
 import { CACHE_TAGS } from "@/lib/cache/tags";
+import { getAliasesForPrimaryService } from "@/lib/seo/indexing-policy";
+
+function resolveServiceFailsafe(slug: string): WordPressService | null {
+  const direct = getFailsafeData(slug);
+  if (direct) return direct;
+
+  for (const alias of getAliasesForPrimaryService(slug)) {
+    const aliasData = getFailsafeData(alias);
+    if (aliasData) return aliasData;
+  }
+
+  return null;
+}
 
 /**
  * Fetches dynamic service custom post type content from WordPress by its slug.
@@ -15,13 +28,12 @@ import { CACHE_TAGS } from "@/lib/cache/tags";
  *    invalidation via `revalidateTag(CACHE_TAGS.service('mri-scan'), 'max')`
  * 2. Redis Cache-Through (via `wpCacheThrough`) — cross-invocation L1 cache
  *    that survives serverless cold starts
- * 3. Failsafe Store — JSON-based last-known-good fallback for total failure
+ * 3. Failsafe Store — JSON-based last-known-good fallback (with canonical alias fallback)
  *
  * @param slug The service slug (e.g. "mri-scan", "ct-scan")
  */
 async function _getService(slug: string): Promise<WordPressService | null> {
   try {
-    // Wrap in unstable_cache with CACHE_TAGS so revalidateTag() works precisely
     const fetchWithTags = unstable_cache(
       async () => {
         return wpCacheThrough<WordPressService | null>(
@@ -38,11 +50,10 @@ async function _getService(slug: string): Promise<WordPressService | null> {
           }
         );
       },
-      // Cache key segments
       ['wp-service', slug],
       {
         tags: [CACHE_TAGS.service(slug)],
-        revalidate: 604800, // 7 days — invalidated on-demand via CMS webhook
+        revalidate: 604800,
       }
     );
 
@@ -53,19 +64,10 @@ async function _getService(slug: string): Promise<WordPressService | null> {
       return service;
     }
 
-    // Check fallback if service data is missing in CMS
-    const fallback = getFailsafeData(slug);
-    if (fallback) {
-      return fallback;
-    }
-    return null;
+    return resolveServiceFailsafe(slug);
   } catch (error) {
     console.error(`Failed to fetch service data for slug ${slug}:`, error);
-    const fallback = getFailsafeData(slug);
-    if (fallback) {
-      return fallback;
-    }
-    return null;
+    return resolveServiceFailsafe(slug);
   }
 }
 

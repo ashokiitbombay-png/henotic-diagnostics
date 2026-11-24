@@ -12,10 +12,10 @@ import {
   type CoveredSectorInfo,
 } from './indexing-policy';
 import {
-  KHARGHAR_HUB,
-  getDistanceFromHubKm,
+  resolveNearestFulfillmentHub,
   getEstimatedTravelSummary,
 } from './geo-utils';
+import type { PartnerHub } from '@/config/partner-hubs';
 
 /**
  * Deterministic 32-bit FNV-1a hash used to vary copy deterministically per location/region
@@ -102,24 +102,6 @@ export function resolveServiceSpecs(
     };
   }
 
-  if (s.includes('ct') || s.includes('hrct')) {
-    const briefs = [
-      `Sub-millimeter ${serviceName} reconstructs 128 detector rows of axial, coronal, and sagittal anatomy within seconds, making it indispensable for trauma triage, lung parenchyma evaluation, vascular angiography, sinus mapping, and renal stone localization. Smart ALARA tube-current modulation lowers radiation dose automatically to match patient body habitus. Non-contrast studies require zero fasting, whereas iodinated IV contrast examinations need four to six hours without solid food plus a recent serum creatinine report. Breath-hold prompts last ten seconds on the carbon-fiber table before radiologists review thin-slice reconstructions.`,
-      `Modern multi-detector ${serviceName} delivers fast cross-sectional imaging when physicians need crisp bone architecture, pulmonary resolution, or urgent internal evaluation. At intake, staff confirm allergy history and check serum creatinine before contrast administration; plain scans proceed immediately in loose metal-free attire. High-speed helical gantry rotation minimizes breath-hold strain for elderly or breathless visitors, completing active acquisition in under half a minute. Final workstation post-processing includes 3D multi-planar views reviewed by MD radiologists for same-day specialist follow-up.`,
-      `Clinicians select ${serviceName} for rapid, quantitative visualization of cranial, thoracic, abdominal, or arterial structures where speed and spatial crispness decide clinical next steps. Iterative dose-reduction software preserves fine anatomical detail at markedly lower radiation exposure than conventional single-slice units. Stay well hydrated on arrival; fast four to six hours and share metformin or contrast-sensitivity notes solely when intravenous contrast is ordered. Provisional emergency impressions release within an hour, followed by signed full-study reports on WhatsApp.`,
-      `Engineered around 128-slice isotropic acquisition, ${serviceName} captures overlapping volumetric data cleanly in a single short breath-hold to eliminate motion blur. Preparation is minimal: remove metallic pins or belts over the region of interest and keep a four-hour fast only if your prescription specifies CECT contrast dye or coronary angiography. Experienced CT technologists verify requisition parameters with supervising radiologists before starting the brief table sweep, ensuring diagnostic film sets and clear digital reports reach you promptly.`,
-      `Precision ${serviceName} bridges acute emergency triage and detailed outpatient surgical planning through thin-slice helical imaging and automated tube modulation. Whether screening lung airways, mapping kidney calculi, or visualizing vascular branches, scanning wraps up in minutes after brief registration. Plain protocols welcome normal meals, while contrast studies add kidney-function screening and four-to-six-hour fasting for intravenous safety. Signed MD interpretations and high-resolution digital plates release digitally the same day.`,
-    ];
-    return {
-      modalityLabel: '128-Slice Low-Dose MDCT',
-      fastingAndPrep: 'No fasting for plain CT; 4–6 hrs fast + creatinine for contrast',
-      reportTat: 'Urgent review 60 mins · Full report in 4–6 hrs',
-      equipment: '128-Slice Iterative Dose-Reduction CT',
-      procedureDuration: '5–15 mins',
-      clinicalBrief: briefs[variant],
-    };
-  }
-
   if (s.includes('pet') || s.includes('nuclear') || s.includes('spect') || s.includes('dtpa') || s.includes('dopa') || s.includes('dota') || s.includes('fapi') || s.includes('mag3') || s.includes('bone-scan') || s.includes('thyroid-scan')) {
     const briefs = [
       `Hybrid molecular ${serviceName} combines functional radiotracer metabolism with anatomical CT localization to stage tumors, measure chemotherapy response, detect occult recurrence, or map organ tracer clearance accurately. Strict preparation matters for crisp tracer uptake: follow a low-carbohydrate, high-protein menu the day prior, avoid vigorous exertion for 24 hours, and maintain six hours of complete fasting aside from plain water. Diabetic patients receive tailored insulin timing after finger-stick glucose checks at reception before quiet uptake resting and whole-body gantry acquisition.`,
@@ -134,6 +116,24 @@ export function resolveServiceSpecs(
       reportTat: 'Same-day provisional · Final report in 12–24 hrs',
       equipment: 'High-Sensitivity TOF Digital PET-CT & Gamma Suite',
       procedureDuration: '2–3 hrs total visit',
+      clinicalBrief: briefs[variant],
+    };
+  }
+
+  if (/(?:^|-)ct(?:$|-)|hrct|cect|ncct|computed-tomography/.test(s)) {
+    const briefs = [
+      `Sub-millimeter ${serviceName} reconstructs 128 detector rows of axial, coronal, and sagittal anatomy within seconds, making it indispensable for trauma triage, lung parenchyma evaluation, vascular angiography, sinus mapping, and renal stone localization. Smart ALARA tube-current modulation lowers radiation dose automatically to match patient body habitus. Non-contrast studies require zero fasting, whereas iodinated IV contrast examinations need four to six hours without solid food plus a recent serum creatinine report. Breath-hold prompts last ten seconds on the carbon-fiber table before radiologists review thin-slice reconstructions.`,
+      `Modern multi-detector ${serviceName} delivers fast cross-sectional imaging when physicians need crisp bone architecture, pulmonary resolution, or urgent internal evaluation. At intake, staff confirm allergy history and check serum creatinine before contrast administration; plain scans proceed immediately in loose metal-free attire. High-speed helical gantry rotation minimizes breath-hold strain for elderly or breathless visitors, completing active acquisition in under half a minute. Final workstation post-processing includes 3D multi-planar views reviewed by MD radiologists for same-day specialist follow-up.`,
+      `Clinicians select ${serviceName} for rapid, quantitative visualization of cranial, thoracic, abdominal, or arterial structures where speed and spatial crispness decide clinical next steps. Iterative dose-reduction software preserves fine anatomical detail at markedly lower radiation exposure than conventional single-slice units. Stay well hydrated on arrival; fast four to six hours and share metformin or contrast-sensitivity notes solely when intravenous contrast is ordered. Provisional emergency impressions release within an hour, followed by signed full-study reports on WhatsApp.`,
+      `Engineered around 128-slice isotropic acquisition, ${serviceName} captures overlapping volumetric data cleanly in a single short breath-hold to eliminate motion blur. Preparation is minimal: remove metallic pins or belts over the region of interest and keep a four-hour fast only if your prescription specifies CECT contrast dye or coronary angiography. Experienced CT technologists verify requisition parameters with supervising radiologists before starting the brief table sweep, ensuring diagnostic film sets and clear digital reports reach you promptly.`,
+      `Precision ${serviceName} bridges acute emergency triage and detailed outpatient surgical planning through thin-slice helical imaging and automated tube modulation. Whether screening lung airways, mapping kidney calculi, or visualizing vascular branches, scanning wraps up in minutes after brief registration. Plain protocols welcome normal meals, while contrast studies add kidney-function screening and four-to-six-hour fasting for intravenous safety. Signed MD interpretations and high-resolution digital plates release digitally the same day.`,
+    ];
+    return {
+      modalityLabel: '128-Slice Low-Dose MDCT',
+      fastingAndPrep: 'No fasting for plain CT; 4–6 hrs fast + creatinine for contrast',
+      reportTat: 'Urgent review 60 mins · Full report in 4–6 hrs',
+      equipment: '128-Slice Iterative Dose-Reduction CT',
+      procedureDuration: '5–15 mins',
       clinicalBrief: briefs[variant],
     };
   }
@@ -242,6 +242,12 @@ export interface LocalLogisticsContext {
   estimatedTransitLabel: string;
   travelSummary: string;
   nearestPartnerHub: string;
+  nearestHub: PartnerHub;
+  nearestHubName: string;
+  nearestHubAddress: string;
+  nearestHubLocality: string;
+  nearestHubMapsUrl: string;
+  isRegionalPartner: boolean;
   homeCollectionTurnaround: string;
   supportsHomeCollection: boolean;
   microNeighborhoods: string[];
@@ -264,9 +270,48 @@ export interface BuildLocalLogisticsParams {
   locationName?: string;
 }
 
-function estimateTransitLabel(distanceKm: number | null, isLocation: boolean): string {
+function estimateTransitLabel(
+  distanceKm: number | null,
+  isLocation: boolean,
+  regionSlug: string,
+  isKhargharHub: boolean
+): string {
   if (!isLocation || distanceKm === null) return '20–45 mins across the regional corridor';
   if (distanceKm <= 3) return '8–15 mins drive/auto from neighborhood';
+
+  const r = regionSlug.toLowerCase();
+  if (!isKhargharHub) {
+    if (r === 'pune') {
+      return distanceKm <= 15
+        ? '15–30 mins via NH 48 / arterial roads or Pune Metro'
+        : '25–50 mins across the Pune metro corridor';
+    }
+    if (r === 'thane') {
+      return distanceKm <= 15
+        ? '15–30 mins via Ghodbunder Rd / Eastern Express Hwy'
+        : '25–45 mins via Central Line rail or Thane arterial roads';
+    }
+    if (r === 'western-suburbs') {
+      return '15–30 mins via SV Rd, Link Rd, or Western Express Hwy';
+    }
+    if (r === 'south-mumbai') {
+      return '15–30 mins via Dr. Annie Besant Rd or Western/Central rail';
+    }
+    return '15–30 mins via LBS Marg / Eastern Express corridor';
+  }
+
+  if (r === 'pune') return 'Outstation Mumbai–Pune Expy or doorstep blood pickup';
+  if (r === 'western-suburbs' || r === 'south-mumbai' || r === 'central-suburbs' || r === 'eastern-suburbs') {
+    return distanceKm <= 25
+      ? '25–45 mins via Eastern Freeway / Atal Setu'
+      : '45–75 mins via Mumbai–Navi Mumbai corridor';
+  }
+  if (r === 'thane') {
+    return distanceKm <= 25
+      ? '25–45 mins via Thane–Belapur Rd'
+      : '45–75 mins via Trans-Harbour Line / highway';
+  }
+
   if (distanceKm <= 10) return '15–25 mins via Sion–Panvel Expy';
   if (distanceKm <= 25) return '25–45 mins via Expressway / Palm Beach Rd';
   if (distanceKm <= 55) return '45–75 mins via highway or rail';
@@ -294,26 +339,31 @@ export function buildLocalLogistics({
   const locItem = locLower ? getLocationBySlug(locLower, region) : undefined;
   const locationName = locItem?.name || locationNameInput || regionName;
   const cityName = locItem?.city || regionName;
-  const pincode = locItem?.pincode || '410210';
-  const distanceKm = locLower ? getDistanceFromHubKm(locLower, region) : null;
+  const resolvedHub = resolveNearestFulfillmentHub(region, locLower, canonicalService);
+  const activeHub = resolvedHub.hub;
+  const isKhargharHub = Boolean(activeHub.isFlagship || activeHub.id === 'kharghar-flagship');
+  const pincode = locItem?.pincode || activeHub.pincode || '410210';
+  const distanceKm = locLower ? resolvedHub.distanceKm : null;
   const distanceLabel = distanceKm !== null ? `${distanceKm.toFixed(1)} km` : 'regional network';
   const compassBearing =
     locItem && distanceKm !== null
       ? computeCompassBearing(
-          KHARGHAR_HUB.latitude,
-          KHARGHAR_HUB.longitude,
+          activeHub.latitude,
+          activeHub.longitude,
           locItem.latitude,
           locItem.longitude
         )
       : 'regional';
   const travelSummary =
     distanceKm !== null
-      ? getEstimatedTravelSummary(distanceKm, region)
-      : `Priority scheduling across ${regionName} with streamlined access to our Sector 15, Kharghar center.`;
+      ? getEstimatedTravelSummary(distanceKm, region, activeHub)
+      : `Priority scheduling across ${regionName} via ${activeHub.name} (${activeHub.locality}).`;
 
   const supportsHomeCollection = isHomeCollectionService(serviceSlug);
-  const homeCollectionTurnaround = locItem?.homeCollectionTurnaround || '30–60 mins';
-  const nearestPartnerHub = locItem?.nearestPartnerHub || KHARGHAR_HUB.name;
+  const homeCollectionTurnaround =
+    locItem?.homeCollectionTurnaround || (region === 'pune' ? '45–90 mins' : '30–60 mins');
+  const nearestPartnerHub = activeHub.name;
+  const hubLabel = activeHub.locality;
 
   const coveredSectors = locLower ? getCoveredSectorsForLocation(region, locLower) : [];
   const rawMicros = locLower ? CITY_MICRO_NEIGHBORHOODS[locLower] || [] : [];
@@ -322,7 +372,7 @@ export function buildLocalLogistics({
       ? rawMicros.slice(0, 12)
       : locLower
         ? [locationName, `${locationName} Station`, `Central ${locationName}`, `PIN ${pincode}`]
-        : [regionName, 'Sector 15 Kharghar Hub', 'Same-Day Digital Reports'];
+        : [regionName, hubLabel, 'Same-Day Digital Reports'];
 
   const localReview = locLower && REAL_LOCATION_REVIEWS[locLower] ? REAL_LOCATION_REVIEWS[locLower] : null;
   const seed = `${locLower || region}:${canonicalService}`;
@@ -337,19 +387,19 @@ export function buildLocalLogistics({
   const priceText = pricing ? `from ₹${pricing.henoticPrice.toLocaleString('en-IN')}` : 'at transparent rates';
 
   const heroSubtitlesLoc = [
-    `${serviceName} for ${locationName} (${regionName}, PIN ${pincode}) — ${distanceLabel} ${compassBearing} of our Sector 15, Kharghar flagship (${priceText}).${sectorNote}`,
-    `Schedule NABL-accredited ${serviceName} serving PIN ${pincode} in ${locationName}. Located ${distanceLabel} from Sector 15, Kharghar with ${supportsHomeCollection ? `${homeCollectionTurnaround} home pickup` : 'priority center slots'}.`,
-    `Serving ${locationName}, ${regionName} (${pincode}): book ${serviceName} ${priceText} with ${supportsHomeCollection ? '24/7 doorstep sample collection' : `quick ${distanceLabel} transit to Kharghar Hub`} & WhatsApp PDFs.`,
-    `Trusted ${serviceName} around ${locationName} (PIN ${pincode}), positioned ${distanceLabel} from Kharghar Sector 15. Fast digital reports & NABL quality standards.${sectorNote}`,
-    `${locationName} (${pincode}) ${serviceName} desk — transparent pricing ${priceText}, verified medical sign-off, and ${supportsHomeCollection ? `${homeCollectionTurnaround} phlebotomist visits` : 'scheduled zero-wait imaging'}.`,
+    `${serviceName} for ${locationName} (${regionName}, PIN ${pincode}) — ${distanceLabel} ${compassBearing} of ${activeHub.name} (${hubLabel}, ${priceText}).${sectorNote}`,
+    `Schedule NABL-accredited ${serviceName} serving PIN ${pincode} in ${locationName}. Located ${distanceLabel} from ${hubLabel} with ${supportsHomeCollection ? `${homeCollectionTurnaround} home pickup` : 'priority center slots'}.`,
+    `Serving ${locationName}, ${regionName} (${pincode}): book ${serviceName} ${priceText} with ${supportsHomeCollection ? '24/7 doorstep sample collection' : `quick ${distanceLabel} transit to ${activeHub.name}`} & WhatsApp PDFs.`,
+    `Trusted ${serviceName} around ${locationName} (PIN ${pincode}), positioned ${distanceLabel} from ${hubLabel}. Fast digital reports & NABL quality standards.${sectorNote}`,
+    `${locationName} (${pincode}) ${serviceName} desk — transparent pricing ${priceText}, verified medical sign-off via ${activeHub.name}, and ${supportsHomeCollection ? `${homeCollectionTurnaround} phlebotomist visits` : 'scheduled zero-wait imaging'}.`,
   ];
 
   const heroSubtitlesReg = [
-    `Explore ${serviceName} access across ${regionName} (${priceText}): choose a neighborhood below or book priority slots via our Sector 15, Kharghar center.`,
+    `Explore ${serviceName} access across ${regionName} (${priceText}): choose a neighborhood below or book priority slots via ${activeHub.name} (${hubLabel}).`,
     `Comprehensive ${serviceName} coverage spanning ${regionName} — transparent rates ${priceText}, NABL/AERB compliance, and rapid digital WhatsApp reports.`,
-    `Coordinating ${serviceName} across ${regionName}: browse local hubs below for neighborhood timing, preparation checklists, and instant booking.`,
-    `Patients across ${regionName} can book ${serviceName} ${priceText} with verified MD reporting and convenient ${supportsHomeCollection ? 'doorstep lab collection' : 'Kharghar flagship imaging slots'}.`,
-    `Serving families throughout ${regionName} with ${serviceName} — calibrated equipment, same-day digital PDF delivery, and priority slot confirmation.`,
+    `Coordinating ${serviceName} across ${regionName} with ${activeHub.name}: browse local hubs below for neighborhood timing, preparation checklists, and instant booking.`,
+    `Patients across ${regionName} can book ${serviceName} ${priceText} with verified MD reporting and convenient ${supportsHomeCollection ? 'doorstep lab collection' : `${hubLabel} imaging slots`}.`,
+    `Serving families throughout ${regionName} with ${serviceName} — calibrated equipment at ${activeHub.name}, same-day digital PDF delivery, and priority slot confirmation.`,
   ];
 
   const heroSubtitle = isLocationLevel ? heroSubtitlesLoc[v] : heroSubtitlesReg[v];
@@ -363,30 +413,30 @@ export function buildLocalLogistics({
       ? ` Key pickup and transit points include ${microNeighborhoods.slice(0, 4).join(', ')}.`
       : '';
 
-  const transitText = estimateTransitLabel(distanceKm, isLocationLevel);
+  const transitText = estimateTransitLabel(distanceKm, isLocationLevel, region, isKhargharHub);
 
   const fulfillmentLoc = supportsHomeCollection
     ? [
-        `Residents across ${locationName} (PIN ${pincode}, ${distanceLabel} ${compassBearing} of Sector 15 Kharghar) receive 24/7 doorstep phlebotomy within ${homeCollectionTurnaround}. Barcoded samples travel inside insulated carriers straight to our Sector 15 lab (${KHARGHAR_HUB.streetAddress}).${sectorClause}${landmarkClause}`,
-        `Home sample collection operates round-the-clock for ${locationName} (${pincode}), reaching households near ${microNeighborhoods.slice(0, 3).join(', ')} in ${homeCollectionTurnaround}. Sealed tubes sync straight into automated racks at our Sector 15, Kharghar lab ${distanceLabel} away.${sectorClause}`,
-        `Book morning fasting or anytime ${serviceName} pickup right from your ${locationName} residence (PIN ${pincode}). Trained phlebotomists reach your block in ${homeCollectionTurnaround} and transport chilled samples to Sector 15, Kharghar (~${transitText}).${sectorClause}${landmarkClause}`,
-        `Operating ${distanceLabel} ${compassBearing} from our Kharghar flagship, dedicated phlebotomy riders serve PIN ${pincode} across ${locationName} with ${homeCollectionTurnaround} arrival windows. Walk-in testing is equally welcomed at Sector 15, Kharghar (${transitText}).${sectorClause}`,
-        `For ${locationName} families holding PIN ${pincode}, ${serviceName} sample pickup eliminates morning lab queues—riders cover ${microNeighborhoods.slice(0, 3).join(', ')} in ${homeCollectionTurnaround} and route specimens via ${nearestPartnerHub} to Sector 15, Kharghar.${sectorClause}`,
+        `Residents across ${locationName} (PIN ${pincode}, ${distanceLabel} ${compassBearing} of ${hubLabel}) receive 24/7 doorstep phlebotomy within ${homeCollectionTurnaround}. Barcoded samples travel inside insulated carriers straight to ${activeHub.name} (${activeHub.address}).${sectorClause}${landmarkClause}`,
+        `Home sample collection operates round-the-clock for ${locationName} (${pincode}), reaching households near ${microNeighborhoods.slice(0, 3).join(', ')} in ${homeCollectionTurnaround}. Sealed tubes process cleanly via ${activeHub.name} (${hubLabel}) ${distanceLabel} away.${sectorClause}`,
+        `Book morning fasting or anytime ${serviceName} pickup right from your ${locationName} residence (PIN ${pincode}). Trained phlebotomists reach your block in ${homeCollectionTurnaround} and transport chilled samples to ${hubLabel} (~${transitText}).${sectorClause}${landmarkClause}`,
+        `Operating ${distanceLabel} ${compassBearing} from ${activeHub.name}, dedicated phlebotomy riders serve PIN ${pincode} across ${locationName} with ${homeCollectionTurnaround} arrival windows. Walk-in testing is equally welcomed at ${hubLabel} (${transitText}).${sectorClause}`,
+        `For ${locationName} families holding PIN ${pincode}, ${serviceName} sample pickup eliminates morning lab queues—riders cover ${microNeighborhoods.slice(0, 3).join(', ')} in ${homeCollectionTurnaround} and route specimens to ${activeHub.name} (${hubLabel}).${sectorClause}`,
       ][v]
     : [
-        `Because ${serviceName} relies on fixed clinical scanners, examinations take place in-center at our flagship facility in Sector 15, Kharghar (${KHARGHAR_HUB.streetAddress}, ${KHARGHAR_HUB.postalCode}) — located ${distanceLabel} ${compassBearing} of ${locationName} (PIN ${pincode}), typically ${transitText}. ${travelSummary}${sectorClause}`,
-        `Patients visiting from ${locationName} (${pincode}) reach our Sector 15, Kharghar imaging suite (${distanceLabel} away, ${compassBearing} bearing) in approximately ${transitText}. Prior slot confirmation guarantees prompt scan entry before reports release digitally on WhatsApp.${sectorClause}${landmarkClause}`,
-        `All ${serviceName} acquisitions for ${locationName} (PIN ${pincode}) patients are completed at Sector 15, Kharghar near D Mart Road (${distanceLabel} from ${microNeighborhoods[0] || locationName}). ${travelSummary} Digital films and MD findings release electronically without second visits.${sectorClause}`,
-        `Coordinated from our Sector 15, Kharghar flagship center ${distanceLabel} away, reserved imaging slots minimize waiting room time for visitors arriving from ${locationName} (PIN ${pincode}) and nearby ${microNeighborhoods.slice(0, 2).join(' / ')}. Estimated travel: ${transitText}.${sectorClause}`,
-        `Serving PIN ${pincode} across ${locationName} from our stationary imaging hub in Sector 15, Kharghar (${distanceLabel} ${compassBearing} route; ~${transitText}). ${travelSummary} Once acquisition completes, verified radiologist reports transfer directly via WhatsApp.${sectorClause}`,
+        `Because ${serviceName} relies on fixed clinical scanners, examinations take place in-center at ${activeHub.name} (${activeHub.address}) — located ${distanceLabel} ${compassBearing} of ${locationName} (PIN ${pincode}), typically ${transitText}. ${travelSummary}${sectorClause}`,
+        `Patients visiting from ${locationName} (${pincode}) reach ${activeHub.name} at ${hubLabel} (${distanceLabel} away, ${compassBearing} bearing) in approximately ${transitText}. Prior slot confirmation guarantees prompt scan entry before reports release digitally on WhatsApp.${sectorClause}${landmarkClause}`,
+        `All ${serviceName} acquisitions for ${locationName} (PIN ${pincode}) patients are completed at ${activeHub.name} (${hubLabel}, ${distanceLabel} from ${microNeighborhoods[0] || locationName}). ${travelSummary} Digital films and MD findings release electronically without second visits.${sectorClause}`,
+        `Coordinated with ${activeHub.name} (${hubLabel}) ${distanceLabel} away, reserved imaging slots minimize waiting room time for visitors arriving from ${locationName} (PIN ${pincode}) and nearby ${microNeighborhoods.slice(0, 2).join(' / ')}. Estimated travel: ${transitText}.${sectorClause}`,
+        `Serving PIN ${pincode} across ${locationName} from our in-center imaging partner ${activeHub.name}, ${hubLabel} (${distanceLabel} ${compassBearing} route; ~${transitText}). ${travelSummary} Once acquisition completes, verified radiologist reports transfer directly via WhatsApp.${sectorClause}`,
       ][v];
 
   const fulfillmentReg = [
-    `Regional ${serviceName} appointments across ${regionName} are coordinated through our 24/7 booking desk at Sector 15, Kharghar (${KHARGHAR_HUB.streetAddress}). ${supportsHomeCollection ? `Doorstep sample collection operates across major ${regionName} residential belts with rapid cold-chain transit.` : `Patients travel smoothly via suburban rail, expressways, or Atal Setu with pre-allocated imaging slots.`}`,
-    `Across ${regionName}, Henotic Diagnostics links neighborhood collection logistics and priority scan scheduling directly with our NABL-certified Sector 15, Kharghar flagship. ${supportsHomeCollection ? 'Morning and evening phlebotomist slots cover residential sectors across the region.' : 'Confirmed appointment windows eliminate outpatient queue delays.'}`,
-    `Whether visiting from central business nodes or residential suburbs in ${regionName}, patients receive standardized ${serviceName} protocols, transparent upfront fees, and WhatsApp digital reports from our Sector 15, Kharghar medical team.`,
-    `Coordinating ${serviceName} throughout ${regionName}: ${supportsHomeCollection ? 'scheduled phlebotomists reach covered PIN codes promptly for home blood or urine pickup.' : 'reserved machine slots at Sector 15, Kharghar ensure smooth in-center imaging upon arrival.'} Signed specialist reports deliver digitally same day.`,
-    `Patients in ${regionName} can confirm ${serviceName} slots 24/7 by phone or online booking, with transparent rates ${priceText}, verified NABL quality governance, and fast digital PDF report delivery straight to their device.`,
+    `Regional ${serviceName} appointments across ${regionName} are coordinated through our 24/7 booking desk via ${activeHub.name} (${activeHub.address}). ${supportsHomeCollection ? `Doorstep sample collection operates across major ${regionName} residential belts with rapid cold-chain transit.` : `Patients connect smoothly via metro, suburban rail, and express corridors with pre-allocated imaging slots.`}`,
+    `Across ${regionName}, Henotic Diagnostics links neighborhood collection logistics and priority scan scheduling directly with ${activeHub.name} in ${hubLabel}. ${supportsHomeCollection ? 'Morning and evening phlebotomist slots cover residential sectors across the region.' : 'Confirmed appointment windows eliminate outpatient queue delays.'}`,
+    `Whether visiting from central business nodes or residential suburbs in ${regionName}, patients receive standardized ${serviceName} protocols, transparent upfront fees, and WhatsApp digital reports coordinated via ${activeHub.name}.`,
+    `Coordinating ${serviceName} throughout ${regionName}: ${supportsHomeCollection ? 'scheduled phlebotomists reach covered PIN codes promptly for home blood or urine pickup.' : `reserved machine slots at ${activeHub.name} (${hubLabel}) ensure smooth in-center imaging upon arrival.`} Signed specialist reports deliver digitally same day.`,
+    `Patients in ${regionName} can confirm ${serviceName} slots 24/7 by phone or online booking, with transparent rates ${priceText}, verified NABL quality governance at ${hubLabel}, and fast digital PDF report delivery straight to their device.`,
   ][v];
 
   const sidebarVariantsLoc = [
@@ -396,9 +446,9 @@ export function buildLocalLogistics({
         `Pre-confirmed slot for PIN ${pincode} residents`,
         `Signed digital PDF sent via WhatsApp & Email`,
         `NABL ISO 15189 calibrated clinical protocols`,
-        supportsHomeCollection ? `${homeCollectionTurnaround} home pickup across ${locationName}` : `Just ${distanceLabel} to Sector 15, Kharghar Hub`,
+        supportsHomeCollection ? `${homeCollectionTurnaround} home pickup across ${locationName}` : `Just ${distanceLabel} to ${hubLabel}`,
       ],
-      footer: `Dedicated desk for ${locationName} (${pincode}) visitors.`,
+      footer: `Dedicated desk for ${locationName} (${pincode}) via ${activeHub.name}.`,
     },
     {
       title: `Booking from ${locationName}, ${regionName}`,
@@ -416,7 +466,7 @@ export function buildLocalLogistics({
         `Confirmed timing before leaving ${locationName}`,
         `MD Radiologist / Pathologist authenticated output`,
         `Full pre-test prep call from patient support`,
-        supportsHomeCollection ? `Cold-chain collection in ${homeCollectionTurnaround}` : `Kharghar Sector 15 center ~${transitText}`,
+        supportsHomeCollection ? `Cold-chain collection in ${homeCollectionTurnaround}` : `${hubLabel} ~${transitText}`,
       ],
       footer: `Round-the-clock helpline supporting ${locationName}.`,
     },
@@ -426,7 +476,7 @@ export function buildLocalLogistics({
         `Streamlined reception for PIN ${pincode} bookings`,
         `Encrypted WhatsApp links without revisit travel`,
         `Upfront fee disclosure before test scheduling`,
-        supportsHomeCollection ? `Morning & evening home slots in ${locationName}` : `${distanceLabel} corridor to Millennium Empire Hub`,
+        supportsHomeCollection ? `Morning & evening home slots in ${locationName}` : `${distanceLabel} corridor to ${activeHub.name}`,
       ],
       footer: `24/7 booking support for ${locationName} families.`,
     },
@@ -438,7 +488,7 @@ export function buildLocalLogistics({
         `Strict NABL, AERB & PCPNDT safety standards`,
         supportsHomeCollection ? `Trained technician arrival within ${homeCollectionTurnaround}` : `Clear directions from ${locationName} (${distanceLabel})`,
       ],
-      footer: `Active coverage across PIN ${pincode} & nearby areas.`,
+      footer: `Active coverage across PIN ${pincode} via ${hubLabel}.`,
     },
   ];
 
@@ -450,7 +500,7 @@ export function buildLocalLogistics({
           `Reserved ${serviceName} slots across ${regionName}`,
           `WhatsApp PDF report delivery on completion`,
           `Upfront pricing ${priceText} with no hidden fees`,
-          `NABL & ISO calibrated clinical supervision`,
+          `Fulfilled via ${activeHub.name} (${hubLabel})`,
         ],
         footer: `Dedicated booking support for ${regionName} patients.`,
       };
@@ -470,6 +520,12 @@ export function buildLocalLogistics({
     estimatedTransitLabel: transitText,
     travelSummary,
     nearestPartnerHub,
+    nearestHub: activeHub,
+    nearestHubName: activeHub.name,
+    nearestHubAddress: activeHub.address,
+    nearestHubLocality: activeHub.locality,
+    nearestHubMapsUrl: activeHub.mapsUrl,
+    isRegionalPartner: resolvedHub.isRegionalPartner,
     homeCollectionTurnaround,
     supportsHomeCollection,
     microNeighborhoods,

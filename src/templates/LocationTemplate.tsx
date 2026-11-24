@@ -12,6 +12,7 @@ import HealthPackagesSection from '@/components/health-packages/HealthPackagesSe
 import HealthPackagesSchema from '@/components/health-packages/HealthPackagesSchema';
 import { isHealthCheckupService } from '@/config/health-packages';
 import MedicalPseoSchema from "@/components/seo/MedicalPseoSchema";
+import AeoQuickAnswer from "@/components/seo/AeoQuickAnswer";
 import { buildLocalLogistics } from "@/lib/seo/local-content-builder";
 import ClientBookingForm from "@/components/forms/ClientBookingForm";
 
@@ -99,6 +100,18 @@ export default function LocationTemplate({
               </span>
             </div>
 
+            <AeoQuickAnswer
+              mode="location"
+              serviceSlug={service}
+              serviceName={formattedService}
+              regionSlug={region}
+              regionName={logistics.regionName}
+              locationSlug={location}
+              locationName={logistics.locationName}
+              pricing={pricing}
+              logistics={logistics}
+            />
+
             <LocalClinicalBrief
               mode="location"
               serviceSlug={service}
@@ -156,6 +169,10 @@ export default function LocationTemplate({
         turnaround={logistics.homeCollectionTurnaround}
         microNeighborhoods={logistics.microNeighborhoods}
         coveredSectors={logistics.coveredSectors.map((s) => `${s.label} (${s.pincode || logistics.pincode})`)}
+        nearestHubName={logistics.nearestHubName}
+        nearestHubLocality={logistics.nearestHubLocality}
+        corridorSummary={logistics.travelSummary}
+        isRegionalPartner={logistics.isRegionalPartner}
       />
 
       <CrossLocationLinks service={service} region={region} currentLocation={location} />

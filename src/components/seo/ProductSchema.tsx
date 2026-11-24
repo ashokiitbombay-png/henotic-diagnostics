@@ -54,7 +54,6 @@ export default function ProductSchema({
         code: serviceSlug,
         codingSystem: 'HenoticDiagnosticCatalog',
       },
-      ...(reportingTime && { normalRange: reportingTime }),
     },
 
 
@@ -79,6 +78,7 @@ export default function ProductSchema({
         availability: 'https://schema.org/InStock',
         seller: {
           '@type': 'Organization',
+          '@id': 'https://www.henoticdiagnostics.com/#organization',
           name: 'Henotic Diagnostics',
         },
         eligibleRegion: {
@@ -117,12 +117,11 @@ export default function ProductSchema({
         hasMerchantReturnPolicy: {
           '@type': 'MerchantReturnPolicy',
           applicableCountry: 'IN',
-          returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
-          merchantReturnDays: '0',
-          returnMethod: 'https://schema.org/ReturnByMail',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 7,
           returnFees: 'https://schema.org/FreeReturn',
           refundType: 'https://schema.org/FullRefund',
-          url: `${baseUrl}/refund-returns`,
+          url: `${baseUrl}/refund-policy`,
         },
       },
     } : {}),

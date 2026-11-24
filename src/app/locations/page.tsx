@@ -55,9 +55,16 @@ export default function LocationsPage() {
   const directorySchema = {
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
+    '@id': 'https://www.henoticdiagnostics.com/locations#webpage',
     name: 'Henotic Diagnostics Geographical Directory',
     description: 'Index of 350+ diagnostic service areas, PIN codes, and micro-neighbourhoods covered across Mumbai, Navi Mumbai, Thane, Pune and Raigad.',
     url: 'https://www.henoticdiagnostics.com/locations',
+    dateModified: '2026-11-24',
+    publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['#quick-answer', 'h1'],
+    },
     medicalAudience: {
       '@type': 'MedicalAudience',
       audienceType: 'Patients'
@@ -100,7 +107,7 @@ export default function LocationsPage() {
             </span>
           </h1>
 
-          <p className="text-base md:text-lg text-blue-100 font-medium max-w-3xl leading-relaxed mb-8">
+          <p id="quick-answer" className="text-base md:text-lg text-blue-100 font-medium max-w-3xl leading-relaxed mb-8">
             Access certified diagnostic services, 3.0T MRI, 128-Slice CT scans, and 24/7 doorstep blood sample collection across 350+ localities in Mumbai, Navi Mumbai, Thane, Pune, and Raigad.
           </p>
 
@@ -175,7 +182,7 @@ export default function LocationsPage() {
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Headquarters Hub</div>
-                <div className="text-sm font-black text-slate-800">Sector 15, Hiranandani Crystal Plaza, Kharghar, Navi Mumbai 410210</div>
+                <div className="text-sm font-black text-slate-800">Second floor, Millennium Empire, Business Park, Plot No 47, D Mart Rd, Sector 15, Kharghar, Navi Mumbai 410210</div>
               </div>
             </div>
 

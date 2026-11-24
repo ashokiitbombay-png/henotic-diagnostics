@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getHeroImageForService } from '@/config/services';
+import { getCanonicalServiceSlug } from '@/lib/seo/indexing-policy';
 import { formatSlug } from '@/lib/utils';
 import AccreditationLogos from '@/components/blocks/AccreditationLogos';
 
@@ -39,20 +40,21 @@ export default function ServiceHero({
   h1Id = 'service-hero-h1',
 }: ServiceHeroProps) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.henoticdiagnostics.com';
+  const canonicalService = service ? getCanonicalServiceSlug(service) : undefined;
 
   const breadcrumbs = [
     { name: 'Home', url: '/' },
     { name: 'Services', url: '/services' },
   ];
 
-  if (service) {
-    breadcrumbs.push({ name: formatSlug(service), url: `/services/${service}` });
+  if (service && canonicalService) {
+    breadcrumbs.push({ name: formatSlug(canonicalService), url: `/services/${canonicalService}` });
   }
-  if (service && region) {
-    breadcrumbs.push({ name: formatSlug(region), url: `/services/${service}/${region}` });
+  if (service && canonicalService && region) {
+    breadcrumbs.push({ name: formatSlug(region), url: `/services/${canonicalService}/${region}` });
   }
-  if (service && region && location) {
-    breadcrumbs.push({ name: formatSlug(location), url: `/services/${service}/${region}/${location}` });
+  if (service && canonicalService && region && location) {
+    breadcrumbs.push({ name: formatSlug(location), url: `/services/${canonicalService}/${region}/${location}` });
   }
 
   const schemaData = {
@@ -81,7 +83,7 @@ export default function ServiceHero({
       ? `Accurate, fast, and reliable diagnostic services near you in ${formatSlug(location)}, ${formatSlug(region)}. Experience state-of-the-art technology with same-day reporting.`
       : region
         ? `Access world-class diagnostic technology across our comprehensive network in ${formatSlug(region)}. Select your nearest neighborhood for priority booking.`
-        : 'Browse our comprehensive library of diagnostic capabilities. We provide over 200 NABL accredited radiology scans and automated clinical pathology investigations.'
+        : 'Browse our comprehensive library of diagnostic capabilities. We provide 388+ NABL accredited radiology scans and automated clinical pathology investigations.'
   );
 
   return (

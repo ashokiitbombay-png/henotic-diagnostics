@@ -2,7 +2,7 @@ import React from 'react';
 import { MapPin } from 'lucide-react';
 import { getLocationBySlug } from '@/config/locations';
 import { isHomeCollectionService } from '@/lib/seo/location-faqs';
-import { KHARGHAR_HUB, getDistanceFromHubKm } from '@/lib/seo/geo-utils';
+import { resolveNearestFulfillmentHub } from '@/lib/seo/geo-utils';
 
 const formatSlug = (slug: string) =>
   slug?.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') || '';
@@ -21,7 +21,9 @@ export default function LocalSEOMastery({
   const locationName = loc?.name || formatSlug(location);
   const regionName = loc?.regionName || formatSlug(region);
   const pincode = loc?.pincode || '410210';
-  const distanceKm = getDistanceFromHubKm(location, region);
+  const resolved = resolveNearestFulfillmentHub(region, location, service);
+  const activeHub = resolved.hub;
+  const distanceKm = resolved.distanceKm;
   const supportsHomeCollection = isHomeCollectionService(service);
 
   return (
@@ -32,12 +34,12 @@ export default function LocalSEOMastery({
         </h3>
         <p className="text-slate-600 leading-relaxed font-medium">
           Patients across <strong>{locationName}</strong> ({regionName}, PIN {pincode}) receive
-          NABL-accredited <strong>{serviceName}</strong> coordinated from our Sector 15, Kharghar
-          diagnostic hub ({KHARGHAR_HUB.streetAddress},{' '}
+          NABL-accredited <strong>{serviceName}</strong> coordinated via {activeHub.name} (
+          {activeHub.locality},{' '}
           {distanceKm !== null ? `${distanceKm.toFixed(1)} km from ${locationName}` : regionName}).{' '}
           {supportsHomeCollection
-            ? `Home sample collection is available within ${loc?.homeCollectionTurnaround || '30–60 mins'} with barcoded cold-chain transport and same-day digital WhatsApp reporting.`
-            : `All imaging scans are conducted in-center at Sector 15, Kharghar by certified technologists with MD Radiologist signature and digital WhatsApp report delivery.`}
+            ? `Home sample collection is available within ${loc?.homeCollectionTurnaround || (region.toLowerCase() === 'pune' ? '45–90 mins' : '30–60 mins')} with barcoded cold-chain transport and same-day digital WhatsApp reporting.`
+            : `All imaging scans are conducted in-center at ${activeHub.address} by certified technologists with MD Radiologist signature and digital WhatsApp report delivery.`}
         </p>
       </div>
     </div>

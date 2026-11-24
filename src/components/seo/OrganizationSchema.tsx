@@ -13,7 +13,7 @@ export function OrganizationSchema() {
       "width": 512,
       "height": 512
     },
-    "description": "Henotic Diagnostics is a NABL-accredited medical diagnostic and imaging center in Kharghar, Navi Mumbai, offering 3.0T MRI, 128-slice CT, PET-CT, ultrasound, pathology, and cardiac diagnostics with same-day reports.",
+    "description": "Henotic Diagnostics is a NABL-accredited medical diagnostic and imaging network anchored in Kharghar, Navi Mumbai, serving Navi Mumbai, Mumbai, Thane, and Pune with 3.0T MRI, 128-slice CT, PET-CT, ultrasound, pathology, and cardiac diagnostics.",
     "foundingDate": "2012",
     "founder": {
       "@type": "Person",
@@ -41,15 +41,24 @@ export function OrganizationSchema() {
         "contactType": "reservations"
       }
     ],
-    "areaServed": {
-      "@type": "GeoCircle",
-      "geoMidpoint": {
-        "@type": "GeoCoordinates",
-        "latitude": 19.0445195,
-        "longitude": 73.0787376
-      },
-      "geoRadius": "50000"
-    },
+    "areaServed": [
+      { "@type": "City", "name": "Navi Mumbai" },
+      { "@type": "City", "name": "Mumbai" },
+      { "@type": "City", "name": "Thane" },
+      { "@type": "City", "name": "Pune" },
+      { "@type": "AdministrativeArea", "name": "Raigad" }
+    ],
+    "sameAs": [
+      "https://share.google/aG0qwzCP4qUDMMDzQ",
+      "https://maps.app.goo.gl/w5sBPF89Pf4nYQW97",
+      "https://www.facebook.com/henoticdiagnostics2019/",
+      "https://x.com/henoticservices",
+      "https://www.instagram.com/henoticdiagnostics2019/",
+      "https://www.youtube.com/@HenoticDiagnostics",
+      "https://www.linkedin.com/company/14610097/",
+      "https://in.pinterest.com/henoticdiagnostics2019/",
+      "https://www.tumblr.com/henotichealthcare"
+    ],
     "hasCredential": [
       { "@type": "EducationalOccupationalCredential", "name": "NABL Accredited Laboratory" },
       { "@type": "EducationalOccupationalCredential", "name": "AERB Accredited" },

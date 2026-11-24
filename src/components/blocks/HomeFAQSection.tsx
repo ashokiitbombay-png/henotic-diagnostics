@@ -6,7 +6,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 const faqs = [
   {
     q: "What diagnostic services does Henotic Diagnostics offer?",
-    a: "We offer 250+ diagnostic tests including MRI, CT scan, PET-CT, ultrasound, blood tests, 2D Echo, ECG, mammography, DEXA bone scan, and comprehensive health checkup packages."
+    a: "We offer 388+ diagnostic tests including MRI, CT scan, PET-CT, ultrasound, blood tests, 2D Echo, ECG, mammography, DEXA bone scan, and comprehensive health checkup packages."
   },
   {
     q: "Where is Henotic Diagnostics located?",
@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: "Do you offer home sample collection?",
-    a: "Yes, we provide home sample collection services for blood tests and pathology within Mumbai and Navi Mumbai areas."
+    a: "Yes, we provide 24/7 home sample collection services for blood tests and pathology across Mumbai, Navi Mumbai, Thane, and Pune."
   }
 ];
 
@@ -43,19 +43,6 @@ export default function HomeFAQSection() {
 
   const toggleAccordion = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
-  };
-
-  const schemaData = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map((faq) => ({
-      "@type": "Question",
-      "name": faq.q,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.a
-      }
-    }))
   };
 
   return (
@@ -90,10 +77,6 @@ export default function HomeFAQSection() {
           ))}
         </div>
       </div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-      />
     </section>
   );
 }

@@ -15,6 +15,7 @@ import { REGION_LOCATIONS, REGION_NAMES } from '@/config/locations';
 import { formatSlug } from '@/lib/utils';
 import PartnerCenters from '@/components/blocks/PartnerCenters';
 import MedicalPseoSchema from "@/components/seo/MedicalPseoSchema";
+import AeoQuickAnswer from "@/components/seo/AeoQuickAnswer";
 import { isValidServiceSlug, isValidRegionSlug } from '@/lib/seo/slug-validator';
 import { getHeroImageForService } from '@/config/services';
 import { isNiptService } from '@/config/nipt-test';
@@ -219,6 +220,15 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
       {/* 2. SEO INTERNAL LINKING GRID */}
       <section className="py-12 bg-white border-b border-slate-200 relative -mt-10 rounded-t-[3rem] z-20">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <AeoQuickAnswer
+            mode="region"
+            serviceSlug={resolvedParams.service}
+            serviceName={serviceName}
+            regionSlug={resolvedParams.region}
+            regionName={regionName}
+            pricing={pricing}
+            logistics={logistics}
+          />
           <div className="text-center mb-8">
             <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
               {indexableLocations.length > 0
@@ -228,7 +238,7 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
             <p className="text-slate-500 mt-2 font-medium">
               {indexableLocations.length > 0
                 ? 'Select a neighbourhood below for priority slot availability, PIN-level timings, and hub directions.'
-                : `Scans performed at our flagship Sector 15, Kharghar facility or via doorstep sample collection across ${regionName}.`}
+                : `${logistics.supportsHomeCollection ? `24/7 doorstep sample collection across ${regionName} processed via ${logistics.nearestHubName} (${logistics.nearestHubLocality}).` : `Scheduled at ${logistics.nearestHubName} (${logistics.nearestHubLocality}) serving ${regionName}.`}`}
             </p>
           </div>
 
@@ -333,7 +343,13 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
         price={pricing?.henoticPrice}
         locationSlug={resolvedParams.region}
         regionSlug={resolvedParams.region}
+        pincode={logistics.pincode}
+        turnaround={logistics.homeCollectionTurnaround}
         microNeighborhoods={logistics.microNeighborhoods}
+        nearestHubName={logistics.nearestHubName}
+        nearestHubLocality={logistics.nearestHubLocality}
+        corridorSummary={logistics.travelSummary}
+        isRegionalPartner={logistics.isRegionalPartner}
       />
 
       {/* 6. RELATED SERVICES */}

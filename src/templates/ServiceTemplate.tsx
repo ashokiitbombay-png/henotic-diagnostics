@@ -8,9 +8,9 @@ import HealthPackagesSchema from '@/components/health-packages/HealthPackagesSch
 import ClinicalHealthOverview from '@/components/health-packages/ClinicalHealthOverview';
 import ClinicalServiceOverview from '@/components/clinical/ClinicalServiceOverview';
 import { isHealthCheckupService } from '@/config/health-packages';
-import MedicalProcedureSchema from "@/components/seo/MedicalProcedureSchema";
 import ProductSchema from "@/components/seo/ProductSchema";
 import MedicalPseoSchema from "@/components/seo/MedicalPseoSchema";
+import AeoQuickAnswer from "@/components/seo/AeoQuickAnswer";
 import RelatedServices from "@/components/seo/RelatedServices";
 import PeopleAlsoSearchFor from "@/components/seo/PeopleAlsoSearchFor";
 import PricingTable from "@/components/blocks/PricingTable";
@@ -66,6 +66,15 @@ export default function ServiceTemplate({
           <ArrowLeft size={18} /> Back to All Services
         </Link>
 
+        <div className="mx-4 sm:mx-0">
+          <AeoQuickAnswer
+            mode="service"
+            serviceSlug={service}
+            serviceName={formattedService}
+            pricing={pricing}
+          />
+        </div>
+
         <div className="bg-white sm:rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] sm:border border-slate-200 overflow-visible mt-4">
 
           {/* Render WP Content using our Block/Widget Architecture Bridge */}
@@ -109,28 +118,6 @@ export default function ServiceTemplate({
       {/* FAQ Section */}
       <ServiceFAQ faqs={faqs} serviceName={formattedService} />
 
-      {/* Enhanced Schema — unique to service pillar pages */}
-      <MedicalProcedureSchema
-        procedureName={formattedService}
-        procedureSlug={service}
-        bodyLocation={
-          service.includes('brain') ? 'Brain / Head' :
-          service.includes('spine') ? 'Spine / Back' :
-          service.includes('chest') || service.includes('hrct') || service.includes('pulmonary') ? 'Chest / Thorax' :
-          service.includes('abdomen') || service.includes('liver') || service.includes('kidney') || service.includes('fibroscan') ? 'Abdomen' :
-          service.includes('knee') ? 'Knee' :
-          service.includes('shoulder') ? 'Shoulder' :
-          service.includes('cardiac') || service.includes('echo') || service.includes('ecg') || service.includes('tmt') || service.includes('coronary') || service.includes('holter') ? 'Heart / Cardiovascular' :
-          service.includes('thyroid') ? 'Thyroid / Neck' :
-          service.includes('breast') || service.includes('mammography') ? 'Breast' :
-          service.includes('pelvic') || service.includes('transvaginal') || service.includes('follicular') ? 'Pelvis' :
-          service.includes('carotid') ? 'Carotid Artery / Neck' :
-          service.includes('renal') ? 'Kidneys' :
-          service.includes('bone') || service.includes('dexa') ? 'Skeletal System' :
-          service.includes('fetal') || service.includes('pregnancy') || service.includes('anomaly') || service.includes('nt-scan') || service.includes('growth') || service.includes('nipt') ? 'Uterus / Fetal' :
-          undefined
-        }
-      />
       {pricing && (
         <ProductSchema
           serviceName={formattedService}

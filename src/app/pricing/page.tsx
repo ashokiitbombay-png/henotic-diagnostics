@@ -9,16 +9,16 @@ export const revalidate = 86400; // 24 hours ISR
 export const metadata: Metadata = {
   title: 'Diagnostic Test Pricing & Cost Estimator | Henotic',
   description:
-    'Compare transparent prices for 125+ MRI, CT, PET-CT, Ultrasound & NABL blood tests in Mumbai & Navi Mumbai. Save 30–50% with free home sample collection.',
+    'Compare transparent prices for 155+ MRI, CT, PET-CT, Ultrasound & NABL blood tests in Mumbai, Navi Mumbai, Thane & Pune. Save 30–50% with free home sample collection.',
   keywords:
-    'diagnostic test price list, MRI cost Mumbai, CT scan price Navi Mumbai, PET CT scan charges Kharghar, blood test cost Thane, NABL diagnostic pricing, health package calculator, medical imaging rates',
+    'diagnostic test price list, MRI cost Mumbai, CT scan price Navi Mumbai, PET CT scan charges Kharghar, blood test cost Thane, blood test cost Pune, NABL diagnostic pricing, health package calculator, medical imaging rates',
   alternates: {
     canonical: 'https://www.henoticdiagnostics.com/pricing',
   },
   openGraph: {
     title: 'Diagnostic Test Pricing & Cost Estimator | Henotic',
     description:
-      'Compare transparent prices for 125+ MRI, CT, PET-CT, Ultrasound & NABL blood tests in Mumbai & Navi Mumbai. Save 30–50% with free home sample collection.',
+      'Compare transparent prices for 155+ MRI, CT, PET-CT, Ultrasound & NABL blood tests in Mumbai, Navi Mumbai, Thane & Pune. Save 30–50% with free home sample collection.',
     url: 'https://www.henoticdiagnostics.com/pricing',
     type: 'website',
     siteName: 'Henotic Diagnostics',
@@ -91,10 +91,26 @@ export default function PricingPage() {
         name: 'Is home sample collection available for pathology blood tests?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes, we provide 24/7 doorstep blood sample collection across Navi Mumbai, Mumbai, Thane, and Raigad. Collection is completely free for test orders above ₹500.'
+          text: 'Yes, we provide 24/7 doorstep blood sample collection across Navi Mumbai, Mumbai, Thane, Pune, and Raigad. Collection is completely free for test orders above ₹500.'
         }
       }
     ]
+  };
+
+  const pricingWebPageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalWebPage',
+    '@id': 'https://www.henoticdiagnostics.com/pricing#webpage',
+    name: 'Diagnostic Test Pricing & Cost Estimator | Henotic Diagnostics',
+    description:
+      'Compare institutional diagnostic rates across 155+ NABL-accredited MRI, CT, PET-CT, Ultrasound, and blood tests in Navi Mumbai, Mumbai, Thane, and Pune.',
+    url: 'https://www.henoticdiagnostics.com/pricing',
+    dateModified: '2026-11-24',
+    publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['#quick-answer', 'h1'],
+    },
   };
 
   return (
@@ -107,6 +123,10 @@ export default function PricingPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingWebPageSchema) }}
       />
 
       {/* ── Breadcrumb Ribbon ────────────────────────────────────────── */}

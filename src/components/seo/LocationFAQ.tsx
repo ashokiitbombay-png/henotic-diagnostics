@@ -14,6 +14,10 @@ interface LocationFAQProps {
   turnaround?: string;
   microNeighborhoods?: string[];
   coveredSectors?: string[];
+  nearestHubName?: string;
+  nearestHubLocality?: string;
+  corridorSummary?: string;
+  isRegionalPartner?: boolean;
 }
 
 /**
@@ -32,6 +36,10 @@ export default function LocationFAQ({
   turnaround,
   microNeighborhoods,
   coveredSectors,
+  nearestHubName,
+  nearestHubLocality,
+  corridorSummary,
+  isRegionalPartner,
 }: LocationFAQProps) {
   const faqs = buildLocationFAQs({
     serviceName,
@@ -46,6 +54,10 @@ export default function LocationFAQ({
     turnaround,
     microNeighborhoods,
     coveredSectors,
+    nearestHubName,
+    nearestHubLocality,
+    corridorSummary,
+    isRegionalPartner,
   });
 
   return (

@@ -67,10 +67,29 @@ const techImages = [
 const flatFaqs = faqs.flatMap(cat => cat.items.map(item => ({ question: item.q, answer: item.a })));
 
 export default function AboutUsPage() {
+  const aboutWebPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "@id": "https://www.henoticdiagnostics.com/about-us#webpage",
+    "name": "About Henotic Diagnostics",
+    "description": "Henotic Diagnostics is a NABL, AERB, PCPNDT & ISO 9001:2015 accredited medical diagnostic and imaging network anchored in Kharghar, Navi Mumbai, serving Mumbai, Navi Mumbai, Thane, and Pune.",
+    "url": "https://www.henoticdiagnostics.com/about-us",
+    "dateModified": "2026-11-24",
+    "publisher": { "@id": "https://www.henoticdiagnostics.com/#organization" },
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": ["#quick-answer", "h1"]
+    }
+  };
+
   return (
     <div className="w-full font-sans overflow-x-hidden mt-[80px]">
       <BreadcrumbSchema items={[{ name: "Home", url: "/" }, { name: "About Us", url: "/about-us" }]} />
       <FAQSchema faqs={flatFaqs} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutWebPageSchema) }}
+      />
 
       <style dangerouslySetInnerHTML={{
         __html: `
@@ -92,8 +111,8 @@ export default function AboutUsPage() {
               </h1>
               <h2 className="text-xl md:text-2xl font-semibold text-blue-800">Who We Are</h2>
               <div className="text-base md:text-lg text-slate-700 leading-relaxed space-y-4 font-medium">
-                <p>Henotic Diagnostics is a trusted and licensed medical diagnostic and imaging center located in Kharghar, Navi Mumbai. We are committed to delivering accurate, timely, and affordable diagnostic services through a patient-first approach.</p>
-                <p>With a strong foundation in both in-house diagnostics and a technology-enabled booking platform, we provide seamless access to advanced medical testing across Mumbai and Navi Mumbai.</p>
+                <p id="quick-answer">Henotic Diagnostics is a trusted and licensed medical diagnostic and imaging center located in Kharghar, Navi Mumbai. We are committed to delivering accurate, timely, and affordable diagnostic services through a patient-first approach.</p>
+                <p>With a strong foundation in both in-house diagnostics and a technology-enabled booking platform, we provide seamless access to advanced medical testing across Mumbai, Navi Mumbai, Thane, and Pune.</p>
               </div>
             </div>
             <div className="relative mt-8 lg:mt-0 group">

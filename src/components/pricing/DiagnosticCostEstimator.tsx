@@ -56,7 +56,7 @@ const PRICING_FAQS = [
   },
   {
     q: 'Is home sample collection available for pathology blood tests?',
-    a: 'Yes, we provide 24/7 doorstep blood sample collection across Navi Mumbai, Mumbai, Thane, and Raigad. Collection is completely FREE for test orders above ₹500. Samples are transported in temperature-controlled cold-chain vacuum containers directly to our central processing lab.'
+    a: 'Yes, we provide 24/7 doorstep blood sample collection across Navi Mumbai, Mumbai, Thane, Pune, and Raigad. Collection is completely FREE for test orders above ₹500. Samples are transported in temperature-controlled cold-chain vacuum containers directly to our central processing lab.'
   },
   {
     q: 'What if my doctor has advised an MRI or CT with Contrast?',
@@ -212,7 +212,7 @@ Please let me know the earliest available slot.`;
             </span>
           </h1>
 
-          <p className="text-sm md:text-base text-blue-100/90 font-medium leading-relaxed max-w-3xl mb-6">
+          <p id="quick-answer" className="text-sm md:text-base text-blue-100/90 font-medium leading-relaxed max-w-3xl mb-6">
             Compare Henotic institutional pricing directly against corporate hospital market averages. Add multiple scans or blood profiles to your estimate to unlock automatic package discounts with free doorstep sample pickup.
           </p>
 

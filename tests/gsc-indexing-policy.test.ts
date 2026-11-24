@@ -8,14 +8,19 @@ import { services } from '@/config/services';
 import blogRedirects from '@/config/blog-redirects.json';
 import { normalizeWordPressHtml } from '@/components/content/WordPressRenderer';
 import {
+  ANCHOR_SECTOR_FLAGSHIP_SERVICES,
   BASE_URL,
   CANONICAL_PRIMARY_SERVICES,
+  CENTER_ANCHORED_SECTORS,
   DEPRECATED_REGIONS,
   DUPLICATE_RAIGAD_LOCATIONS,
   MICRO_SECTOR_SLUG_RE,
+  PUNE_FULFILLABLE_SERVICES,
+  PUNE_TIER2P_LOCATIONS,
   SITEMAP_LASTMOD,
   TIER1B_CLINICAL_SERVICES,
   TIER2_CORE_SERVICES,
+  TIER2_VALUE_SERVICES,
   getCanonicalServiceSlug,
   getCoveredSectorsForLocation,
   getL1IndexingDirective,
@@ -26,8 +31,8 @@ import {
   isMicroSectorLocation,
 } from '@/lib/seo/indexing-policy';
 import { isValidLocationForRegion, isValidRegionSlug, isValidServiceSlug } from '@/lib/seo/slug-validator';
-import { KHARGHAR_HUB, getDistanceFromHubKm } from '@/lib/seo/geo-utils';
-import { buildLocalLogistics } from '@/lib/seo/local-content-builder';
+import { KHARGHAR_HUB, getDistanceFromHubKm, resolveNearestFulfillmentHub } from '@/lib/seo/geo-utils';
+import { buildLocalLogistics, resolveServiceSpecs } from '@/lib/seo/local-content-builder';
 import { buildLocationFAQs } from '@/lib/seo/location-faqs';
 import robots from '@/app/robots';
 import { proxy } from '@/proxy';
@@ -53,8 +58,8 @@ function collectSourceFiles(dir: string, out: string[] = []): string[] {
 }
 
 describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
-  it('partitions all 350 unique canonical locations and identifies all 32 Navi Mumbai micro-sectors', () => {
-    const counts = { '1A': 0, '1B': 0, '2': 0, '3': 0 };
+  it('partitions all 350 unique canonical locations across 5 fulfillment tiers and identifies 32 Navi Mumbai micro-sectors', () => {
+    const counts = { '1A': 0, '1B': 0, '2': 0, '2P': 0, '3': 0 };
     let microSectorCount = 0;
     for (const loc of LOCATION_DATABASE) {
       if (loc.region === 'raigad' && DUPLICATE_RAIGAD_LOCATIONS.has(loc.slug)) continue;
@@ -65,11 +70,17 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       '1A': 68,
       '1B': 20,
       '2': 176,
-      '3': 86,
+      '2P': 40,
+      '3': 46,
     });
     expect(microSectorCount).toBe(32);
     expect(TIER2_CORE_SERVICES.size).toBe(49);
-    expect(TIER1B_CLINICAL_SERVICES.size).toBe(120);
+    expect(TIER2_VALUE_SERVICES.size).toBe(107);
+    expect(TIER1B_CLINICAL_SERVICES.size).toBe(148);
+    expect(PUNE_TIER2P_LOCATIONS.size).toBe(40);
+    expect(PUNE_FULFILLABLE_SERVICES.size).toBe(42);
+    expect(CENTER_ANCHORED_SECTORS.size).toBe(6);
+    expect(ANCHOR_SECTOR_FLAGSHIP_SERVICES.size).toBe(20);
 
     const khargharSectors = getCoveredSectorsForLocation('navi-mumbai', 'kharghar');
     expect(khargharSectors.map((s) => s.label)).toEqual([
@@ -83,25 +94,58 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(khargharSectors.every((s) => s.pincode === '410210')).toBe(true);
   });
 
-  it('enforces exact tier directives, micro-sector noindex, and 732 regional L2 hubs', () => {
+  it('enforces intent- & fulfillment-driven tier directives, sector canonicals, Pune 2P hubs, and 1,043 regional L2 hubs', () => {
     // Tier 1A main town (<=10km Kharghar) allows canonical niche services
     expect(getL3IndexingDirective('16s-rrna-sequencing', 'navi-mumbai', 'kharghar')).toMatchObject({
       tier: '1A',
       index: true,
       includeInSitemap: true,
+      reason: 'primary-tier1a-flagship',
     });
 
-    // Tier 1A/1B micro-sectors are 200 OK noindex, follow with self-canonical and excluded from sitemaps
-    for (const sectorSlug of ['kharghar-sector-12', 'vashi-sector-17', 'kalamboli-sector-10e', 'airoli-sector-20']) {
+    // Center-anchored sectors for flagship modalities stay indexed & in sitemaps
+    for (const sectorSlug of ['kharghar-sector-12', 'vashi-sector-17']) {
       expect(getL3IndexingDirective('mri-scan', 'navi-mumbai', sectorSlug)).toMatchObject({
-        index: false,
+        index: true,
         follow: true,
         canonicalUrl: `${BASE_URL}/services/mri-scan/navi-mumbai/${sectorSlug}`,
-        includeInSitemap: false,
+        includeInSitemap: true,
+        reason: 'center-anchored-sector-flagship',
       });
     }
 
-    // Tier 1B (10-24.1km Ghansoli) indexes 120 clinical services, noindexes niche single analytes
+    // Non-anchor micro-sectors canonicalize to parent town when parent town is indexable
+    expect(getL3IndexingDirective('mri-scan', 'navi-mumbai', 'kharghar-sector-36')).toMatchObject({
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/mri-scan/navi-mumbai/kharghar`,
+      includeInSitemap: false,
+      reason: 'micro-sector-canonical-to-parent',
+    });
+    expect(getL3IndexingDirective('mri-scan', 'navi-mumbai', 'kalamboli-sector-10e')).toMatchObject({
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/mri-scan/navi-mumbai/kalamboli`,
+      includeInSitemap: false,
+      reason: 'micro-sector-canonical-to-parent',
+    });
+    expect(getL3IndexingDirective('mri-scan', 'navi-mumbai', 'airoli-sector-20')).toMatchObject({
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/mri-scan/navi-mumbai/airoli`,
+      includeInSitemap: false,
+      reason: 'micro-sector-canonical-to-parent',
+    });
+    // Non-anchor micro-sector falls back to self-canonical noindex if parent town cannot index that niche service
+    expect(getL3IndexingDirective('16s-rrna-sequencing', 'navi-mumbai', 'airoli-sector-20')).toMatchObject({
+      index: false,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/16s-rrna-sequencing/navi-mumbai/airoli-sector-20`,
+      includeInSitemap: false,
+      reason: 'low-local-intent-niche-service',
+    });
+
+    // Tier 1B (10-24.1km Ghansoli) indexes 148 clinical services, noindexes niche single analytes
     expect(getL3IndexingDirective('mri-scan', 'navi-mumbai', 'ghansoli')).toMatchObject({
       tier: '1B',
       index: true,
@@ -113,7 +157,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       includeInSitemap: false,
     });
 
-    // Tier 2 (South Mumbai, Thane metro, Raigad inner) indexes ONLY 49 core services
+    // Tier 2 (South Mumbai, Thane metro, Raigad inner) indexes 107 value clinical services
     for (const [region, loc] of [
       ['south-mumbai', 'opera-house'],
       ['raigad', 'neral'],
@@ -133,9 +177,30 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       });
     }
 
-    // Tier 3 (Pune, rural Thane, outer Raigad) sets ALL L3 pages to noindex, follow with self-canonical
+    // Tier 2P (Pune urban hubs) index fulfillable blood/pathology/ultrasound/urology services, noindex unfulfilled MRI/CT/PET
+    for (const loc of ['bavdhan', 'wakad', 'hinjewadi']) {
+      for (const svc of ['blood-test', 'liver-function-test', 'ultrasound', 'uroflowmetry']) {
+        expect(getL3IndexingDirective(svc, 'pune', loc)).toMatchObject({
+          tier: '2P',
+          index: true,
+          includeInSitemap: true,
+          canonicalUrl: `${BASE_URL}/services/${svc}/pune/${loc}`,
+          reason: 'pune-partner-fulfillable-hub',
+        });
+      }
+      expect(getL3IndexingDirective('mri-scan', 'pune', loc)).toMatchObject({
+        tier: '2P',
+        index: false,
+        follow: true,
+        canonicalUrl: `${BASE_URL}/services/mri-scan/pune/${loc}`,
+        includeInSitemap: false,
+        reason: 'outstation-no-local-fulfillment',
+      });
+    }
+
+    // Tier 3 (outer Pune, rural Thane, outer Raigad) sets ALL L3 pages to noindex, follow with self-canonical
     for (const [region, loc] of [
-      ['pune', 'bavdhan'],
+      ['pune', 'wagholi'],
       ['thane', 'palghar'],
       ['thane', 'shahapur'],
       ['thane', 'wada'],
@@ -151,7 +216,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       });
     }
 
-    // L2 regional hub pruning: 318 (Navi Mumbai) + 120 (Raigad) + 6*49 (other regions) = 732 hubs
+    // L2 regional hub pruning: 318 (Navi Mumbai) + 148 (Raigad) + 5*107 (Mumbai/Thane) + 42 (Pune) = 1,043 hubs
     let l2HubCount = 0;
     for (const region of Object.keys(REGION_LOCATIONS)) {
       if (DEPRECATED_REGIONS.has(region)) continue;
@@ -159,7 +224,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
         if (getL2IndexingDirective(service, region).includeInSitemap) l2HubCount++;
       }
     }
-    expect(l2HubCount).toBe(732);
+    expect(l2HubCount).toBe(1043);
 
     // Non-allowed L2 hubs (empty L3) are noindex, follow with self-canonical
     expect(getL2IndexingDirective('16s-rrna-sequencing', 'south-mumbai')).toMatchObject({
@@ -346,16 +411,19 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(clean).toContain('href="/services/pet-ct"');
   });
 
-  it('excludes micro-sectors from nearest siblings and differentiates sibling L3 copy & 6 FAQs', () => {
+  it('excludes non-anchor micro-sectors from nearest siblings and differentiates sibling L3 copy & 6 FAQs', () => {
     const nearby = getNearestIndexableLocations('mri-scan', 'navi-mumbai', 'kharghar', 8);
     expect(nearby).toHaveLength(8);
     for (const loc of nearby) {
-      expect(MICRO_SECTOR_SLUG_RE.test(loc.slug)).toBe(false);
+      expect(!MICRO_SECTOR_SLUG_RE.test(loc.slug) || CENTER_ANCHORED_SECTORS.has(loc.slug)).toBe(true);
     }
     for (let i = 1; i < nearby.length; i++) {
       expect((nearby[i].distanceKm ?? 0) >= (nearby[i - 1].distanceKm ?? 0)).toBe(true);
     }
     expect(getNearestIndexableLocations('mri-scan', 'pune', 'bavdhan', 8)).toEqual([]);
+    const puneBloodSiblings = getNearestIndexableLocations('blood-test', 'pune', 'bavdhan', 8);
+    expect(puneBloodSiblings).toHaveLength(8);
+    expect(puneBloodSiblings.every((loc) => PUNE_TIER2P_LOCATIONS.has(loc.slug))).toBe(true);
 
     const dist = getDistanceFromHubKm('kharghar', 'navi-mumbai');
     expect(dist).not.toBeNull();
@@ -388,22 +456,30 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(faqsA).toHaveLength(6);
   });
 
-  it('emits clean tiered XML sitemaps with zero noindex, zero micro-sectors, zero empty L2 hubs, and 732 hubs', async () => {
+  it('emits clean tiered XML sitemaps with zero noindex, zero non-anchor micro-sectors, Pune 2P hubs, and 1,043 L2 hubs', async () => {
     const masterXml = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
     expect(masterXml).toContain('sitemap-core.xml');
     expect(masterXml).toContain('sitemap-hubs.xml');
     expect(masterXml).toContain('sitemap-tier1a-1.xml');
+    expect(masterXml).toContain('sitemap-tier1a-2.xml');
     expect(masterXml).toContain('sitemap-tier1b.xml');
-    expect(masterXml).toContain('sitemap-tier2.xml');
+    expect(masterXml).toContain('sitemap-tier2-1.xml');
+    expect(masterXml).toContain('sitemap-tier2-2.xml');
+    expect(masterXml).toContain('sitemap-pune.xml');
     expect(masterXml).toContain(`<lastmod>${SITEMAP_LASTMOD}</lastmod>`);
 
     const sitemapsDir = path.join(ROOT, 'public/sitemaps');
     const files = fs.readdirSync(sitemapsDir).filter((f) => f.endsWith('.xml'));
     expect(files).not.toContain('sitemap-1.xml');
+    expect(files).not.toContain('sitemap-tier2.xml');
 
     const hubsXml = fs.readFileSync(path.join(sitemapsDir, 'sitemap-hubs.xml'), 'utf8');
     const hubLocs = [...hubsXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-    expect(hubLocs).toHaveLength(732);
+    expect(hubLocs).toHaveLength(1043);
+
+    const puneXml = fs.readFileSync(path.join(sitemapsDir, 'sitemap-pune.xml'), 'utf8');
+    const puneLocs = [...puneXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+    expect(puneLocs).toHaveLength(1680);
 
     const coreXml = fs.readFileSync(path.join(sitemapsDir, 'sitemap-core.xml'), 'utf8');
     const blogRedirectSlugs = new Set(Object.keys(blogRedirects));
@@ -416,19 +492,38 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
 
       for (const url of locs) {
         expect(url).not.toMatch(/\/services\/(pet-scan|nippt|nip-t-test|npt-test-pregnancy|2d-echo-test|ecg-test|fetal-echo)\b/);
-        expect(url).not.toMatch(/\/services\/[^/]+\/pune\/[^/]+$/);
-        expect(url).not.toMatch(/\/services\/[^/]+\/[^/]+\/[^/]*-sector-\d+[a-z]?$/);
         expect(url).not.toMatch(/\/services\/price-of-nipt-test\/[^/]+/);
         expect(url).not.toMatch(/\/services\/brain-mri\/[^/]+/);
         expect(url).not.toMatch(/\/services\/mumbai-suburban\b/);
+
+        const puneMatch = url.match(/\/services\/([^/]+)\/pune\/([^/]+)$/);
+        if (puneMatch) {
+          expect(PUNE_FULFILLABLE_SERVICES.has(puneMatch[1]), url).toBe(true);
+          expect(PUNE_TIER2P_LOCATIONS.has(puneMatch[2]), url).toBe(true);
+          expect(getL3IndexingDirective(puneMatch[1], 'pune', puneMatch[2]).includeInSitemap, url).toBe(true);
+        }
+
+        const l3Match = url.match(/\/services\/([^/]+)\/([^/]+)\/([^/]+)$/);
+        if (l3Match) {
+          const [, svc, reg, loc] = l3Match;
+          if (isMicroSectorLocation(loc)) {
+            expect(CENTER_ANCHORED_SECTORS.has(loc), url).toBe(true);
+            expect(ANCHOR_SECTOR_FLAGSHIP_SERVICES.has(svc), url).toBe(true);
+          }
+          const dir = getL3IndexingDirective(svc, reg, loc);
+          expect(dir.index, url).toBe(true);
+          expect(dir.includeInSitemap, url).toBe(true);
+        }
+
         const blogMatch = url.match(/\/blog\/([^/?#]+)$/);
         if (blogMatch) {
           expect(blogRedirectSlugs.has(blogMatch[1]), url).toBe(false);
         }
       }
     }
-    expect(totalLocs).toBe(24965);
+    expect(totalLocs).toBe(37677);
     expect(coreXml).toContain('/blog/mri-3t-vs-1-5t-guide');
+    expect(coreXml).toContain('/booking-system');
 
     // Verify dynamic NIPT image sitemap excludes typo redirects
     const niptRes = await getNiptSitemap();
@@ -476,5 +571,102 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       }
     }
     expect(offending).toEqual([]);
+  });
+
+  it('resolves center-aware GEO hubs without Pune Sion–Panvel leakage or CT substring misclassification', () => {
+    const puneBloodHub = resolveNearestFulfillmentHub('pune', 'bavdhan', 'blood-test');
+    expect(puneBloodHub.hub.regionGroup).toBe('pune');
+    expect(puneBloodHub.hub.name).toContain('Spect Lab');
+    expect(puneBloodHub.isRegionalPartner).toBe(true);
+
+    const puneLftHub = resolveNearestFulfillmentHub('pune', 'bavdhan', 'liver-function-test');
+    expect(puneLftHub.hub.regionGroup).toBe('pune');
+    expect(puneLftHub.hub.name).toContain('Spect Lab');
+
+    const logistics = buildLocalLogistics({
+      serviceSlug: 'liver-function-test',
+      serviceName: 'Liver Function Test',
+      regionSlug: 'pune',
+      locationSlug: 'bavdhan',
+    });
+    expect(logistics.nearestHub.regionGroup).toBe('pune');
+    expect(logistics.travelSummary).not.toContain('Sion–Panvel');
+    expect(logistics.fulfillmentNarrative).not.toContain('Sion–Panvel');
+
+    const puneFaqs = buildLocationFAQs({
+      serviceName: 'Blood Test',
+      serviceSlug: 'blood-test',
+      locationName: 'Bavdhan',
+      regionName: 'Pune',
+      locationSlug: 'bavdhan',
+      regionSlug: 'pune',
+      pincode: '411021',
+    });
+    for (const item of puneFaqs) {
+      expect(item.question).not.toContain('Sion–Panvel');
+      expect(item.answer).not.toContain('Sion–Panvel');
+    }
+
+    expect(resolveServiceSpecs('pet-ct', 'PET-CT').modalityLabel).toContain('PET-CT');
+    expect(resolveServiceSpecs('liver-function-test', 'Liver Function Test').modalityLabel).not.toContain('MDCT');
+  });
+
+  it('maintains AEO/schema hygiene and LLMO crawler parity across robots, proxy, and llms.txt', () => {
+    const homeFaqSrc = fs.readFileSync(path.join(ROOT, 'src/components/blocks/HomeFAQSection.tsx'), 'utf8');
+    expect(homeFaqSrc).not.toContain('"FAQPage"');
+
+    const productSchemaSrc = fs.readFileSync(path.join(ROOT, 'src/components/seo/ProductSchema.tsx'), 'utf8');
+    expect(productSchemaSrc).not.toContain('normalRange');
+    expect(productSchemaSrc).not.toContain('/refund-returns');
+
+    const robotsRules = robots().rules;
+    const ruleList = Array.isArray(robotsRules) ? robotsRules : [robotsRules];
+    const allowedAgents = new Set(
+      ruleList
+        .filter((r) => r.allow === '/')
+        .flatMap((r) => (Array.isArray(r.userAgent) ? r.userAgent : r.userAgent ? [r.userAgent] : []))
+    );
+    const blockedAgents = new Set(
+      ruleList
+        .filter((r) => !r.allow && Array.isArray(r.disallow) && r.disallow.includes('/'))
+        .flatMap((r) => (Array.isArray(r.userAgent) ? r.userAgent : r.userAgent ? [r.userAgent] : []))
+    );
+
+    const aiBots = [
+      'OAI-SearchBot',
+      'ChatGPT-User',
+      'Claude-SearchBot',
+      'Perplexity-User',
+      'Meta-ExternalAgent',
+      'MistralAI-User',
+      'DuckAssistBot',
+      'YouBot',
+      'Amazonbot',
+    ];
+    for (const bot of aiBots) {
+      expect(allowedAgents.has(bot), bot).toBe(true);
+      const res = proxy(
+        new NextRequest('https://www.henoticdiagnostics.com/', {
+          headers: { 'user-agent': `${bot}/1.0` },
+        })
+      );
+      expect(res.status, bot).not.toBe(403);
+    }
+
+    for (const blockedBot of ['Bytespider', 'CCBot']) {
+      expect(blockedAgents.has(blockedBot), blockedBot).toBe(true);
+      const res = proxy(
+        new NextRequest('https://www.henoticdiagnostics.com/', {
+          headers: { 'user-agent': blockedBot },
+        })
+      );
+      expect(res.status, blockedBot).toBe(403);
+    }
+
+    const llmsTxt = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf8');
+    expect(llmsTxt).toContain('llms-full.txt');
+    expect(llmsTxt).toContain('sitemap.xml');
+    expect(llmsTxt).toContain('/services/fibroscan');
+    expect(llmsTxt).not.toContain('/services/liver-fibroscan');
   });
 });

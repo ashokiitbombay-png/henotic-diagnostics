@@ -41,6 +41,7 @@ const topServices = new Set([
 const STATIC_PAGES = [
   { path: '/leadership', priority: '0.5' },
   { path: '/pricing', priority: '0.6' },
+  { path: '/booking-system', priority: '0.7' },
   { path: '/video/corporate-overview', priority: '0.5' },
   { path: '/cancellation-policy', priority: '0.3' },
   { path: '/delivery-policy', priority: '0.3' },
@@ -92,7 +93,7 @@ export function* generateUrls(): Generator<SitemapUrl> {
         if (region === 'raigad' && DUPLICATE_RAIGAD_LOCATIONS.has(location)) continue;
         const l3 = getL3IndexingDirective(service, region, location);
         if (!l3.includeInSitemap) continue;
-        const locPriority = l3.tier === '1A' ? '0.7' : l3.tier === '1B' ? '0.65' : '0.6';
+        const locPriority = l3.tier === '1A' ? '0.7' : l3.tier === '1B' || l3.tier === '2P' ? '0.65' : '0.6';
         yield { loc: l3.canonicalUrl, priority: locPriority, lastmod };
       }
     }

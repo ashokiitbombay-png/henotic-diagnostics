@@ -70,36 +70,7 @@ function resolveModalityProfile(slug: string, serviceName: string, locName: stri
     };
   }
 
-  // 2. CT & HRCT Scans
-  if (lower.includes('ct') || lower.includes('hrct') || lower.includes('computed-tomography')) {
-    return {
-      categoryTitle: "Advanced 128-Slice High-Resolution Computed Tomography (CT)",
-      overview: `A ${serviceName} captures volumetric, sub-millimeter axial slices of internal organs, osseous structures, and vasculature. Utilizing advanced 128-slice multi-detector technology with iterative dose-reduction algorithms (ASiR / AIDR 3D), this procedure yields rapid, life-saving diagnostic insights with minimal radiation exposure.`,
-      indications: [
-        `Rapid assessment of acute trauma, occult bone fractures, internal hemorrhage, or organ lacerations`,
-        `Detailed pulmonary parenchymal evaluation, interstitial lung disease (ILD), and bronchial airway analysis`,
-        `Evaluation of abdominal pain, acute appendicitis, diverticulitis, renal calculi, or mesenteric ischemia`,
-        `Oncological staging, tumor volumetric measurements, and lymph node assessment`
-      ],
-      preparation: [
-        `For plain non-contrast CT, fasting is usually not required. Maintain adequate hydration.`,
-        `For IV Contrast-Enhanced CT (CECT), maintain 4 to 6 hours fasting and present recent serum creatinine levels.`,
-        `Inform our clinical staff of any history of allergic reactions to iodinated contrast media or asthma.`,
-        `Wear loose, comfortable clothing devoid of metallic buttons or zippers over the target anatomical region.`
-      ],
-      procedureSteps: [
-        `Rapid clinical intake and IV cannula placement if contrast administration is scheduled.`,
-        `Precise laser-guided patient positioning on the low-attenuation carbon fiber CT gantry.`,
-        `High-speed helical data acquisition completed in just 10 to 30 seconds with automated breathing instructions.`,
-        `Multi-planar reconstruction (MPR) into 3D coronal, sagittal, and volumetric vascular models.`
-      ],
-      equipment: "128-Slice Ultra-Fast MDCT with Smart Dose Modulation and Sub-Millimeter Isotropic Resolution",
-      turnaroundTime: "Emergency provisional review available within 60 minutes; comprehensive report within 4 to 6 hours.",
-      safetyProfile: "Optimized low-dose protocols adhering to the ALARA (As Low As Reasonably Achievable) radiation safety principle."
-    };
-  }
-
-  // 3. PET-CT & Nuclear Medicine
+  // 2. PET-CT & Nuclear Medicine (checked before CT so pet-ct is not misclassified as CT)
   if (lower.includes('pet') || lower.includes('nuclear') || lower.includes('spect') || lower.includes('scan-whole-body')) {
     return {
       categoryTitle: "Molecular PET-CT & Nuclear Diagnostic Imaging",
@@ -125,6 +96,35 @@ function resolveModalityProfile(slug: string, serviceName: string, locName: stri
       equipment: "High-Sensitivity Time-of-Flight (TOF) Digital PET-CT Scanner with Diagnostic 128-Slice CT",
       turnaroundTime: "Same-day provisional findings; finalized multi-disciplinary nuclear oncology report within 12 to 24 hours.",
       safetyProfile: "Short half-life radioisotopes ensure minimal radiation burden; rapid natural excretion via renal clearance."
+    };
+  }
+
+  // 3. CT & HRCT Scans
+  if (/(?:^|-)ct(?:$|-)|hrct|cect|ncct|computed-tomography/.test(lower)) {
+    return {
+      categoryTitle: "Advanced 128-Slice High-Resolution Computed Tomography (CT)",
+      overview: `A ${serviceName} captures volumetric, sub-millimeter axial slices of internal organs, osseous structures, and vasculature. Utilizing advanced 128-slice multi-detector technology with iterative dose-reduction algorithms (ASiR / AIDR 3D), this procedure yields rapid, life-saving diagnostic insights with minimal radiation exposure.`,
+      indications: [
+        `Rapid assessment of acute trauma, occult bone fractures, internal hemorrhage, or organ lacerations`,
+        `Detailed pulmonary parenchymal evaluation, interstitial lung disease (ILD), and bronchial airway analysis`,
+        `Evaluation of abdominal pain, acute appendicitis, diverticulitis, renal calculi, or mesenteric ischemia`,
+        `Oncological staging, tumor volumetric measurements, and lymph node assessment`
+      ],
+      preparation: [
+        `For plain non-contrast CT, fasting is usually not required. Maintain adequate hydration.`,
+        `For IV Contrast-Enhanced CT (CECT), maintain 4 to 6 hours fasting and present recent serum creatinine levels.`,
+        `Inform our clinical staff of any history of allergic reactions to iodinated contrast media or asthma.`,
+        `Wear loose, comfortable clothing devoid of metallic buttons or zippers over the target anatomical region.`
+      ],
+      procedureSteps: [
+        `Rapid clinical intake and IV cannula placement if contrast administration is scheduled.`,
+        `Precise laser-guided patient positioning on the low-attenuation carbon fiber CT gantry.`,
+        `High-speed helical data acquisition completed in just 10 to 30 seconds with automated breathing instructions.`,
+        `Multi-planar reconstruction (MPR) into 3D coronal, sagittal, and volumetric vascular models.`
+      ],
+      equipment: "128-Slice Ultra-Fast MDCT with Smart Dose Modulation and Sub-Millimeter Isotropic Resolution",
+      turnaroundTime: "Emergency provisional review available within 60 minutes; comprehensive report within 4 to 6 hours.",
+      safetyProfile: "Optimized low-dose protocols adhering to the ALARA (As Low As Reasonably Achievable) radiation safety principle."
     };
   }
 

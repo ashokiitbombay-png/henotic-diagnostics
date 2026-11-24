@@ -74,13 +74,16 @@ const RELATED_SEARCHES: Record<string, Array<{ label: string; slug: string }>> =
   ],
 };
 
+const CT_TOKEN_RE = /(?:^|-)ct(?:$|-)|hrct|cect|ncct|computed-tomography/;
+
 function getCategory(serviceSlug: string): string {
-  if (serviceSlug.includes('mri')) return 'mri';
-  if (serviceSlug.includes('ct') || serviceSlug.includes('hrct')) return 'ct';
-  if (serviceSlug.includes('pet') || serviceSlug.includes('nuclear') || serviceSlug.includes('spect') || serviceSlug.includes('bone-scan')) return 'pet';
-  if (serviceSlug.includes('ultrasound') || serviceSlug.includes('sonography') || serviceSlug.includes('doppler') || (serviceSlug.includes('scan') && serviceSlug.includes('pregnancy'))) return 'ultrasound';
-  if (serviceSlug.includes('blood') || (serviceSlug.includes('test') && !serviceSlug.includes('stress')) || serviceSlug.includes('profile') || serviceSlug.includes('vitamin')) return 'blood';
-  if (serviceSlug.includes('echo') || serviceSlug.includes('ecg') || serviceSlug.includes('tmt') || serviceSlug.includes('holter') || serviceSlug.includes('cardiac') || serviceSlug.includes('angio')) return 'cardiac';
+  const s = serviceSlug.toLowerCase();
+  if (s.includes('mri')) return 'mri';
+  if (s.includes('pet') || s.includes('nuclear') || s.includes('spect') || s.includes('bone-scan')) return 'pet';
+  if (CT_TOKEN_RE.test(s)) return 'ct';
+  if (s.includes('ultrasound') || s.includes('sonography') || s.includes('doppler') || (s.includes('scan') && s.includes('pregnancy'))) return 'ultrasound';
+  if (s.includes('blood') || (s.includes('test') && !s.includes('stress')) || s.includes('profile') || s.includes('vitamin')) return 'blood';
+  if (s.includes('echo') || s.includes('ecg') || s.includes('tmt') || s.includes('holter') || s.includes('cardiac') || s.includes('angio')) return 'cardiac';
   return 'default';
 }
 

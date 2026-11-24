@@ -1,4 +1,5 @@
 import { getCategoryForService } from '@/config/categories';
+import { resolveNearestFulfillmentHub, getEstimatedTravelSummary } from './geo-utils';
 
 export interface LocationFAQItem {
   question: string;
@@ -47,11 +48,11 @@ function getModalityPrepHint(serviceSlug: string): string {
   if (s.includes('mri') || s.includes('mrcp')) {
     return 'Plain MRI requires no fasting; only contrast-enhanced or MRCP protocols require a 4–6 hour fast plus a serum creatinine check and metal-safety clearance.';
   }
-  if (s.includes('ct') || s.includes('hrct')) {
-    return 'Non-contrast CT scans need zero fasting. Contrast CT orders ask for 4–6 hours without solid food and recent serum creatinine values.';
-  }
   if (s.includes('pet') || s.includes('nuclear') || s.includes('spect')) {
     return 'Observe a strict 6-hour plain-water fast and low-carbohydrate diet for 24 hours before arrival, plus sugar verification at reception.';
+  }
+  if (/(?:^|-)ct(?:$|-)|hrct|cect|ncct|computed-tomography/.test(s)) {
+    return 'Non-contrast CT scans need zero fasting. Contrast CT orders ask for 4–6 hours without solid food and recent serum creatinine values.';
   }
   if (s.includes('pregnancy') || s.includes('fetal') || s.includes('anomaly') || s.includes('nt-scan')) {
     return 'Fasting is unnecessary; carry your gynecologist prescription and original government photo ID for statutory PCPNDT Form F verification.';
@@ -81,6 +82,10 @@ export interface BuildLocationFAQsParams {
   turnaround?: string;
   microNeighborhoods?: string[];
   coveredSectors?: string[];
+  nearestHubName?: string;
+  nearestHubLocality?: string;
+  corridorSummary?: string;
+  isRegionalPartner?: boolean;
 }
 
 /**
@@ -94,20 +99,43 @@ export function buildLocationFAQs({
   regionName,
   price,
   locationSlug,
+  regionSlug,
   pincode,
   distanceKm,
   turnaround,
   microNeighborhoods = [],
   coveredSectors = [],
+  nearestHubName,
+  nearestHubLocality,
+  corridorSummary,
+  isRegionalPartner,
 }: BuildLocationFAQsParams): LocationFAQItem[] {
   const supportsHomeCollection = isHomeCollectionService(serviceSlug);
   const priceDisplay = price ? formatPriceINR(price) : 'competitive center rates';
-  const pinText = pincode || '410210';
+  const resolvedHub = resolveNearestFulfillmentHub(
+    regionSlug || 'navi-mumbai',
+    locationSlug,
+    serviceSlug
+  );
+  const hubName = nearestHubName || resolvedHub.hub.name;
+  const hubLocality = nearestHubLocality || resolvedHub.hub.locality;
+  const hubAddress = resolvedHub.hub.address;
+  const effectiveDistKm =
+    distanceKm !== undefined && distanceKm !== null ? distanceKm : resolvedHub.distanceKm;
+  const regionalPartner = isRegionalPartner ?? resolvedHub.isRegionalPartner;
+  const corridor =
+    corridorSummary ||
+    getEstimatedTravelSummary(
+      effectiveDistKm ?? 5,
+      regionSlug || 'navi-mumbai',
+      resolvedHub.hub
+    );
+  const pinText = pincode || resolvedHub.hub.pincode || '410210';
   const distText =
-    distanceKm !== undefined && distanceKm !== null
-      ? `${distanceKm.toFixed(1)} km`
+    effectiveDistKm !== undefined && effectiveDistKm !== null
+      ? `${effectiveDistKm.toFixed(1)} km`
       : 'short transit';
-  const etaText = turnaround || '30–60 mins';
+  const etaText = turnaround || (regionSlug?.toLowerCase() === 'pune' ? '45–90 mins' : '30–60 mins');
   const landmarkSlice =
     microNeighborhoods.slice(0, 3).join(', ') || `${locationName} main corridor`;
   const sectorSuffix =
@@ -126,11 +154,11 @@ export function buildLocationFAQs({
   ][v];
 
   const a1 = [
-    `Yes. Residents of ${locationName} (${regionName}, PIN ${pinText}) access NABL-accredited ${serviceName} coordinated through our Sector 15, Kharghar flagship center—${distText} away via Sion–Panvel Expressway.${sectorSuffix}`,
-    `Patients in ${locationName} (${pinText}) book verified ${serviceName} through our Sector 15, Kharghar diagnostic hub just ${distText} away, covering nearby ${landmarkSlice} under strict ISO 15189 protocols.${sectorSuffix}`,
-    `Henotic Diagnostics actively serves ${locationName} and surrounding ${landmarkSlice} from Sector 15, Kharghar (${distText} from ${locationName}), providing calibrated ${serviceName} slots daily.${sectorSuffix}`,
-    `For PIN ${pinText} around ${locationName}, ${regionName}, certified ${serviceName} appointments operate 24/7 via our Kharghar Sector 15 center (${distText} corridor) with priority booking.${sectorSuffix}`,
-    `Households throughout ${locationName} (${pinText}) schedule accurate ${serviceName} with our MD-supervised diagnostic center in Sector 15, Kharghar—located ${distText} from ${landmarkSlice}.${sectorSuffix}`,
+    `Yes. Residents of ${locationName} (${regionName}, PIN ${pinText}) access NABL-accredited ${serviceName} coordinated through ${hubName} (${hubLocality})—${distText} away. ${corridor}${sectorSuffix}`,
+    `Patients in ${locationName} (${pinText}) book verified ${serviceName} through ${hubName} (${hubLocality}) just ${distText} away, covering nearby ${landmarkSlice} under strict ISO 15189 protocols.${sectorSuffix}`,
+    `Henotic Diagnostics actively serves ${locationName} and surrounding ${landmarkSlice} via ${hubName} in ${hubLocality} (${distText} from ${locationName}), providing calibrated ${serviceName} slots daily.${sectorSuffix}`,
+    `For PIN ${pinText} around ${locationName}, ${regionName}, certified ${serviceName} appointments operate 24/7 via ${hubName} (${hubLocality}, ${distText} corridor) with priority booking.${sectorSuffix}`,
+    `Households throughout ${locationName} (${pinText}) schedule accurate ${serviceName} with our accredited center ${hubName} in ${hubLocality}—located ${distText} from ${landmarkSlice}.${sectorSuffix}`,
   ][v];
 
   const q2 = [
@@ -174,27 +202,27 @@ export function buildLocationFAQs({
         `Are covered zones near ${landmarkSlice} eligible for home pickup?`,
       ][v]
     : [
-        `How do patients travel from ${locationName} to Sector 15, Kharghar for ${serviceName}?`,
+        `How do patients travel from ${locationName} to ${hubLocality} for ${serviceName}?`,
         `Is ${serviceName} performed at home or in-center for ${locationName} residents?`,
-        `Which landmarks around ${locationName} (PIN ${pinText}) connect easily to your lab?`,
+        `Which landmarks around ${locationName} (PIN ${pinText}) connect easily to ${hubName}?`,
         `What is the transit route from ${locationName} for an imaging ${serviceName}?`,
         `Where do ${locationName} patients go in person for ${serviceName}?`,
       ][v];
 
   const a4 = supportsHomeCollection
     ? [
-        `Yes. Certified phlebotomists reach ${locationName} (PIN ${pinText}, including ${landmarkSlice}) within ${etaText} around the clock, using barcoded sterile vacutainers and temperature-controlled transport.${sectorSuffix}`,
-        `Home collection is active 24/7 across PIN ${pinText} in ${locationName}, with typical rider arrival in ${etaText} near ${landmarkSlice} and chilled cold-chain transit straight to our automated analyzer suite.${sectorSuffix}`,
+        `Yes. Certified phlebotomists reach ${locationName} (PIN ${pinText}, including ${landmarkSlice}) within ${etaText} around the clock, using barcoded sterile vacutainers routed to ${hubName}.${sectorSuffix}`,
+        `Home collection is active 24/7 across PIN ${pinText} in ${locationName}, with typical rider arrival in ${etaText} near ${landmarkSlice} and chilled cold-chain transit straight to ${hubName}.${sectorSuffix}`,
         `Morning fasting and daytime doorstep visits cover ${locationName} and ${landmarkSlice} inside ${etaText}. Schedule online or by phone so a trained phlebotomist collects sealed tubes at home.${sectorSuffix}`,
-        `Residents holding PIN ${pinText} across ${locationName} skip morning lab commutes—phlebotomy teams cover ${landmarkSlice} within ${etaText} and route specimens straight for automated verification.${sectorSuffix}`,
+        `Residents holding PIN ${pinText} across ${locationName} skip morning lab commutes—phlebotomy teams cover ${landmarkSlice} within ${etaText} and route specimens to ${hubLocality}.${sectorSuffix}`,
         `Doorstep ${serviceName} pickup runs daily in ${locationName} (${regionName}) in ${etaText}, serving ${landmarkSlice} with zero extra collection hassle and barcoded sample tracking.${sectorSuffix}`,
       ][v]
     : [
-        `Because ${serviceName} requires stationary clinical scanners, scans take place at Millennium Empire, Sector 15, Kharghar—${distText} from ${locationName} (PIN ${pinText}) via highway or Harbour Line rail.${sectorSuffix}`,
-        `Patients from ${locationName} and ${landmarkSlice} visit our fixed imaging suite in Sector 15, Kharghar (${distText} corridor) rather than mobile units, guaranteeing calibrated diagnostic resolution and prior slot seating.${sectorSuffix}`,
-        `Traveling from PIN ${pinText} around ${locationName} takes a direct ${distText} route to D Mart Road, Sector 15, Kharghar (Millennium Empire Business Park), supported by landmark transit near Kharghar Station.${sectorSuffix}`,
-        `All imaging acquisitions for ${locationName} visitors occur in-center at Sector 15, Kharghar (${distText} away). Reserved time slots help commuters arriving from ${landmarkSlice} finish scans without waiting delays.${sectorSuffix}`,
-        `Serving ${locationName} (${regionName}, PIN ${pinText}) out of our Sector 15, Kharghar facility ${distText} away, providing wide-bore imaging suites, accessible parking, and immediate post-scan dispatch.${sectorSuffix}`,
+        `Because ${serviceName} requires stationary clinical scanners, examinations take place in-center at ${hubName} (${hubAddress})—${distText} from ${locationName} (PIN ${pinText}). ${corridor}${sectorSuffix}`,
+        `Patients from ${locationName} and ${landmarkSlice} visit our ${regionalPartner ? 'accredited partner imaging suite' : 'fixed imaging suite'} at ${hubName} in ${hubLocality} (${distText} corridor), guaranteeing calibrated resolution and priority slot seating.${sectorSuffix}`,
+        `Traveling from PIN ${pinText} around ${locationName} connects directly (${distText}) to ${hubName} (${hubAddress}). ${corridor}${sectorSuffix}`,
+        `All imaging acquisitions for ${locationName} visitors occur in-center at ${hubLocality} (${distText} away). Reserved time slots help commuters arriving from ${landmarkSlice} finish scans without waiting delays.${sectorSuffix}`,
+        `Serving ${locationName} (${regionName}, PIN ${pinText}) out of ${hubName} (${hubLocality}, ${distText} away), providing dedicated imaging suites, convenient access, and prompt post-scan dispatch.${sectorSuffix}`,
       ][v];
 
   const q5 = [
@@ -224,7 +252,7 @@ export function buildLocationFAQs({
   const a6 = [
     `Call +91 8879327184 anytime (24/7) or submit the priority form on this page with your PIN ${pinText} details to receive instant confirmation and pre-test instructions for ${locationName}.`,
     `Walk-ins are welcome, yet booking ahead online or calling +91 8879327184 secures zero-wait seating for ${locationName} visitors or timely doorstep rider dispatch.`,
-    `Tap Book Your Slot Now or call +91 8879327184—our ${regionName} coordinator confirms available timings around ${locationName}, shares fee clarity, and texts Kharghar directions or rider ETAs.`,
+    `Tap Book Your Slot Now or call +91 8879327184—our ${regionName} coordinator confirms available timings around ${locationName}, shares fee clarity, and texts ${hubLocality} directions or rider ETAs.`,
     `Instant slot reservation takes under a minute online or via +91 8879327184, allowing ${locationName} (${pinText}) residents to lock morning fasting pickups or express scanner hours.`,
     `Reach our 24/7 coordination desk at +91 8879327184 or complete the quick appointment form below to reserve your ${serviceName} timing for ${locationName}.`,
   ][v];

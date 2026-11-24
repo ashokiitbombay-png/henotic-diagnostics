@@ -4,7 +4,6 @@ import {
   buildLocalLogistics,
   resolveServiceSpecs,
 } from '@/lib/seo/local-content-builder';
-import { KHARGHAR_HUB } from '@/lib/seo/geo-utils';
 import { getPricingForService } from '@/config/pricing';
 
 interface LocalClinicalBriefProps {
@@ -156,11 +155,20 @@ export default function LocalClinicalBrief({
 
         <div className="text-xs text-slate-600 font-medium pt-2 border-t border-slate-200 flex flex-wrap gap-x-5 gap-y-1">
           <span>
-            <strong className="text-slate-800">Processing Hub:</strong> {KHARGHAR_HUB.addressLocality} ({KHARGHAR_HUB.postalCode})
+            <strong className="text-slate-800">Fulfillment Hub:</strong>{' '}
+            <a
+              href={logistics.nearestHubMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-700 hover:underline font-semibold"
+            >
+              {logistics.nearestHubName}
+            </a>{' '}
+            ({logistics.nearestHubLocality} · PIN {logistics.nearestHub.pincode})
           </span>
           {mode === 'location' && (
             <span>
-              <strong className="text-slate-800">Nearest Pickup / Care Desk:</strong> {logistics.nearestPartnerHub}
+              <strong className="text-slate-800">Address:</strong> {logistics.nearestHubAddress}
             </span>
           )}
         </div>

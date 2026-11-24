@@ -8,9 +8,16 @@ import { getHeroImageForService } from '@/config/services';
 import { buildLocationFAQs } from '@/lib/seo/location-faqs';
 import { buildLocalLogistics } from '@/lib/seo/local-content-builder';
 import { buildConditionFAQs } from '@/lib/seo/aeo-helpers';
+import { resolveNearestFulfillmentHub } from '@/lib/seo/geo-utils';
+import {
+  getCanonicalServiceSlug,
+  getL1IndexingDirective,
+  getL2IndexingDirective,
+  getL3IndexingDirective,
+} from '@/lib/seo/indexing-policy';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
-export const SCHEMA_LAST_REVIEWED = '2026-11-22';
+export const SCHEMA_LAST_REVIEWED = '2026-11-24';
 
 const CLINIC_REF = { '@id': `${BASE_URL}/#clinic` };
 const ORG_REF = { '@id': `${BASE_URL}/#organization` };
@@ -154,14 +161,17 @@ export function generateServiceSchemas(params: ServiceSchemaParams) {
     ? `${locationNameOnly}, ${regionName}`
     : regionName || 'Mumbai & Navi Mumbai';
 
-  const pageUrl = locationSlug
-    ? `${BASE_URL}/services/${serviceSlug}/${regionSlug}/${locationSlug}`
-    : regionSlug
-    ? `${BASE_URL}/services/${serviceSlug}/${regionSlug}`
-    : `${BASE_URL}/services/${serviceSlug}`;
+  const canonicalService = getCanonicalServiceSlug(serviceSlug);
+  const directive =
+    locationSlug && regionSlug
+      ? getL3IndexingDirective(serviceSlug, regionSlug, locationSlug)
+      : regionSlug
+        ? getL2IndexingDirective(serviceSlug, regionSlug)
+        : getL1IndexingDirective(serviceSlug);
+  const pageUrl = directive.canonicalUrl;
 
-  const bodyLocation = inferBodyLocation(serviceSlug);
-  const pricingData = getPricingForService(serviceSlug);
+  const bodyLocation = inferBodyLocation(canonicalService);
+  const pricingData = getPricingForService(serviceSlug) ?? getPricingForService(canonicalService);
   const faqs =
     regionSlug || locationSlug
       ? (() => {
@@ -186,6 +196,10 @@ export function generateServiceSchemas(params: ServiceSchemaParams) {
             turnaround: logistics.homeCollectionTurnaround,
             microNeighborhoods: logistics.microNeighborhoods,
             coveredSectors: logistics.coveredSectors.map((s) => `${s.label} (${s.pincode || logistics.pincode})`),
+            nearestHubName: logistics.nearestHubName,
+            nearestHubLocality: logistics.nearestHubLocality,
+            corridorSummary: logistics.travelSummary,
+            isRegionalPartner: logistics.isRegionalPartner,
           });
         })()
       : getFAQsForService(serviceSlug, serviceName);
@@ -245,7 +259,7 @@ export function generateServiceSchemas(params: ServiceSchemaParams) {
   const breadcrumbItems = [
     { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
     { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
-    { '@type': 'ListItem', position: 3, name: serviceName, item: `${BASE_URL}/services/${serviceSlug}` }
+    { '@type': 'ListItem', position: 3, name: serviceName, item: `${BASE_URL}/services/${canonicalService}` }
   ];
 
   if (regionSlug) {
@@ -253,7 +267,7 @@ export function generateServiceSchemas(params: ServiceSchemaParams) {
       '@type': 'ListItem',
       position: 4,
       name: regionName,
-      item: `${BASE_URL}/services/${serviceSlug}/${regionSlug}`
+      item: `${BASE_URL}/services/${canonicalService}/${regionSlug}`
     });
   }
 
@@ -262,7 +276,7 @@ export function generateServiceSchemas(params: ServiceSchemaParams) {
       '@type': 'ListItem',
       position: 5,
       name: locationSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-      item: `${BASE_URL}/services/${serviceSlug}/${regionSlug}/${locationSlug}`
+      item: pageUrl
     });
   }
 
@@ -428,6 +442,10 @@ export function generateDoctorSchema(doctorId: string) {
     image: [docHeroImage],
     dateModified: SCHEMA_LAST_REVIEWED,
     lastReviewed: SCHEMA_LAST_REVIEWED,
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['#quick-answer', 'h1'],
+    },
     about: { '@id': `${pageUrl}#doctor` },
     publisher: ORG_REF
   };
@@ -603,11 +621,13 @@ export function generateMedicalTestSchema(params: MedicalTestParams) {
     ? `${locationSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}, ${regionName}`
     : regionName || 'Mumbai & Navi Mumbai';
 
-  const pageUrl = locationSlug
-    ? `${BASE_URL}/services/${serviceSlug}/${regionSlug}/${locationSlug}`
-    : regionSlug
-    ? `${BASE_URL}/services/${serviceSlug}/${regionSlug}`
-    : `${BASE_URL}/services/${serviceSlug}`;
+  const testDirective =
+    locationSlug && regionSlug
+      ? getL3IndexingDirective(serviceSlug, regionSlug, locationSlug)
+      : regionSlug
+        ? getL2IndexingDirective(serviceSlug, regionSlug)
+        : getL1IndexingDirective(serviceSlug);
+  const pageUrl = testDirective.canonicalUrl;
 
   const medicalTestSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -659,15 +679,18 @@ export function generateLocationClinicSchema(params: LocationClinicParams) {
   const loc = getLocationBySlug(locationSlug, regionSlug);
   const locationName = loc ? loc.name : locationSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
-  const pageUrl = serviceSlug
-    ? `${BASE_URL}/services/${serviceSlug}/${regionSlug}/${locationSlug}`
+  const canonicalService = serviceSlug ? getCanonicalServiceSlug(serviceSlug) : undefined;
+  const pageUrl = canonicalService
+    ? getL3IndexingDirective(canonicalService, regionSlug, locationSlug).canonicalUrl
     : `${BASE_URL}/services`;
+  const resolvedHub = resolveNearestFulfillmentHub(regionSlug, locationSlug, canonicalService);
+  const activeHub = resolvedHub.hub;
+  const isFlagship = Boolean(activeHub.isFlagship || activeHub.id === 'kharghar-flagship');
 
   // Only emit real, verified reviews from configuration; never generate synthetic ratings
   const realReview = REAL_LOCATION_REVIEWS[locationSlug];
 
-  // Google-compliant MedicalClinic/DiagnosticLab anchored to real Sector 15 Kharghar hub
-  // with GeoCircle areaServed centered on the target neighborhood (never implying fake branch addresses).
+  // Center-aware GeoCircle + AdministrativeArea anchored to the actual verified fulfillment center
   const areaServed: Record<string, unknown>[] = [];
   if (loc) {
     areaServed.push({
@@ -686,19 +709,35 @@ export function generateLocationClinicSchema(params: LocationClinicParams) {
     ...(loc?.pincode ? { postalCode: loc.pincode } : {}),
   });
 
+  const clinicAddress = isFlagship
+    ? HENOTIC_MEDICAL_ORGANIZATION.address
+    : {
+        '@type': 'PostalAddress',
+        streetAddress: activeHub.address,
+        addressLocality: activeHub.locality,
+        addressRegion: 'Maharashtra',
+        postalCode: activeHub.pincode,
+        addressCountry: 'IN',
+      };
+
   const medicalClinicSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
-    '@type': 'MedicalClinic',
-    '@id': `${BASE_URL}/#clinic`,
-    name: 'Henotic Diagnostics',
-    alternateName: `Henotic Diagnostics serving ${locationName}, ${regionName}`,
+    '@type': ['DiagnosticLab', 'MedicalClinic'],
+    '@id': isFlagship ? `${BASE_URL}/#clinic` : `${BASE_URL}/#clinic-${activeHub.id}`,
+    name: isFlagship ? 'Henotic Diagnostics' : activeHub.name,
+    alternateName: `${activeHub.name} serving ${locationName}, ${regionName}`,
     description: serviceName
-      ? `Book ${serviceName} at Henotic Diagnostics (Sector 15, Kharghar) serving ${locationName}, ${regionName}. NABL-accredited center with 24/7 availability and same-day digital reports.`
-      : `NABL-accredited diagnostic center in Sector 15, Kharghar serving ${locationName}, ${regionName}.`,
+      ? `Book ${serviceName} coordinated through ${activeHub.name} (${activeHub.locality}) serving ${locationName}, ${regionName}. NABL-accredited testing with 24/7 booking and same-day digital reports.`
+      : `NABL-accredited diagnostic center (${activeHub.locality}) serving ${locationName}, ${regionName}.`,
     url: pageUrl,
     telephone: '+91-8879327184',
-    address: HENOTIC_MEDICAL_ORGANIZATION.address,
-    geo: HENOTIC_MEDICAL_ORGANIZATION.geo,
+    hasMap: activeHub.mapsUrl,
+    address: clinicAddress,
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: activeHub.latitude,
+      longitude: activeHub.longitude,
+    },
     areaServed,
     ...(realReview ? {
       aggregateRating: {
@@ -709,10 +748,10 @@ export function generateLocationClinicSchema(params: LocationClinicParams) {
         worstRating: '1'
       }
     } : {}),
-    availableService: serviceSlug ? {
+    availableService: canonicalService ? {
       '@type': 'MedicalTest',
-      name: serviceName || serviceSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-      url: `${BASE_URL}/services/${serviceSlug}`
+      name: serviceName || canonicalService.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+      url: `${BASE_URL}/services/${canonicalService}`
     } : undefined,
     parentOrganization: ORG_REF
   };
