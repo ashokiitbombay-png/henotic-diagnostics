@@ -16,6 +16,7 @@ import ServiceAreaTargeting from '@/components/seo/ServiceAreaTargeting';
 import PeopleAlsoSearchFor from '@/components/seo/PeopleAlsoSearchFor';
 import RelatedServices from '@/components/seo/RelatedServices';
 import LocalSEOMastery from '@/components/seo/LocalSEOMastery';
+import PartnerCenters from '@/components/blocks/PartnerCenters';
 import { buildRobotsMetadata, getL3IndexingDirective } from '@/lib/seo/indexing-policy';
 
 export const revalidate = 604800; // 7 days cache revalidation
@@ -149,6 +150,15 @@ export default async function ServiceLocationPage({ params }: { params: Promise<
                 service={resolvedParams.service}
                 region={resolvedParams.region}
                 location={resolvedParams.location}
+              />
+              <PartnerCenters
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                locationSlug={resolvedParams.location}
+                locationName={formatSlug(resolvedParams.location)}
+                pincode={locCtx.pincode}
+                compact
+                limit={4}
               />
             </div>
           }

@@ -35,9 +35,14 @@ import { KHARGHAR_HUB, getDistanceFromHubKm, resolveNearestFulfillmentHub } from
 import { buildLocalLogistics, resolveServiceSpecs } from '@/lib/seo/local-content-builder';
 import { buildLocationFAQs } from '@/lib/seo/location-faqs';
 import {
+  HENOTIC_EMBED_MAP_URL,
+  HENOTIC_MAPS_URL,
+  HENOTIC_MAP_QUERY,
   HENOTIC_PHONE,
+  HENOTIC_PROFILE_URL,
   MASTER_PARTNERS,
   PINCODE_DIRECTORY,
+  SUBLIME_GRADIENT,
   mapServiceSlugToCategory,
   selectPartnersForPseo,
 } from '@/config/certified-partners';
@@ -585,6 +590,20 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     const kharadiBlood = selectPartnersForPseo({ serviceSlug: 'blood-test', regionSlug: 'pune', locationSlug: 'kharadi', pincode: '411014', limit: 2 });
     expect(kharadiBlood[0].matchType).toBe('exact-pincode');
     expect(kharadiBlood[0].partner.partnerName).toBe('Texas Imaging & Labs – Kharadi');
+
+    // Verify all 126 certified partners strictly use unified Henotic Google Map & Sublime gradient
+    expect(SUBLIME_GRADIENT.headerBg).toContain('from-[#fc5c7d] via-[#b469bc] to-[#6a82fb]');
+    for (const p of MASTER_PARTNERS) {
+      expect(p.mapsUrl).toBe(HENOTIC_MAPS_URL);
+      expect(p.profileUrl).toBe(HENOTIC_PROFILE_URL);
+      expect(p.mapQuery).toBe(HENOTIC_MAP_QUERY);
+      expect(p.embedMapUrl).toBe(HENOTIC_EMBED_MAP_URL);
+    }
+
+    // Verify LocationTemplate places PartnerCenters after ClientBookingForm (at the end of page content)
+    const locTplSrc = fs.readFileSync(path.join(ROOT, 'src/templates/LocationTemplate.tsx'), 'utf8');
+    expect(locTplSrc.indexOf('<PartnerCenters')).toBeGreaterThan(locTplSrc.indexOf('<ClientBookingForm />'));
+    expect(locTplSrc.indexOf('<PartnerCenters')).toBeGreaterThan(locTplSrc.indexOf('<LocationFAQ'));
 
     const logistics = buildLocalLogistics({
       serviceSlug: 'liver-function-test',

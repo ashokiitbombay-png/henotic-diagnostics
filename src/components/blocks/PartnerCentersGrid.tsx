@@ -1,0 +1,130 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  HENOTIC_PHONE,
+  HENOTIC_WA_LINK,
+  PREP_PROTOCOLS,
+  type CertifiedDivisionId,
+  type CertifiedPartner,
+  type PartnerMatchType,
+  type PrepKey,
+  type SelectedPseoPartner,
+} from '@/config/certified-partners';
+import {
+  BookingModal,
+  ExpandedMapModal,
+  PrepProtocolModal,
+  SublimePartnerCard,
+  type BookingFormState,
+  type BookingModalItem,
+  type PartnerDepthMode,
+} from './SublimePartnerCard';
+
+const MATCH_LABELS: Record<PartnerMatchType, string> = {
+  'exact-pincode': 'Exact PIN Match',
+  'exact-locality': 'Local Hub Match',
+  'regional-nearest': 'Regional Partner',
+  'flagship-hub': 'Flagship Hub',
+};
+
+interface PartnerCentersGridProps {
+  partners: SelectedPseoPartner[];
+  preferredDivisionId?: CertifiedDivisionId | 'all';
+  depthMode?: PartnerDepthMode;
+}
+
+export default function PartnerCentersGrid({
+  partners,
+  preferredDivisionId = 'all',
+  depthMode = 'soft',
+}: PartnerCentersGridProps) {
+  const [activePrepKey, setActivePrepKey] = useState<PrepKey | null>(null);
+  const [expandedPartner, setExpandedPartner] = useState<CertifiedPartner | null>(null);
+  const [bookingItem, setBookingItem] = useState<BookingModalItem | null>(null);
+  const [patientForm, setPatientForm] = useState<BookingFormState>({
+    name: '',
+    ageGender: '',
+    scanName: '',
+    date: '',
+    time: '10:30 AM',
+  });
+
+  const handleOpenBooking = (item: BookingModalItem) => {
+    setPatientForm((prev) => ({
+      ...prev,
+      scanName: item.scanDefault || prev.scanName,
+    }));
+    setBookingItem(item);
+  };
+
+  const handleSendBookingWhatsApp = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bookingItem) return;
+    const message = [
+      `HENOTIC DIAGNOSTICS — PARTNER CENTRE APPOINTMENT`,
+      `Partner Centre: ${bookingItem.centreTitle}`,
+      `Pincode / Area: PIN ${bookingItem.pincode} (${bookingItem.locality})`,
+      `Address: ${bookingItem.address}`,
+      `Scan / Test: ${patientForm.scanName || bookingItem.scanDefault}`,
+      `Patient Name: ${patientForm.name || 'Patient'}`,
+      `Age / Gender: ${patientForm.ageGender || 'Adult'}`,
+      `Preferred Date: ${patientForm.date || 'Today / Earliest Slot'}`,
+      `Preferred Time: ${patientForm.time || '10:30 AM'}`,
+      `Central Booking Helpline: ${HENOTIC_PHONE}`,
+    ].join('\n');
+
+    window.open(
+      `${HENOTIC_WA_LINK}?text=${encodeURIComponent(message)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+    setBookingItem(null);
+  };
+
+  const activePrepProtocol = activePrepKey ? PREP_PROTOCOLS[activePrepKey] : null;
+
+  return (
+    <>
+      <div className="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+        {partners.map(({ partner, distanceKm, matchType }) => {
+          const distLabel =
+            matchType === 'exact-pincode'
+              ? `PIN ${partner.pincode} Match`
+              : distanceKm !== null
+                ? `${distanceKm.toFixed(1)} km`
+                : MATCH_LABELS[matchType];
+
+          return (
+            <SublimePartnerCard
+              key={partner.id}
+              centre={partner}
+              preferredDivisionId={preferredDivisionId}
+              depthMode={depthMode}
+              matchBadge={distLabel}
+              onExpandMap={setExpandedPartner}
+              onOpenPrep={(k) => setActivePrepKey(k)}
+              onOpenBooking={handleOpenBooking}
+            />
+          );
+        })}
+      </div>
+
+      <ExpandedMapModal
+        partner={expandedPartner}
+        onClose={() => setExpandedPartner(null)}
+      />
+      <PrepProtocolModal
+        protocol={activePrepProtocol}
+        onClose={() => setActivePrepKey(null)}
+      />
+      <BookingModal
+        bookingItem={bookingItem}
+        patientForm={patientForm}
+        setPatientForm={setPatientForm}
+        onSubmit={handleSendBookingWhatsApp}
+        onClose={() => setBookingItem(null)}
+      />
+    </>
+  );
+}

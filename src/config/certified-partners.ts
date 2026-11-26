@@ -1,11 +1,25 @@
 import { LOCATION_DATABASE } from './locations';
 
 // ============================================================================
-// STRICT UNIFIED PHONE NUMBER CONFIGURATION (HENOTIC DIAGNOSTICS ONLY)
+// STRICT UNIFIED PHONE & GOOGLE MAP CONFIGURATION (HENOTIC DIAGNOSTICS ONLY)
 // ============================================================================
 export const HENOTIC_PHONE = '08879327184';
 export const HENOTIC_TEL_LINK = 'tel:08879327184';
 export const HENOTIC_WA_LINK = 'https://wa.me/918879327184';
+
+export const HENOTIC_MAP_QUERY =
+  'Henotic Diagnostics, Millennium Empire Business Park, Plot No. 47, D Mart Rd, Sector 15, Kharghar, Navi Mumbai, Maharashtra 410210';
+export const HENOTIC_MAPS_URL = 'https://maps.google.com/?cid=11779150789147957572';
+export const HENOTIC_PROFILE_URL = 'https://share.google/cfhShzzofe7LmgiPN';
+export const getEmbedMapUrl = (query = HENOTIC_MAP_QUERY): string =>
+  `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=m&z=15&ie=UTF8&iwloc=&output=embed`;
+export const HENOTIC_EMBED_MAP_URL = getEmbedMapUrl(HENOTIC_MAP_QUERY);
+
+export const SUBLIME_GRADIENT = {
+  headerBg: 'bg-gradient-to-r from-[#fc5c7d] via-[#b469bc] to-[#6a82fb]',
+  edgeColor: '#5b46b8',
+  ringColor: 'rgba(180, 105, 188, 0.42)',
+} as const;
 
 export type PartnerRegionGroup = 'navi-mumbai' | 'mumbai' | 'thane' | 'raigad' | 'pune';
 
@@ -432,6 +446,7 @@ export interface CertifiedPartner {
   mapsUrl: string;
   profileUrl: string;
   mapQuery: string;
+  embedMapUrl: string;
   latitude: number;
   longitude: number;
   services: CertifiedPartnerServiceMeta[];
@@ -669,8 +684,6 @@ export const MASTER_PARTNERS: CertifiedPartner[] = RAW_MASTER_ROWS.map(
     address,
     pincode,
     hours,
-    mapsUrl,
-    profileUrl,
   ]) => {
     const divisionIds = inferDivisions(modalitiesText, partnerTier);
     const services: CertifiedPartnerServiceMeta[] = divisionIds.map((divId) => {
@@ -688,12 +701,6 @@ export const MASTER_PARTNERS: CertifiedPartner[] = RAW_MASTER_ROWS.map(
     const serviceCategories = extractServiceCategories(modalitiesText, partnerTier);
     const coords = resolvePartnerCoordinates(masterId, regionGroup, regionSlugs, locality, pincode);
 
-    const mapQuery = `${partnerName}, ${address}`;
-    const resolvedMapsUrl =
-      mapsUrl && mapsUrl.trim()
-        ? mapsUrl.trim()
-        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
-
     return {
       id: PINNED_IDS[masterId] ?? `partner-${masterId}`,
       masterId,
@@ -709,9 +716,11 @@ export const MASTER_PARTNERS: CertifiedPartner[] = RAW_MASTER_ROWS.map(
       hours,
       isFlagship: masterId === 1,
       is24x7: /24\s*hours|24x7/i.test(hours),
-      mapsUrl: resolvedMapsUrl,
-      profileUrl: profileUrl || '',
-      mapQuery,
+      // Strictly unified Henotic Diagnostics Google Map across ALL 126 centers
+      mapsUrl: HENOTIC_MAPS_URL,
+      profileUrl: HENOTIC_PROFILE_URL,
+      mapQuery: HENOTIC_MAP_QUERY,
+      embedMapUrl: HENOTIC_EMBED_MAP_URL,
       latitude: coords.latitude,
       longitude: coords.longitude,
       services,

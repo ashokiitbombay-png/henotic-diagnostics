@@ -330,9 +330,6 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
         </div>
       </section>
 
-      {/* ── Interactive Certified Partner Centres Directory (By PIN & Area) ─ */}
-      <CityPartnerDirectory partners={cityPartners} cityName={city.name} citySlug={city.slug} />
-
       {/* ── Popular Services Grid ──────────────────────────────────────── */}
       <section className="py-16 md:py-20 px-4 md:px-8 bg-slate-50">
         <div className="max-w-7xl mx-auto">
@@ -631,6 +628,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           )}
         </div>
       </section>
+
+      {/* ── End-of-Page Certified Partner Centres Directory (By PIN & Area) ─ */}
+      <CityPartnerDirectory partners={cityPartners} cityName={city.name} citySlug={city.slug} />
     </div>
   );
 }

@@ -157,16 +157,6 @@ export default function LocationTemplate({
         <PricingTable serviceSlug={service} serviceName={formattedService} locationName={formattedLocation} />
       )}
 
-      <PartnerCenters
-        service={service}
-        region={region}
-        locationSlug={location}
-        locationName={logistics.locationName}
-        pincode={logistics.pincode}
-        compact
-        limit={4}
-      />
-
       <LocationFAQ
         serviceName={formattedService}
         serviceSlug={service}
@@ -206,6 +196,16 @@ export default function LocationTemplate({
 
         <ClientBookingForm />
       </section>
+
+      <PartnerCenters
+        service={service}
+        region={region}
+        locationSlug={location}
+        locationName={logistics.locationName}
+        pincode={logistics.pincode}
+        compact
+        limit={4}
+      />
     </div>
   );
 }

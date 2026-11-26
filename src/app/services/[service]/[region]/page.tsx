@@ -184,10 +184,14 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
                   )}
                 </div>
               </section>
+            </>
+          }
+          afterSuiteSlot={
+            <>
+              <RelatedServices currentService={resolvedParams.service} region={resolvedParams.region} />
               <PartnerCenters service={resolvedParams.service} region={resolvedParams.region} />
             </>
           }
-          afterSuiteSlot={<RelatedServices currentService={resolvedParams.service} region={resolvedParams.region} />}
         />
       );
     }
@@ -289,9 +293,6 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
         </div>
       </section>
 
-      {/* Compact Diagnostic Centers Section (zero heavy iframes on L2) */}
-      <PartnerCenters service={resolvedParams.service} region={resolvedParams.region} compact limit={6} />
-
       {/* Health Checkup Packages Suite (When applicable) */}
       {isHealthCheckupService(resolvedParams.service) && (
         <>
@@ -371,6 +372,9 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
           </div>
         </div>
       </section>
+
+      {/* End-of-Page Verified Partner Centers Section */}
+      <PartnerCenters service={resolvedParams.service} region={resolvedParams.region} compact limit={6} />
 
     </div>
   );

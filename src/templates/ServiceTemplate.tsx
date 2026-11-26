@@ -111,9 +111,6 @@ export default function ServiceTemplate({
         </div>
       </div>
 
-      {/* Certified Partner Centers matching this service */}
-      <PartnerCenters service={service} region="all" compact limit={6} />
-
       {/* Pricing */}
       {!isHealthCheckupService(service) && (
         <PricingTable serviceSlug={service} serviceName={formattedService} />
@@ -135,6 +132,9 @@ export default function ServiceTemplate({
       {/* Internal Linking */}
       <PeopleAlsoSearchFor currentServiceSlug={service} />
       <RelatedServices currentService={service} />
+
+      {/* End-of-Page Certified Partner Centers matching this service */}
+      <PartnerCenters service={service} region="all" compact limit={6} />
 
     </div>
   );
