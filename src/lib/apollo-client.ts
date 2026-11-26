@@ -19,7 +19,37 @@ const errorLink = new ErrorLink(({ error, operation }) => {
   }
 });
 
-// ── Retry Link (Exponential Backoff) ─────────────────────────────────────
+// ── Retry Link (Exponential Backoff + Circuit Breaker) ───────────────────
+
+const WP_CIRCUIT_COOLDOWN_MS = 60_000;
+let wpCircuitOpenUntil = 0;
+
+function isProductionBuildPhase(): boolean {
+  return process.env.NEXT_PHASE === 'phase-production-build';
+}
+
+const wpTimeoutFetch: typeof fetch = async (input, init) => {
+  if (Date.now() < wpCircuitOpenUntil) {
+    throw new Error('WordPress CMS circuit open (origin unreachable)');
+  }
+
+  const timeoutMs = isProductionBuildPhase() ? 3500 : 5000;
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const signal = init?.signal
+    ? AbortSignal.any([init.signal, timeoutSignal])
+    : timeoutSignal;
+
+  try {
+    const res = await fetch(input, { ...init, signal });
+    if (res.status >= 502 && res.status <= 526) {
+      wpCircuitOpenUntil = Date.now() + WP_CIRCUIT_COOLDOWN_MS;
+    }
+    return res;
+  } catch (err) {
+    wpCircuitOpenUntil = Date.now() + WP_CIRCUIT_COOLDOWN_MS;
+    throw err;
+  }
+};
 
 const retryLink = new RetryLink({
   delay: {
@@ -28,8 +58,18 @@ const retryLink = new RetryLink({
     jitter: true,
   },
   attempts: {
-    max: 3,
-    retryIf: (error) => !!error && (error as unknown as Record<string, unknown>).statusCode !== 400,
+    max: isProductionBuildPhase() ? 1 : 2,
+    retryIf: (error) => {
+      if (!error) return false;
+      if (Date.now() < wpCircuitOpenUntil) return false;
+      const errObj = error as unknown as { statusCode?: number; name?: string };
+      if (errObj.name === 'AbortError' || errObj.name === 'TimeoutError') return false;
+      const code = errObj.statusCode;
+      if (code === 400 || code === 404 || (typeof code === 'number' && code >= 520)) {
+        return false;
+      }
+      return true;
+    },
   },
 });
 
@@ -45,6 +85,7 @@ export const getClient = () => {
 
     const batchLink = new BatchHttpLink({
       uri,
+      fetch: wpTimeoutFetch,
       // Use Next.js native fetch caching for fast page loads
       fetchOptions: { next: { revalidate: 3600 } },
       batchMax: 5,         // Batch up to 5 queries together

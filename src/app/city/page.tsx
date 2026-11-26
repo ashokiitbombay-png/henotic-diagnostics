@@ -4,16 +4,17 @@ import Link from 'next/link';
 import { MapPin, ArrowRight, ChevronRight, Building2, Stethoscope } from 'lucide-react';
 import { CITIES, SERVICE_ICONS } from '@/config/cities';
 import { REGION_LOCATIONS } from '@/config/locations';
+import { getPartnersForCity } from '@/config/certified-partners';
 
 export const metadata: Metadata = {
   title: 'Diagnostic Centers by City | Henotic Diagnostics',
-  description: 'Find NABL-accredited Henotic Diagnostics centers across Mumbai, Navi Mumbai, Thane, Pune, Panvel & Raigad. 399+ tests with same-day digital reports.',
+  description: 'Find 126 NABL-accredited Henotic Diagnostics flagship and certified partner centers across Mumbai, Navi Mumbai, Thane, Pune, Panvel & Raigad. 388+ tests with same-day digital reports.',
   alternates: {
     canonical: 'https://www.henoticdiagnostics.com/city'
   },
   openGraph: {
     title: 'Diagnostic Centers by City | Henotic Diagnostics',
-    description: 'Browse diagnostic centers across major cities. NABL accredited, 340+ tests, same-day reports.',
+    description: 'Browse 126 flagship & certified diagnostic partner centers across major cities. NABL accredited, 388+ tests, same-day reports.',
     url: 'https://www.henoticdiagnostics.com/city',
     type: 'website',
     images: [
@@ -105,8 +106,9 @@ export default function CitiesListingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {CITIES.map(city => {
-              // Count total locations in this city
+              // Count total locations and certified partners in this city
               const locCount = city.locationSlugs?.length ?? city.regions.reduce((sum, r) => sum + (REGION_LOCATIONS[r]?.length || 0), 0);
+              const { partners: cityPartners, pincodes: cityPincodes } = getPartnersForCity(city.slug);
               const gradient = CITY_GRADIENTS[city.slug] || 'from-blue-600 to-blue-800';
 
               return (
@@ -125,14 +127,18 @@ export default function CitiesListingPage() {
                           <ArrowRight size={18} className="text-white group-hover:translate-x-0.5 transition-transform" />
                         </div>
                       </div>
-                      <div className="flex items-center gap-4 text-white/80 text-sm font-bold">
+                      <div className="flex flex-wrap items-center gap-3 text-white/90 text-xs sm:text-sm font-bold">
+                        <span className="flex items-center gap-1">
+                          <Building2 size={14} />
+                          {cityPartners.length} Centres
+                        </span>
                         <span className="flex items-center gap-1">
                           <MapPin size={14} />
-                          {locCount} Areas
+                          {locCount} Areas ({cityPincodes.length} PINs)
                         </span>
                         <span className="flex items-center gap-1">
                           <Stethoscope size={14} />
-                          340+ Tests
+                          388+ Tests
                         </span>
                       </div>
                     </div>

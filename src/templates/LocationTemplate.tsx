@@ -13,6 +13,7 @@ import HealthPackagesSchema from '@/components/health-packages/HealthPackagesSch
 import { isHealthCheckupService } from '@/config/health-packages';
 import MedicalPseoSchema from "@/components/seo/MedicalPseoSchema";
 import AeoQuickAnswer from "@/components/seo/AeoQuickAnswer";
+import PartnerCenters from "@/components/blocks/PartnerCenters";
 import { buildLocalLogistics } from "@/lib/seo/local-content-builder";
 import ClientBookingForm from "@/components/forms/ClientBookingForm";
 
@@ -155,6 +156,16 @@ export default function LocationTemplate({
       {!isHealth && (
         <PricingTable serviceSlug={service} serviceName={formattedService} locationName={formattedLocation} />
       )}
+
+      <PartnerCenters
+        service={service}
+        region={region}
+        locationSlug={location}
+        locationName={logistics.locationName}
+        pincode={logistics.pincode}
+        compact
+        limit={4}
+      />
 
       <LocationFAQ
         serviceName={formattedService}

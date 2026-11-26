@@ -148,6 +148,7 @@ function collectTieredUrls(lastmod: string) {
   const tier1bUrls: SitemapUrl[] = [];
   const tier2Urls: SitemapUrl[] = [];
   const puneUrls: SitemapUrl[] = [];
+  const regionalUrls: SitemapUrl[] = [];
 
   // 1. Core Static Pages (canonical indexable routes only)
   const staticRoutes = [
@@ -308,13 +309,14 @@ function collectTieredUrls(lastmod: string) {
 
         if (l3.tier === '1A') tier1aUrls.push(entry);
         else if (l3.tier === '1B') tier1bUrls.push(entry);
-        else if (l3.tier === '2P') puneUrls.push(entry);
+        else if (region === 'pune') puneUrls.push(entry);
         else if (l3.tier === '2') tier2Urls.push(entry);
+        else regionalUrls.push(entry);
       }
     }
   }
 
-  return { coreUrls, hubUrls, tier1aUrls, tier1bUrls, tier2Urls, puneUrls };
+  return { coreUrls, hubUrls, tier1aUrls, tier1bUrls, tier2Urls, puneUrls, regionalUrls };
 }
 
 async function main() {
@@ -333,7 +335,7 @@ async function main() {
     }
   }
 
-  const { coreUrls, hubUrls, tier1aUrls, tier1bUrls, tier2Urls, puneUrls } =
+  const { coreUrls, hubUrls, tier1aUrls, tier1bUrls, tier2Urls, puneUrls, regionalUrls } =
     collectTieredUrls(lastmod);
   const writtenFiles: string[] = [];
 
@@ -343,6 +345,7 @@ async function main() {
   await writeTierChunks('sitemap-tier1b', tier1bUrls, writtenFiles);
   await writeTierChunks('sitemap-tier2', tier2Urls, writtenFiles);
   await writeTierChunks('sitemap-pune', puneUrls, writtenFiles);
+  await writeTierChunks('sitemap-regional', regionalUrls, writtenFiles);
 
   const masterIndexPath = path.join(PUBLIC_DIR, 'sitemap.xml');
   await writeSitemapIndex(masterIndexPath, writtenFiles, lastmod);
@@ -353,11 +356,12 @@ async function main() {
     tier1aUrls.length +
     tier1bUrls.length +
     tier2Urls.length +
-    puneUrls.length;
+    puneUrls.length +
+    regionalUrls.length;
   const duration = ((Date.now() - startTime) / 1000).toFixed(2);
   console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 2 authority sitemaps).`);
   console.log(
-    `Totals: core=${coreUrls.length}, hubs=${hubUrls.length}, tier1a=${tier1aUrls.length}, tier1b=${tier1bUrls.length}, tier2=${tier2Urls.length}, pune=${puneUrls.length}, TOTAL=${totalUrls.toLocaleString()} in ${duration}s`
+    `Totals: core=${coreUrls.length}, hubs=${hubUrls.length}, tier1a=${tier1aUrls.length}, tier1b=${tier1bUrls.length}, tier2=${tier2Urls.length}, pune=${puneUrls.length}, regional=${regionalUrls.length}, TOTAL=${totalUrls.toLocaleString()} in ${duration}s`
   );
 }
 

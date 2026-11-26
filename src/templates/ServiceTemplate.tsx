@@ -14,6 +14,7 @@ import AeoQuickAnswer from "@/components/seo/AeoQuickAnswer";
 import RelatedServices from "@/components/seo/RelatedServices";
 import PeopleAlsoSearchFor from "@/components/seo/PeopleAlsoSearchFor";
 import PricingTable from "@/components/blocks/PricingTable";
+import PartnerCenters from "@/components/blocks/PartnerCenters";
 import ServiceFAQ from "@/components/blocks/ServiceFAQ";
 import { getFAQsForService } from "@/config/faqs";
 import { getPricingForService } from "@/config/pricing";
@@ -109,6 +110,9 @@ export default function ServiceTemplate({
 
         </div>
       </div>
+
+      {/* Certified Partner Centers matching this service */}
+      <PartnerCenters service={service} region="all" compact limit={6} />
 
       {/* Pricing */}
       {!isHealthCheckupService(service) && (

@@ -70,29 +70,45 @@ export interface CityAeoInput {
   name: string;
   slug: string;
   highlights?: string[];
+  majorCorridors?: string[];
+}
+
+export interface CityPartnerFaqContext {
+  partnerCount: number;
+  samplePartners: string[];
+  samplePincodes: string[];
+  corridors: string[];
 }
 
 export function buildCityFAQs(
   city: CityAeoInput,
   totalServices: number,
-  totalLocations: number
+  totalLocations: number,
+  partnerContext?: CityPartnerFaqContext
 ): AeoFAQItem[] {
+  const partnerCount = partnerContext?.partnerCount || 1;
+  const partnerNames = partnerContext?.samplePartners?.slice(0, 3).join(', ');
+  const pinSample = partnerContext?.samplePincodes?.slice(0, 5).join(', ');
+  const corridorSample = (partnerContext?.corridors || city.majorCorridors || []).slice(0, 2).join(' and ');
+
   return [
     {
-      question: `What diagnostic tests are available in ${city.name} at Henotic Diagnostics?`,
-      answer: `Patients in ${city.name} have access to ${totalServices}+ NABL-accredited investigations, including 3.0 Tesla MRI, 128-Slice CT scans, Digital PET-CT, 4D Ultrasound, 2D Echo, ECG, NIPT prenatal testing, and full-body preventive blood checkups.`,
+      question: `Which certified diagnostic partner centers operate in ${city.name}?`,
+      answer: partnerNames
+        ? `Henotic Diagnostics coordinates ${partnerCount} verified flagship & certified partner centers serving ${city.name} — including ${partnerNames}${pinSample ? ` (covering PIN codes ${pinSample})` : ''} — with ${totalServices}+ NABL-accredited investigations and unified booking via 08879327184.`
+        : `Patients in ${city.name} have access to ${totalServices}+ NABL-accredited investigations, including 3.0 Tesla MRI, 128-Slice CT scans, Digital PET-CT, 4D Ultrasound, 2D Echo, ECG, NIPT prenatal testing, and full-body preventive blood checkups.`,
     },
     {
       question: `Does Henotic Diagnostics offer home blood sample collection in ${city.name}?`,
-      answer: `Yes, we cover ${totalLocations} neighborhoods across ${city.name} with trained phlebotomists providing 24/7 doorstep sample collection for blood tests, health packages, and prenatal cfDNA panels.`,
+      answer: `Yes, our phlebotomy team serves all ${totalLocations} neighbourhoods across ${city.name}${corridorSample ? `, spanning ${corridorSample}` : ''}, providing doorstep cold-chain sample pickup for blood tests, preventive checkups, and NIPT cfDNA panels.`,
     },
     {
-      question: `How much do diagnostic scans and blood tests cost in ${city.name}?`,
-      answer: `Blood tests in ${city.name} start from ₹250 (CBC), preventive full-body packages from ₹1,650, Ultrasound from ₹1,800, 3.0T MRI and CT scans from ₹4,500, and PET-CT from ₹14,500 — offering 30–50% direct savings compared to hospital rates.`,
+      question: `How much do MRI, CT, ultrasound, and blood tests cost in ${city.name}?`,
+      answer: `In ${city.name}, transparent institutional tariffs start from ₹250 for CBC blood tests, ₹1,650 for full-body health checkups, ₹1,800 for Ultrasound, ₹4,500 for 3.0T MRI and Multi-Slice CT scans, and ₹14,500 for PET-CT — saving 30–50% off corporate hospital rates.`,
     },
     {
-      question: `How fast are reports delivered for patients in ${city.name}?`,
-      answer: `With 99.4% on-time delivery, routine pathology reports arrive within 4–6 hours and specialist-signed radiology scan reports are delivered via WhatsApp and email within 24 hours.`,
+      question: `How quickly are diagnostic reports delivered for patients in ${city.name}?`,
+      answer: `With 99.4% on-time reliability across our ${city.name} partner network, routine pathology reports release digitally within 4–6 hours and MD-signed MRI, CT, PET-CT, and sonography reports deliver via WhatsApp and email within 24 hours.`,
     },
   ];
 }

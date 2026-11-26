@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { CITIES, getCityBySlug } from '@/config/cities';
 import { LOCATION_BY_SLUG } from '@/config/locations';
+import { getPartnersForCity } from '@/config/certified-partners';
+import { buildCityFAQs } from '@/lib/seo/aeo-helpers';
 import { INDEXNOW_KEY, INDEXNOW_HOST, INDEXNOW_KEY_LOCATION, INDEXNOW_ENDPOINTS } from '@/config/indexnow';
 
 describe('City Hubs & IndexNow Integration', () => {
@@ -60,5 +62,39 @@ describe('City Hubs & IndexNow Integration', () => {
     expect(INDEXNOW_KEY_LOCATION).toContain(INDEXNOW_KEY);
     expect(INDEXNOW_ENDPOINTS.length).toBeGreaterThanOrEqual(2);
     expect(INDEXNOW_ENDPOINTS).toContain('https://api.indexnow.org/indexnow');
+  });
+
+  it('gives every city hub unique clinical copy, corridors, strengths, and certified partner FAQs', () => {
+    const headlines = new Set<string>();
+    const summaries = new Set<string>();
+    const firstFaqAnswers = new Set<string>();
+
+    for (const city of CITIES) {
+      expect(city.hubHeadline.length).toBeGreaterThan(15);
+      expect(city.uniqueClinicalSummary.length).toBeGreaterThan(50);
+      expect(city.majorCorridors.length).toBeGreaterThanOrEqual(2);
+      expect(city.specialtyStrengths.length).toBeGreaterThanOrEqual(2);
+      expect(city.whyChoosePoints.length).toBeGreaterThanOrEqual(3);
+
+      headlines.add(city.hubHeadline);
+      summaries.add(city.uniqueClinicalSummary);
+
+      const { partners, pincodes } = getPartnersForCity(city.slug);
+      expect(partners.length).toBeGreaterThan(0);
+      expect(pincodes.length).toBeGreaterThan(0);
+
+      const faqs = buildCityFAQs(city, 388, 350, {
+        partnerCount: partners.length,
+        samplePartners: partners.slice(0, 4).map((p) => p.partnerName),
+        samplePincodes: pincodes,
+        corridors: city.majorCorridors,
+      });
+      expect(faqs.length).toBeGreaterThanOrEqual(4);
+      firstFaqAnswers.add(faqs[0].answer);
+    }
+
+    expect(headlines.size).toBe(CITIES.length);
+    expect(summaries.size).toBe(CITIES.length);
+    expect(firstFaqAnswers.size).toBe(CITIES.length);
   });
 });

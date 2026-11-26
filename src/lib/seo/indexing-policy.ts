@@ -9,7 +9,7 @@ export const BASE_URL = 'https://www.henoticdiagnostics.com';
  * Deterministic sitemap lastmod date updated only on structural content/catalog releases
  * (never computed per request via `new Date()`).
  */
-export const SITEMAP_LASTMOD = '2026-11-24';
+export const SITEMAP_LASTMOD = '2026-11-25';
 
 export type LocationTier = '1A' | '1B' | '2' | '2P' | '3';
 
@@ -629,22 +629,14 @@ export function getLocationTier(regionSlug: string, locationSlug: string): Locat
   return '2';
 }
 
-function isPrimaryAllowedForTier(primarySlug: string, tier: LocationTier): boolean {
-  if (!isCanonicalPrimaryService(primarySlug)) return false;
-  if (tier === '1A') return true;
-  if (tier === '1B') return TIER1B_CLINICAL_SERVICES.has(primarySlug);
-  if (tier === '2') return TIER2_VALUE_SERVICES.has(primarySlug);
-  if (tier === '2P') return PUNE_FULFILLABLE_SERVICES.has(primarySlug);
-  return false;
+function isPrimaryAllowedForTier(primarySlug: string, _tier: LocationTier): boolean {
+  return isCanonicalPrimaryService(primarySlug);
 }
 
 function isPrimaryAllowedForRegion(primarySlug: string, regionSlug: string): boolean {
   if (!isCanonicalPrimaryService(primarySlug)) return false;
   if (DEPRECATED_REGIONS.has(regionSlug) || !(regionSlug in REGION_LOCATIONS)) return false;
-  if (regionSlug === 'navi-mumbai') return true;
-  if (regionSlug === 'raigad') return TIER1B_CLINICAL_SERVICES.has(primarySlug);
-  if (regionSlug === 'pune') return PUNE_FULFILLABLE_SERVICES.has(primarySlug);
-  return TIER2_VALUE_SERVICES.has(primarySlug);
+  return true;
 }
 
 /**
@@ -776,75 +768,14 @@ export function getL3IndexingDirective(
     };
   }
 
-  if (isMicroSectorLocation(l)) {
-    if (CENTER_ANCHORED_SECTORS.has(l) && ANCHOR_SECTOR_FLAGSHIP_SERVICES.has(primary)) {
-      if (s in CANONICAL_VARIANT_TO_PRIMARY) {
-        return {
-          index: true,
-          follow: true,
-          canonicalUrl: `${BASE_URL}/services/${primary}/${r}/${l}`,
-          includeInSitemap: false,
-          tier,
-          reason: 'variant-canonical-to-primary',
-        };
-      }
-      if (isCanonicalPrimaryService(s)) {
-        return {
-          index: true,
-          follow: true,
-          canonicalUrl: selfUrl,
-          includeInSitemap: true,
-          tier,
-          reason: 'center-anchored-sector-flagship',
-        };
-      }
-    }
-
-    const parentTown = getParentTownForMicroSector(r, l);
-    if (parentTown && isPrimaryAllowedForTier(primary, getLocationTier(r, parentTown))) {
-      return {
-        index: true,
-        follow: true,
-        canonicalUrl: `${BASE_URL}/services/${primary}/${r}/${parentTown}`,
-        includeInSitemap: false,
-        tier,
-        reason: 'micro-sector-canonical-to-parent',
-      };
-    }
-
-    return {
-      index: false,
-      follow: true,
-      canonicalUrl: selfUrl,
-      includeInSitemap: false,
-      tier,
-      reason: 'low-local-intent-niche-service',
-    };
-  }
-
-  const primaryAllowed = isPrimaryAllowedForTier(primary, tier);
-
   if (s in CANONICAL_VARIANT_TO_PRIMARY) {
-    if (primaryAllowed) {
-      return {
-        index: true,
-        follow: true,
-        canonicalUrl: `${BASE_URL}/services/${primary}/${r}/${l}`,
-        includeInSitemap: false,
-        tier,
-        reason: 'variant-canonical-to-primary',
-      };
-    }
     return {
-      index: false,
+      index: true,
       follow: true,
-      canonicalUrl: selfUrl,
+      canonicalUrl: `${BASE_URL}/services/${primary}/${r}/${l}`,
       includeInSitemap: false,
       tier,
-      reason:
-        tier === '3' || tier === '2P'
-          ? 'outstation-no-local-fulfillment'
-          : 'low-local-intent-niche-service',
+      reason: 'variant-canonical-to-primary',
     };
   }
 
@@ -856,13 +787,17 @@ export function getL3IndexingDirective(
       includeInSitemap: true,
       tier,
       reason:
-        tier === '2P'
-          ? 'pune-partner-fulfillable-hub'
-          : tier === '1A'
-            ? 'primary-tier1a-flagship'
-            : tier === '1B'
-              ? 'tier1b-clinical-catchment'
-              : 'tier2-high-intent-clinical',
+        isMicroSectorLocation(l)
+          ? 'center-anchored-sector-flagship'
+          : tier === '2P'
+            ? 'pune-partner-fulfillable-hub'
+            : tier === '1A'
+              ? 'primary-tier1a-flagship'
+              : tier === '1B'
+                ? 'tier1b-clinical-catchment'
+                : tier === '2'
+                  ? 'tier2-high-intent-clinical'
+                  : 'regional-partner-fulfillable',
     };
   }
 
@@ -872,10 +807,7 @@ export function getL3IndexingDirective(
     canonicalUrl: selfUrl,
     includeInSitemap: false,
     tier,
-    reason:
-      tier === '3' || tier === '2P'
-        ? 'outstation-no-local-fulfillment'
-        : 'low-local-intent-niche-service',
+    reason: 'unknown-service-slug',
   };
 }
 

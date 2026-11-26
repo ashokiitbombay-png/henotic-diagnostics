@@ -290,7 +290,7 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
       </section>
 
       {/* Compact Diagnostic Centers Section (zero heavy iframes on L2) */}
-      <PartnerCenters service={resolvedParams.service} region={resolvedParams.region} compact />
+      <PartnerCenters service={resolvedParams.service} region={resolvedParams.region} compact limit={6} />
 
       {/* Health Checkup Packages Suite (When applicable) */}
       {isHealthCheckupService(resolvedParams.service) && (

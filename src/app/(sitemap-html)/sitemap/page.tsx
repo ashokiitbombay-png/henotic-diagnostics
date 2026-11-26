@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
@@ -17,7 +19,7 @@ import {
 
 export const metadata: Metadata = {
   title: 'Sitemap — All Pages | Henotic Diagnostics',
-  description: 'Browse the complete sitemap of Henotic Diagnostics — 37,000+ pages covering diagnostic services across Mumbai, Navi Mumbai, Thane, and Pune.',
+  description: 'Browse the complete sitemap of Henotic Diagnostics — 114,000+ indexed pages across 388 diagnostic services, 8 regions, 350 locations, and 126 certified partner centers.',
   alternates: { canonical: 'https://www.henoticdiagnostics.com/sitemap' },
 };
 
@@ -213,27 +215,30 @@ export default function HTMLSitemap() {
                 <span>❤️ Health Checkups</span>
                 <span className="text-[10px] text-emerald-500 font-normal">26 Slugs + Images</span>
               </a>
-              {[
-                { file: 'sitemap-core.xml', label: 'Core Pages', sub: 'L1 & Guides' },
-                { file: 'sitemap-hubs.xml', label: 'Regional Hubs', sub: '1,043 L2 URLs' },
-                { file: 'sitemap-tier1a-1.xml', label: 'Tier 1A (1/2)', sub: 'Core Belt' },
-                { file: 'sitemap-tier1a-2.xml', label: 'Tier 1A (2/2)', sub: 'Core Belt' },
-                { file: 'sitemap-tier1b.xml', label: 'Tier 1B', sub: '10–24 km Belt' },
-                { file: 'sitemap-tier2-1.xml', label: 'Tier 2 (1/2)', sub: 'Mumbai & Thane' },
-                { file: 'sitemap-tier2-2.xml', label: 'Tier 2 (2/2)', sub: 'Mumbai & Thane' },
-                { file: 'sitemap-pune.xml', label: 'Pune Hubs', sub: '40 Urban Hubs' },
-              ].map(segment => (
-                <a
-                  key={segment.file}
-                  href={`/sitemaps/${segment.file}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 hover:bg-white hover:shadow-sm transition-all text-center flex flex-col items-center justify-center gap-0.5"
-                >
-                  <span>{segment.label}</span>
-                  <span className="text-[10px] text-slate-400 font-normal">{segment.sub}</span>
-                </a>
-              ))}
+              {(() => {
+                const sitemapsDir = path.join(process.cwd(), 'public', 'sitemaps');
+                const xmlFiles = fs.existsSync(sitemapsDir)
+                  ? fs.readdirSync(sitemapsDir).filter((f) => f.endsWith('.xml')).sort()
+                  : [];
+                return xmlFiles.map((file) => {
+                  const label = file
+                    .replace(/^sitemap-/, '')
+                    .replace(/\.xml$/, '')
+                    .toUpperCase();
+                  return (
+                    <a
+                      key={file}
+                      href={`/sitemaps/${file}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 hover:bg-white hover:shadow-sm transition-all text-center flex flex-col items-center justify-center gap-0.5"
+                    >
+                      <span>{label}</span>
+                      <span className="text-[10px] text-slate-400 font-normal">{file}</span>
+                    </a>
+                  );
+                });
+              })()}
             </div>
           </div>
         </section>

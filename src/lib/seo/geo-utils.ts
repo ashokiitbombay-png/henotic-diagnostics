@@ -1,8 +1,8 @@
 import { REGION_LOCATIONS, getLocationBySlug } from '../../config/locations';
+import { selectPartnersForPseo } from '../../config/certified-partners';
 import {
   PARTNER_HUBS,
-  mapServiceToHubCategory,
-  regionToHubGroup,
+  certifiedPartnerToHub,
   type PartnerHub,
 } from '../../config/partner-hubs';
 
@@ -15,7 +15,7 @@ export const KHARGHAR_HUB = {
   addressCountry: 'IN',
   latitude: 19.0445195,
   longitude: 73.0787376,
-  mapsUrl: 'https://maps.app.goo.gl/Ex2RG9afjvuEJp7y5',
+  mapsUrl: 'https://maps.google.com/?cid=11779150789147957572',
 } as const;
 
 const FLAGSHIP_HUB: PartnerHub =
@@ -50,7 +50,7 @@ export function calculateHaversineKm(
 
 /**
  * Returns straight-line distance in kilometers from the Sector 15 Kharghar flagship center
- * to the given neighborhood slug (used for radial Tier 1A/1B classification).
+ * to the given neighborhood slug.
  */
 export function getDistanceFromHubKm(
   locationSlug: string,
@@ -74,8 +74,8 @@ export interface ResolvedFulfillmentHub {
 }
 
 /**
- * Resolves the nearest verified Henotic Diagnostics flagship or partner center capable
- * of fulfilling `serviceSlug` for `(regionSlug, locationSlug)`.
+ * Resolves the nearest verified Henotic Diagnostics flagship or certified partner center
+ * capable of fulfilling `serviceSlug` for `(regionSlug, locationSlug)`.
  */
 export function resolveNearestFulfillmentHub(
   regionSlug: string,
@@ -83,82 +83,39 @@ export function resolveNearestFulfillmentHub(
   serviceSlug?: string
 ): ResolvedFulfillmentHub {
   const region = regionSlug.toLowerCase();
-  const targetGroup = regionToHubGroup(region);
-  const category = serviceSlug ? mapServiceToHubCategory(serviceSlug) : 'default';
-
   const fallbackSlug = REGION_LOCATIONS[region]?.[0];
-  const origin = locationSlug
+  const locObj = locationSlug
     ? getLocationBySlug(locationSlug, region)
     : fallbackSlug
       ? getLocationBySlug(fallbackSlug, region)
       : undefined;
 
-  const isCapable = (hub: PartnerHub): boolean => {
-    if (category === 'default') return true;
-    if (hub.services.includes(category)) return true;
-    // Flagship supports all clinical modalities except when a dedicated regional partner exists
-    return Boolean(hub.isFlagship);
-  };
-
-  const capableHubs = PARTNER_HUBS.filter(isCapable);
-  const regionalHubs = capableHubs.filter((h) => {
-    if (h.regionGroup !== targetGroup) return false;
-    if (category === 'default') return true;
-    return h.services.includes(category) || Boolean(h.isFlagship);
+  const selected = selectPartnersForPseo({
+    serviceSlug: serviceSlug || '',
+    regionSlug: region,
+    locationSlug: locationSlug || fallbackSlug || '',
+    locationName: locObj?.name || '',
+    pincode: locObj?.pincode || '',
+    limit: 1,
   });
 
-  const pickClosest = (pool: PartnerHub[]) => {
-    if (pool.length === 0) return null;
-    if (!origin) return { hub: pool[0], distanceKm: null };
-    let bestHub = pool[0];
-    let bestDist = calculateHaversineKm(
-      origin.latitude,
-      origin.longitude,
-      bestHub.latitude,
-      bestHub.longitude
-    );
-    for (let i = 1; i < pool.length; i++) {
-      const candidate = pool[i];
-      const dist = calculateHaversineKm(
-        origin.latitude,
-        origin.longitude,
-        candidate.latitude,
-        candidate.longitude
-      );
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestHub = candidate;
-      }
-    }
-    return { hub: bestHub, distanceKm: bestDist };
-  };
-
-  const regionalPick = pickClosest(regionalHubs);
-  if (regionalPick && (regionalPick.distanceKm === null || regionalPick.distanceKm <= 35)) {
+  if (selected.length > 0) {
+    const top = selected[0];
+    const hub = certifiedPartnerToHub(top.partner);
+    const isFlagshipFallback =
+      Boolean(hub.isFlagship) && region !== 'navi-mumbai' && top.matchType === 'flagship-hub';
     return {
-      hub: regionalPick.hub,
-      distanceKm: regionalPick.distanceKm,
-      isRegionalPartner: !regionalPick.hub.isFlagship,
-      isFlagshipFallback: false,
+      hub,
+      distanceKm: top.distanceKm,
+      isRegionalPartner: !hub.isFlagship,
+      isFlagshipFallback,
     };
   }
 
-  // If no hub inside targetGroup supports the modality (e.g., fixed MRI/PET in Pune, or MRI in Thane),
-  // check nearby capable metro hubs within 28 km before falling back to Kharghar Flagship.
-  const anyPick = pickClosest(capableHubs);
-  if (anyPick && anyPick.distanceKm !== null && anyPick.distanceKm <= 28) {
-    return {
-      hub: anyPick.hub,
-      distanceKm: anyPick.distanceKm,
-      isRegionalPartner: !anyPick.hub.isFlagship,
-      isFlagshipFallback: Boolean(anyPick.hub.isFlagship),
-    };
-  }
-
-  const flagshipDist = origin
+  const flagshipDist = locObj
     ? calculateHaversineKm(
-        origin.latitude,
-        origin.longitude,
+        locObj.latitude,
+        locObj.longitude,
         FLAGSHIP_HUB.latitude,
         FLAGSHIP_HUB.longitude
       )
@@ -185,41 +142,44 @@ export function getEstimatedTravelSummary(
   const isKharghar = !hub || hub.id === 'kharghar-flagship' || hub.locality.includes('Kharghar');
 
   if (r === 'pune') {
-    if (!isKharghar && distanceKm <= 30) {
-      return `Local Pune access via Mumbai–Bengaluru Highway (NH 48), Paud Road, Wakad–Baner corridor, or Pune Metro to ${hubLabel}.`;
+    if (!isKharghar && distanceKm <= 45) {
+      return `Local Pune & PCMC access via Mumbai–Bengaluru Highway (NH 48), Old Mumbai–Pune Highway, Nagar Road, or Pune Metro to ${hubLabel}.`;
     }
     return `Outstation access via Mumbai–Pune Expressway to Sector 15, Kharghar, or book 24/7 doorstep blood pickup across Pune.`;
   }
 
   if (r === 'western-suburbs') {
-    if (!isKharghar && distanceKm <= 25) {
+    if (!isKharghar && distanceKm <= 28) {
       return `Convenient transit via Western Express Highway, SV Road, Link Road, or Western Line rail to ${hubLabel}.`;
     }
     return `Accessible via Western Express Highway and Atal Setu (MTHL) / Bandra–Worli Sea Link to ${hubLabel}.`;
   }
 
   if (r === 'south-mumbai') {
-    if (!isKharghar && distanceKm <= 20) {
+    if (!isKharghar && distanceKm <= 25) {
       return `Quick central-south access via Dr. Annie Besant Road, Gokhale Road, or Western/Central Line rail to ${hubLabel}.`;
     }
     return `Direct connectivity via Eastern Freeway and Atal Setu (MTHL) to ${hubLabel}, or 24/7 doorstep collection.`;
   }
 
   if (r === 'central-suburbs' || r === 'eastern-suburbs') {
-    if (!isKharghar && distanceKm <= 20) {
+    if (!isKharghar && distanceKm <= 25) {
       return `Fast local transit via LBS Marg, Eastern Express Highway, or Central/Harbour Line suburban rail to ${hubLabel}.`;
     }
     return `Direct road access via Eastern Freeway / Sion–Panvel corridor to ${hubLabel}, with 24/7 doorstep phlebotomy.`;
   }
 
   if (r === 'thane') {
-    if (!isKharghar && distanceKm <= 25) {
-      return `Accessible via Ghodbunder Road, Eastern Express Highway, or Central Line rail to ${hubLabel}.`;
+    if (!isKharghar && distanceKm <= 35) {
+      return `Accessible via Ghodbunder Road, Eastern Express Highway, Western/Central Line rail, or Kalyan-Shilphata corridor to ${hubLabel}.`;
     }
     return `Connected via Thane–Belapur Road and Trans-Harbour Line rail to ${hubLabel}, plus doorstep blood pickup.`;
   }
 
   if (r === 'raigad') {
+    if (!isKharghar && distanceKm <= 40) {
+      return `Direct Raigad district connectivity via NH 66, Karjat–Neral corridor, or Central Line rail to ${hubLabel}.`;
+    }
     if (distanceKm <= 25) {
       return `Short highway transit via Sion–Panvel corridor or Uran–JNPT highway to ${hubLabel}.`;
     }

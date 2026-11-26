@@ -8,6 +8,8 @@ import { services } from '@/config/services';
 import { notFound } from 'next/navigation';
 import { buildCityFAQs, truncateMeta } from '@/lib/seo/aeo-helpers';
 import { DUPLICATE_RAIGAD_LOCATIONS, getL3IndexingDirective } from '@/lib/seo/indexing-policy';
+import { getPartnersForCity, HENOTIC_PHONE, HENOTIC_TEL_LINK } from '@/config/certified-partners';
+import CityPartnerDirectory from '@/components/blocks/CityPartnerDirectory';
 
 export const revalidate = 604800; // 7 days cache revalidation
 
@@ -98,6 +100,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
 
   const totalLocations = cityLocations.length;
   const totalServices = services.length;
+  const { partners: cityPartners, pincodes: cityPincodes } = getPartnersForCity(city.slug);
 
   // Structured Data: BreadcrumbList
   const breadcrumbSchema = {
@@ -117,7 +120,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     '@context': 'https://schema.org',
     '@type': 'MedicalBusiness',
     name: `Henotic Diagnostics — ${city.name}`,
-    description: city.description,
+    description: city.uniqueClinicalSummary,
     url: `https://www.henoticdiagnostics.com/city/${city.slug}`,
     image: heroImageUrl,
     telephone: '+918879327184',
@@ -127,8 +130,41 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       addressRegion: 'Maharashtra',
       addressCountry: 'IN'
     },
+    areaServed: cityPincodes.slice(0, 20).map((pin) => ({
+      '@type': 'PostalAddress',
+      postalCode: pin,
+      addressLocality: city.name,
+      addressRegion: 'Maharashtra',
+      addressCountry: 'IN',
+    })),
     medicalSpecialty: 'Diagnostic Imaging',
-    priceRange: '₹₹'
+    priceRange: '₹200 - ₹25,500'
+  };
+
+  // Structured Data: City-Specific Certified Partner ItemList
+  const partnerListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Certified Diagnostic Partner Centres in ${city.name}`,
+    numberOfItems: cityPartners.length,
+    itemListElement: cityPartners.slice(0, 25).map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'DiagnosticLab',
+        name: p.partnerName,
+        telephone: `+91${HENOTIC_PHONE.replace(/^0/, '')}`,
+        url: p.mapsUrl,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: p.address,
+          addressLocality: p.locality,
+          addressRegion: 'Maharashtra',
+          postalCode: p.pincode,
+          addressCountry: 'IN',
+        },
+      },
+    })),
   };
 
   // Structured Data: MedicalWebPage with primaryImageOfPage for SERP thumbnail
@@ -137,7 +173,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     '@type': 'MedicalWebPage',
     '@id': `https://www.henoticdiagnostics.com/city/${city.slug}`,
     name: `Diagnostic Services in ${city.name} | Henotic Diagnostics`,
-    description: city.description,
+    description: city.uniqueClinicalSummary,
     url: `https://www.henoticdiagnostics.com/city/${city.slug}`,
     primaryImageOfPage: {
       '@type': 'ImageObject',
@@ -157,7 +193,12 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     },
   };
 
-  const cityFaqs = buildCityFAQs(city, totalServices, totalLocations);
+  const cityFaqs = buildCityFAQs(city, totalServices, totalLocations, {
+    partnerCount: cityPartners.length,
+    samplePartners: cityPartners.slice(0, 4).map((p) => p.partnerName),
+    samplePincodes: cityPincodes,
+    corridors: city.majorCorridors,
+  });
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -176,6 +217,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       {/* ── Schema Markup ──────────────────────────────────────────────── */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(partnerListSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(medicalWebPageSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
 
@@ -207,7 +249,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </h1>
 
           <p id="quick-answer" className="text-lg md:text-xl text-blue-100 font-medium max-w-3xl mb-8 leading-relaxed">
-            {city.description}
+            {city.uniqueClinicalSummary}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
@@ -219,11 +261,11 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               <ArrowRight size={18} />
             </Link>
             <a
-              href="tel:08879327184"
+              href={HENOTIC_TEL_LINK}
               className="inline-flex items-center justify-center gap-2 bg-white/10 backdrop-blur-md text-white border border-white/25 font-extrabold py-4 px-8 rounded-2xl hover:bg-white/20 transition-all text-lg"
             >
               <Phone size={18} />
-              Call Now
+              Call Now ({HENOTIC_PHONE})
             </a>
           </div>
         </div>
@@ -236,8 +278,8 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             {[
               { value: `${totalServices}+`, label: 'Diagnostic Tests', icon: <Stethoscope size={20} className="text-blue-600" /> },
               { value: `${totalLocations}`, label: 'Areas Served', icon: <MapPin size={20} className="text-blue-600" /> },
-              { value: '24/7', label: 'Report Access', icon: <Clock size={20} className="text-blue-600" /> },
-              { value: 'NABL', label: 'Accredited', icon: <Shield size={20} className="text-blue-600" /> }
+              { value: `${cityPartners.length}`, label: 'Certified Partner Centres', icon: <Building2 size={20} className="text-blue-600" /> },
+              { value: `${cityPincodes.length} PINs`, label: 'Verified Pincodes', icon: <Shield size={20} className="text-blue-600" /> }
             ].map((stat, i) => (
               <div key={i} className="flex flex-col items-center gap-2">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">{stat.icon}</div>
@@ -248,6 +290,48 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </div>
         </div>
       </section>
+
+      {/* ── City-Specific Network & Corridors Overview ─────────────────── */}
+      <section className="py-10 px-4 md:px-8 bg-white border-b border-slate-100">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-6">
+            <span className="text-[11px] font-black uppercase tracking-widest text-blue-700">
+              {city.hubHeadline}
+            </span>
+            <h2 className="text-xl font-black text-slate-900 mt-1.5 mb-3">
+              Key {city.name} Diagnostic Corridors &amp; Pincode Clusters
+            </h2>
+            <ul className="space-y-2 text-sm text-slate-700 font-medium">
+              {city.majorCorridors.map((corridor) => (
+                <li key={corridor} className="flex items-start gap-2">
+                  <MapPin size={15} className="shrink-0 mt-0.5 text-blue-600" />
+                  <span>{corridor}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-3xl border border-indigo-100 bg-indigo-50/50 p-6">
+            <span className="text-[11px] font-black uppercase tracking-widest text-indigo-700">
+              Clinical Capabilities in {city.name}
+            </span>
+            <h2 className="text-xl font-black text-slate-900 mt-1.5 mb-3">
+              Modality Strengths &amp; Partner Specializations
+            </h2>
+            <ul className="space-y-2 text-sm text-slate-700 font-medium">
+              {city.specialtyStrengths.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <Shield size={15} className="shrink-0 mt-0.5 text-indigo-600" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Interactive Certified Partner Centres Directory (By PIN & Area) ─ */}
+      <CityPartnerDirectory partners={cityPartners} cityName={city.name} citySlug={city.slug} />
 
       {/* ── Popular Services Grid ──────────────────────────────────────── */}
       <section className="py-16 md:py-20 px-4 md:px-8 bg-slate-50">
@@ -334,12 +418,19 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                           key={locSlug}
                           href={`/services/mri-scan/${regionSlug}/${locSlug}`}
                           prefetch={false}
-                          className="group flex items-center gap-2 bg-white hover:bg-blue-50 rounded-xl px-4 py-3 border border-slate-100 hover:border-blue-200 transition-all duration-200 shadow-sm hover:shadow-md"
+                          className="group flex items-center justify-between gap-2 bg-white hover:bg-blue-50 rounded-xl px-4 py-3 border border-slate-100 hover:border-blue-200 transition-all duration-200 shadow-sm hover:shadow-md"
                         >
-                          <MapPin size={14} className="text-blue-500 shrink-0" />
-                          <span className="text-sm font-bold text-slate-700 group-hover:text-blue-700 truncate transition-colors">
-                            {locData?.name || formatText(locSlug)}
+                          <span className="flex items-center gap-2 min-w-0">
+                            <MapPin size={14} className="text-blue-500 shrink-0" />
+                            <span className="text-sm font-bold text-slate-700 group-hover:text-blue-700 truncate transition-colors">
+                              {locData?.name || formatText(locSlug)}
+                            </span>
                           </span>
+                          {locData?.pincode && (
+                            <span className="text-[10px] font-mono font-bold text-slate-400 shrink-0">
+                              {locData.pincode}
+                            </span>
+                          )}
                         </Link>
                       ) : (
                         <span
@@ -389,18 +480,26 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                       {locs.map(loc => {
+                        const locData = getLocationBySlug(loc, regionSlug);
                         const isIndexable = getL3IndexingDirective('mri-scan', regionSlug, loc).includeInSitemap;
                         return isIndexable ? (
                           <Link
                             key={loc}
                             href={`/services/mri-scan/${regionSlug}/${loc}`}
                             prefetch={false}
-                            className="group flex items-center gap-2 bg-white hover:bg-blue-50 rounded-xl px-4 py-3 border border-slate-100 hover:border-blue-200 transition-all duration-200 shadow-sm hover:shadow-md"
+                            className="group flex items-center justify-between gap-2 bg-white hover:bg-blue-50 rounded-xl px-4 py-3 border border-slate-100 hover:border-blue-200 transition-all duration-200 shadow-sm hover:shadow-md"
                           >
-                            <MapPin size={14} className="text-blue-500 shrink-0" />
-                            <span className="text-sm font-bold text-slate-700 group-hover:text-blue-700 truncate transition-colors">
-                              {formatText(loc)}
+                            <span className="flex items-center gap-2 min-w-0">
+                              <MapPin size={14} className="text-blue-500 shrink-0" />
+                              <span className="text-sm font-bold text-slate-700 group-hover:text-blue-700 truncate transition-colors">
+                                {locData?.name || formatText(loc)}
+                              </span>
                             </span>
+                            {locData?.pincode && (
+                              <span className="text-[10px] font-mono font-bold text-slate-400 shrink-0">
+                                {locData.pincode}
+                              </span>
+                            )}
                           </Link>
                         ) : (
                           <span
@@ -408,7 +507,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                             className="flex items-center gap-2 bg-white rounded-xl px-4 py-3 border border-slate-100 text-sm font-semibold text-slate-600 truncate"
                           >
                             <MapPin size={14} className="text-slate-400 shrink-0" />
-                            <span className="truncate">{formatText(loc)}</span>
+                            <span className="truncate">{locData?.name || formatText(loc)}</span>
                           </span>
                         );
                       })}
@@ -430,38 +529,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                icon: '🏆',
-                title: 'NABL Accredited',
-                desc: 'All tests follow strict quality protocols under NABL accreditation guidelines for maximum accuracy.'
-              },
-              {
-                icon: '🖥️',
-                title: 'Advanced Equipment',
-                desc: '3.0T MRI, 128-Slice CT, PET-CT, and state-of-the-art automated pathology analyzers.'
-              },
-              {
-                icon: '⚡',
-                title: 'Same-Day Reports',
-                desc: 'Get digital reports within hours. Access them 24/7 through our online portal.'
-              },
-              {
-                icon: '👨‍⚕️',
-                title: 'Expert Radiologists',
-                desc: 'Scans reviewed by senior radiologists with 10+ years of experience in diagnostic imaging.'
-              },
-              {
-                icon: '🏠',
-                title: 'Home Collection',
-                desc: `Free home sample collection available across ${city.name}. Book online or via WhatsApp.`
-              },
-              {
-                icon: '💰',
-                title: 'Transparent Pricing',
-                desc: 'Competitive rates with no hidden charges. Corporate packages and insurance support available.'
-              }
-            ].map((card, i) => (
+            {city.whyChoosePoints.map((card, i) => (
               <div key={i} className="bg-white rounded-2xl p-6 md:p-8 border border-slate-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-slate-100 flex items-center justify-center text-3xl mb-5">
                   {card.icon}

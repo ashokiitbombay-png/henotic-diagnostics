@@ -1,9 +1,9 @@
 # Henotic Diagnostics — Full Reference
 
-> Henotic Diagnostics is a NABL-accredited medical diagnostic and imaging network anchored at Sector 15, Kharghar, Navi Mumbai, India. Founded in 2012, it offers 388 indexed diagnostic services (399 catalog entries across 18 specialties) fulfilled through 23 flagship and partner centers across Navi Mumbai, Mumbai, Thane, and Pune, backed by 24/7 home phlebotomy and same-day digital reporting.
+> Henotic Diagnostics is a NABL-accredited medical diagnostic and imaging network anchored at Sector 15, Kharghar, Navi Mumbai, India. Founded in 2012, it offers 388 indexed diagnostic services (399 catalog entries across 18 specialties) fulfilled through 126 flagship and certified partner centers across Navi Mumbai & Panvel (27), Mumbai (35), Thane–Kalyan–Vasai-Virar (21), Raigad (2), and Pune & PCMC (41), backed by 24/7 home phlebotomy and same-day digital reporting.
 
 - **Concise Index**: https://www.henoticdiagnostics.com/llms.txt
-- **Sitemap Index**: https://www.henoticdiagnostics.com/sitemap.xml (37,677 indexed URLs across 8 child sitemaps)
+- **Sitemap Index**: https://www.henoticdiagnostics.com/sitemap.xml (114,418 indexed URLs across 16 tiered child sitemaps + 2 authority sitemaps)
 
 ## Entity Definition
 
@@ -39,34 +39,36 @@ Flagship center and central booking desk operate 24 hours, Monday through Sunday
 - **Verified Google Reviews**: 1,240+
 - **Catalog Services**: 388 indexed clinical services (318 canonical primary + 70 authority hubs; 399 total slugs across 18 specialties)
 - **Transparent Price Tariffs**: 155 priced diagnostic tests and packages ([Pricing Estimator](https://www.henoticdiagnostics.com/pricing))
-- **Verified Fulfillment Centers**: 23 flagship & partner hubs
-- **Covered Directory Nodes**: 361 localities across Navi Mumbai, Mumbai, Thane, Pune & Raigad
+- **Verified Fulfillment Centers**: 126 flagship & certified partner hubs across 68 verified pincodes
+- **Covered Directory Nodes**: 350 unique local nodes across 8 active regions (Navi Mumbai, Mumbai, Thane, Pune & Raigad)
 - **On-Time Report Delivery**: 99.4%
 
-## Partner Center Network (23 Verified Centers)
+## Partner Center Network (126 Verified Centers)
 
-### Navi Mumbai (14 Centers)
-- **Henotic Diagnostics — Kharghar (Flagship HQ, Sector 15)**: Blood Test, Ultrasound, PET-CT, 3.0T MRI, 128-Slice CT, 2D Echo, ECG, TMT, Urology
-- **CBD Belapur (Sector 11 — 2 centers)**: MRI, CT, PET-CT, Ultrasound, Pregnancy Sonography, 2D Echo, ECG, TMT
-- **Kharghar Regional Nodes (Sector 7, Sector 10, Sector 15 NDC, Sector 18)**: MRI/CT, Pathology, Cardiac Echo/ECG/TMT, Ultrasound
-- **Seawoods (Sector 40)**: Ultrasound, Pregnancy Sonography, Anomaly Scan
-- **Sanpada (Sector 18)**: 3.0T MRI & 128-Slice CT
-- **Turbhe (Sector 24)**: Blood Test & Automated Pathology
-- **Panvel (2 centers incl. Indrayani Imaging Khanda Colony) & Roadpali (Kalamboli)**: MRI, CT, Ultrasound, Blood Test & Pathology
+### Navi Mumbai & Panvel (27 Centers)
+- **Henotic Diagnostics — Kharghar (Flagship HQ, Sector 15, 410210)**: Pathology/Blood Testing, Sonography, PET-CT/Nuclear Medicine, 3.0T MRI/CT, Cardiology (ECG/2D Echo/TMT), DEXA, NIPT
+- **Kharghar Nodes (Sectors 7, 10, 13, 14, 15, 18, 20 · 410210)**: TruDiagno, We Care (Fetal Medicine/FibroScan), NDC Sector 15, Polaris Hospital, Radpath CT, Medicover 3T MRI/CT, Aarogyam & Lifeline Neuro (EEG/EMG/NCV/BERA), Heart Mate Cardiology, Dr. Turkar Oncology, Rhea Urology, Welcare Chest Clinic
+- **Panvel & Kalamboli (410206 / 410218)**: Lotus 3T MRI Old Panvel, Indrayani Imaging New Panvel, White Lotus International Hospital Roadpali (3T MRI, CT & CT Coronary Angiography)
+- **CBD Belapur, Seawoods & Nerul East (400614 / 400706)**: Apollo Hospitals, Agrawal Diagnostics (PET-CT PSMA/DOPA/DTPA/DMSA, MRI, CT, Sonography), Heart Fitt, NDC Seawoods, Cranium Neurocare
+- **Sanpada, Vashi, Turbhe & Kopar Khairane (400703 / 400705 / 400709)**: Medcare Sanpada (MRI Defecography/CT/Neuro), NewEra Hospitals Vashi, Vishwalata NeuroConnect (Vashi & Kopar Khairane), General Diagnostics Turbhe, Echelon Hospital
 
-### Mumbai (5 Centers)
-- **Dadar / Prabhadevi (AV Scan Diagnostic Centre — South Mumbai)**: MRI, CT, Ultrasound, 2D Echo, Blood Test
-- **Andheri West (Gastrohub — Western Suburbs)**: Blood Test, Pathology & Ultrasound
-- **Vidyavihar West (Central Suburbs)**: Blood Test & Pathology
-- **Ghatkopar West & Chembur (Central / Eastern Suburbs)**: Digital PET-CT
+### Mumbai (35 Centers)
+- **Central & Eastern Suburbs (400070 / 400071 / 400077 / 400078 / 400080 / 400083 / 400086)**: JEEYO PET-CT & RADICARE (Ghatkopar West), Neptune Fetal Medicine (Ghatkopar East), Neuberg (Vidyavihar West), NDC Kurla (Neuro), Medcare/Sushrut/Ace Imaging/Delta/Dr. Ingle (Chembur PET-CT/MRI/CT/Gastro), Nebula MSK USG (Vikhroli East), Clinico Bhandup (24×7 MRI/CT/Echo), Clinico/NM Medical DEXA/Dr. Vasudev FibroScan (Mulund West)
+- **South & South-Central Mumbai (400002 / 400007 / 400008 / 400010 / 400014 / 400019 / 400025 / 400028)**: Clinico (Matunga East), Sujyot Heart Clinic (Dadar E), AV Scan (Prabhadevi/Dadar 3T MRI/CT/Mammography/DEXA/Echo/USG), NM Medical (Parel, Chowpatty, Marine Lines), Phoenix (Mazgaon), Paradise Imaging (Byculla), Health 360 (Marine Lines)
+- **Western Suburbs (400052 / 400053 / 400059 / 400064 / 400092 / 400101 / 400102 / 400104)**: NM Medical (Khar/Bandra W, Malad W DEXA, Borivali W), PC Diagnostics (Andheri E), Medcare (Andheri W PET/CT/MRI/Neuro, Malad W Neuro/MRI), Gastrohub FibroScan (Andheri W), Dr. Arvind Malik Cardiac (Goregaon W), VCare (Kandivali E), Pulse Hitech (Borivali W), Sono Hub (Dahisar E)
 
-### Thane (2 Centers)
-- **Naupada, Thane West (Medivision Diagnostic Centre)**: Blood Test & Pathology
-- **Badlapur (HR Scan Centre)**: CT Scan, Ultrasound & Blood Test
+### Thane, Kalyan & Vasai-Virar (21 Centers)
+- **Thane West (400601 / 400602 / 400606 / 400607 / 400615)**: NDC Neuro Labs (Khopat, Kasarvadavali, Lokmanya Nagar), Core Clinico Imaging (24×7 PET/MRI/CT Majiwada), Clinico & Medivision (HSG/Pathology Naupada), Athaayu Uro Care (Naupada), Crystal (Uthalsar), CerebrumCor Spine/Heart (Kolshet)
+- **Kalyan, Ambernath & Badlapur (421301 / 421501 / 421503)**: NDC Neuro & STAR PET-CT Cancer Care (Kalyan West), Madhavbaug (Ambernath E), NDC Diagnostics (Badlapur)
+- **Mira-Bhayandar, Vasai & Virar (401107 / 401202 / 401207 / 401303)**: Nidan Excellence & Garuda (Mira Road E), Cardinal Gracias Hospital, Bliss Fetal Medicine, Suyash 3D/4D & Nidan (Vasai W), Sanjivani Hospital & SDRC (Virar W)
 
-### Pune (2 Centers)
-- **Bavdhan, Pune (Spect Lab — 411021)**: Blood Test & NABL Pathology
-- **Thergaon / Wakad, Pune (Dr. Rajesh Dhake — 411033)**: Ultrasound, Blood Test & Urology
+### Raigad (2 In-District + Panvel Express Gateways)
+- **Karjat (410201)**: Sonoview Diagnostics (Sonography, Radiology & Diagnostics)
+- **Mangaon (402104)**: Surebiomed (Pathology & Diagnostic Services)
+
+### Pune & PCMC (41 Centers)
+- **PCMC, Wakad, Baner & Aundh (411007 / 411017 / 411018 / 411027 / 411033 / 411039 / 411057 / 411069)**: Precision Ultrasound & Pune Institute of Nephro Urology (Pimple Saudagar), Dr. Dhake Urology (Dange Chowk), Dr. Kartik Bhosale Cardiology, Meditech & Radiovision (Wakad), Megavision (Pimpri), Jai Ganesh CT/Mammography/USG (Bhosari), Neuberg Star DEXA, Dr. Tonde Pelvic EMG & Cardiac Clinics (Baner)
+- **Central, East & South Pune (411005–412308)**: NM Medical DEXA (Shivajinagar & Kalyani Nagar), Texas Imaging & Sonoclinic (Kharadi), Dr. Jagjeet Deshmukh Cardiology (Hadapsar), S. S. Diagnostic (Bhekrai Nagar, Sayyed Nagar, Bhosale Nagar, Kondhwa), Vardhan Gastro Satara Rd, and 19 Vijaya PH Diagnostic Centres across Pune & PCMC
 
 ## Home-Collection vs. In-Center Matrix
 
