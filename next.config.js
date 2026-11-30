@@ -237,7 +237,7 @@ const nextConfig = {
     if (baseCsp && toolHeaderEntry) {
       const toolCsp = baseCsp
         .replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval' blob: https://staticimgly.com")
-        .replace("connect-src 'self'", "connect-src 'self' blob: data: https://cdn.jsdelivr.net https://staticimgly.com")
+        .replace("connect-src 'self'", "connect-src 'self' blob: data: https://cdn.jsdelivr.net https://staticimgly.com https://huggingface.co https://*.hf.co https://*.huggingface.co")
         .replace("object-src 'none'", "worker-src 'self' blob:; object-src 'none'");
       toolHeaderEntry.headers.push({ key: 'Content-Security-Policy', value: toolCsp });
     }

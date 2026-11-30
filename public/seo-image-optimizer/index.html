@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Henotic Diagnostics Mobile-Only SEO Image Optimizer: Google PageSpeed Insights Mobile optimizer exporting BOTH With-Background and Without-Background mobile-sized images (≤750px, ≤50KB Hero, CLS 0.00, WebP/AVIF, AEO/LLMO/GEO schema).">
+    <meta name="description" content="Henotic Diagnostics SEO Image Optimizer &amp; AI Background Removal Studio: Keeps exact original dimensions (1:1) or Mobile PSI sizes, exporting crisp high-clarity WebP (92% / 100%) and transparent AI cutouts (BRIA RMBG-1.4 + ISNet FP16/FP32).">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#030712">
-    <title>Henotic Diagnostics — Mobile-Only SEO Image Optimizer (With BG + Without BG)</title>
+    <title>Henotic Diagnostics — SEO Image Optimizer &amp; AI Background Studio (With BG + Without BG)</title>
     
     <!-- Pre-compiled Tailwind CSS (production-safe, no CDN dependency) -->
     <link rel="stylesheet" href="/seo-image-optimizer/seo-optimizer-tailwind.css">
@@ -49,7 +49,7 @@
             transform: translateY(-1px);
         }
 
-        /* Comparison Slider Styles */
+        /* Comparison Slider Styles (Clip-path 1:1 overlap alignment) */
         .comparison-container {
             position: relative;
             overflow: hidden;
@@ -58,13 +58,19 @@
 
         .comparison-before {
             position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 50%;
-            overflow: hidden;
-            border-right: 2px solid #ec4899;
+            inset: 0;
             z-index: 10;
+            pointer-events: none;
+            clip-path: inset(0 50% 0 0);
+        }
+
+        .comparison-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
         }
 
         /* Scrollbar Styling */
@@ -147,28 +153,50 @@
         .bgr-card ul b { color: #e2e8f0; }
 
         /* ================================================================
-           DUAL MOBILE OUTPUT CARDS & PSI AUDIT STYLES
+           DUAL OUTPUT CARDS, LARGE PREVIEW STAGE & QUALITY CONTROLS
            ================================================================ */
-        .mob-item-card { background: rgba(15, 23, 42, 0.92); border: 1px solid #1e293b; border-radius: 1.15rem; padding: 1rem; space-y: 0.85rem; transition: border-color 0.2s ease; }
+        .qual-seg { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.65rem; }
+        .qual-btn { flex: 1 1 auto; font-size: 0.68rem; font-weight: 800; color: #cbd5e1; padding: 0.42rem 0.6rem; border-radius: 0.65rem; border: 1px solid #334155; background: #020617; cursor: pointer; transition: all 0.15s ease; text-align: center; }
+        .qual-btn:hover { color: #fff; border-color: #a855f7; }
+        .qual-btn.is-active { background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899); color: #fff; border-color: transparent; box-shadow: 0 4px 14px -4px rgba(236, 72, 153, 0.55); }
+
+        .mob-item-card { background: rgba(15, 23, 42, 0.94); border: 1px solid #1e293b; border-radius: 1.25rem; padding: 1.15rem; transition: border-color 0.2s ease; }
         .mob-item-card:hover { border-color: rgba(236, 72, 153, 0.45); }
-        .mob-item-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem; }
-        .mob-dual-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 0.75rem; }
+        .mob-item-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.95rem; }
+        .mob-dual-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 1rem; }
         @media (min-width: 768px) { .mob-dual-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        .mob-variant { border-radius: 0.95rem; padding: 0.8rem; background: rgba(2, 6, 23, 0.78); border: 1px solid #1e293b; display: flex; flex-direction: column; justify-content: space-between; gap: 0.65rem; }
-        .mob-variant.is-withbg { border-color: rgba(99, 102, 241, 0.38); }
-        .mob-variant.is-nobg { border-color: rgba(236, 72, 153, 0.38); }
-        .mob-variant-head { display: flex; align-items: center; gap: 0.7rem; }
-        .mob-thumb { width: 3.35rem; height: 3.35rem; border-radius: 0.7rem; object-fit: cover; border: 1px solid #334155; background: #020617; flex-shrink: 0; }
-        .mob-variant-title { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: #f8fafc; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
-        .mob-meta { font-size: 0.68rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #94a3b8; margin-top: 0.15rem; }
-        .mob-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-        .mob-dl-with { flex: 1; min-width: 155px; padding: 0.48rem 0.75rem; border-radius: 0.7rem; font-size: 0.72rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #4f46e5, #6366f1); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; transition: filter 0.15s ease; }
-        .mob-dl-with:hover { filter: brightness(1.12); }
-        .mob-dl-nobg { flex: 1; min-width: 155px; padding: 0.48rem 0.75rem; border-radius: 0.7rem; font-size: 0.72rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #9333ea, #ec4899); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; transition: filter 0.15s ease; }
-        .mob-dl-nobg:hover { filter: brightness(1.12); }
-        .mob-icon-btn { padding: 0.45rem 0.6rem; border-radius: 0.65rem; font-size: 0.7rem; font-weight: 700; color: #e2e8f0; background: #1e293b; border: 1px solid #334155; cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem; }
-        .mob-icon-btn:hover { background: #334155; color: #fff; }
-        .psi-pill { font-size: 0.62rem; font-weight: 800; padding: 0.14rem 0.5rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.25rem; }
+        .mob-variant { border-radius: 1rem; padding: 0.9rem; background: rgba(2, 6, 23, 0.84); border: 1px solid #1e293b; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem; }
+        .mob-variant.is-withbg { border-color: rgba(99, 102, 241, 0.45); }
+        .mob-variant.is-nobg { border-color: rgba(236, 72, 153, 0.45); }
+
+        .preview-stage { position: relative; width: 100%; height: 240px; border-radius: 0.85rem; border: 1px solid #334155; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #020617; padding: 0.5rem; }
+        @media (min-width: 768px) { .preview-stage { height: 290px; } }
+        @media (min-width: 1024px) { .preview-stage { height: 320px; } }
+        .preview-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; margin: auto; }
+        .bg-mode-checker {
+            background-color: #ffffff !important;
+            background-image: conic-gradient(#e2e8f0 25%, #ffffff 0 50%, #e2e8f0 0 75%, #ffffff 0) !important;
+            background-size: 16px 16px !important;
+        }
+        .bg-mode-white { background: #ffffff !important; background-image: none !important; }
+        .bg-mode-dark { background: #0b1120 !important; background-image: none !important; }
+        .backdrop-bar { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 5; display: inline-flex; gap: 0.2rem; padding: 0.2rem; border-radius: 0.6rem; background: rgba(2, 6, 23, 0.82); border: 1px solid rgba(148, 163, 184, 0.35); backdrop-filter: blur(8px); }
+        .backdrop-btn { font-size: 0.62rem; font-weight: 800; color: #cbd5e1; padding: 0.22rem 0.45rem; border-radius: 0.42rem; border: 0; background: transparent; cursor: pointer; transition: all 0.15s ease; }
+        .backdrop-btn:hover { color: #fff; background: rgba(51, 65, 85, 0.8); }
+        .backdrop-btn.is-active { background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; }
+        .stage-label { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 5; font-size: 0.62rem; font-weight: 800; padding: 0.22rem 0.55rem; border-radius: 0.45rem; background: rgba(2, 6, 23, 0.84); color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+        .mob-variant-head { display: flex; flex-direction: column; gap: 0.3rem; }
+        .mob-variant-title { font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #f8fafc; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+        .mob-meta { font-size: 0.72rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #cbd5e1; }
+        .mob-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+        .mob-dl-with { flex: 1 1 200px; padding: 0.62rem 0.9rem; border-radius: 0.75rem; font-size: 0.76rem; font-weight: 900; color: #fff; background: linear-gradient(135deg, #4338ca, #6366f1); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; transition: all 0.15s ease; box-shadow: 0 6px 18px -6px rgba(99, 102, 241, 0.65); }
+        .mob-dl-with:hover { filter: brightness(1.12); transform: translateY(-1px); }
+        .mob-dl-nobg { flex: 1 1 200px; padding: 0.62rem 0.9rem; border-radius: 0.75rem; font-size: 0.76rem; font-weight: 900; color: #fff; background: linear-gradient(135deg, #9333ea, #ec4899); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; transition: all 0.15s ease; box-shadow: 0 6px 18px -6px rgba(236, 72, 153, 0.65); }
+        .mob-dl-nobg:hover { filter: brightness(1.12); transform: translateY(-1px); }
+        .mob-icon-btn { padding: 0.54rem 0.68rem; border-radius: 0.68rem; font-size: 0.7rem; font-weight: 800; color: #e2e8f0; background: #1e293b; border: 1px solid #334155; cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem; transition: all 0.15s ease; }
+        .mob-icon-btn:hover { background: #334155; color: #fff; border-color: #ec4899; }
+        .psi-pill { font-size: 0.64rem; font-weight: 800; padding: 0.16rem 0.55rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.25rem; }
         .psi-pass { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
         .psi-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
         .psi-checklist { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 0.45rem; }
@@ -204,30 +232,30 @@
                     <div class="hidden sm:block">
                         <div class="flex items-center gap-2">
                             <span class="text-lg font-black tracking-tight text-white">Henotic Diagnostics</span>
-                            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-bold tracking-wider uppercase shadow-sm">Mobile PSI Optimizer</span>
+                            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-bold tracking-wider uppercase shadow-sm">WebP + AI Cutout Studio</span>
                         </div>
-                        <p class="text-xs text-slate-400">Mobile-Only SEO • AEO • LLMO • GEO · With BG + Without BG</p>
+                        <p class="text-xs text-slate-400">Original 1:1 &amp; Mobile WebP · BRIA RMBG-1.4 + ISNet FP16 · With BG + Without BG</p>
                     </div>
                 </a>
             </div>
 
-            <!-- Mobile Lighthouse Target Metrics Chips -->
+            <!-- Target Metrics Chips -->
             <div class="hidden lg:flex items-center gap-3 text-xs">
-                <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-indigo-500/30 shadow-sm" title="Mobile Lighthouse LCP Target">
-                    <span class="text-indigo-400 font-bold">📱 Mobile LCP:</span>
-                    <span class="text-white font-mono font-semibold">≤2.5s (1.5s)</span>
+                <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-indigo-500/30 shadow-sm" title="Exact Original 1:1 Dimensions by Default">
+                    <span class="text-indigo-400 font-bold">📐 Default Size:</span>
+                    <span class="text-white font-mono font-semibold">Original 1:1 (As-Is)</span>
                 </div>
-                <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-purple-500/30 shadow-sm" title="Cumulative Layout Shift">
-                    <span class="text-purple-400 font-bold">📐 CLS:</span>
+                <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-purple-500/30 shadow-sm" title="High-Clarity WebP Output">
+                    <span class="text-purple-400 font-bold">💎 Clarity:</span>
+                    <span class="text-white font-mono font-semibold">92% / 100% WebP</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-pink-500/30 shadow-sm" title="Neural Background Removal">
+                    <span class="text-pink-400 font-bold">✨ AI Engine:</span>
+                    <span class="text-white font-mono font-semibold">RMBG-1.4 + ISNet</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-emerald-500/30 shadow-sm" title="Cumulative Layout Shift">
+                    <span class="text-emerald-400 font-bold">⚡ CLS:</span>
                     <span class="text-white font-mono font-semibold">0.00</span>
-                </div>
-                <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-pink-500/30 shadow-sm" title="Mobile First Contentful Paint">
-                    <span class="text-pink-400 font-bold">🎨 FCP:</span>
-                    <span class="text-white font-mono font-semibold">≤1.5s</span>
-                </div>
-                <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-pink-500/30 shadow-sm" title="Strict Mobile Image Byte Cap">
-                    <span class="text-emerald-400 font-bold">⚡ Mobile Cap:</span>
-                    <span class="text-white font-mono font-semibold">≤50KB</span>
                 </div>
             </div>
 
@@ -251,25 +279,25 @@
         <div class="text-center max-w-3xl mx-auto space-y-3">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-pink-500/30 text-xs text-pink-300 font-semibold mb-1 shadow-sm">
                 <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
-                Mobile-Only PageSpeed Insights Engine (360–750px 2× DPR)
+                1:1 Original Size + Mobile PSI · Studio AI Background Removal
             </div>
             
             <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-                Mobile SEO Image Optimizer <br>
+                WebP &amp; AI Cutout Studio <br>
                 <span class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
                     With BG + Without BG
                 </span>
             </h2>
             
             <p class="text-slate-300 text-sm sm:text-base font-normal">
-                Built strictly for Google PageSpeed Insights Mobile (95–100). Every upload outputs <b>both</b> mobile-sized versions — <b>Download With Background</b> and <b>Download Without Background</b> — enforcing ≤750px width, ≤50KB Hero / ≤35KB Card / ≤15KB Thumb caps, 0.00 CLS, and JSON-LD schema.
+                Upload once to get <b>both</b> crisp high-clarity WebP versions at your exact <b>Original Uploaded Dimensions (1:1)</b> — or switch to Mobile PSI presets anytime. Powered by <b>BRIA RMBG-1.4</b> &amp; <b>IMG.LY ISNet FP16/FP32</b> with full-resolution halo &amp; fog cleanup.
             </p>
             
             <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
-                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-950/80 text-indigo-300 border border-indigo-800/60">📱 Mobile With Background</span>
-                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-pink-950/80 text-pink-300 border border-pink-800/60">✂️ Mobile Without Background</span>
-                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/60">⚡ Strict ≤50KB PSI Cap</span>
-                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-900/80 text-slate-300 border border-slate-800">0.00 CLS · 100% Browser Private</span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-950/80 text-indigo-300 border border-indigo-800/60">🖼️ With Background (WebP)</span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-pink-950/80 text-pink-300 border border-pink-800/60">✂️ Without Background (AI Transparent WebP)</span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/60">📐 Exact 1:1 Original Size Default</span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-900/80 text-slate-300 border border-slate-800">💎 92%–100% Crisp Quality · 100% Private</span>
             </div>
         </div>
 
@@ -278,184 +306,215 @@
             
             <!-- Upload Dropzone Area -->
             <div class="p-6 sm:p-8 border-b border-purple-500/20 bg-slate-900/40">
-                <label for="file-input" id="drop-zone" tabindex="0" class="group relative border-2 border-dashed border-slate-700 hover:border-pink-500 rounded-2xl p-8 sm:p-12 transition-all duration-300 cursor-pointer bg-slate-900/60 hover:bg-slate-900/90 text-center flex flex-col items-center justify-center min-h-[220px] focus:outline-none focus:ring-4 focus:ring-pink-500/20">
+                <label for="file-input" id="drop-zone" tabindex="0" class="group relative border-2 border-dashed border-slate-700 hover:border-pink-500 rounded-2xl p-8 sm:p-10 transition-all duration-300 cursor-pointer bg-slate-900/60 hover:bg-slate-900/90 text-center flex flex-col items-center justify-center min-h-[190px] focus:outline-none focus:ring-4 focus:ring-pink-500/20">
                     <input type="file" id="file-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" accept="image/png, image/jpeg, image/jpg, image/webp, image/avif, image/svg+xml" multiple aria-label="Upload Images">
                     
-                    <div class="relative mb-5">
+                    <div class="relative mb-4">
                         <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full blur-xl opacity-0 group-hover:opacity-80 transition-opacity duration-500"></div>
-                        <div class="relative w-18 h-18 sm:w-20 sm:h-20 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-glow-henotic">
-                            <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="relative w-16 h-16 sm:w-18 sm:h-18 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-glow-henotic">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
                             </svg>
                         </div>
                     </div>
                     
                     <div>
-                        <p class="text-lg sm:text-xl font-bold text-white mb-1">Drag & drop your images here</p>
+                        <p class="text-lg sm:text-xl font-bold text-white mb-1">Drag &amp; drop your images here</p>
                         <p class="text-sm sm:text-base text-slate-300">or <span class="text-pink-400 font-semibold group-hover:underline">browse files</span> from your device</p>
-                        <p class="text-xs text-slate-400 mt-3 font-mono tracking-wide uppercase">Supports JPG, PNG, WEBP, AVIF · Strictly Mobile PageSpeed Output (Max 750px)</p>
-                        <p class="text-xs text-pink-300 mt-2 font-semibold">📱 Outputs BOTH options automatically: Download With Background + Download Without Background</p>
+                        <p class="text-xs text-slate-400 mt-2 font-mono tracking-wide uppercase">Supports JPG, PNG, WEBP, AVIF · Auto-generates crisp With-BG + Without-BG WebP</p>
+                        <p class="text-xs text-pink-300 mt-1.5 font-semibold">⚡ Instant Results: Original 1:1 Size · High Clarity 92% · BRIA RMBG-1.4 Studio Cutout</p>
                     </div>
                 </label>
             </div>
 
-            <!-- Settings & Configuration Controls Bar (MOBILE-ONLY PSI PARAMETERS) -->
-            <div id="controls-panel" class="hidden px-6 py-6 bg-slate-900/90 border-b border-purple-500/20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Settings & Configuration Controls Bar (ALWAYS VISIBLE FOR EASY ACCESS) -->
+            <div id="controls-panel" class="px-6 py-6 bg-slate-900/90 border-b border-purple-500/20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 
                 <!-- Output Format Selector -->
                 <div>
                     <label for="format-select" class="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-2">
-                        Mobile Next-Gen Format
+                        WebP / Output Format
                     </label>
                     <select id="format-select" class="w-full p-3 bg-slate-950 border border-slate-700 rounded-xl text-sm font-semibold text-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500">
-                        <option value="image/webp" selected>WebP (Mobile PSI Default · α + Smallest)</option>
-                        <option value="image/avif">AVIF (Next-Gen · ~20% Smaller on Mobile)</option>
-                        <option value="image/jpeg">JPEG (With-BG Fallback · α auto-switches WebP)</option>
-                        <option value="image/png">PNG (Lossless Icon Cutouts Only)</option>
+                        <option value="image/webp" selected>WebP (Best Quality + Smallest + α)</option>
+                        <option value="image/avif">AVIF (Next-Gen · Smaller Payload)</option>
+                        <option value="image/jpeg">JPEG (With-BG Only · α auto-switches WebP)</option>
+                        <option value="image/png">PNG (100% Lossless Raw Alpha)</option>
                     </select>
                 </div>
 
-                <!-- Strictly Mobile-Only Aspect Ratio & Dimension Presets -->
+                <!-- Output Size Preset (DEFAULT: ORIGINAL UPLOADED DIMENSIONS 1:1) -->
                 <div>
                     <label for="profile-select" class="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-2">
-                        Mobile-Only PSI Presets (≤750px)
+                        Output Size &amp; Dimensions
                     </label>
                     <select id="profile-select" class="w-full p-3 bg-slate-950 border border-slate-700 rounded-xl text-sm font-semibold text-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500">
-                        <option value="mobile_hero" selected>Mobile Hero Banner (750 × 1000) · 3:4 · ≤50KB</option>
+                        <option value="original_exact" selected>Original Uploaded Size (Exact 1:1 — As-Is, No Crop/Resize)</option>
+                        <option value="mobile_original">Mobile Auto-Fit (≤750px wide, Keep Ratio) · ≤50KB</option>
+                        <option value="mobile_hero">Mobile Hero Banner (750 × 1000) · 3:4 · ≤50KB</option>
                         <option value="mobile_hero_landscape">Mobile Hero Landscape (720 × 405) · 16:9 · ≤45KB</option>
                         <option value="mobile_card">Mobile Content / Service Card (640 × 480) · 4:3 · ≤35KB</option>
                         <option value="mobile_square">Mobile Cutout / Product Card (600 × 600) · 1:1 · ≤35KB</option>
                         <option value="mobile_thumb">Mobile Thumbnail / Avatar (360 × 360) · 1:1 · ≤15KB</option>
-                        <option value="mobile_original">Mobile Auto-Fit (Max 750px wide, keep ratio) · ≤50KB</option>
-                        <option value="custom">Custom Mobile Size (capped ≤750px wide) · ≤50KB</option>
+                        <option value="custom">Custom Dimensions (Any W × H, up to 4096px)</option>
                     </select>
                 </div>
 
-                <!-- Quality Slider & Strict Mobile PSI Size Cap -->
+                <!-- Quality Mode Segmented Bar + Fine Slider -->
                 <div>
                     <div class="flex justify-between items-center mb-2">
                         <label for="quality-input" class="text-xs font-bold uppercase tracking-wider text-slate-300">
-                            Quality Level
+                            Quality &amp; Compression
                         </label>
-                        <span id="quality-value" class="text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-2.5 py-0.5 rounded shadow-sm">75%</span>
+                        <span id="quality-value" class="text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-2.5 py-0.5 rounded shadow-sm">92%</span>
                     </div>
-                    <input type="range" id="quality-input" min="0.2" max="1.0" step="0.05" value="0.75" class="w-full accent-pink-500 cursor-pointer" aria-label="Quality Slider">
+                    <div id="quality-mode-seg" class="qual-seg" role="radiogroup" aria-label="Quality preset">
+                        <button type="button" class="qual-btn is-active" data-qual-mode="high">💎 High Clarity (92%)</button>
+                        <button type="button" class="qual-btn" data-qual-mode="lossless">🏆 Max (100%)</button>
+                        <button type="button" class="qual-btn" data-qual-mode="mobile_psi">⚡ Mobile PSI (≤50KB)</button>
+                    </div>
+                    <input type="range" id="quality-input" min="0.5" max="1.0" step="0.02" value="0.92" class="w-full accent-pink-500 cursor-pointer" aria-label="Quality Slider">
                     
                     <div class="flex items-start gap-2 mt-2">
-                        <input type="checkbox" id="strict-cap-checkbox" checked class="w-4 h-4 mt-0.5 rounded bg-slate-950 border-slate-700 text-pink-500 focus:ring-pink-500 cursor-pointer">
-                        <label for="strict-cap-checkbox" class="text-xs text-slate-300 font-medium cursor-pointer">Strict Mobile PSI Byte Cap (Auto ≤50KB Hero / ≤35KB Card / ≤15KB Thumb)</label>
+                        <input type="checkbox" id="strict-cap-checkbox" class="w-4 h-4 mt-0.5 rounded bg-slate-950 border-slate-700 text-pink-500 focus:ring-pink-500 cursor-pointer">
+                        <label for="strict-cap-checkbox" class="text-xs text-slate-300 font-medium cursor-pointer">Strict Mobile PSI Byte Cap (Auto ≤50KB Hero / ≤35KB Card)</label>
                     </div>
                 </div>
 
-                <!-- Mobile LCP / FetchPriority Strategy -->
+                <!-- Loading Priority + Instant Auto-Optimize Toggle -->
                 <div>
                     <label for="priority-select" class="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-2">
-                        Mobile LCP / Priority Strategy
+                        LCP Priority &amp; Workflow
                     </label>
                     <select id="priority-select" class="w-full p-3 bg-slate-950 border border-slate-700 rounded-xl text-sm font-semibold text-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500">
-                        <option value="hero" selected>Mobile LCP Hero (fetchpriority="high", eager + preload)</option>
-                        <option value="content">Mobile Content Card (loading="lazy", decoding="async")</option>
+                        <option value="hero">Hero Banner (fetchpriority="high", eager + preload)</option>
+                        <option value="content" selected>Standard Web Image (loading="lazy", decoding="async")</option>
                         <option value="below_fold">Below-Fold Thumbnail (loading="lazy", fetchpriority="low")</option>
                     </select>
+                    <label class="flex items-start gap-2 mt-2.5 text-xs text-pink-200 font-semibold cursor-pointer">
+                        <input type="checkbox" id="auto-optimize-checkbox" checked class="w-4 h-4 mt-0.5 rounded bg-slate-950 border-slate-700 text-pink-500 focus:ring-pink-500 cursor-pointer">
+                        <span>Auto-optimize both With-BG &amp; Without-BG immediately on upload</span>
+                    </label>
                 </div>
 
-                <!-- Custom Mobile Dimensions Box (Capped <= 750px wide) -->
-                <div id="custom-dims-box" class="hidden col-span-full grid grid-cols-2 gap-4 p-4 bg-slate-950 rounded-2xl border border-purple-500/30">
+                <!-- Custom Dimensions Box (Up to 4096px) -->
+                <div id="custom-dims-box" class="hidden col-span-full grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-slate-950 rounded-2xl border border-purple-500/30">
                     <div>
-                        <label class="text-xs text-slate-400 block mb-1">Custom Mobile Width (px, max 750)</label>
-                        <input type="number" id="custom-width" max="750" min="100" placeholder="750" class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                        <label for="custom-width" class="text-xs text-slate-400 block mb-1">Custom Width (px, max 4096 · leave blank to keep aspect)</label>
+                        <input type="number" id="custom-width" max="4096" min="16" placeholder="e.g. 1200" class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                     </div>
                     <div>
-                        <label class="text-xs text-slate-400 block mb-1">Custom Mobile Height (px, max 1200)</label>
-                        <input type="number" id="custom-height" max="1200" min="100" placeholder="1000" class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                        <label for="custom-height" class="text-xs text-slate-400 block mb-1">Custom Height (px, max 4096 · leave blank to keep aspect)</label>
+                        <input type="number" id="custom-height" max="4096" min="16" placeholder="Auto aspect" class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                     </div>
                 </div>
 
                 <!-- ============================================================
-                     MOBILE NO-BACKGROUND SETTINGS (Always generates Without-BG)
+                     AI BACKGROUND REMOVAL STUDIO (BRIA RMBG-1.4 + ISNet FP16/FP32)
                      ============================================================ -->
                 <section id="bgr-panel" class="bgr-panel" aria-labelledby="bgr-title">
                     <div class="bgr-head">
                         <div>
-                            <h3 id="bgr-title" class="bgr-title">✂️ Without-Background Mobile Studio <span class="bgr-badge">BOTH VERSIONS GENERATED</span></h3>
-                            <p class="bgr-sub">Every image outputs <b>both</b> mobile versions: (1) <b>With Background</b> compressed for mobile LCP, and (2) <b>Without Background</b> isolated, auto-trimmed &amp; capped to the exact Mobile PSI byte budget.</p>
+                            <h3 id="bgr-title" class="bgr-title">✂️ AI Background Removal Studio <span class="bgr-badge">BOTH WITH-BG &amp; WITHOUT-BG</span></h3>
+                            <p class="bgr-sub">Always generates <b>🖼️ With Background</b> and <b>✂️ Without Background</b> at full uploaded resolution before encoding — eliminating smoky dark fog, white halos, and blurry edges.</p>
                         </div>
                         <div class="bgr-seg" role="radiogroup" aria-label="Background removal engine">
-                            <button type="button" data-bgr-mode="smart" class="is-active" role="radio" aria-checked="true" title="Instant, offline edge-aware removal — best for studio, product, logo &amp; plain backgrounds">⚡ Smart Edge · Instant</button>
-                            <button type="button" data-bgr-mode="ai" role="radio" aria-checked="false" title="Neural matting for hair, people &amp; busy backgrounds (≈40 MB model, downloaded once &amp; cached)">🧠 AI Precision</button>
+                            <button type="button" data-bgr-mode="ai_rmbg" class="is-active" role="radio" aria-checked="true" title="Fast, sharp neural cutout for equipment, clinics, products &amp; people (~42 MB cached)">✨ BRIA RMBG-1.4 (Fast)</button>
+                            <button type="button" data-bgr-mode="ai_birefnet" role="radio" aria-checked="false" title="BiRefNet Lite Dichotomous Segmentation — ultra accuracy on dark-on-dark scenes &amp; intricate objects (cached)">🏆 BiRefNet Lite (Ultra)</button>
+                            <button type="button" data-bgr-mode="ai_isnet_fp16" role="radio" aria-checked="false" title="High-precision 16-bit neural hair &amp; portrait matting (~80 MB cached)">🧠 ISNet FP16</button>
+                            <button type="button" data-bgr-mode="smart" role="radio" aria-checked="false" title="Instant offline flood-fill for pure solid/studio flat backgrounds">⚡ Smart Edge</button>
                         </div>
                     </div>
 
-                    <span class="bgr-label">Mobile Use-Case Presets (Both Versions Follow Mobile Cap)</span>
+                    <span class="bgr-label">One-Click Output Presets</span>
                     <div class="bgr-presets">
-                        <button type="button" class="bgr-chip" data-bgr-preset="transparent-web">🪟 Mobile Transparent WebP (Hero/Card)</button>
-                        <button type="button" class="bgr-chip" data-bgr-preset="ecommerce-white">🛍️ Mobile White Card + Shadow (600² · ≤35KB)</button>
-                        <button type="button" class="bgr-chip" data-bgr-preset="merchant-center">🛒 Mobile Shopping White (600² · ≤35KB)</button>
-                        <button type="button" class="bgr-chip" data-bgr-preset="logo-icon">🔷 Mobile Logo / Icon (360² · PNG)</button>
-                        <button type="button" class="bgr-chip" data-bgr-preset="team-portrait">👩‍⚕️ Mobile Doctor Portrait (AI · 600²)</button>
+                        <button type="button" class="bgr-chip is-active" data-bgr-preset="original-crisp">💎 Original 1:1 WebP (92% · RMBG-1.4)</button>
+                        <button type="button" class="bgr-chip" data-bgr-preset="transparent-web">🪟 Mobile Transparent WebP (640×480 · ≤35KB)</button>
+                        <button type="button" class="bgr-chip" data-bgr-preset="ecommerce-white">🛍️ Pure White Card + Shadow (600²)</button>
+                        <button type="button" class="bgr-chip" data-bgr-preset="logo-icon">🔷 Crisp Logo / Icon Cutout (PNG · 100%)</button>
+                        <button type="button" class="bgr-chip" data-bgr-preset="team-portrait">👩‍⚕️ Clinical Portrait Soft White (ISNet FP16)</button>
                     </div>
 
                     <div id="bgr-options">
                         <div class="bgr-grid">
                             <div class="bgr-field">
                                 <div class="bgr-field-top">
-                                    <label for="bgr-tolerance" class="bgr-label">Edge Tolerance</label>
-                                    <span id="bgr-tolerance-val" class="bgr-val">10</span>
+                                    <label for="bgr-ghost-clean" class="bgr-label">Ghost / Fog Cleanup</label>
+                                    <span id="bgr-ghost-clean-val" class="bgr-val">12</span>
                                 </div>
-                                <input type="range" id="bgr-tolerance" class="bgr-range" min="2" max="45" step="1" value="10" aria-label="Background color tolerance">
-                                <p class="bgr-hint">Lower = protect light subjects · Higher = remove gradients &amp; shadows.</p>
+                                <input type="range" id="bgr-ghost-clean" class="bgr-range" min="0" max="60" step="2" value="12" aria-label="AI ghost haze and fog threshold">
+                                <p class="bgr-hint">Crushes smoky background haze (12 keeps dark machines intact; raise to 24+ to harden cutouts).</p>
+                            </div>
+
+                            <div class="bgr-field">
+                                <div class="bgr-field-top">
+                                    <label for="bgr-edge-shift" class="bgr-label">Edge Choke / Expand</label>
+                                    <span id="bgr-edge-shift-val" class="bgr-val">0px</span>
+                                </div>
+                                <input type="range" id="bgr-edge-shift" class="bgr-range" min="-2" max="2" step="1" value="0" aria-label="Edge choke or expand pixels">
+                                <p class="bgr-hint">-1 / -2px trims stubborn border halo · +1px recovers thin cables/edges.</p>
                             </div>
 
                             <div class="bgr-field">
                                 <div class="bgr-field-top">
                                     <label for="bgr-feather" class="bgr-label">Edge Softness</label>
-                                    <span id="bgr-feather-val" class="bgr-val">1.5px</span>
+                                    <span id="bgr-feather-val" class="bgr-val">0.5px</span>
                                 </div>
-                                <input type="range" id="bgr-feather" class="bgr-range" min="0" max="4" step="0.5" value="1.5" aria-label="Edge feather radius">
-                                <p class="bgr-hint">Anti-aliased, halo-free edges (no jagged outline on dark or light pages).</p>
+                                <input type="range" id="bgr-feather" class="bgr-range" min="0" max="3" step="0.5" value="0.5" aria-label="Edge feather radius">
+                                <p class="bgr-hint">0–0.5px keeps medical equipment razor-sharp; 1–2px softens portraits.</p>
                             </div>
 
                             <div class="bgr-field">
                                 <div class="bgr-field-top">
-                                    <label for="bgr-padding" class="bgr-label">Subject Padding</label>
-                                    <span id="bgr-padding-val" class="bgr-val">6%</span>
+                                    <label for="bgr-tolerance" class="bgr-label">Smart Edge Tolerance</label>
+                                    <span id="bgr-tolerance-val" class="bgr-val">10</span>
                                 </div>
-                                <input type="range" id="bgr-padding" class="bgr-range" min="0" max="20" step="1" value="6" aria-label="Subject padding percentage">
-                                <p class="bgr-hint">Google Shopping recommends the product fill 75–90% of the frame.</p>
+                                <input type="range" id="bgr-tolerance" class="bgr-range" min="2" max="45" step="1" value="10" aria-label="Smart Edge background color tolerance">
+                                <p class="bgr-hint">Used in Smart Edge mode for uniform white/studio backdrops.</p>
                             </div>
 
                             <div class="bgr-field">
-                                <span class="bgr-label">Output Background</span>
+                                <div class="bgr-field-top">
+                                    <label for="bgr-padding" class="bgr-label">Trim Subject Padding</label>
+                                    <span id="bgr-padding-val" class="bgr-val">6%</span>
+                                </div>
+                                <input type="range" id="bgr-padding" class="bgr-range" min="0" max="20" step="1" value="6" aria-label="Subject padding percentage">
+                                <p class="bgr-hint">Applied when Auto-Trim or a fixed Card/Square preset is active.</p>
+                            </div>
+
+                            <div class="bgr-field">
+                                <span class="bgr-label">Without-BG Canvas Fill</span>
                                 <div class="bgr-swatches" role="radiogroup" aria-label="Output background">
                                     <button type="button" class="bgr-swatch bgr-checker is-active" data-bgr-fill="transparent" title="Transparent (alpha)" aria-label="Transparent background"></button>
-                                    <button type="button" class="bgr-swatch" data-bgr-fill="#ffffff" style="background:#ffffff" title="Pure White #FFFFFF (Google Merchant / Amazon)" aria-label="White background"></button>
+                                    <button type="button" class="bgr-swatch" data-bgr-fill="#ffffff" style="background:#ffffff" title="Pure White #FFFFFF" aria-label="White background"></button>
                                     <button type="button" class="bgr-swatch" data-bgr-fill="#f8fafc" style="background:#f8fafc" title="Soft Clinical White #F8FAFC" aria-label="Soft white background"></button>
                                     <button type="button" class="bgr-swatch" data-bgr-fill="#fdf2f8" style="background:#fdf2f8" title="Henotic Blush #FDF2F8" aria-label="Brand blush background"></button>
                                     <button type="button" class="bgr-swatch" data-bgr-fill="#0f172a" style="background:#0f172a" title="Midnight #0F172A" aria-label="Dark background"></button>
                                     <input type="color" id="bgr-custom-color" class="bgr-color-input" value="#eef2ff" title="Custom brand color" aria-label="Custom background color">
                                 </div>
-                                <p id="bgr-fill-label" class="bgr-hint">Transparent α · ideal for web UI, cards &amp; hero overlays.</p>
+                                <p id="bgr-fill-label" class="bgr-hint">Transparent α · ideal for overlays, dark &amp; light layouts.</p>
                             </div>
                         </div>
 
                         <div class="bgr-checks">
-                            <label class="bgr-check"><input type="checkbox" id="bgr-trim" checked> Auto-trim empty space</label>
-                            <label class="bgr-check"><input type="checkbox" id="bgr-holes" checked> Clean enclosed background holes</label>
-                            <label class="bgr-check"><input type="checkbox" id="bgr-decontam" checked> Remove color spill / halo</label>
+                            <label class="bgr-check"><input type="checkbox" id="bgr-dark-boost" checked> 🌙 Auto Dark-Subject Boost (preserve dark machines &amp; clothing on dark scenes)</label>
+                            <label class="bgr-check"><input type="checkbox" id="bgr-decontam" checked> Foreground color decontamination (removes dark/white halos)</label>
+                            <label class="bgr-check"><input type="checkbox" id="bgr-trim"> Auto-trim &amp; center subject (uncheck to keep exact 1:1 original alignment)</label>
+                            <label class="bgr-check"><input type="checkbox" id="bgr-holes" checked> Clean enclosed background holes (Smart Edge)</label>
                             <label class="bgr-check"><input type="checkbox" id="bgr-shadow"> Soft product shadow</label>
-                            <label class="bgr-check"><input type="checkbox" id="bgr-zip-png"> Also add lossless PNG cutouts to ZIP</label>
+                            <label class="bgr-check"><input type="checkbox" id="bgr-zip-png"> Also include lossless PNG cutouts in ZIP</label>
                         </div>
 
-                        <div id="bgr-format-warn" class="bgr-warn bgr-hidden">⚠️ JPEG cannot store transparency — With-Background keeps your format while Without-Background automatically encodes as transparent WebP (smallest mobile alpha format).</div>
+                        <div id="bgr-format-warn" class="bgr-warn bgr-hidden">⚠️ JPEG cannot store transparency — With-Background uses JPEG while Without-Background automatically encodes as transparent WebP.</div>
 
                         <div id="bgr-ai-status" class="bgr-ai-status bgr-hidden" aria-live="polite">
-                            <p id="bgr-ai-text">Preparing AI precision engine…</p>
+                            <p id="bgr-ai-text">Preparing AI studio engine…</p>
                             <div class="bgr-progress"><div id="bgr-ai-bar"></div></div>
                         </div>
                     </div>
 
                     <div class="bgr-tip">
-                        <b>Mobile PageSpeed:</b> Both mobile versions strictly stay ≤750px wide and honor mobile byte budgets (≤50KB Hero, ≤35KB Card, ≤15KB Thumb) so Mobile PSI score reaches 95–100. <b>SEO/AEO/GEO/LLMO:</b> Exports <code>-mobile-with-bg</code> and <code>-mobile-no-bg</code> filenames with explicit mobile <code>width</code>/<code>height</code>, hero <code>preload</code>, and <code>ImageObject</code> schema. <b>Privacy:</b> images never leave your device.
+                        <b>Zero-Blur Studio Pipeline:</b> AI runs against full-resolution uploads, caches the raw alpha matte per file so slider tweaks re-render in &lt;50ms, and defaults to <b>Original Uploaded Size (1:1)</b> at <b>92% WebP</b>. Enable <b>Strict Mobile PSI</b> when you want ≤50KB Hero / ≤35KB Card caps.
                     </div>
                 </section>
             </div>
@@ -496,9 +555,9 @@
             </div>
 
             <!-- File Processing List -->
-            <div id="file-list-container" class="hidden max-h-[580px] overflow-y-auto bg-slate-950/50 p-4 sm:p-6 space-y-3">
-                <div id="file-list" class="space-y-3">
-                    <!-- Dual Mobile File Cards injected by JS -->
+            <div id="file-list-container" class="hidden bg-slate-950/50 p-4 sm:p-6 space-y-4">
+                <div id="file-list" class="space-y-4">
+                    <!-- Dual Output Preview Cards injected by JS -->
                 </div>
             </div>
 
@@ -511,9 +570,9 @@
                 <div class="zip-group">
                     <button id="convert-btn" class="px-6 py-3 rounded-xl font-bold text-sm text-white henotic-btn-gradient flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-pink-500 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                        <span id="convert-btn-label">Optimize Both Mobile Versions (With BG + Without BG)</span>
+                        <span id="convert-btn-label">Optimize Both Versions (With BG + Without BG)</span>
                     </button>
-                    <button id="download-zip-with-btn" disabled class="zip-btn zip-with">⬇️ Download ZIP (With Background)</button>
+                    <button id="download-zip-with-btn" disabled class="zip-btn zip-with">🖼️ Download ZIP (With Background)</button>
                     <button id="download-zip-nobg-btn" disabled class="zip-btn zip-nobg">✂️ Download ZIP (Without Background)</button>
                     <button id="download-zip-both-btn" disabled class="zip-btn zip-both">📦 Download Both Versions (ZIP)</button>
                 </div>
@@ -550,27 +609,84 @@
                 </div>
             </div>
 
-            <!-- Comparison Container -->
-            <div class="relative w-full h-[380px] sm:h-[450px] bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 comparison-container select-none" id="comparison-box">
-                <img id="comp-after-img" class="absolute inset-0 w-full h-full object-contain pointer-events-none" alt="Optimized Mobile Image">
+            <!-- Comparison Container (Pixel-accurate clip-path overlap + backdrop switcher) -->
+            <div class="relative w-full h-[380px] sm:h-[460px] bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 comparison-container select-none" id="comparison-box">
+                <img id="comp-after-img" class="comparison-img" alt="Optimized Image">
                 <div id="comp-before-wrap" class="comparison-before">
-                    <img id="comp-before-img" class="absolute top-0 left-0 h-full object-contain pointer-events-none max-w-none" alt="Original Image">
+                    <img id="comp-before-img" class="comparison-img" alt="Original Image">
                 </div>
                 
                 <!-- Divider handle -->
-                <div id="comp-handle" class="absolute top-0 bottom-0 w-1 bg-pink-500 cursor-ew-resize flex items-center justify-center shadow-glow-henotic" style="left: 50%;">
+                <div id="comp-handle" class="absolute top-0 bottom-0 w-1 bg-pink-500 cursor-ew-resize flex items-center justify-center shadow-glow-henotic z-20" style="left: 50%;">
                     <div class="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 border-2 border-white flex items-center justify-center text-white text-xs font-black shadow-lg">
                         ↔
                     </div>
                 </div>
 
-                <div class="absolute top-3 left-3 bg-slate-950/80 px-3 py-1 rounded-lg text-xs font-bold text-white border border-slate-800">Original</div>
-                <div id="comp-after-badge" class="absolute top-3 right-3 bg-slate-950/80 px-3 py-1 rounded-lg text-xs font-bold text-pink-400 border border-slate-800">Mobile Optimized</div>
+                <div class="absolute top-3 left-3 z-20 bg-slate-950/85 px-3 py-1 rounded-lg text-xs font-bold text-white border border-slate-800">Original</div>
+                <div id="comp-after-badge" class="absolute bottom-3 right-3 z-20 bg-slate-950/85 px-3 py-1 rounded-lg text-xs font-bold text-pink-400 border border-slate-800">Optimized</div>
+                <div id="comp-backdrop-bar" class="backdrop-bar z-20" role="group" aria-label="Inspector backdrop">
+                    <button type="button" class="backdrop-btn is-active" data-comp-bg="checker">▦ Grid</button>
+                    <button type="button" class="backdrop-btn" data-comp-bg="white">⬜ White</button>
+                    <button type="button" class="backdrop-btn" data-comp-bg="dark">⬛ Dark</button>
+                </div>
             </div>
 
             <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-slate-400">
                 <p>Switch between With-Background and Without-Background mobile versions to inspect sharpness &amp; edges.</p>
                 <div id="comp-stats-pill" class="font-mono text-pink-400 font-bold bg-pink-950/60 px-3 py-1 rounded-lg border border-pink-800"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE MASK TOUCH-UP BRUSH MODAL (RESTORE / ERASE SUBJECT) -->
+    <div id="touchup-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-pink-500/30 rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-500/20 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <span>🖌️</span> AI Cutout Mask Touch-Up (Restore / Erase)
+                </h3>
+                <button id="close-touchup-btn" class="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 cursor-pointer" title="Close Touch-Up">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/80 p-3 rounded-2xl border border-slate-800">
+                <div class="bgr-seg" role="radiogroup" aria-label="Touch-up brush mode">
+                    <button type="button" id="touchup-mode-restore" class="is-active">🖌️ Restore (+Keep Subject)</button>
+                    <button type="button" id="touchup-mode-erase">🧽 Erase (-Remove BG)</button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <label for="touchup-brush-size" class="text-xs font-bold text-slate-300">Brush:</label>
+                    <input type="range" id="touchup-brush-size" min="8" max="80" step="2" value="28" class="w-28 accent-pink-500 cursor-pointer">
+                    <span id="touchup-brush-val" class="bgr-val">28px</span>
+                </div>
+
+                <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                    <input type="checkbox" id="touchup-show-ghost" checked class="w-4 h-4 accent-pink-500">
+                    <span>Show faint original guide</span>
+                </label>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" id="touchup-undo-btn" class="mob-icon-btn">↩️ Undo Stroke</button>
+                    <div class="bgr-seg" role="group" aria-label="Touchup canvas backdrop">
+                        <button type="button" class="backdrop-btn is-active" data-touchup-bg="checker">▦</button>
+                        <button type="button" class="backdrop-btn" data-touchup-bg="white">⬜</button>
+                        <button type="button" class="backdrop-btn" data-touchup-bg="dark">⬛</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="touchup-stage" class="relative w-full h-[360px] sm:h-[440px] rounded-2xl border border-slate-800 bg-mode-checker flex items-center justify-center overflow-hidden p-2">
+                <canvas id="touchup-canvas" class="max-w-full max-h-full rounded-lg" style="touch-action:none; cursor:crosshair;"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <p class="text-xs text-slate-400">Paint directly over any faded equipment, table legs, or stray background specks — updates WebP &amp; PNG in &lt;50ms.</p>
+                <button type="button" id="touchup-apply-btn" class="px-5 py-2.5 rounded-xl font-bold text-sm text-white henotic-btn-gradient cursor-pointer">
+                    ✅ Apply &amp; Update WebP
+                </button>
             </div>
         </div>
     </div>
@@ -709,6 +825,13 @@
                         </thead>
                         <tbody class="divide-y divide-slate-800 bg-slate-900/50">
                             <tr>
+                                <td class="p-3 font-semibold text-emerald-300">Original Uploaded Size (Default)</td>
+                                <td class="p-3 font-mono">Exact 1:1</td>
+                                <td class="p-3 font-mono">Source W × H (As-Is)</td>
+                                <td class="p-3 font-semibold text-emerald-300">92%–100% WebP</td>
+                                <td class="p-3 font-mono text-indigo-300">lazy + async</td>
+                            </tr>
+                            <tr>
                                 <td class="p-3 font-semibold text-white">Mobile Hero Banner (Portrait)</td>
                                 <td class="p-3 font-mono">3:4</td>
                                 <td class="p-3 font-mono">750 × 1000</td>
@@ -759,26 +882,37 @@
     <!-- APPLICATION SCRIPT MODULE -->
     <script>
         (function() {
-            // Global App State (Strictly Mobile-Only Dual Pipeline)
+            // Global App State (Exact 1:1 Original + Mobile PSI Dual Pipeline)
             let queue = [];
             let activeItemForCompare = null;
-            let activeCompareVariant = 'withBg';
+            let activeCompareVariant = 'nobg';
+            let activeCompareBackdrop = 'checker';
             let activeItemForCode = null;
             let activeCodeVariant = 'withBg';
+            let isBatchRunning = false;
+            let rerenderTimer = null;
 
             const MAX_MOBILE_WIDTH = 750;
-            const MAX_MOBILE_HEIGHT = 1200;
+            const MAX_CUSTOM_SIZE = 4096;
             const MIN_MOBILE_CAP_WIDTH = 360;
 
-            // Strictly Mobile-Only Dimension Presets (2x DPR for 360-375px Mobile Viewports)
-            const MOBILE_PRESETS = {
-                mobile_hero:           { width: 750, height: 1000, maxKB: 50, priority: 'hero',       label: 'Mobile Hero (750×1000)' },
-                mobile_hero_landscape: { width: 720, height: 405,  maxKB: 45, priority: 'hero',       label: 'Mobile Hero 16:9 (720×405)' },
-                mobile_card:           { width: 640, height: 480,  maxKB: 35, priority: 'content',    label: 'Mobile Card (640×480)' },
-                mobile_square:         { width: 600, height: 600,  maxKB: 35, priority: 'content',    label: 'Mobile Square (600×600)' },
-                mobile_thumb:          { width: 360, height: 360,  maxKB: 15, priority: 'below_fold', label: 'Mobile Thumb (360×360)' },
-                mobile_original:       { width: 0,   height: 0,    maxKB: 50, priority: 'content',    label: 'Mobile Auto-Fit (≤750px)' },
-                custom:                { width: 0,   height: 0,    maxKB: 50, priority: 'content',    label: 'Custom Mobile (≤750px)' }
+            // Output Size Presets (Default: Exact 1:1 Original Uploaded Dimensions)
+            const SIZE_PRESETS = {
+                original_exact:        { width: 0,   height: 0,    keepOriginal: true,  maxKB: 250, priority: 'content',    label: 'Original 1:1 (As-Is)' },
+                mobile_original:       { width: 0,   height: 0,    keepOriginal: false, maxKB: 50,  priority: 'content',    label: 'Mobile Auto-Fit (≤750px)' },
+                mobile_hero:           { width: 750, height: 1000, keepOriginal: false, maxKB: 50,  priority: 'hero',       label: 'Mobile Hero (750×1000)' },
+                mobile_hero_landscape: { width: 720, height: 405,  keepOriginal: false, maxKB: 45,  priority: 'hero',       label: 'Mobile Hero 16:9 (720×405)' },
+                mobile_card:           { width: 640, height: 480,  keepOriginal: false, maxKB: 35,  priority: 'content',    label: 'Mobile Card (640×480)' },
+                mobile_square:         { width: 600, height: 600,  keepOriginal: false, maxKB: 35,  priority: 'content',    label: 'Mobile Square (600×600)' },
+                mobile_thumb:          { width: 360, height: 360,  keepOriginal: false, maxKB: 15,  priority: 'below_fold', label: 'Mobile Thumb (360×360)' },
+                custom:                { width: 0,   height: 0,    keepOriginal: false, maxKB: 150, priority: 'content',    label: 'Custom Size (≤4096px)' }
+            };
+
+            const ENGINE_LABELS = {
+                ai_rmbg: '✨ BRIA RMBG-1.4',
+                ai_birefnet: '🏆 BiRefNet Lite',
+                ai_isnet_fp16: '🧠 ISNet FP16',
+                smart: '⚡ Smart Edge'
             };
 
             // DOM Elements
@@ -792,10 +926,12 @@
             
             const formatSelect = document.getElementById('format-select');
             const profileSelect = document.getElementById('profile-select');
+            const qualModeButtons = Array.from(document.querySelectorAll('[data-qual-mode]'));
             const qualityInput = document.getElementById('quality-input');
             const qualityValue = document.getElementById('quality-value');
             const strictCapCheckbox = document.getElementById('strict-cap-checkbox');
             const prioritySelect = document.getElementById('priority-select');
+            const autoOptimizeCheckbox = document.getElementById('auto-optimize-checkbox');
             const customDimsBox = document.getElementById('custom-dims-box');
             const customWidthInput = document.getElementById('custom-width');
             const customHeightInput = document.getElementById('custom-height');
@@ -821,6 +957,7 @@
             const closeCompareBtn = document.getElementById('close-compare-btn');
             const compVarWithBtn = document.getElementById('comp-var-withbg');
             const compVarNoBgBtn = document.getElementById('comp-var-nobg');
+            const compBackdropBtns = Array.from(document.querySelectorAll('[data-comp-bg]'));
             const compAfterBadge = document.getElementById('comp-after-badge');
             const compBeforeImg = document.getElementById('comp-before-img');
             const compAfterImg = document.getElementById('comp-after-img');
@@ -848,40 +985,51 @@
             const toastMsg = document.getElementById('toast-msg');
 
             // ================================================================
-            // MOBILE WITHOUT-BACKGROUND STUDIO — STATE, DOM & UI WIRING
+            // AI BACKGROUND REMOVAL STUDIO — STATE, DOM & UI WIRING
             // ================================================================
             const bgr = {
-                mode: 'smart',          // smart | ai (both outputs always run)
-                tolerance: 10,          // % of perceptual color range
-                feather: 1.5,           // px
-                padding: 6,             // % subject padding
-                fill: 'transparent',    // 'transparent' | hex color
+                mode: 'ai_rmbg',       // ai_rmbg | ai_birefnet | ai_isnet_fp16 | smart
+                darkBoost: true,       // dual-pass shadow lift for dark subjects on dark backgrounds
+                ghostClean: 12,        // 0..60 alpha haze threshold
+                edgeShift: 0,          // -2..+2 px choke/expand
+                feather: 0.5,          // 0..3 px
+                tolerance: 10,         // % smart edge color range
+                padding: 6,            // % padding when trimming / fixed frame
+                fill: 'transparent',   // 'transparent' | hex color
                 shadow: false,
-                trim: true,
+                trim: false,           // default OFF -> exact 1:1 original alignment
                 holes: true,
                 decontam: true,
                 zipPng: false
             };
             const BGR_FILL_LABELS = {
-                'transparent': 'Transparent α · ideal for mobile cards, overlays & dark hero sections.',
-                '#ffffff': 'Pure White #FFFFFF · Google Shopping & mobile marketplace listings.',
-                '#f8fafc': 'Soft Clinical White · mobile service & doctor cards.',
-                '#fdf2f8': 'Henotic Blush · mobile social & GBP cards.',
-                '#0f172a': 'Midnight · dark-mode mobile hero & banners.'
+                'transparent': 'Transparent α · ideal for overlays, dark & light layouts.',
+                '#ffffff': 'Pure White #FFFFFF · Google Shopping & clean clinical cards.',
+                '#f8fafc': 'Soft Clinical White · service & doctor profile cards.',
+                '#fdf2f8': 'Henotic Blush · social & GBP cards.',
+                '#0f172a': 'Midnight · dark-mode hero & banners.'
             };
-            const AI_LIB_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
-            let aiModulePromise = null;
+            const TRANSFORMERS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+            const IMGLY_LIB_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+            let transformersModPromise = null;
+            let rmbgSessionPromise = null;
+            let birefnetSessionPromise = null;
+            let imglyModulePromise = null;
 
-            const bgrOptions = document.getElementById('bgr-options');
             const bgrModeButtons = Array.from(document.querySelectorAll('[data-bgr-mode]'));
             const bgrPresetButtons = Array.from(document.querySelectorAll('[data-bgr-preset]'));
             const bgrFillButtons = Array.from(document.querySelectorAll('[data-bgr-fill]'));
             const bgrCustomColor = document.getElementById('bgr-custom-color');
             const bgrFillLabel = document.getElementById('bgr-fill-label');
-            const bgrToleranceInput = document.getElementById('bgr-tolerance');
-            const bgrToleranceVal = document.getElementById('bgr-tolerance-val');
+            const bgrDarkBoostCheckbox = document.getElementById('bgr-dark-boost');
+            const bgrGhostCleanInput = document.getElementById('bgr-ghost-clean');
+            const bgrGhostCleanVal = document.getElementById('bgr-ghost-clean-val');
+            const bgrEdgeShiftInput = document.getElementById('bgr-edge-shift');
+            const bgrEdgeShiftVal = document.getElementById('bgr-edge-shift-val');
             const bgrFeatherInput = document.getElementById('bgr-feather');
             const bgrFeatherVal = document.getElementById('bgr-feather-val');
+            const bgrToleranceInput = document.getElementById('bgr-tolerance');
+            const bgrToleranceVal = document.getElementById('bgr-tolerance-val');
             const bgrPaddingInput = document.getElementById('bgr-padding');
             const bgrPaddingVal = document.getElementById('bgr-padding-val');
             const bgrTrimCheckbox = document.getElementById('bgr-trim');
@@ -895,6 +1043,33 @@
             const bgrAiBar = document.getElementById('bgr-ai-bar');
             const convertBtnLabel = document.getElementById('convert-btn-label');
 
+            function syncQualModeUI() {
+                const q = parseFloat(qualityInput.value);
+                const strict = strictCapCheckbox.checked;
+                let activeMode = '';
+                if (!strict && Math.abs(q - 1.0) < 0.015) activeMode = 'lossless';
+                else if (!strict && Math.abs(q - 0.92) < 0.025) activeMode = 'high';
+                else if (strict) activeMode = 'mobile_psi';
+                qualModeButtons.forEach(btn => btn.classList.toggle('is-active', btn.dataset.qualMode === activeMode));
+            }
+
+            qualModeButtons.forEach(btn => btn.addEventListener('click', () => {
+                const m = btn.dataset.qualMode;
+                if (m === 'high') {
+                    qualityInput.value = '0.92';
+                    strictCapCheckbox.checked = false;
+                } else if (m === 'lossless') {
+                    qualityInput.value = '1.0';
+                    strictCapCheckbox.checked = false;
+                } else if (m === 'mobile_psi') {
+                    qualityInput.value = '0.82';
+                    strictCapCheckbox.checked = true;
+                }
+                qualityValue.textContent = Math.round(parseFloat(qualityInput.value) * 100) + '%';
+                syncQualModeUI();
+                scheduleCachedRerender();
+            }));
+
             function updateBgrUI() {
                 bgrModeButtons.forEach(btn => {
                     const active = btn.dataset.bgrMode === bgr.mode;
@@ -906,15 +1081,20 @@
                 const isCustom = !bgrFillButtons.some(btn => btn.dataset.bgrFill === bgr.fill);
                 bgrCustomColor.style.borderStyle = isCustom ? 'solid' : 'dashed';
                 bgrCustomColor.style.borderColor = isCustom ? '#ec4899' : '#475569';
-                bgrFillLabel.textContent = BGR_FILL_LABELS[bgr.fill] || `Custom mobile brand color ${bgr.fill.toUpperCase()} · catalog & social cards.`;
+                bgrFillLabel.textContent = BGR_FILL_LABELS[bgr.fill] || `Custom brand color ${bgr.fill.toUpperCase()} · catalog & social cards.`;
 
-                bgrToleranceInput.value = bgr.tolerance;
-                bgrToleranceVal.textContent = String(bgr.tolerance);
+                bgrGhostCleanInput.value = bgr.ghostClean;
+                bgrGhostCleanVal.textContent = String(bgr.ghostClean);
+                bgrEdgeShiftInput.value = bgr.edgeShift;
+                bgrEdgeShiftVal.textContent = `${bgr.edgeShift > 0 ? '+' : ''}${bgr.edgeShift}px`;
                 bgrFeatherInput.value = bgr.feather;
                 bgrFeatherVal.textContent = `${bgr.feather}px`;
+                bgrToleranceInput.value = bgr.tolerance;
+                bgrToleranceVal.textContent = String(bgr.tolerance);
                 bgrPaddingInput.value = bgr.padding;
                 bgrPaddingVal.textContent = `${bgr.padding}%`;
                 bgrTrimCheckbox.checked = bgr.trim;
+                bgrDarkBoostCheckbox.checked = bgr.darkBoost;
                 bgrHolesCheckbox.checked = bgr.holes;
                 bgrDecontamCheckbox.checked = bgr.decontam;
                 bgrShadowCheckbox.checked = bgr.shadow;
@@ -923,50 +1103,84 @@
                 const jpegConflict = bgr.fill === 'transparent' && formatSelect.value === 'image/jpeg';
                 bgrFormatWarn.classList.toggle('bgr-hidden', !jpegConflict);
 
-                convertBtnLabel.textContent = bgr.mode === 'ai'
-                    ? 'Optimize Both Mobile Versions (AI Precision + With BG)'
-                    : 'Optimize Both Mobile Versions (With BG + Without BG)';
+                const engineName = ENGINE_LABELS[bgr.mode] || 'AI Cutout';
+                convertBtnLabel.textContent = `Optimize Both Versions (With BG + ${engineName} Without BG)`;
+            }
+
+            function scheduleCachedRerender() {
+                if (!queue.some(i => i.status === 'done')) return;
+                clearTimeout(rerenderTimer);
+                rerenderTimer = setTimeout(() => {
+                    rerenderDoneItemsFromCache();
+                }, 160);
             }
 
             bgrModeButtons.forEach(btn => btn.addEventListener('click', () => {
                 bgr.mode = btn.dataset.bgrMode;
                 bgrPresetButtons.forEach(b => b.classList.remove('is-active'));
                 updateBgrUI();
-                if (bgr.mode === 'ai') {
-                    showToast('AI Precision selected for Without-BG cutouts (~40 MB model cached after 1st run).', '🧠');
-                } else {
-                    showToast('Smart Edge selected for instant offline Without-BG cutouts.', '⚡');
-                }
+                const hints = {
+                    ai_rmbg: 'BRIA RMBG-1.4 selected (fast & sharp for equipment, people & dark backgrounds).',
+                    ai_birefnet: 'BiRefNet Lite selected (ultra accuracy for dark-on-dark scenes & complex objects).',
+                    ai_isnet_fp16: 'IMG.LY ISNet FP16 selected (high precision hair & portrait matting).',
+                    smart: 'Smart Edge selected (instant offline removal for flat white/solid backdrops).'
+                };
+                showToast(hints[bgr.mode] || 'Engine updated', '✨');
             }));
 
             bgrFillButtons.forEach(btn => btn.addEventListener('click', () => {
                 bgr.fill = btn.dataset.bgrFill;
                 updateBgrUI();
+                scheduleCachedRerender();
             }));
             bgrCustomColor.addEventListener('input', () => {
                 bgr.fill = bgrCustomColor.value.toLowerCase();
                 updateBgrUI();
+                scheduleCachedRerender();
             });
-            bgrToleranceInput.addEventListener('input', () => { bgr.tolerance = parseInt(bgrToleranceInput.value, 10); updateBgrUI(); });
-            bgrFeatherInput.addEventListener('input', () => { bgr.feather = parseFloat(bgrFeatherInput.value); updateBgrUI(); });
-            bgrPaddingInput.addEventListener('input', () => { bgr.padding = parseInt(bgrPaddingInput.value, 10); updateBgrUI(); });
-            bgrTrimCheckbox.addEventListener('change', () => { bgr.trim = bgrTrimCheckbox.checked; });
-            bgrHolesCheckbox.addEventListener('change', () => { bgr.holes = bgrHolesCheckbox.checked; });
-            bgrDecontamCheckbox.addEventListener('change', () => { bgr.decontam = bgrDecontamCheckbox.checked; });
-            bgrShadowCheckbox.addEventListener('change', () => { bgr.shadow = bgrShadowCheckbox.checked; });
+            bgrGhostCleanInput.addEventListener('input', () => {
+                bgr.ghostClean = parseInt(bgrGhostCleanInput.value, 10);
+                updateBgrUI();
+                scheduleCachedRerender();
+            });
+            bgrEdgeShiftInput.addEventListener('input', () => {
+                bgr.edgeShift = parseInt(bgrEdgeShiftInput.value, 10);
+                updateBgrUI();
+                scheduleCachedRerender();
+            });
+            bgrFeatherInput.addEventListener('input', () => {
+                bgr.feather = parseFloat(bgrFeatherInput.value);
+                updateBgrUI();
+                scheduleCachedRerender();
+            });
+            bgrToleranceInput.addEventListener('input', () => {
+                bgr.tolerance = parseInt(bgrToleranceInput.value, 10);
+                updateBgrUI();
+                if (bgr.mode === 'smart') scheduleCachedRerender();
+            });
+            bgrPaddingInput.addEventListener('input', () => {
+                bgr.padding = parseInt(bgrPaddingInput.value, 10);
+                updateBgrUI();
+                scheduleCachedRerender();
+            });
+            bgrDarkBoostCheckbox.addEventListener('change', () => { bgr.darkBoost = bgrDarkBoostCheckbox.checked; });
+            bgrTrimCheckbox.addEventListener('change', () => { bgr.trim = bgrTrimCheckbox.checked; scheduleCachedRerender(); });
+            bgrHolesCheckbox.addEventListener('change', () => { bgr.holes = bgrHolesCheckbox.checked; if (bgr.mode === 'smart') scheduleCachedRerender(); });
+            bgrDecontamCheckbox.addEventListener('change', () => { bgr.decontam = bgrDecontamCheckbox.checked; scheduleCachedRerender(); });
+            bgrShadowCheckbox.addEventListener('change', () => { bgr.shadow = bgrShadowCheckbox.checked; scheduleCachedRerender(); });
             bgrZipPngCheckbox.addEventListener('change', () => { bgr.zipPng = bgrZipPngCheckbox.checked; });
-            formatSelect.addEventListener('change', updateBgrUI);
+            formatSelect.addEventListener('change', () => { updateBgrUI(); scheduleCachedRerender(); });
 
             const BGR_PRESETS = {
-                'transparent-web': { mode: 'smart', fill: 'transparent', format: 'image/webp', profile: 'mobile_card', padding: 4, shadow: false, trim: true, quality: 0.78, label: 'Mobile Transparent WebP preset applied' },
-                'ecommerce-white': { mode: 'smart', fill: '#ffffff', format: 'image/webp', profile: 'mobile_square', padding: 8, shadow: true, trim: true, quality: 0.8, label: 'Mobile White Card + Shadow (600²) preset applied' },
-                'merchant-center': { mode: 'smart', fill: '#ffffff', format: 'image/jpeg', profile: 'mobile_square', padding: 6, shadow: false, trim: true, quality: 0.82, label: 'Mobile Shopping Pure White (600²) preset applied' },
-                'logo-icon':       { mode: 'smart', fill: 'transparent', format: 'image/png', profile: 'mobile_thumb', padding: 2, shadow: false, trim: true, tolerance: 8, feather: 0.5, quality: 1.0, label: 'Mobile Logo / Icon PNG (360²) preset applied' },
-                'team-portrait':   { mode: 'ai', fill: '#f8fafc', format: 'image/webp', profile: 'mobile_square', padding: 4, shadow: false, trim: true, quality: 0.8, label: 'Mobile AI Doctor Portrait (600²) preset applied' }
+                'original-crisp':  { mode: 'ai_rmbg',       fill: 'transparent', format: 'image/webp', profile: 'original_exact', padding: 6, shadow: false, trim: false, ghostClean: 12, edgeShift: 0, feather: 0.5, quality: 0.92, strictCap: false, label: 'Original 1:1 WebP (92% · BRIA RMBG-1.4) preset applied' },
+                'transparent-web': { mode: 'ai_rmbg',       fill: 'transparent', format: 'image/webp', profile: 'mobile_card',    padding: 4, shadow: false, trim: true,  ghostClean: 12, edgeShift: 0, feather: 0.5, quality: 0.84, strictCap: true,  label: 'Mobile Transparent WebP (640×480 · ≤35KB) applied' },
+                'ecommerce-white': { mode: 'ai_rmbg',       fill: '#ffffff',     format: 'image/webp', profile: 'mobile_square',  padding: 8, shadow: true,  trim: true,  ghostClean: 14, edgeShift: 0, feather: 0.5, quality: 0.88, strictCap: false, label: 'Pure White Card + Shadow (600²) applied' },
+                'logo-icon':       { mode: 'smart',         fill: 'transparent', format: 'image/png',  profile: 'original_exact', padding: 2, shadow: false, trim: true,  tolerance: 8, edgeShift: 0, feather: 0.5, quality: 1.0,  strictCap: false, label: 'Crisp Logo / Icon PNG (100% Lossless) applied' },
+                'team-portrait':   { mode: 'ai_isnet_fp16', fill: '#f8fafc',     format: 'image/webp', profile: 'original_exact', padding: 4, shadow: false, trim: false, ghostClean: 12, edgeShift: 0, feather: 1.0, quality: 0.92, strictCap: false, label: 'Clinical Portrait Soft White (ISNet FP16) applied' }
             };
 
             function syncPriorityFromProfile() {
-                const preset = MOBILE_PRESETS[profileSelect.value];
+                const preset = SIZE_PRESETS[profileSelect.value];
                 if (preset && preset.priority) {
                     prioritySelect.value = preset.priority;
                 }
@@ -980,19 +1194,25 @@
                 bgr.padding = p.padding;
                 bgr.shadow = p.shadow;
                 bgr.trim = p.trim;
+                if (typeof p.ghostClean === 'number') bgr.ghostClean = p.ghostClean;
+                if (typeof p.edgeShift === 'number') bgr.edgeShift = p.edgeShift;
                 if (typeof p.tolerance === 'number') bgr.tolerance = p.tolerance;
                 if (typeof p.feather === 'number') bgr.feather = p.feather;
                 formatSelect.value = p.format;
                 profileSelect.value = p.profile;
                 syncPriorityFromProfile();
-                customDimsBox.classList.add('hidden');
+                customDimsBox.classList.toggle('hidden', p.profile !== 'custom');
                 qualityInput.value = String(p.quality);
                 qualityValue.textContent = Math.round(p.quality * 100) + '%';
+                strictCapCheckbox.checked = Boolean(p.strictCap);
+                syncQualModeUI();
                 bgrPresetButtons.forEach(b => b.classList.toggle('is-active', b === btn));
                 updateBgrUI();
-                showToast(p.label, '📱');
+                showToast(p.label, '💎');
+                scheduleCachedRerender();
             }));
 
+            syncQualModeUI();
             updateBgrUI();
 
             // Utilities
@@ -1013,16 +1233,15 @@
                 setTimeout(() => {
                     toast.classList.remove('opacity-100', 'translate-y-0');
                     toast.classList.add('opacity-0', 'translate-y-8', 'pointer-events-none');
-                }, 3000);
+                }, 3200);
             }
 
-            // Clipboard helper
             window.copyToClipboard = function(elementId) {
                 const el = document.getElementById(elementId);
                 if (!el) return;
                 navigator.clipboard.writeText(el.textContent).then(() => {
                     showToast('Code copied to clipboard!', '📋');
-                }).catch(err => {
+                }).catch(() => {
                     showToast('Failed to copy code.', '⚠️');
                 });
             };
@@ -1048,6 +1267,12 @@
             // Settings Controls
             qualityInput.addEventListener('input', () => {
                 qualityValue.textContent = Math.round(qualityInput.value * 100) + '%';
+                syncQualModeUI();
+                scheduleCachedRerender();
+            });
+            strictCapCheckbox.addEventListener('change', () => {
+                syncQualModeUI();
+                scheduleCachedRerender();
             });
 
             profileSelect.addEventListener('change', () => {
@@ -1057,7 +1282,10 @@
                 } else {
                     customDimsBox.classList.add('hidden');
                 }
+                scheduleCachedRerender();
             });
+            customWidthInput.addEventListener('change', scheduleCachedRerender);
+            customHeightInput.addEventListener('change', scheduleCachedRerender);
 
             // Modal Controls
             guideModalBtn.addEventListener('click', () => guideModal.classList.remove('hidden'));
@@ -1077,6 +1305,11 @@
                     renderCompareModal();
                 }
             });
+            compBackdropBtns.forEach(btn => btn.addEventListener('click', () => {
+                activeCompareBackdrop = btn.dataset.compBg;
+                renderCompareModal();
+            }));
+
             codeVarWithBtn.addEventListener('click', () => {
                 if (activeItemForCode && activeItemForCode.withBg) {
                     activeCodeVariant = 'withBg';
@@ -1131,27 +1364,38 @@
                 showToast('Queue cleared', '🗑️');
             });
 
-            // File Handler
-            function handleFiles(filesList) {
+            // File Handler (buffers files into RAM Blob/File + auto-optimizes immediately when enabled)
+            async function handleFiles(filesList) {
                 const newFiles = Array.from(filesList);
                 if (newFiles.length === 0) return;
 
-                let addedCount = 0;
-                newFiles.forEach(file => {
-                    if (!file.type.startsWith('image/')) return;
+                const addedItems = [];
+                for (const file of newFiles) {
+                    if (!file.type.startsWith('image/')) continue;
+
+                    const mime = file.type || 'image/png';
+                    const buf = await file.arrayBuffer();
+                    const memBlob = new Blob([buf], { type: mime });
+                    const memFile = new File([memBlob], file.name, { type: mime });
 
                     const id = 'img_' + Math.random().toString(36).substr(2, 9);
                     const item = {
                         id,
-                        file,
+                        file: memFile,
                         name: file.name,
                         origSize: file.size,
-                        origUrl: URL.createObjectURL(file),
+                        origUrl: URL.createObjectURL(memBlob),
                         width: 0,
                         height: 0,
                         status: 'pending', // pending | converting | done | error
-                        withBg: null,      // Mobile With-Background result
-                        noBg: null         // Mobile Without-Background result
+                        previewBg: 'checker',
+                        rawAiMask: null,
+                        rawAiEngine: null,
+                        rawAiMaskEdited: false,
+                        rawAiW: 0,
+                        rawAiH: 0,
+                        withBg: null,
+                        noBg: null
                     };
 
                     const img = new Image();
@@ -1163,30 +1407,64 @@
                     img.src = item.origUrl;
 
                     queue.push(item);
-                    addedCount++;
-                });
+                    addedItems.push(item);
+                }
 
-                if (addedCount > 0) {
-                    controlsPanel.classList.remove('hidden');
+                if (addedItems.length > 0) {
                     statsBanner.classList.remove('hidden');
                     fileListContainer.classList.remove('hidden');
                     actionBar.classList.remove('hidden');
                     renderQueue();
-                    showToast(`Added ${addedCount} file(s) — ready for Dual Mobile PSI Optimization`, '📱');
+
+                    if (autoOptimizeCheckbox.checked) {
+                        runDualBatch(addedItems, false);
+                    } else {
+                        showToast(`Added ${addedItems.length} file(s) — click Optimize to generate WebP + Cutout.`, '📸');
+                    }
                 }
             }
 
             function renderPsiBadge(psi) {
                 if (!psi) return '';
+                if (!psi.strictCap && psi.nextGen) {
+                    if (psi.mobileSized && psi.underBudget) {
+                        return `<span class="psi-pill psi-pass">✅ Crisp ${psi.fmtLabel} · PSI Pass (≤${psi.maxKB}KB)</span>`;
+                    }
+                    return `<span class="psi-pill psi-pass">✅ Exact ${psi.keepOriginal ? '1:1' : ''} ${psi.fmtLabel} · Crisp Quality</span>`;
+                }
                 return psi.allPassed
                     ? `<span class="psi-pill psi-pass">✅ PSI Mobile Pass · ≤${psi.maxKB}KB</span>`
                     : `<span class="psi-pill psi-warn">⚠️ ${psi.nextGen ? `Target ≤${psi.maxKB}KB` : 'Use WebP/AVIF'}</span>`;
             }
 
-            // Render Dual Mobile Queue UI (With Background + Without Background)
+            window.setItemBackdrop = function(id, mode) {
+                const item = queue.find(i => i.id === id);
+                if (!item) return;
+                item.previewBg = mode;
+                const stage = document.getElementById('stage_nobg_' + id);
+                if (stage) {
+                    stage.classList.remove('bg-mode-checker', 'bg-mode-white', 'bg-mode-dark');
+                    stage.classList.add('bg-mode-' + mode);
+                }
+                const btns = document.querySelectorAll(`[data-item-bg-for="${id}"]`);
+                btns.forEach(b => b.classList.toggle('is-active', b.dataset.itemBgMode === mode));
+            };
+
+            window.recutItem = function(id) {
+                const item = queue.find(i => i.id === id);
+                if (!item) return;
+                item.rawAiMask = null;
+                item.rawAiEngine = null;
+                item.rawAiMaskEdited = false;
+                runDualBatch([item], true);
+            };
+
+            // Render Large Side-by-Side Dual Output Cards (With Background + Without Background)
             function renderQueue() {
+                // Keep #controls-panel ALWAYS visible for quick access
+                controlsPanel.classList.remove('hidden');
+
                 if (queue.length === 0) {
-                    controlsPanel.classList.add('hidden');
                     statsBanner.classList.add('hidden');
                     fileListContainer.classList.add('hidden');
                     actionBar.classList.add('hidden');
@@ -1211,82 +1489,100 @@
                     const card = document.createElement('div');
                     card.className = 'mob-item-card';
 
-                    let overallBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Ready · Dual Mobile Queue</span>`;
+                    let overallBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Ready · Click Optimize</span>`;
                     if (item.status === 'converting') {
-                        overallBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-800 animate-pulse">Optimizing Mobile With-BG &amp; Without-BG...</span>`;
+                        overallBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-800 animate-pulse">Running AI Cutout &amp; Crisp WebP...</span>`;
                     } else if (item.status === 'done') {
-                        overallBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">✅ Both Mobile Versions Ready</span>`;
+                        overallBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">✅ Both WebP Outputs Ready</span>`;
                     } else if (item.status === 'error') {
-                        overallBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-red-400">Failed — try adjusting preset</span>`;
+                        overallBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-red-400">Failed — click 🔄 Re-Cut or switch engine</span>`;
                     }
 
                     const withExt = item.withBg ? item.withBg.format.split('/')[1].toUpperCase() : '';
                     const noBgExt = item.noBg ? item.noBg.format.split('/')[1].toUpperCase() : '';
+                    const noBgStageClass = item.noBg && !item.noBg.transparent ? '' : `bg-mode-${item.previewBg || 'checker'}`;
+                    const engineLabel = item.noBg ? (ENGINE_LABELS[item.noBg.engine] || 'Cutout') : '';
+                    const dimsLabel = item.width && item.height ? `${item.width}×${item.height} px` : 'Loading…';
 
                     card.innerHTML = `
                         <div class="mob-item-top">
                             <div class="flex items-center gap-3 min-w-0">
-                                <img src="${item.origUrl}" class="w-11 h-11 object-cover rounded-xl border border-slate-700 bg-slate-950 shrink-0" alt="Source Preview">
+                                <img src="${item.origUrl}" class="w-12 h-12 object-cover rounded-xl border border-slate-700 bg-slate-950 shrink-0" alt="Source Preview">
                                 <div class="min-w-0">
-                                    <p class="text-sm font-bold text-white truncate max-w-[260px] sm:max-w-[420px]">${item.name}</p>
+                                    <p class="text-sm font-bold text-white truncate max-w-[260px] sm:max-w-[480px]">${item.name}</p>
                                     <div class="flex flex-wrap items-center gap-2 mt-0.5">
-                                        <span class="text-xs text-slate-400 font-mono">${item.width}×${item.height} px • ${formatBytes(item.origSize)}</span>
+                                        <span class="text-xs text-slate-300 font-mono">Source: ${dimsLabel} • ${formatBytes(item.origSize)}</span>
                                         ${overallBadge}
                                     </div>
                                 </div>
                             </div>
-                            <button onclick="window.removeItem('${item.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-red-950 text-slate-400 hover:text-red-400 transition shrink-0" title="Remove File">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                            </button>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="window.recutItem('${item.id}')" class="mob-icon-btn" title="Re-run AI Cutout with current engine">🔄 Re-Cut AI</button>
+                                <button onclick="window.removeItem('${item.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-red-950 text-slate-400 hover:text-red-400 transition cursor-pointer" title="Remove File">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
                         </div>
 
                         ${item.status === 'done' ? `
                         <div class="mob-dual-grid">
-                            <!-- OPTION 1: DOWNLOAD MOBILE IMAGE WITH BACKGROUND -->
+                            <!-- OPTION 1: LARGE PREVIEW + DOWNLOAD WITH BACKGROUND -->
                             <div class="mob-variant is-withbg">
+                                <div class="preview-stage">
+                                    <span class="stage-label">🖼️ With Background · ${withExt}</span>
+                                    <img src="${item.withBg.url}" alt="With Background Output Preview">
+                                </div>
                                 <div class="mob-variant-head">
-                                    <img src="${item.withBg.url}" class="mob-thumb" alt="Mobile With Background Preview">
-                                    <div class="min-w-0 flex-1">
-                                        <div class="mob-variant-title">
-                                            <span>🖼️ With Background</span>
-                                            <span class="bgr-tag">📱 Mobile · ${withExt}</span>
-                                        </div>
-                                        <div class="mob-meta">${item.withBg.width}×${item.withBg.height} px • ${formatBytes(item.withBg.size)} (-${item.withBg.savingsPct}%)</div>
-                                        <div class="mt-1">${renderPsiBadge(item.withBg.psi)}</div>
+                                    <div class="mob-variant-title">
+                                        <span>🖼️ With Background</span>
+                                        <span class="bgr-tag">${withExt} · ${Math.round(parseFloat(qualityInput.value) * 100)}%</span>
                                     </div>
+                                    <div class="mob-meta">${item.withBg.width}×${item.withBg.height} px • ${formatBytes(item.withBg.size)} (-${item.withBg.savingsPct}%)</div>
+                                    <div class="mt-0.5">${renderPsiBadge(item.withBg.psi)}</div>
                                 </div>
                                 <div class="mob-actions">
                                     <a href="${item.withBg.url}" download="${item.withBg.filename}" class="mob-dl-with">
-                                        ⬇️ Download With Background
+                                        ⬇️ Download With Background (.${withExt.toLowerCase()})
                                     </a>
-                                    <button onclick="window.inspectItem('${item.id}', 'withBg')" class="mob-icon-btn" title="Inspect Mobile With-Background Quality">👁️</button>
-                                    <button onclick="window.showCodeForItem('${item.id}', 'withBg')" class="mob-icon-btn" title="Get Mobile PSI HTML & Schema">&lt;/&gt; PSI</button>
+                                    <button onclick="window.inspectItem('${item.id}', 'withBg')" class="mob-icon-btn" title="Inspect Before vs After Slider">👁️ Inspect</button>
+                                    <button onclick="window.showCodeForItem('${item.id}', 'withBg')" class="mob-icon-btn" title="Get HTML &amp; ImageObject Schema">&lt;/&gt;</button>
                                 </div>
                             </div>
 
-                            <!-- OPTION 2: DOWNLOAD MOBILE IMAGE WITHOUT BACKGROUND -->
+                            <!-- OPTION 2: LARGE PREVIEW + BACKDROP SWITCHER + DOWNLOAD WITHOUT BACKGROUND -->
                             <div class="mob-variant is-nobg">
-                                <div class="mob-variant-head">
-                                    <img src="${item.noBg.url}" class="mob-thumb${item.noBg.transparent ? ' bgr-checker' : ''}" alt="Mobile Without Background Preview">
-                                    <div class="min-w-0 flex-1">
-                                        <div class="mob-variant-title">
-                                            <span>✂️ Without Background</span>
-                                            <span class="bgr-tag">📱 Mobile · ${noBgExt}${item.noBg.transparent ? ' α' : ''} · ${item.noBg.engine === 'ai' ? 'AI' : 'Smart'}</span>
-                                        </div>
-                                        <div class="mob-meta">${item.noBg.width}×${item.noBg.height} px • ${formatBytes(item.noBg.size)} (-${item.noBg.savingsPct}%)</div>
-                                        <div class="mt-1">${renderPsiBadge(item.noBg.psi)}</div>
+                                <div id="stage_nobg_${item.id}" class="preview-stage ${noBgStageClass}">
+                                    <span class="stage-label">✂️ Without Background · ${engineLabel}</span>
+                                    <div class="backdrop-bar" role="group" aria-label="Preview backdrop">
+                                        <button type="button" class="backdrop-btn ${(item.previewBg || 'checker') === 'checker' ? 'is-active' : ''}" data-item-bg-for="${item.id}" data-item-bg-mode="checker" onclick="window.setItemBackdrop('${item.id}', 'checker')" title="Transparent Checkerboard">▦ Grid</button>
+                                        <button type="button" class="backdrop-btn ${item.previewBg === 'white' ? 'is-active' : ''}" data-item-bg-for="${item.id}" data-item-bg-mode="white" onclick="window.setItemBackdrop('${item.id}', 'white')" title="Test on Pure White">⬜ White</button>
+                                        <button type="button" class="backdrop-btn ${item.previewBg === 'dark' ? 'is-active' : ''}" data-item-bg-for="${item.id}" data-item-bg-mode="dark" onclick="window.setItemBackdrop('${item.id}', 'dark')" title="Test on Dark Mode">⬛ Dark</button>
                                     </div>
+                                    <img src="${item.noBg.url}" alt="Without Background Cutout Preview">
+                                </div>
+                                <div class="mob-variant-head">
+                                    <div class="mob-variant-title">
+                                        <span>✂️ Without Background</span>
+                                        <span class="bgr-tag">${noBgExt}${item.noBg.transparent ? ' α' : ''} · ${engineLabel}</span>
+                                    </div>
+                                    <div class="mob-meta">${item.noBg.width}×${item.noBg.height} px • ${formatBytes(item.noBg.size)} (-${item.noBg.savingsPct}%)</div>
+                                    <div class="mt-0.5">${renderPsiBadge(item.noBg.psi)}</div>
                                 </div>
                                 <div class="mob-actions">
                                     <a href="${item.noBg.url}" download="${item.noBg.filename}" class="mob-dl-nobg">
-                                        ✂️ Download Without Background
+                                        ✂️ Download Without Background (.${noBgExt.toLowerCase()})
                                     </a>
                                     ${item.noBg.canvas && item.noBg.format !== 'image/png' ? `
-                                    <button onclick="window.downloadPng('${item.id}')" class="mob-icon-btn" title="Download Lossless Mobile No-BG PNG">PNG</button>` : ''}
-                                    <button onclick="window.inspectItem('${item.id}', 'noBg')" class="mob-icon-btn" title="Inspect Mobile Without-Background Cutout">👁️</button>
-                                    <button onclick="window.showCodeForItem('${item.id}', 'noBg')" class="mob-icon-btn" title="Get Mobile PSI HTML & Schema">&lt;/&gt; PSI</button>
+                                    <button onclick="window.downloadPng('${item.id}')" class="mob-icon-btn" title="Download Lossless Transparent PNG">PNG</button>` : ''}
+                                    <button onclick="window.openTouchupModal('${item.id}')" class="mob-icon-btn" title="Touch-Up Brush (Restore dark areas or erase specks)">🖌️ Touch-Up</button>
+                                    <button onclick="window.inspectItem('${item.id}', 'noBg')" class="mob-icon-btn" title="Inspect Before vs After Slider">👁️ Inspect</button>
+                                    <button onclick="window.showCodeForItem('${item.id}', 'noBg')" class="mob-icon-btn" title="Get HTML &amp; ImageObject Schema">&lt;/&gt;</button>
                                 </div>
                             </div>
+                        </div>
+                        ` : item.status === 'converting' ? `
+                        <div class="p-6 rounded-2xl bg-slate-950/70 border border-indigo-500/30 text-center text-xs text-slate-300">
+                            <span class="font-bold text-pink-300">Running ${ENGINE_LABELS[bgr.mode] || 'AI Cutout'}</span> on full-resolution image (${dimsLabel}) &amp; encoding high-clarity WebP…
                         </div>
                         ` : ''}
                     `;
@@ -1294,7 +1590,7 @@
                     fileList.appendChild(card);
                 });
 
-                // Update Dual Mobile Stats Banner
+                // Update Stats Banner
                 totalCountEl.textContent = queue.length;
                 totalOrigSizeEl.textContent = formatBytes(totalOrigSize);
                 totalWithBgSizeEl.textContent = withReady ? formatBytes(totalWithSize) : '—';
@@ -1307,22 +1603,22 @@
                 totalSavingsPctEl.textContent = (savingsPct > 0 ? '-' : '') + Math.max(0, savingsPct) + '%';
 
                 const avgKb = noBgReady ? Math.round((totalNoBgSize / Math.max(1, noBgReady)) / 1024) : 0;
+                const modeLabel = SIZE_PRESETS[profileSelect.value]?.keepOriginal ? 'Exact 1:1 Clarity' : 'Mobile PSI Ready';
                 cwvGainTextEl.textContent = (withReady || noBgReady)
-                    ? `Mobile 95–100 · Avg ~${avgKb} KB · CLS 0.00`
-                    : 'Mobile 95–100 · LCP ~1.5s · CLS 0.00';
+                    ? `${modeLabel} · Avg ~${avgKb} KB · CLS 0.00`
+                    : 'Exact 1:1 Original Default · Crisp 92% WebP · CLS 0.00';
 
                 downloadZipWithBtn.disabled = withReady === 0;
                 downloadZipNoBgBtn.disabled = noBgReady === 0;
                 downloadZipBothBtn.disabled = withReady === 0 || noBgReady === 0;
             }
 
-            function getMobileFilename(name, suffix, format) {
+            function getOutputFilename(name, suffix, format) {
                 const base = slugifyBase(name);
                 const ext = (format.split('/')[1] || 'webp').replace('jpeg', 'jpg');
                 return `${base}-${suffix}.${ext}`;
             }
 
-            // SEO-friendly hyphenated lowercase filenames (Google Image Search & AI crawler friendly)
             function slugifyBase(name) {
                 const raw = name.substring(0, name.lastIndexOf('.')) || name;
                 const slug = raw
@@ -1331,7 +1627,7 @@
                     .replace(/[^a-z0-9-]/g, '')
                     .replace(/-+/g, '-')
                     .replace(/^-|-$/g, '');
-                return slug || 'henotic-mobile-image';
+                return slug || 'henotic-image';
             }
 
             window.downloadPng = function(id) {
@@ -1341,10 +1637,10 @@
                     if (!blob) { showToast('PNG export failed.', '⚠️'); return; }
                     const a = document.createElement('a');
                     a.href = URL.createObjectURL(blob);
-                    a.download = `${slugifyBase(item.name)}-mobile-no-bg.png`;
+                    a.download = `${slugifyBase(item.name)}-no-bg.png`;
                     a.click();
                     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-                    showToast(`Mobile PNG cutout (${formatBytes(blob.size)}) downloaded`, '✂️');
+                    showToast(`Lossless PNG cutout (${formatBytes(blob.size)}) downloaded`, '✂️');
                 }, 'image/png');
             };
 
@@ -1358,13 +1654,16 @@
                 renderQueue();
             };
 
-            // Dual Mobile Conversion Engine (ALWAYS generates With Background + Without Background)
-            convertBtn.addEventListener('click', async () => {
-                if (queue.length === 0) return;
-
+            // Dual Conversion Batch Runner
+            async function runDualBatch(items, forceFreshAi = false) {
+                if (!items || items.length === 0) return;
+                if (isBatchRunning) {
+                    showToast('Optimization already running — please wait a second.', '⏳');
+                    return;
+                }
+                isBatchRunning = true;
                 convertBtn.disabled = true;
                 convertBtn.classList.add('opacity-70');
-                showToast('Optimizing both Mobile With-BG & Without-BG versions...', '📱');
 
                 const profile = profileSelect.value;
                 const baseQuality = parseFloat(qualityInput.value);
@@ -1375,11 +1674,16 @@
                     : requestedFormat;
 
                 if (noBgFormat !== requestedFormat) {
-                    showToast('With-BG uses JPEG · Without-BG uses transparent WebP for Mobile α support.', '🪄');
+                    showToast('With-BG uses JPEG · Without-BG uses transparent WebP for α support.', '🪄');
                 }
 
-                for (let i = 0; i < queue.length; i++) {
-                    const item = queue[i];
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    if (forceFreshAi || (!item.rawAiMaskEdited && bgr.mode !== 'smart' && item.rawAiEngine && item.rawAiEngine !== bgr.mode)) {
+                        item.rawAiMask = null;
+                        item.rawAiEngine = null;
+                        item.rawAiMaskEdited = false;
+                    }
                     revokeItemUrls(item);
                     item.withBg = null;
                     item.noBg = null;
@@ -1388,14 +1692,14 @@
                     await yieldToUI();
 
                     try {
-                        const withBgRes = await processMobileWithBg(item, profile, requestedFormat, baseQuality, strictCap);
+                        const withBgRes = await processWithBg(item, profile, requestedFormat, baseQuality, strictCap);
                         await yieldToUI();
-                        const noBgRes = await processMobileWithoutBg(item, profile, noBgFormat, baseQuality, strictCap);
+                        const noBgRes = await processWithoutBg(item, profile, noBgFormat, baseQuality, strictCap);
                         item.withBg = withBgRes;
                         item.noBg = noBgRes;
                         item.status = 'done';
                     } catch (err) {
-                        console.error('Error optimizing mobile image:', err);
+                        console.error('Error optimizing image:', err);
                         item.status = 'error';
                     }
 
@@ -1405,8 +1709,41 @@
                 hideAiProgress();
                 convertBtn.disabled = false;
                 convertBtn.classList.remove('opacity-70');
-                showToast('Both Mobile versions (With BG + Without BG) ready!', '🎉');
-            });
+                isBatchRunning = false;
+                showToast('Both crisp versions (With BG + Without BG) ready!', '🎉');
+            }
+
+            async function rerenderDoneItemsFromCache() {
+                if (isBatchRunning) return;
+                const doneItems = queue.filter(i => i.status === 'done');
+                if (doneItems.length === 0) return;
+                isBatchRunning = true;
+
+                const profile = profileSelect.value;
+                const baseQuality = parseFloat(qualityInput.value);
+                const strictCap = strictCapCheckbox.checked;
+                const requestedFormat = formatSelect.value;
+                const noBgFormat = (bgr.fill === 'transparent' && requestedFormat === 'image/jpeg')
+                    ? 'image/webp'
+                    : requestedFormat;
+
+                for (let i = 0; i < doneItems.length; i++) {
+                    const item = doneItems[i];
+                    try {
+                        const withBgRes = await processWithBg(item, profile, requestedFormat, baseQuality, strictCap);
+                        const noBgRes = await processWithoutBg(item, profile, noBgFormat, baseQuality, strictCap);
+                        revokeItemUrls(item);
+                        item.withBg = withBgRes;
+                        item.noBg = noBgRes;
+                    } catch (err) {
+                        console.warn('Instant re-render error:', err);
+                    }
+                }
+                isBatchRunning = false;
+                renderQueue();
+            }
+
+            convertBtn.addEventListener('click', () => runDualBatch(queue, false));
 
             function yieldToUI() {
                 return new Promise(resolve => setTimeout(resolve, 0));
@@ -1421,17 +1758,30 @@
                 });
             }
 
-            function getMobileFrame(profile, srcW, srcH) {
-                const preset = MOBILE_PRESETS[profile] || MOBILE_PRESETS.mobile_hero;
+            function getOutputFrame(profile, srcW, srcH) {
+                const preset = SIZE_PRESETS[profile] || SIZE_PRESETS.original_exact;
+                if (profile === 'original_exact') {
+                    return { width: srcW, height: srcH, maxKB: preset.maxKB, fixed: false, keepOriginal: true };
+                }
                 if (profile === 'custom') {
-                    const rawW = parseInt(customWidthInput.value, 10) || MAX_MOBILE_WIDTH;
-                    const clampedW = Math.max(100, Math.min(MAX_MOBILE_WIDTH, rawW));
-                    const rawH = parseInt(customHeightInput.value, 10) || Math.round(clampedW * (srcH / Math.max(1, srcW)));
-                    const clampedH = Math.max(100, Math.min(MAX_MOBILE_HEIGHT, rawH));
-                    return { width: clampedW, height: clampedH, maxKB: preset.maxKB, fixed: true };
+                    const rawW = parseInt(customWidthInput.value, 10);
+                    const rawH = parseInt(customHeightInput.value, 10);
+                    if (!rawW && !rawH) {
+                        return { width: srcW, height: srcH, maxKB: preset.maxKB, fixed: false, keepOriginal: true };
+                    }
+                    const clamp = (v) => Math.max(16, Math.min(MAX_CUSTOM_SIZE, v));
+                    if (rawW && !rawH) {
+                        const w = clamp(rawW);
+                        return { width: w, height: Math.max(1, Math.round(w * (srcH / Math.max(1, srcW)))), maxKB: preset.maxKB, fixed: true, keepOriginal: false };
+                    }
+                    if (!rawW && rawH) {
+                        const h = clamp(rawH);
+                        return { width: Math.max(1, Math.round(h * (srcW / Math.max(1, srcH)))), height: h, maxKB: preset.maxKB, fixed: true, keepOriginal: false };
+                    }
+                    return { width: clamp(rawW), height: clamp(rawH), maxKB: preset.maxKB, fixed: true, keepOriginal: false };
                 }
                 if (preset.width > 0 && preset.height > 0) {
-                    return { width: preset.width, height: preset.height, maxKB: preset.maxKB, fixed: true };
+                    return { width: preset.width, height: preset.height, maxKB: preset.maxKB, fixed: true, keepOriginal: false };
                 }
                 // mobile_original: proportional scale to <= 750px wide (never upscales)
                 const scale = srcW > MAX_MOBILE_WIDTH ? (MAX_MOBILE_WIDTH / srcW) : 1;
@@ -1439,32 +1789,38 @@
                     width: Math.max(1, Math.round(srcW * scale)),
                     height: Math.max(1, Math.round(srcH * scale)),
                     maxKB: preset.maxKB,
-                    fixed: false
+                    fixed: false,
+                    keepOriginal: false
                 };
             }
 
-            function computeMobilePsi(width, height, sizeBytes, format, maxKB) {
+            function computePsi(width, height, sizeBytes, format, maxKB, strictCap, keepOriginal) {
                 const priority = prioritySelect.value;
                 const nextGen = format === 'image/webp' || format === 'image/avif';
                 const mobileSized = width <= MAX_MOBILE_WIDTH;
                 const underBudget = sizeBytes <= maxKB * 1024;
                 const zeroCls = width > 0 && height > 0;
-                const lcpReady = nextGen && mobileSized && zeroCls && (priority !== 'hero' || sizeBytes <= 50 * 1024);
+                const lcpReady = nextGen && zeroCls && (!strictCap || (mobileSized && (priority !== 'hero' || sizeBytes <= 50 * 1024)));
                 return {
                     maxKB,
+                    strictCap,
+                    keepOriginal,
+                    fmtLabel: (format.split('/')[1] || 'WEBP').toUpperCase(),
                     nextGen,
                     mobileSized,
                     underBudget,
                     zeroCls,
                     lcpReady,
-                    allPassed: nextGen && mobileSized && underBudget && zeroCls
+                    allPassed: nextGen && zeroCls && (strictCap ? (mobileSized && underBudget) : true)
                 };
             }
 
-            // Pipeline 1: Strictly Mobile-Only With Background
-            async function processMobileWithBg(item, profile, format, quality, strictCap) {
+            // Pipeline 1: Crisp With Background
+            async function processWithBg(item, profile, format, quality, strictCap) {
                 const img = await loadImageElement(item.origUrl);
-                const frame = getMobileFrame(profile, img.naturalWidth, img.naturalHeight);
+                const frame = getOutputFrame(profile, img.naturalWidth, img.naturalHeight);
+                item.width = img.naturalWidth;
+                item.height = img.naturalHeight;
 
                 const canvas = document.createElement('canvas');
                 canvas.width = frame.width;
@@ -1478,7 +1834,7 @@
                     ctx.fillRect(0, 0, frame.width, frame.height);
                 }
 
-                // Cover crop for fixed mobile preset, exact fit for auto-fit
+                // Cover crop ONLY when user picked a fixed aspect preset (Hero/Card/Square); 1:1 exact draws untouched
                 const srcAspect = img.naturalWidth / img.naturalHeight;
                 const destAspect = frame.width / frame.height;
                 let sx = 0, sy = 0, sWidth = img.naturalWidth, sHeight = img.naturalHeight;
@@ -1493,7 +1849,8 @@
                 }
                 ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, frame.width, frame.height);
 
-                const encoded = await encodeMobileCanvas(canvas, format, quality, strictCap, frame.maxKB);
+                const encoded = await encodeOutputCanvas(canvas, format, quality, strictCap, frame.maxKB);
+                const suffix = frame.keepOriginal ? 'with-bg' : 'mobile-with-bg';
                 return {
                     blob: encoded.blob,
                     url: URL.createObjectURL(encoded.blob),
@@ -1502,13 +1859,13 @@
                     width: encoded.width,
                     height: encoded.height,
                     format: encoded.format,
-                    filename: getMobileFilename(item.name, 'mobile-with-bg', encoded.format),
-                    psi: computeMobilePsi(encoded.width, encoded.height, encoded.blob.size, encoded.format, frame.maxKB)
+                    filename: getOutputFilename(item.name, suffix, encoded.format),
+                    psi: computePsi(encoded.width, encoded.height, encoded.blob.size, encoded.format, frame.maxKB, strictCap, frame.keepOriginal)
                 };
             }
 
-            // Strictly enforces Mobile PSI byte budget (quality stepping + optional proportional downscale down to 360px)
-            async function encodeMobileCanvas(initialCanvas, format, quality, strictCap, maxKB) {
+            // Crisp quality-preserving encoder (quality floor 0.68 even under strict PSI cap so no blurry exports)
+            async function encodeOutputCanvas(initialCanvas, format, quality, strictCap, maxKB) {
                 let canvas = initialCanvas;
                 let activeFormat = format;
                 let currentQual = quality;
@@ -1526,14 +1883,14 @@
 
                 const budgetBytes = maxKB * 1024;
                 if (strictCap && activeFormat !== 'image/png' && blob.size > budgetBytes) {
-                    // Step 1: reduce quality down to 0.42
-                    while (blob.size > budgetBytes && currentQual > 0.42) {
-                        currentQual = Math.max(0.42, currentQual - 0.08);
+                    // Step 1: reduce quality gently (floor 0.68 preserves sharp text & edges)
+                    while (blob.size > budgetBytes && currentQual > 0.68) {
+                        currentQual = Math.max(0.68, currentQual - 0.06);
                         const next = await canvasToBlob(canvas, activeFormat, currentQual);
                         if (!next) break;
                         blob = next;
                     }
-                    // Step 2: if still above mobile PSI byte budget, scale canvas down cleanly (still 2x/1.5x mobile retina)
+                    // Step 2: only downscale if strictly requested Mobile PSI cap still exceeded
                     let guard = 0;
                     while (blob.size > budgetBytes && canvas.width > MIN_MOBILE_CAP_WIDTH && guard < 4) {
                         guard++;
@@ -1546,7 +1903,7 @@
                         sctx.imageSmoothingEnabled = true;
                         sctx.imageSmoothingQuality = 'high';
                         sctx.drawImage(canvas, 0, 0, nextW, nextH);
-                        const next = await canvasToBlob(scaled, activeFormat, Math.max(0.5, currentQual));
+                        const next = await canvasToBlob(scaled, activeFormat, Math.max(0.68, currentQual));
                         if (!next) break;
                         canvas = scaled;
                         blob = next;
@@ -1562,30 +1919,89 @@
                 };
             }
 
-            // Pipeline 2: Strictly Mobile-Only Without Background (cutout → trim → mobile fit → fill/shadow → PSI cap)
-            async function processMobileWithoutBg(item, profile, format, quality, strictCap) {
+            // Pipeline 2: Full-Resolution Studio Without Background (AI Mask -> Refine -> Trim/Fit -> Fill/Shadow -> Crisp Encode)
+            async function processWithoutBg(item, profile, format, quality, strictCap) {
                 const img = await loadImageElement(item.origUrl);
-                const preset = MOBILE_PRESETS[profile] || MOBILE_PRESETS.mobile_hero;
-                const frame = getMobileFrame(profile, img.naturalWidth, img.naturalHeight);
-                const maxWorking = Math.min(1600, Math.max(900, Math.max(frame.width, frame.height) * 2));
+                const srcW = img.naturalWidth;
+                const srcH = img.naturalHeight;
+                const preset = SIZE_PRESETS[profile] || SIZE_PRESETS.original_exact;
+                const frame = getOutputFrame(profile, srcW, srcH);
 
                 let cut = null;
-                let engine = 'smart';
+                let engine = bgr.mode;
 
-                if (bgr.mode === 'ai' && !/svg/i.test(item.file.type)) {
-                    try {
-                        cut = await runAiRemoval(item, maxWorking);
-                        engine = 'ai';
-                    } catch (err) {
-                        console.warn('AI background engine unavailable, falling back to Smart Edge:', err);
-                        hideAiProgress();
-                        showToast('AI engine unavailable — used instant Smart Edge removal.', '⚠️');
-                        cut = null;
+                if ((bgr.mode !== 'smart' || item.rawAiMaskEdited) && !/svg/i.test(item.file.type)) {
+                    // Reuse cached raw AI mask (or manual Touch-Up strokes) when unchanged (<50ms re-render!)
+                    const cacheValid = item.rawAiMask && item.rawAiW === srcW && item.rawAiH === srcH && (item.rawAiMaskEdited || item.rawAiEngine === bgr.mode);
+                    if (!cacheValid) {
+                        let maskRes = null;
+                        if (bgr.mode === 'ai_birefnet') {
+                            try {
+                                maskRes = await runBirefnetRemoval(img, item);
+                            } catch (err) {
+                                console.warn('BiRefNet Lite unavailable, falling back to BRIA RMBG-1.4:', err);
+                                hideAiProgress();
+                                showToast('BiRefNet fallback → running BRIA RMBG-1.4...', '✨');
+                                try {
+                                    maskRes = await runRmbgRemoval(img, item);
+                                } catch (err2) {
+                                    console.warn('RMBG-1.4 unavailable, trying ISNet FP16:', err2);
+                                    hideAiProgress();
+                                    try {
+                                        maskRes = await runImglyRemoval(img, item, 'isnet_fp16');
+                                    } catch (err3) {
+                                        console.warn('ISNet FP16 also unavailable:', err3);
+                                        hideAiProgress();
+                                    }
+                                }
+                            }
+                        } else if (bgr.mode === 'ai_rmbg') {
+                            try {
+                                maskRes = await runRmbgRemoval(img, item);
+                            } catch (err) {
+                                console.warn('BRIA RMBG-1.4 unavailable, trying IMG.LY ISNet FP16:', err);
+                                hideAiProgress();
+                                showToast('RMBG-1.4 fallback → running IMG.LY ISNet FP16...', '🧠');
+                                try {
+                                    maskRes = await runImglyRemoval(img, item, 'isnet_fp16');
+                                } catch (err2) {
+                                    console.warn('ISNet FP16 also unavailable:', err2);
+                                    hideAiProgress();
+                                }
+                            }
+                        } else {
+                            try {
+                                maskRes = await runImglyRemoval(img, item, 'isnet_fp16');
+                            } catch (err) {
+                                console.warn('ISNet FP16 unavailable, falling back to Smart Edge:', err);
+                                hideAiProgress();
+                            }
+                        }
+
+                        if (maskRes && maskRes.mask && maskRes.mask.length === srcW * srcH) {
+                            item.rawAiMask = maskRes.mask;
+                            item.rawAiW = maskRes.width;
+                            item.rawAiH = maskRes.height;
+                            item.rawAiEngine = maskRes.engine;
+                            item.rawAiMaskEdited = false;
+                        }
+                    }
+
+                    if (item.rawAiMask && item.rawAiW === srcW && item.rawAiH === srcH) {
+                        engine = item.rawAiEngine || bgr.mode;
+                        cut = refineAiMaskAndComposite(img, item.rawAiMask, {
+                            ghostClean: bgr.ghostClean,
+                            edgeShift: bgr.edgeShift,
+                            feather: bgr.feather,
+                            decontam: bgr.decontam
+                        });
                     }
                 }
 
                 if (!cut) {
-                    cut = drawToWorkingCanvas(img, maxWorking);
+                    engine = 'smart';
+                    // Smart Edge draws full-resolution up to 2400px max side (no blurry 900px downscale!)
+                    cut = drawToWorkingCanvas(img, Math.min(2400, Math.max(srcW, srcH)));
                     await yieldToUI();
                     const stats = smartRemoveBackground(cut, {
                         tolerance: bgr.tolerance,
@@ -1594,13 +2010,17 @@
                         decontam: bgr.decontam
                     });
                     if (stats.removedPct < 1) {
-                        showToast(`${item.name}: uniform backdrop not detected — raise tolerance or try AI Precision.`, '💡');
+                        showToast(`${item.name}: uniform backdrop not detected — use BRIA RMBG-1.4 or raise tolerance.`, '💡');
                     }
                 }
 
-                const bbox = bgr.trim ? findAlphaBBox(cut) : { x: 0, y: 0, w: cut.width, h: cut.height };
+                // Placement onto final frame:
+                // - If original_exact and Auto-Trim is OFF: keep pixel-accurate 1:1 original dimensions & alignment!
+                // - Otherwise apply bounding-box trim / fit cleanly.
+                let targetW, targetH, dx, dy, dw, dh, sx = 0, sy = 0, sw = cut.width, sh = cut.height;
+                const useTrim = bgr.trim || frame.fixed;
+                const bbox = useTrim ? findAlphaBBox(cut) : { x: 0, y: 0, w: cut.width, h: cut.height };
 
-                let targetW, targetH, dx, dy, dw, dh;
                 if (frame.fixed) {
                     targetW = frame.width;
                     targetH = frame.height;
@@ -1612,18 +2032,25 @@
                     dh = Math.round(bbox.h * scale);
                     dx = Math.round((targetW - dw) / 2);
                     dy = Math.round((targetH - dh) / 2);
+                    sx = bbox.x; sy = bbox.y; sw = bbox.w; sh = bbox.h;
+                } else if (frame.keepOriginal && !bgr.trim) {
+                    // Exact 1:1 Original Uploaded Size & Alignment (matches With-BG pixel-for-pixel)
+                    targetW = srcW;
+                    targetH = srcH;
+                    dx = 0; dy = 0; dw = targetW; dh = targetH;
                 } else {
-                    // Mobile Auto-Fit: tight trimmed cutout clamped <= 750px wide
+                    const maxTargetW = frame.keepOriginal ? MAX_CUSTOM_SIZE : MAX_MOBILE_WIDTH;
                     const padRatio = 1 + (bgr.padding / 100) * 2;
-                    const maxTrimW = Math.min(MAX_MOBILE_WIDTH, Math.round(bbox.w * padRatio));
-                    const scale = Math.min(1, (maxTrimW / padRatio) / Math.max(1, bbox.w));
+                    const clampedSpanW = Math.min(maxTargetW, Math.round(bbox.w * padRatio));
+                    const scale = Math.min(1, (clampedSpanW / padRatio) / Math.max(1, bbox.w));
                     dw = Math.max(1, Math.round(bbox.w * scale));
                     dh = Math.max(1, Math.round(bbox.h * scale));
-                    const pad = Math.round(Math.max(dw, dh) * (bgr.padding / 100));
-                    targetW = Math.min(MAX_MOBILE_WIDTH, dw + pad * 2);
+                    const pad = bgr.trim ? Math.round(Math.max(dw, dh) * (bgr.padding / 100)) : 0;
+                    targetW = Math.min(maxTargetW, dw + pad * 2);
                     targetH = dh + pad * 2;
                     dx = Math.round((targetW - dw) / 2);
                     dy = Math.round((targetH - dh) / 2);
+                    sx = bbox.x; sy = bbox.y; sw = bbox.w; sh = bbox.h;
                 }
 
                 const out = document.createElement('canvas');
@@ -1647,13 +2074,14 @@
                     ctx.shadowBlur = Math.max(6, Math.round(Math.min(dw, dh) * 0.06));
                     ctx.shadowOffsetX = 0;
                     ctx.shadowOffsetY = Math.max(3, Math.round(dh * 0.025));
-                    ctx.drawImage(cut, bbox.x, bbox.y, bbox.w, bbox.h, dx, dy, dw, dh);
+                    ctx.drawImage(cut, sx, sy, sw, sh, dx, dy, dw, dh);
                     ctx.restore();
                 } else {
-                    ctx.drawImage(cut, bbox.x, bbox.y, bbox.w, bbox.h, dx, dy, dw, dh);
+                    ctx.drawImage(cut, sx, sy, sw, sh, dx, dy, dw, dh);
                 }
 
-                const encoded = await encodeMobileCanvas(out, format, quality, strictCap, preset.maxKB);
+                const encoded = await encodeOutputCanvas(out, format, quality, strictCap, preset.maxKB);
+                const suffix = frame.keepOriginal ? 'no-bg' : 'mobile-no-bg';
                 return {
                     blob: encoded.blob,
                     url: URL.createObjectURL(encoded.blob),
@@ -1665,9 +2093,186 @@
                     transparent: bgr.fill === 'transparent' && encoded.format !== 'image/jpeg',
                     engine,
                     canvas: encoded.canvas,
-                    filename: getMobileFilename(item.name, 'mobile-no-bg', encoded.format),
-                    psi: computeMobilePsi(encoded.width, encoded.height, encoded.blob.size, encoded.format, preset.maxKB)
+                    filename: getOutputFilename(item.name, suffix, encoded.format),
+                    psi: computePsi(encoded.width, encoded.height, encoded.blob.size, encoded.format, preset.maxKB, strictCap, frame.keepOriginal)
                 };
+            }
+
+            // ================================================================
+            // FULL-RESOLUTION STUDIO MATTE REFINEMENT (Fixes fog, haze & halos)
+            // ================================================================
+            function refineAlphaMaskBuffer(rgbaData, w, h, rawMask, opts) {
+                const N = w * h;
+                let alpha = new Uint8ClampedArray(N);
+
+                // 1. Ghost / Fog cleanup curve (crushes <low foggy dark haze to 0, solidifies >high garments to 255)
+                const low = Math.max(0, Math.min(120, Number(opts.ghostClean) || 0));
+                const high = Math.max(low + 1, 255 - low);
+                const span = high - low;
+                for (let p = 0; p < N; p++) {
+                    const raw = rawMask[p];
+                    if (low === 0) {
+                        alpha[p] = raw;
+                    } else if (raw <= low) {
+                        alpha[p] = 0;
+                    } else if (raw >= high) {
+                        alpha[p] = 255;
+                    } else {
+                        const t = (raw - low) / span;
+                        alpha[p] = Math.round((t * t * (3 - 2 * t)) * 255);
+                    }
+                }
+
+                // 2. Separable 1D Edge Choke (<0) or Expand (>0)
+                const shift = Math.round(Number(opts.edgeShift) || 0);
+                if (shift !== 0) {
+                    const r = Math.min(4, Math.abs(shift));
+                    const isErode = shift < 0;
+                    const tmp = new Uint8ClampedArray(N);
+                    const next = new Uint8ClampedArray(N);
+                    for (let y = 0; y < h; y++) {
+                        const row = y * w;
+                        for (let x = 0; x < w; x++) {
+                            let val = isErode ? 255 : 0;
+                            const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+                            for (let k = x0; k <= x1; k++) {
+                                const v = alpha[row + k];
+                                if (isErode ? (v < val) : (v > val)) val = v;
+                            }
+                            tmp[row + x] = val;
+                        }
+                    }
+                    for (let x = 0; x < w; x++) {
+                        for (let y = 0; y < h; y++) {
+                            let val = isErode ? 255 : 0;
+                            const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+                            for (let k = y0; k <= y1; k++) {
+                                const v = tmp[k * w + x];
+                                if (isErode ? (v < val) : (v > val)) val = v;
+                            }
+                            next[y * w + x] = val;
+                        }
+                    }
+                    alpha = next;
+                }
+
+                // 3. Micro-feather on edge boundary band only (keeps solid interior & crisp text intact)
+                const feather = Math.max(0, Number(opts.feather) || 0);
+                if (feather > 0) {
+                    const rad = Math.max(1, Math.round(feather));
+                    const band = new Uint8Array(N);
+                    for (let y = 0; y < h; y++) {
+                        const row = y * w;
+                        for (let x = 0; x < w; x++) {
+                            const p = row + x;
+                            const a = alpha[p];
+                            if (a > 0 && a < 255) { band[p] = 1; continue; }
+                            if ((x > 0 && Math.abs(alpha[p - 1] - a) > 28) ||
+                                (x < w - 1 && Math.abs(alpha[p + 1] - a) > 28) ||
+                                (y > 0 && Math.abs(alpha[p - w] - a) > 28) ||
+                                (y < h - 1 && Math.abs(alpha[p + w] - a) > 28)) {
+                                band[p] = 1;
+                            }
+                        }
+                    }
+                    const tmp = new Float32Array(N);
+                    const win = rad * 2 + 1;
+                    for (let y = 0; y < h; y++) {
+                        const row = y * w;
+                        let acc = 0;
+                        for (let x = -rad; x <= rad; x++) acc += alpha[row + Math.min(w - 1, Math.max(0, x))];
+                        for (let x = 0; x < w; x++) {
+                            tmp[row + x] = acc / win;
+                            const addX = Math.min(w - 1, x + rad + 1);
+                            const subX = Math.max(0, x - rad);
+                            acc += alpha[row + addX] - alpha[row + subX];
+                        }
+                    }
+                    const mix = Math.min(1, feather / rad);
+                    for (let x = 0; x < w; x++) {
+                        let acc = 0;
+                        for (let y = -rad; y <= rad; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+                        for (let y = 0; y < h; y++) {
+                            const p = y * w + x;
+                            if (band[p]) {
+                                const blurred = acc / win;
+                                alpha[p] = Math.round(alpha[p] * (1 - mix) + blurred * mix);
+                            }
+                            const addY = Math.min(h - 1, y + rad + 1);
+                            const subY = Math.max(0, y - rad);
+                            acc += tmp[addY * w + x] - tmp[subY * w + x];
+                        }
+                    }
+                }
+
+                // 4. Foreground Color Decontamination (replaces dark/bright edge spill with nearby solid subject RGB)
+                if (opts.decontam) {
+                    const outR = new Uint8ClampedArray(N);
+                    const outG = new Uint8ClampedArray(N);
+                    const outB = new Uint8ClampedArray(N);
+                    const hasClean = new Uint8Array(N);
+                    for (let y = 0; y < h; y++) {
+                        for (let x = 0; x < w; x++) {
+                            const p = y * w + x;
+                            const a = alpha[p];
+                            if (a <= 0 || a >= 245) continue;
+                            let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+                            const y0 = Math.max(0, y - 3), y1 = Math.min(h - 1, y + 3);
+                            const x0 = Math.max(0, x - 3), x1 = Math.min(w - 1, x + 3);
+                            for (let ny = y0; ny <= y1; ny++) {
+                                const nrow = ny * w;
+                                for (let nx = x0; nx <= x1; nx++) {
+                                    const q = nrow + nx;
+                                    if (alpha[q] >= 235 && rgbaData[q * 4 + 3] >= 235) {
+                                        const d2 = (nx - x) * (nx - x) + (ny - y) * (ny - y);
+                                        const wt = 1 / (1 + d2);
+                                        const qi = q * 4;
+                                        rSum += rgbaData[qi] * wt;
+                                        gSum += rgbaData[qi + 1] * wt;
+                                        bSum += rgbaData[qi + 2] * wt;
+                                        wSum += wt;
+                                    }
+                                }
+                            }
+                            if (wSum > 0) {
+                                outR[p] = Math.round(rSum / wSum);
+                                outG[p] = Math.round(gSum / wSum);
+                                outB[p] = Math.round(bSum / wSum);
+                                hasClean[p] = 1;
+                            }
+                        }
+                    }
+                    for (let p = 0, i = 0; p < N; p++, i += 4) {
+                        if (hasClean[p]) {
+                            const t = Math.min(1, (245 - alpha[p]) / 180);
+                            rgbaData[i]     = Math.round(rgbaData[i]     * (1 - t) + outR[p] * t);
+                            rgbaData[i + 1] = Math.round(rgbaData[i + 1] * (1 - t) + outG[p] * t);
+                            rgbaData[i + 2] = Math.round(rgbaData[i + 2] * (1 - t) + outB[p] * t);
+                        }
+                    }
+                }
+
+                // 5. Commit refined alpha back to RGBA buffer
+                for (let p = 0, i = 0; p < N; p++, i += 4) {
+                    rgbaData[i + 3] = Math.min(alpha[p], rgbaData[i + 3]);
+                }
+            }
+
+            function refineAiMaskAndComposite(img, rawMask, opts) {
+                const w = img.naturalWidth || img.width;
+                const h = img.naturalHeight || img.height;
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, w, h);
+
+                const imgData = ctx.getImageData(0, 0, w, h);
+                refineAlphaMaskBuffer(imgData.data, w, h, rawMask, opts);
+                ctx.putImageData(imgData, 0, 0);
+                return canvas;
             }
 
             function drawToWorkingCanvas(img, maxSide) {
@@ -1958,17 +2563,7 @@
                 return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
             }
 
-            // ---- AI Precision engine (lazy-loaded on demand only → zero cost to page load) ----
-            function loadAiEngine() {
-                if (!aiModulePromise) {
-                    aiModulePromise = import(AI_LIB_URL).catch(err => {
-                        aiModulePromise = null;
-                        throw err;
-                    });
-                }
-                return aiModulePromise;
-            }
-
+            // ---- AI Precision engine (lazy-loaded on demand only) ----
             function setAiProgress(fraction, text) {
                 bgrAiStatus.classList.remove('bgr-hidden');
                 bgrAiText.textContent = text;
@@ -1980,39 +2575,373 @@
                 bgrAiBar.style.width = '0%';
             }
 
-            async function runAiRemoval(item, maxSide) {
-                setAiProgress(0.02, 'Loading AI precision engine…');
-                const mod = await loadAiEngine();
-                const removeBackground = mod.removeBackground || (mod.default && mod.default.removeBackground) || mod.default;
-                if (typeof removeBackground !== 'function') {
-                    throw new Error('AI background removal export not found');
+            async function hasWebGpuSupport() {
+                try {
+                    if (!navigator.gpu) return null;
+                    return await navigator.gpu.requestAdapter();
+                } catch {
+                    return null;
+                }
+            }
+
+            // ---- AI Engine 1: BRIA RMBG-1.4 (@huggingface/transformers@3.8.1) ----
+            function loadTransformersMod() {
+                if (!transformersModPromise) {
+                    transformersModPromise = import(TRANSFORMERS_URL).catch(err => {
+                        transformersModPromise = null;
+                        throw err;
+                    });
+                }
+                return transformersModPromise;
+            }
+
+            function loadRmbgSession() {
+                if (!rmbgSessionPromise) {
+                    rmbgSessionPromise = (async () => {
+                        setAiProgress(0.03, 'Loading BRIA RMBG-1.4 Studio runtime…');
+                        const { env, AutoModel, AutoProcessor, RawImage } = await loadTransformersMod();
+                        env.allowLocalModels = false;
+                        env.useBrowserCache = true;
+                        if (!self.crossOriginIsolated && env.backends && env.backends.onnx && env.backends.onnx.wasm) {
+                            env.backends.onnx.wasm.numThreads = 1;
+                        }
+
+                        const adapter = await hasWebGpuSupport();
+                        const progressCb = (p) => {
+                            if (p && typeof p.progress === 'number') {
+                                const lbl = String(p.file || 'weights').split('/').pop();
+                                setAiProgress(p.progress / 100, `Downloading BRIA RMBG-1.4 (${lbl}) — cached after 1st run`);
+                            }
+                        };
+
+                        const processor = await AutoProcessor.from_pretrained('briaai/RMBG-1.4', {
+                            config: {
+                                do_normalize: true,
+                                do_pad: false,
+                                do_rescale: true,
+                                do_resize: true,
+                                image_mean: [0.5, 0.5, 0.5],
+                                feature_extractor_type: 'ImageFeatureExtractor',
+                                image_std: [1, 1, 1],
+                                resample: 2,
+                                rescale_factor: 0.00392156862745098,
+                                size: { width: 1024, height: 1024 }
+                            }
+                        });
+
+                        let model = null;
+                        if (adapter) {
+                            const fp16Supported = adapter.features && adapter.features.has('shader-f16');
+                            const gpuDtype = fp16Supported ? 'fp16' : 'fp32';
+                            try {
+                                model = await AutoModel.from_pretrained('briaai/RMBG-1.4', {
+                                    config: { model_type: 'custom' },
+                                    device: 'webgpu',
+                                    dtype: gpuDtype,
+                                    progress_callback: progressCb
+                                });
+                            } catch (gpuErr) {
+                                console.warn('WebGPU RMBG-1.4 unavailable, using WASM q8:', gpuErr);
+                                model = null;
+                            }
+                        }
+
+                        if (!model) {
+                            model = await AutoModel.from_pretrained('briaai/RMBG-1.4', {
+                                config: { model_type: 'custom' },
+                                device: 'wasm',
+                                dtype: 'q8',
+                                progress_callback: progressCb
+                            });
+                        }
+
+                        return { model, processor, RawImage };
+                    })().catch(err => {
+                        rmbgSessionPromise = null;
+                        throw err;
+                    });
+                }
+                return rmbgSessionPromise;
+            }
+
+            // ---- Auto Dark-Subject Boost Helpers (Pure + DOM) ----
+            function buildShadowLiftLut(gamma = 0.48) {
+                const lut = new Uint8ClampedArray(256);
+                for (let i = 0; i < 256; i++) {
+                    const lifted = Math.pow(i / 255, gamma);
+                    const stretched = Math.max(0, Math.min(1, (lifted - 0.08) * 1.12));
+                    lut[i] = Math.round(stretched * 255);
+                }
+                return lut;
+            }
+
+            function mergeDualMasks(maskA, maskB) {
+                const len = Math.min(maskA.length, maskB.length);
+                const merged = new Uint8ClampedArray(len);
+                for (let p = 0; p < len; p++) {
+                    merged[p] = maskA[p] > maskB[p] ? maskA[p] : maskB[p];
+                }
+                return merged;
+            }
+
+            function analyzeDarkSceneAndBuildBoostedUrl(img) {
+                const srcW = img.naturalWidth || img.width;
+                const srcH = img.naturalHeight || img.height;
+                const scale = Math.min(1, 1024 / Math.max(srcW, srcH));
+                const w = Math.max(1, Math.round(srcW * scale));
+                const h = Math.max(1, Math.round(srcH * scale));
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                const ctx = c.getContext('2d', { willReadFrequently: true });
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, w, h);
+
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const d = imgData.data;
+                const total = w * h;
+                const step = Math.max(1, Math.floor(total / 12000));
+                let sumL = 0, darkCount = 0, sampled = 0;
+                for (let p = 0; p < total; p += step) {
+                    const i = p * 4;
+                    if (d[i + 3] < 20) continue;
+                    const L = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    sumL += L;
+                    if (L < 65) darkCount++;
+                    sampled++;
+                }
+                const meanL = sampled ? (sumL / sampled) : 255;
+                const darkFrac = sampled ? (darkCount / sampled) : 0;
+                if (meanL >= 100 && darkFrac <= 0.35) return null;
+
+                const lut = buildShadowLiftLut(0.48);
+                for (let p = 0, i = 0; p < total; p++, i += 4) {
+                    d[i]     = lut[d[i]];
+                    d[i + 1] = lut[d[i + 1]];
+                    d[i + 2] = lut[d[i + 2]];
+                }
+                ctx.putImageData(imgData, 0, 0);
+                return c.toDataURL('image/png');
+            }
+
+            async function inferSegmentationMask(session, srcUrl, srcW, srcH, defaultInputName) {
+                const { model, processor, RawImage } = session;
+                const rawImg = await RawImage.fromURL(srcUrl);
+                const { pixel_values } = await processor(rawImg);
+
+                const inputName = (model.sessions && model.sessions.model && model.sessions.model.inputNames && model.sessions.model.inputNames[0]) || defaultInputName;
+                const outputs = await model({ [inputName]: pixel_values });
+                const tensor = outputs.output_image || outputs.output || Object.values(outputs)[0];
+                if (!tensor || !tensor.data) throw new Error('Segmentation model returned empty mask tensor');
+
+                const dims = tensor.dims || [];
+                const mh = dims[dims.length - 2] || 1024;
+                const mw = dims[dims.length - 1] || 1024;
+                const vals = tensor.data;
+
+                let minVal = Infinity, maxVal = -Infinity;
+                for (let i = 0; i < vals.length; i++) {
+                    if (vals[i] < minVal) minVal = vals[i];
+                    if (vals[i] > maxVal) maxVal = vals[i];
+                }
+                const needsSigmoid = minVal < -0.05 || maxVal > 1.05;
+
+                const maskSmall = document.createElement('canvas');
+                maskSmall.width = mw;
+                maskSmall.height = mh;
+                const mctx = maskSmall.getContext('2d');
+                const mImgData = mctx.createImageData(mw, mh);
+                const md = mImgData.data;
+                const count = mw * mh;
+                for (let p = 0; p < count; p++) {
+                    let v = vals[p];
+                    if (needsSigmoid) v = 1 / (1 + Math.exp(-v));
+                    const a = Math.max(0, Math.min(255, Math.round(v * 255)));
+                    const i = p * 4;
+                    md[i] = a; md[i + 1] = a; md[i + 2] = a; md[i + 3] = 255;
+                }
+                mctx.putImageData(mImgData, 0, 0);
+
+                // Upscale matte smoothly to EXACT original naturalWidth × naturalHeight
+                const fullMaskCanvas = document.createElement('canvas');
+                fullMaskCanvas.width = srcW;
+                fullMaskCanvas.height = srcH;
+                const fctx = fullMaskCanvas.getContext('2d');
+                fctx.imageSmoothingEnabled = true;
+                fctx.imageSmoothingQuality = 'high';
+                fctx.drawImage(maskSmall, 0, 0, srcW, srcH);
+
+                const fullData = fctx.getImageData(0, 0, srcW, srcH).data;
+                const rawMask = new Uint8ClampedArray(srcW * srcH);
+                for (let p = 0; p < rawMask.length; p++) rawMask[p] = fullData[p * 4];
+                return rawMask;
+            }
+
+            async function runRmbgRemoval(img, item) {
+                const session = await loadRmbgSession();
+                const srcW = img.naturalWidth || img.width;
+                const srcH = img.naturalHeight || img.height;
+
+                setAiProgress(0.25, `BRIA RMBG-1.4 cutting: ${item.name}…`);
+                let rawMask = await inferSegmentationMask(session, item.origUrl, srcW, srcH, 'input');
+
+                if (bgr.darkBoost) {
+                    const boostedUrl = analyzeDarkSceneAndBuildBoostedUrl(img);
+                    if (boostedUrl) {
+                        setAiProgress(0.65, `🌙 Dark-Subject Boost pass: ${item.name}…`);
+                        const boostedMask = await inferSegmentationMask(session, boostedUrl, srcW, srcH, 'input');
+                        rawMask = mergeDualMasks(rawMask, boostedMask);
+                    }
                 }
 
-                const config = {
-                    model: 'isnet_quint8',
-                    output: { format: 'image/png', type: 'foreground' },
+                setAiProgress(1, `BRIA RMBG-1.4 cutout complete: ${item.name}`);
+                return { mask: rawMask, width: srcW, height: srcH, engine: 'ai_rmbg' };
+            }
+
+            // ---- AI Engine 2: BiRefNet Lite (onnx-community/BiRefNet_lite) ----
+            function loadBirefnetSession() {
+                if (!birefnetSessionPromise) {
+                    birefnetSessionPromise = (async () => {
+                        setAiProgress(0.03, 'Loading BiRefNet Lite Ultra runtime…');
+                        const { env, AutoModel, AutoProcessor, RawImage } = await loadTransformersMod();
+                        env.allowLocalModels = false;
+                        env.useBrowserCache = true;
+                        if (!self.crossOriginIsolated && env.backends && env.backends.onnx && env.backends.onnx.wasm) {
+                            env.backends.onnx.wasm.numThreads = 1;
+                        }
+
+                        const modelId = 'onnx-community/BiRefNet_lite';
+                        const adapter = await hasWebGpuSupport();
+                        const progressCb = (p) => {
+                            if (p && typeof p.progress === 'number') {
+                                const lbl = String(p.file || 'weights').split('/').pop();
+                                setAiProgress(p.progress / 100, `Downloading BiRefNet Lite (${lbl}) — cached after 1st run`);
+                            }
+                        };
+
+                        const processor = await AutoProcessor.from_pretrained(modelId);
+                        let model = null;
+                        if (adapter && adapter.features && adapter.features.has('shader-f16')) {
+                            try {
+                                model = await AutoModel.from_pretrained(modelId, {
+                                    device: 'webgpu',
+                                    dtype: 'fp16',
+                                    progress_callback: progressCb
+                                });
+                            } catch (gpuErr) {
+                                console.warn('WebGPU BiRefNet Lite unavailable, falling back to WASM fp32:', gpuErr);
+                                model = null;
+                            }
+                        }
+
+                        if (!model) {
+                            model = await AutoModel.from_pretrained(modelId, {
+                                device: 'wasm',
+                                dtype: 'fp32',
+                                progress_callback: progressCb
+                            });
+                        }
+
+                        return { model, processor, RawImage };
+                    })().catch(err => {
+                        birefnetSessionPromise = null;
+                        throw err;
+                    });
+                }
+                return birefnetSessionPromise;
+            }
+
+            async function runBirefnetRemoval(img, item) {
+                const session = await loadBirefnetSession();
+                const srcW = img.naturalWidth || img.width;
+                const srcH = img.naturalHeight || img.height;
+
+                setAiProgress(0.25, `🏆 BiRefNet Lite cutting: ${item.name}…`);
+                let rawMask = await inferSegmentationMask(session, item.origUrl, srcW, srcH, 'input_image');
+
+                if (bgr.darkBoost) {
+                    const boostedUrl = analyzeDarkSceneAndBuildBoostedUrl(img);
+                    if (boostedUrl) {
+                        setAiProgress(0.65, `🌙 BiRefNet Dark-Subject Boost pass: ${item.name}…`);
+                        const boostedMask = await inferSegmentationMask(session, boostedUrl, srcW, srcH, 'input_image');
+                        rawMask = mergeDualMasks(rawMask, boostedMask);
+                    }
+                }
+
+                setAiProgress(1, `BiRefNet Lite cutout complete: ${item.name}`);
+                return { mask: rawMask, width: srcW, height: srcH, engine: 'ai_birefnet' };
+            }
+
+            // ---- AI Engine 2 & 3: IMG.LY ISNet FP16 / FP32 (@imgly/background-removal@1.7.0) ----
+            function loadImglyEngine() {
+                if (!imglyModulePromise) {
+                    imglyModulePromise = import(IMGLY_LIB_URL).catch(err => {
+                        imglyModulePromise = null;
+                        throw err;
+                    });
+                }
+                return imglyModulePromise;
+            }
+
+            async function runImglyRemoval(img, item, modelName) {
+                const labelName = modelName === 'isnet' ? 'ISNet FP32 Ultra' : 'ISNet FP16';
+                setAiProgress(0.05, `Loading ${labelName} engine…`);
+                const mod = await loadImglyEngine();
+                const removeBackground = mod.removeBackground || (mod.default && mod.default.removeBackground) || mod.default;
+                if (typeof removeBackground !== 'function') {
+                    throw new Error('IMG.LY background removal export not found');
+                }
+
+                const adapter = await hasWebGpuSupport();
+                const makeConfig = (dev) => ({
+                    model: modelName,
+                    device: dev,
+                    rescale: true,
+                    output: { format: 'image/png', quality: 1, type: 'foreground' },
                     progress: (key, current, total) => {
                         if (total > 0) {
                             const label = String(key || '').split('/').pop() || 'model';
-                            setAiProgress(current / total, `Downloading AI model (${label}) — cached after first run`);
+                            setAiProgress(current / total, `Downloading ${labelName} (${label}) — cached after 1st run`);
                         }
                     }
-                };
+                });
 
-                setAiProgress(0.05, `AI matting: ${item.name}`);
-                const resultBlob = await removeBackground(item.file, config);
-                setAiProgress(1, `AI matting complete: ${item.name}`);
+                setAiProgress(0.12, `${labelName} matting: ${item.name}`);
+                let resultBlob;
+                if (adapter) {
+                    try {
+                        resultBlob = await removeBackground(item.file, makeConfig('gpu'));
+                    } catch {
+                        resultBlob = await removeBackground(item.file, makeConfig('cpu'));
+                    }
+                } else {
+                    resultBlob = await removeBackground(item.file, makeConfig('cpu'));
+                }
 
+                setAiProgress(1, `${labelName} matting complete: ${item.name}`);
                 const bmp = await createImageBitmap(resultBlob);
-                const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+                const srcW = img.naturalWidth || img.width;
+                const srcH = img.naturalHeight || img.height;
                 const c = document.createElement('canvas');
-                c.width = Math.max(1, Math.round(bmp.width * scale));
-                c.height = Math.max(1, Math.round(bmp.height * scale));
+                c.width = srcW;
+                c.height = srcH;
                 const cctx = c.getContext('2d', { willReadFrequently: true });
+                cctx.imageSmoothingEnabled = true;
                 cctx.imageSmoothingQuality = 'high';
-                cctx.drawImage(bmp, 0, 0, c.width, c.height);
+                cctx.drawImage(bmp, 0, 0, srcW, srcH);
                 if (typeof bmp.close === 'function') bmp.close();
-                return c;
+
+                const d = cctx.getImageData(0, 0, srcW, srcH).data;
+                const rawMask = new Uint8ClampedArray(srcW * srcH);
+                for (let p = 0; p < rawMask.length; p++) rawMask[p] = d[p * 4 + 3];
+
+                return {
+                    mask: rawMask,
+                    width: srcW,
+                    height: srcH,
+                    engine: modelName === 'isnet' ? 'ai_isnet_fp32' : 'ai_isnet_fp16'
+                };
             }
 
             function canvasToBlob(canvas, format, quality) {
@@ -2025,7 +2954,7 @@
                 });
             }
 
-            // Batch ZIP Downloads (With Background / Without Background / Both Mobile Versions)
+            // Batch ZIP Downloads (With Background / Without Background / Both Versions)
             async function exportBatchZip(mode) {
                 if (typeof JSZip === 'undefined') {
                     showToast('Batch ZIP library is unavailable. Download images individually.', '⚠️');
@@ -2047,7 +2976,7 @@
                         zip.file(path, item.noBg.blob);
                         count++;
                         if (bgr.zipPng && item.noBg.canvas && item.noBg.format !== 'image/png') {
-                            const pngName = `${slugifyBase(item.name)}-mobile-no-bg.png`;
+                            const pngName = `${slugifyBase(item.name)}-no-bg.png`;
                             const pngPath = mode === 'both' ? `without-background/${pngName}` : pngName;
                             pngJobs.push(new Promise(resolve => {
                                 item.noBg.canvas.toBlob(blob => {
@@ -2061,24 +2990,24 @@
 
                 if (count === 0) return;
 
-                showToast('Generating Mobile ZIP package...', '📦');
+                showToast('Generating ZIP package...', '📦');
                 await Promise.all(pngJobs);
                 const content = await zip.generateAsync({ type: 'blob' });
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(content);
                 a.download = mode === 'with'
-                    ? 'henotic-mobile-with-bg.zip'
-                    : (mode === 'nobg' ? 'henotic-mobile-no-bg.zip' : 'henotic-mobile-both-versions.zip');
+                    ? 'henotic-with-bg.zip'
+                    : (mode === 'nobg' ? 'henotic-without-bg.zip' : 'henotic-both-versions.zip');
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-                showToast('Mobile ZIP Download started!', '🚀');
+                showToast('ZIP Download started!', '🚀');
             }
 
             downloadZipWithBtn.addEventListener('click', () => exportBatchZip('with'));
             downloadZipNoBgBtn.addEventListener('click', () => exportBatchZip('nobg'));
             downloadZipBothBtn.addEventListener('click', () => exportBatchZip('both'));
 
-            // Dual Mobile Inspect Item Modal
+            // Pixel-Accurate Before/After Quality Inspector Modal
             function renderCompareModal() {
                 if (!activeItemForCompare) return;
                 const variantRes = activeCompareVariant === 'noBg' ? activeItemForCompare.noBg : activeItemForCompare.withBg;
@@ -2086,13 +3015,22 @@
 
                 compVarWithBtn.classList.toggle('is-active', activeCompareVariant === 'withBg');
                 compVarNoBgBtn.classList.toggle('is-active', activeCompareVariant === 'noBg');
+                compBackdropBtns.forEach(b => b.classList.toggle('is-active', b.dataset.compBg === activeCompareBackdrop));
+
                 compBeforeImg.src = activeItemForCompare.origUrl;
                 compAfterImg.src = variantRes.url;
-                comparisonBox.classList.toggle('bgr-checker', Boolean(variantRes.transparent));
-                compAfterBadge.textContent = activeCompareVariant === 'noBg' ? 'Mobile Without BG' : 'Mobile With BG';
+
+                comparisonBox.classList.remove('bg-mode-checker', 'bg-mode-white', 'bg-mode-dark');
+                if (variantRes.transparent) {
+                    comparisonBox.classList.add('bg-mode-' + activeCompareBackdrop);
+                }
+
+                compAfterBadge.textContent = activeCompareVariant === 'noBg'
+                    ? `Without BG (${ENGINE_LABELS[variantRes.engine] || 'Cutout'})`
+                    : 'With BG (WebP)';
 
                 compStatsPill.textContent = `${formatBytes(activeItemForCompare.origSize)} → ${formatBytes(variantRes.size)} (-${variantRes.savingsPct}%) · ${variantRes.width}×${variantRes.height}px`;
-                compBeforeWrap.style.width = '50%';
+                compBeforeWrap.style.clipPath = 'inset(0 50% 0 0)';
                 compHandle.style.left = '50%';
             }
 
@@ -2102,14 +3040,21 @@
 
                 activeItemForCompare = item;
                 activeCompareVariant = variant;
+                activeCompareBackdrop = item.previewBg || 'checker';
                 renderCompareModal();
                 compareModal.classList.remove('hidden');
             };
 
-            // Slider Dragging Logic
+            // Slider Dragging Logic (using clip-path inset for 100% overlap accuracy)
             let isDragging = false;
-            comparisonBox.addEventListener('mousedown', () => isDragging = true);
-            comparisonBox.addEventListener('touchstart', () => isDragging = true);
+            comparisonBox.addEventListener('mousedown', (e) => {
+                if (e.target && e.target.closest('.backdrop-bar')) return;
+                isDragging = true;
+            });
+            comparisonBox.addEventListener('touchstart', (e) => {
+                if (e.target && e.target.closest('.backdrop-bar')) return;
+                isDragging = true;
+            });
             window.addEventListener('mouseup', () => isDragging = false);
             window.addEventListener('touchend', () => isDragging = false);
 
@@ -2128,11 +3073,11 @@
                 if (x < 0) x = 0;
                 if (x > rect.width) x = rect.width;
                 const pct = (x / rect.width) * 100;
-                compBeforeWrap.style.width = pct + '%';
+                compBeforeWrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
                 compHandle.style.left = pct + '%';
             }
 
-            // Mobile PSI Code, JSON-LD & Audit Modal (Supports BOTH Variants)
+            // SEO / PSI Code, JSON-LD & Audit Modal (Supports BOTH Variants)
             function renderCodeModalContent() {
                 if (!activeItemForCode) return;
                 const item = activeItemForCode;
@@ -2157,17 +3102,17 @@
 
                 const subject = slugifyBase(item.name).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
                 const altText = isNoBg
-                    ? `${subject} ${v.transparent ? 'on transparent background' : 'on clean white background'} for mobile - Henotic Diagnostics`
-                    : `${subject} mobile view - Henotic Diagnostics`;
+                    ? `${subject} ${v.transparent ? 'on transparent background' : 'on clean background'} - Henotic Diagnostics`
+                    : `${subject} - Henotic Diagnostics`;
                 const caption = isNoBg
-                    ? `${subject} — mobile background-free cutout by Henotic Diagnostics.`
-                    : `${subject} — mobile clinical visual by Henotic Diagnostics.`;
+                    ? `${subject} — background-free studio visual by Henotic Diagnostics.`
+                    : `${subject} — clinical visual by Henotic Diagnostics.`;
 
                 const preloadLine = strategy === 'hero'
-                    ? `<!-- Mobile LCP Preload (place inside <head> for hero images only) -->\n<link rel="preload" as="image" href="/images/${v.filename}" type="${v.format}" fetchpriority="high" media="(max-width: 768px)" />\n\n`
+                    ? `<!-- Hero LCP Preload (place inside <head> for hero images only) -->\n<link rel="preload" as="image" href="/images/${v.filename}" type="${v.format}" fetchpriority="high" />\n\n`
                     : '';
 
-                const htmlMarkup = `${preloadLine}<figure>\n  <picture>\n    <source media="(max-width: 768px)" srcset="/images/${v.filename}" type="${v.format}">\n    <img\n      src="/images/${v.filename}"\n      width="${v.width}"\n      height="${v.height}"\n      sizes="(max-width: 768px) 100vw, ${v.width}px"\n      alt="${altText}"\n      loading="${loading}"\n      decoding="${decoding}"\n      fetchpriority="${fetchpriority}"\n      style="aspect-ratio: ${v.width}/${v.height}; width: 100%; height: auto;"\n    />\n  </picture>\n  <figcaption>${caption}</figcaption>\n</figure>`;
+                const htmlMarkup = `${preloadLine}<figure>\n  <picture>\n    <source srcset="/images/${v.filename}" type="${v.format}">\n    <img\n      src="/images/${v.filename}"\n      width="${v.width}"\n      height="${v.height}"\n      sizes="(max-width: 768px) 100vw, ${v.width}px"\n      alt="${altText}"\n      loading="${loading}"\n      decoding="${decoding}"\n      fetchpriority="${fetchpriority}"\n      style="aspect-ratio: ${v.width}/${v.height}; width: 100%; height: auto;"\n    />\n  </picture>\n  <figcaption>${caption}</figcaption>\n</figure>`;
 
                 const schemaObj = {
                     "@context": "https://schema.org",
@@ -2189,9 +3134,8 @@
                     "width": `${v.width}`,
                     "height": `${v.height}`,
                     "additionalProperty": [
-                        { "@type": "PropertyValue", "name": "viewport", "value": "mobile-only" },
                         { "@type": "PropertyValue", "name": "background", "value": isNoBg ? (v.transparent ? "transparent" : "solid") : "original" },
-                        { "@type": "PropertyValue", "name": "psiMobileBudgetKB", "value": `${v.psi.maxKB}` }
+                        { "@type": "PropertyValue", "name": "dimensionsMode", "value": v.psi.keepOriginal ? "original-1to1" : "mobile-psi" }
                     ]
                 };
                 if (strategy === 'hero') {
@@ -2201,16 +3145,16 @@
                     schemaObj.additionalProperty.push({
                         "@type": "PropertyValue",
                         "name": "processing",
-                        "value": v.engine === 'ai' ? "AI background removal" : "Edge-aware background removal"
+                        "value": ENGINE_LABELS[v.engine] || "AI background removal"
                     });
                 }
 
                 const checks = [
                     ['Next-Gen Format (WebP/AVIF)', v.psi.nextGen, v.format.split('/')[1].toUpperCase()],
-                    ['Mobile Width ≤ 750px', v.psi.mobileSized, `${v.width}×${v.height} px`],
-                    [`PSI Byte Budget ≤ ${v.psi.maxKB} KB`, v.psi.underBudget, formatBytes(v.size)],
-                    ['Explicit Dimensions (CLS 0.00)', v.psi.zeroCls, `${v.width}/${v.height}`],
-                    ['Mobile LCP Strategy Ready', v.psi.lcpReady, strategy.toUpperCase()],
+                    ['Dimensions Preserved / Sized', v.psi.zeroCls, `${v.width}×${v.height} px`],
+                    [v.psi.strictCap ? `PSI Byte Budget ≤ ${v.psi.maxKB} KB` : 'Output Size', v.psi.strictCap ? v.psi.underBudget : true, formatBytes(v.size)],
+                    ['Explicit Width/Height (CLS 0.00)', v.psi.zeroCls, `${v.width}/${v.height}`],
+                    ['LCP Strategy Ready', v.psi.lcpReady, strategy.toUpperCase()],
                     ['AEO/GEO Alt + ImageObject Schema', true, 'Generated']
                 ];
                 psiAuditBox.innerHTML = checks.map(([lbl, ok, val]) => `
@@ -2233,6 +3177,209 @@
                 renderCodeModalContent();
                 switchTab('html');
                 codeModal.classList.remove('hidden');
+            };
+
+            // ================================================================
+            // INTERACTIVE MASK TOUCH-UP BRUSH MODAL (RESTORE / ERASE SUBJECT)
+            // ================================================================
+            const touchupModal = document.getElementById('touchup-modal');
+            const closeTouchupBtn = document.getElementById('close-touchup-btn');
+            const touchupStage = document.getElementById('touchup-stage');
+            const touchupCanvas = document.getElementById('touchup-canvas');
+            const touchupCtx = touchupCanvas.getContext('2d', { willReadFrequently: true });
+            const touchupRestoreBtn = document.getElementById('touchup-mode-restore');
+            const touchupEraseBtn = document.getElementById('touchup-mode-erase');
+            const touchupBrushSlider = document.getElementById('touchup-brush-size');
+            const touchupBrushVal = document.getElementById('touchup-brush-val');
+            const touchupShowGhost = document.getElementById('touchup-show-ghost');
+            const touchupUndoBtn = document.getElementById('touchup-undo-btn');
+            const touchupApplyBtn = document.getElementById('touchup-apply-btn');
+            const touchupBgBtns = Array.from(document.querySelectorAll('[data-touchup-bg]'));
+
+            let touchupItem = null;
+            let touchupOrigRgba = null;
+            let touchupWorkMask = null;
+            let touchupUndoStack = [];
+            let touchupMode = 'restore';
+            let touchupBrushSize = 28;
+            let touchupBackdrop = 'checker';
+            let touchupPainting = false;
+            let touchupLastPt = null;
+
+            function syncTouchupUI() {
+                touchupRestoreBtn.classList.toggle('is-active', touchupMode === 'restore');
+                touchupEraseBtn.classList.toggle('is-active', touchupMode === 'erase');
+                touchupBrushVal.textContent = `${touchupBrushSize}px`;
+                touchupStage.classList.remove('bg-mode-checker', 'bg-mode-white', 'bg-mode-dark');
+                touchupStage.classList.add('bg-mode-' + touchupBackdrop);
+                touchupBgBtns.forEach(b => b.classList.toggle('is-active', b.dataset.touchupBg === touchupBackdrop));
+                touchupUndoBtn.disabled = touchupUndoStack.length === 0;
+            }
+
+            function renderTouchupCanvas() {
+                if (!touchupItem || !touchupOrigRgba || !touchupWorkMask) return;
+                const w = touchupCanvas.width;
+                const h = touchupCanvas.height;
+                const out = touchupCtx.createImageData(w, h);
+                const od = out.data;
+                const src = touchupOrigRgba;
+                const ghostOn = touchupShowGhost.checked;
+                const N = w * h;
+                for (let p = 0, i = 0; p < N; p++, i += 4) {
+                    const m = touchupWorkMask[p];
+                    od[i]     = src[i];
+                    od[i + 1] = src[i + 1];
+                    od[i + 2] = src[i + 2];
+                    if (ghostOn && m < 64) {
+                        od[i + 3] = Math.min(src[i + 3], 64);
+                    } else {
+                        od[i + 3] = Math.min(src[i + 3], m);
+                    }
+                }
+                touchupCtx.putImageData(out, 0, 0);
+            }
+
+            function paintMaskDisc(cx, cy) {
+                if (!touchupWorkMask) return;
+                const w = touchupCanvas.width;
+                const h = touchupCanvas.height;
+                const radius = Math.max(2, Math.round(touchupBrushSize / 2));
+                const r2 = radius * radius;
+                const y0 = Math.max(0, Math.floor(cy - radius));
+                const y1 = Math.min(h - 1, Math.ceil(cy + radius));
+                const x0 = Math.max(0, Math.floor(cx - radius));
+                const x1 = Math.min(w - 1, Math.ceil(cx + radius));
+                const isRestore = touchupMode === 'restore';
+
+                for (let y = y0; y <= y1; y++) {
+                    const dy = y - cy;
+                    const row = y * w;
+                    for (let x = x0; x <= x1; x++) {
+                        const dx = x - cx;
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 > r2) continue;
+                        const distRatio = Math.sqrt(d2) / radius;
+                        const falloff = distRatio <= 0.7 ? 1 : Math.max(0, (1 - distRatio) / 0.3);
+                        const p = row + x;
+                        if (isRestore) {
+                            const val = Math.round(255 * falloff);
+                            if (val > touchupWorkMask[p]) touchupWorkMask[p] = val;
+                        } else {
+                            const val = Math.round(255 * (1 - falloff));
+                            if (val < touchupWorkMask[p]) touchupWorkMask[p] = val;
+                        }
+                    }
+                }
+            }
+
+            function getTouchupCoords(e) {
+                const rect = touchupCanvas.getBoundingClientRect();
+                const x = Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * touchupCanvas.width);
+                const y = Math.round(((e.clientY - rect.top) / Math.max(1, rect.height)) * touchupCanvas.height);
+                return { x, y };
+            }
+
+            function paintStrokeSegment(a, b) {
+                const dist = Math.hypot(b.x - a.x, b.y - a.y);
+                const step = Math.max(1, Math.round(touchupBrushSize / 6));
+                const steps = Math.max(1, Math.ceil(dist / step));
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    paintMaskDisc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+                }
+            }
+
+            touchupCanvas.addEventListener('pointerdown', (e) => {
+                if (!touchupWorkMask) return;
+                e.preventDefault();
+                touchupCanvas.setPointerCapture(e.pointerId);
+                if (touchupUndoStack.length >= 10) touchupUndoStack.shift();
+                touchupUndoStack.push(new Uint8ClampedArray(touchupWorkMask));
+                touchupPainting = true;
+                touchupLastPt = getTouchupCoords(e);
+                paintMaskDisc(touchupLastPt.x, touchupLastPt.y);
+                renderTouchupCanvas();
+                syncTouchupUI();
+            });
+
+            touchupCanvas.addEventListener('pointermove', (e) => {
+                if (!touchupPainting || !touchupLastPt) return;
+                const pt = getTouchupCoords(e);
+                paintStrokeSegment(touchupLastPt, pt);
+                touchupLastPt = pt;
+                renderTouchupCanvas();
+            });
+
+            const endTouchupStroke = () => {
+                touchupPainting = false;
+                touchupLastPt = null;
+            };
+            touchupCanvas.addEventListener('pointerup', endTouchupStroke);
+            touchupCanvas.addEventListener('pointercancel', endTouchupStroke);
+
+            touchupRestoreBtn.addEventListener('click', () => { touchupMode = 'restore'; syncTouchupUI(); });
+            touchupEraseBtn.addEventListener('click', () => { touchupMode = 'erase'; syncTouchupUI(); });
+            touchupBrushSlider.addEventListener('input', () => { touchupBrushSize = parseInt(touchupBrushSlider.value, 10); syncTouchupUI(); });
+            touchupShowGhost.addEventListener('change', renderTouchupCanvas);
+            touchupBgBtns.forEach(btn => btn.addEventListener('click', () => {
+                touchupBackdrop = btn.dataset.touchupBg;
+                syncTouchupUI();
+            }));
+            touchupUndoBtn.addEventListener('click', () => {
+                if (touchupUndoStack.length === 0) return;
+                touchupWorkMask = touchupUndoStack.pop();
+                renderTouchupCanvas();
+                syncTouchupUI();
+            });
+            closeTouchupBtn.addEventListener('click', () => touchupModal.classList.add('hidden'));
+
+            touchupApplyBtn.addEventListener('click', async () => {
+                if (!touchupItem || !touchupWorkMask) return;
+                touchupItem.rawAiMask = touchupWorkMask;
+                touchupItem.rawAiW = touchupCanvas.width;
+                touchupItem.rawAiH = touchupCanvas.height;
+                if (!touchupItem.rawAiEngine) touchupItem.rawAiEngine = bgr.mode;
+                touchupItem.rawAiMaskEdited = true;
+                touchupModal.classList.add('hidden');
+                await rerenderDoneItemsFromCache();
+                showToast('Mask touch-up applied — crisp WebP & PNG updated!', '🖌️');
+            });
+
+            window.openTouchupModal = async function(id) {
+                const item = queue.find(i => i.id === id);
+                if (!item || !item.noBg) return;
+
+                const img = await loadImageElement(item.origUrl);
+                const w = img.naturalWidth;
+                const h = img.naturalHeight;
+
+                touchupItem = item;
+                touchupCanvas.width = w;
+                touchupCanvas.height = h;
+                touchupCtx.imageSmoothingEnabled = true;
+                touchupCtx.imageSmoothingQuality = 'high';
+                touchupCtx.drawImage(img, 0, 0, w, h);
+                touchupOrigRgba = new Uint8ClampedArray(touchupCtx.getImageData(0, 0, w, h).data);
+
+                if (item.rawAiMask && item.rawAiMask.length === w * h) {
+                    touchupWorkMask = new Uint8ClampedArray(item.rawAiMask);
+                } else {
+                    // Seed from Smart Edge or resized result canvas alpha
+                    const tmp = document.createElement('canvas');
+                    tmp.width = w;
+                    tmp.height = h;
+                    const tctx = tmp.getContext('2d');
+                    tctx.drawImage(item.noBg.canvas, 0, 0, w, h);
+                    const td = tctx.getImageData(0, 0, w, h).data;
+                    touchupWorkMask = new Uint8ClampedArray(w * h);
+                    for (let p = 0; p < touchupWorkMask.length; p++) touchupWorkMask[p] = td[p * 4 + 3];
+                }
+
+                touchupUndoStack = [];
+                touchupBackdrop = item.previewBg || 'checker';
+                touchupModal.classList.remove('hidden');
+                renderTouchupCanvas();
+                syncTouchupUI();
             };
 
         })();
