@@ -228,6 +228,20 @@ const nextConfig = {
       },
     ];
 
+    // SEO Image Optimizer + No-Background Studio: scoped CSP extension so the optional,
+    // on-demand AI background-removal engine (ONNX model + WASM, executed 100% in-browser)
+    // can be fetched. Applies ONLY to the noindex internal tool path; site-wide CSP is unchanged.
+    const baseCsp =
+      staticHeaders[0].headers.find((h) => h.key === 'Content-Security-Policy')?.value || '';
+    const toolHeaderEntry = staticHeaders.find((h) => h.source === '/seo-image-optimizer/:path*');
+    if (baseCsp && toolHeaderEntry) {
+      const toolCsp = baseCsp
+        .replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval' blob: https://staticimgly.com")
+        .replace("connect-src 'self'", "connect-src 'self' blob: data: https://cdn.jsdelivr.net https://staticimgly.com")
+        .replace("object-src 'none'", "worker-src 'self' blob:; object-src 'none'");
+      toolHeaderEntry.headers.push({ key: 'Content-Security-Policy', value: toolCsp });
+    }
+
     if (isProd) {
       staticHeaders.push(
         {

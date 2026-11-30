@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Henotic Diagnostics SEO Image Optimizer: Best-in-market ultra-fast PageSpeed image compressor, WebP & AVIF converter, zero CLS code generator for Google, AEO, LLMO & GEO search engines.">
+    <meta name="description" content="Henotic Diagnostics SEO Image Optimizer & No-Background Studio: ultra-fast PageSpeed image compressor, transparent background remover, WebP & AVIF converter, zero CLS code generator for Google, AEO, LLMO & GEO search engines.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#030712">
     <title>Henotic Diagnostics — SEO Image Optimizer</title>
     
     <!-- Pre-compiled Tailwind CSS (production-safe, no CDN dependency) -->
     <link rel="stylesheet" href="/seo-image-optimizer/seo-optimizer-tailwind.css">
     
-    <!-- JSZip CDN for batch zip download -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- JSZip CDN for batch zip download (deferred: never blocks first paint) -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <style>
         /* Custom Styles & Visual Effects */
@@ -80,6 +82,69 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #ec4899;
         }
+
+        /* ================================================================
+           NO-BACKGROUND STUDIO (self-contained styles, no Tailwind rebuild)
+           ================================================================ */
+        .bgr-panel {
+            grid-column: 1 / -1;
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14) 0%, rgba(168, 85, 247, 0.10) 50%, rgba(236, 72, 153, 0.14) 100%);
+            border: 1px solid rgba(236, 72, 153, 0.35);
+            box-shadow: 0 0 30px -12px rgba(236, 72, 153, 0.35);
+        }
+        .bgr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+        .bgr-title { font-size: 1rem; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em; }
+        .bgr-sub { font-size: 0.72rem; color: #94a3b8; margin-top: 0.2rem; line-height: 1.45; }
+        .bgr-badge { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899); color: #fff; }
+        .bgr-seg { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.3rem; border-radius: 0.9rem; background: rgba(2, 6, 23, 0.75); border: 1px solid #1e293b; }
+        .bgr-seg button { font-size: 0.72rem; font-weight: 800; color: #cbd5e1; padding: 0.5rem 0.85rem; border-radius: 0.65rem; border: 0; background: transparent; cursor: pointer; transition: all 0.2s ease; }
+        .bgr-seg button:hover { color: #fff; background: rgba(30, 41, 59, 0.8); }
+        .bgr-seg button.is-active { background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899); color: #fff; box-shadow: 0 6px 18px -6px rgba(236, 72, 153, 0.6); }
+        .bgr-label { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #cbd5e1; display: block; margin-bottom: 0.5rem; }
+        .bgr-presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.1rem; }
+        .bgr-chip { font-size: 0.7rem; font-weight: 700; color: #e2e8f0; padding: 0.45rem 0.8rem; border-radius: 0.75rem; border: 1px solid rgba(168, 85, 247, 0.4); background: rgba(15, 23, 42, 0.85); cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 0.35rem; }
+        .bgr-chip:hover { border-color: #ec4899; color: #fff; transform: translateY(-1px); }
+        .bgr-chip.is-active { border-color: transparent; background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(236, 72, 153, 0.9)); color: #fff; }
+        .bgr-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 1rem; }
+        @media (min-width: 768px) { .bgr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .bgr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .bgr-field { background: rgba(2, 6, 23, 0.55); border: 1px solid #1e293b; border-radius: 1rem; padding: 0.85rem; }
+        .bgr-field-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+        .bgr-field-top .bgr-label { margin-bottom: 0; }
+        .bgr-val { font-size: 0.68rem; font-weight: 800; color: #fff; padding: 0.1rem 0.45rem; border-radius: 0.4rem; background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .bgr-range { width: 100%; accent-color: #ec4899; cursor: pointer; }
+        .bgr-hint { font-size: 0.66rem; color: #94a3b8; margin-top: 0.4rem; line-height: 1.4; }
+        .bgr-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+        .bgr-swatch { width: 2.1rem; height: 2.1rem; border-radius: 0.65rem; border: 2px solid #334155; cursor: pointer; transition: all 0.15s ease; padding: 0; }
+        .bgr-swatch:hover { transform: scale(1.06); }
+        .bgr-swatch.is-active { border-color: #ec4899; box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.28); }
+        .bgr-color-input { width: 2.1rem; height: 2.1rem; border-radius: 0.65rem; border: 2px dashed #475569; background: transparent; cursor: pointer; padding: 0; }
+        .bgr-checker {
+            background-color: #ffffff !important;
+            background-image: conic-gradient(#e2e8f0 25%, transparent 0 50%, #e2e8f0 0 75%, transparent 0) !important;
+            background-size: 14px 14px !important;
+        }
+        .bgr-checks { display: flex; flex-wrap: wrap; gap: 0.55rem 1.25rem; margin-top: 1rem; }
+        .bgr-check { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.72rem; font-weight: 600; color: #cbd5e1; cursor: pointer; }
+        .bgr-check input { width: 1rem; height: 1rem; accent-color: #ec4899; cursor: pointer; }
+        .bgr-ai-status { margin-top: 1rem; padding: 0.75rem 0.9rem; border-radius: 0.9rem; background: rgba(2, 6, 23, 0.7); border: 1px solid rgba(99, 102, 241, 0.4); }
+        .bgr-ai-status p { font-size: 0.7rem; font-weight: 700; color: #c7d2fe; margin-bottom: 0.45rem; }
+        .bgr-progress { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+        .bgr-progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899); transition: width 0.2s ease; }
+        .bgr-tip { margin-top: 1rem; font-size: 0.72rem; color: #cbd5e1; background: rgba(2, 6, 23, 0.6); border: 1px dashed rgba(168, 85, 247, 0.45); border-radius: 0.9rem; padding: 0.75rem 0.9rem; line-height: 1.55; }
+        .bgr-tip b { color: #f9a8d4; }
+        .bgr-warn { margin-top: 0.75rem; font-size: 0.7rem; font-weight: 700; color: #fcd34d; background: rgba(120, 53, 15, 0.35); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 0.75rem; padding: 0.55rem 0.75rem; }
+        .bgr-disabled { opacity: 0.4; pointer-events: none; filter: grayscale(0.4); }
+        .bgr-hidden { display: none !important; }
+        .bgr-tag { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.05em; padding: 0.15rem 0.5rem; border-radius: 999px; background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(236, 72, 153, 0.25)); color: #f9a8d4; border: 1px solid rgba(236, 72, 153, 0.45); text-transform: uppercase; }
+        .bgr-png-btn { padding: 0.4rem 0.7rem; border-radius: 0.75rem; font-size: 0.72rem; font-weight: 800; color: #fff; border: 1px solid rgba(236, 72, 153, 0.55); background: linear-gradient(135deg, rgba(99, 102, 241, 0.85), rgba(236, 72, 153, 0.85)); cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; transition: all 0.2s ease; }
+        .bgr-png-btn:hover { box-shadow: 0 8px 20px -8px rgba(236, 72, 153, 0.7); transform: translateY(-1px); }
+        .bgr-card { grid-column: 1 / -1; padding: 1.25rem; background: #020617; border-radius: 1rem; border: 1px solid rgba(236, 72, 153, 0.35); }
+        .bgr-card h4 { font-size: 0.85rem; font-weight: 800; color: #f9a8d4; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem; }
+        .bgr-card ul { list-style: disc; padding-left: 1.1rem; font-size: 0.74rem; color: #94a3b8; line-height: 1.6; }
+        .bgr-card ul b { color: #e2e8f0; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between">
@@ -160,10 +225,11 @@
             </h2>
             
             <p class="text-slate-300 text-sm sm:text-base font-normal">
-                Strict PageSpeed target image optimizer. Auto-crop, convert to WebP & AVIF locally in your browser with zero latency, zero layout shifts, and full JSON-LD schema generation.
+                Strict PageSpeed target image optimizer. Auto-crop, remove backgrounds, convert to transparent WebP &amp; AVIF locally in your browser with zero latency, zero layout shifts, and full JSON-LD schema generation.
             </p>
             
             <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-pink-950/80 text-pink-300 border border-pink-800/60">✂️ No-Background Studio</span>
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-950/80 text-indigo-300 border border-indigo-800/60">Google Lens AI Ready</span>
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/60">0.00 CLS Code Markup</span>
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-pink-950/80 text-pink-300 border border-pink-800/60">JSON-LD Image Schema</span>
@@ -192,6 +258,7 @@
                         <p class="text-lg sm:text-xl font-bold text-white mb-1">Drag & drop your images here</p>
                         <p class="text-sm sm:text-base text-slate-300">or <span class="text-pink-400 font-semibold group-hover:underline">browse files</span> from your device</p>
                         <p class="text-xs text-slate-400 mt-3 font-mono tracking-wide uppercase">Supports JPG, PNG, WEBP, AVIF (Batch Processing)</p>
+                        <p class="text-xs text-pink-300 mt-2 font-semibold">✂️ Includes No-Background Studio — transparent cutouts, white e-commerce backgrounds &amp; AI precision mode</p>
                     </div>
                 </label>
             </div>
@@ -276,6 +343,95 @@
                         <input type="number" id="custom-height" placeholder="800" class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                     </div>
                 </div>
+
+                <!-- ============================================================
+                     NO-BACKGROUND STUDIO (Transparent / White Cutout Engine)
+                     ============================================================ -->
+                <section id="bgr-panel" class="bgr-panel" aria-labelledby="bgr-title">
+                    <div class="bgr-head">
+                        <div>
+                            <h3 id="bgr-title" class="bgr-title">✂️ No-Background Studio <span class="bgr-badge">SEO · AEO · GEO · LLMO</span></h3>
+                            <p class="bgr-sub">Remove backgrounds locally in your browser, export transparent WebP / PNG or Google Merchant–ready white cutouts — auto-trimmed &amp; subject-centered for 0.00 CLS and minimum bytes.</p>
+                        </div>
+                        <div class="bgr-seg" role="radiogroup" aria-label="Background removal engine">
+                            <button type="button" data-bgr-mode="off" class="is-active" role="radio" aria-checked="true">Off</button>
+                            <button type="button" data-bgr-mode="smart" role="radio" aria-checked="false" title="Instant, offline edge-aware removal — best for studio, product, logo &amp; plain backgrounds">⚡ Smart Edge · Instant</button>
+                            <button type="button" data-bgr-mode="ai" role="radio" aria-checked="false" title="Neural matting for hair, people &amp; busy backgrounds (≈40 MB model, downloaded once &amp; cached)">🧠 AI Precision</button>
+                        </div>
+                    </div>
+
+                    <span class="bgr-label">One-Click Use-Case Presets</span>
+                    <div class="bgr-presets">
+                        <button type="button" class="bgr-chip" data-bgr-preset="transparent-web">🪟 Transparent Web Cutout (WebP α)</button>
+                        <button type="button" class="bgr-chip" data-bgr-preset="ecommerce-white">🛍️ E-commerce White + Shadow (1000²)</button>
+                        <button type="button" class="bgr-chip" data-bgr-preset="merchant-center">🛒 Google Merchant Center (Pure White)</button>
+                        <button type="button" class="bgr-chip" data-bgr-preset="logo-icon">🔷 Logo / Icon (Lossless PNG)</button>
+                        <button type="button" class="bgr-chip" data-bgr-preset="team-portrait">👩‍⚕️ Doctor / Team Portrait (AI)</button>
+                    </div>
+
+                    <div id="bgr-options">
+                        <div class="bgr-grid">
+                            <div class="bgr-field">
+                                <div class="bgr-field-top">
+                                    <label for="bgr-tolerance" class="bgr-label">Edge Tolerance</label>
+                                    <span id="bgr-tolerance-val" class="bgr-val">10</span>
+                                </div>
+                                <input type="range" id="bgr-tolerance" class="bgr-range" min="2" max="45" step="1" value="10" aria-label="Background color tolerance">
+                                <p class="bgr-hint">Lower = protect light subjects · Higher = remove gradients &amp; shadows.</p>
+                            </div>
+
+                            <div class="bgr-field">
+                                <div class="bgr-field-top">
+                                    <label for="bgr-feather" class="bgr-label">Edge Softness</label>
+                                    <span id="bgr-feather-val" class="bgr-val">1.5px</span>
+                                </div>
+                                <input type="range" id="bgr-feather" class="bgr-range" min="0" max="4" step="0.5" value="1.5" aria-label="Edge feather radius">
+                                <p class="bgr-hint">Anti-aliased, halo-free edges (no jagged outline on dark or light pages).</p>
+                            </div>
+
+                            <div class="bgr-field">
+                                <div class="bgr-field-top">
+                                    <label for="bgr-padding" class="bgr-label">Subject Padding</label>
+                                    <span id="bgr-padding-val" class="bgr-val">6%</span>
+                                </div>
+                                <input type="range" id="bgr-padding" class="bgr-range" min="0" max="20" step="1" value="6" aria-label="Subject padding percentage">
+                                <p class="bgr-hint">Google Shopping recommends the product fill 75–90% of the frame.</p>
+                            </div>
+
+                            <div class="bgr-field">
+                                <span class="bgr-label">Output Background</span>
+                                <div class="bgr-swatches" role="radiogroup" aria-label="Output background">
+                                    <button type="button" class="bgr-swatch bgr-checker is-active" data-bgr-fill="transparent" title="Transparent (alpha)" aria-label="Transparent background"></button>
+                                    <button type="button" class="bgr-swatch" data-bgr-fill="#ffffff" style="background:#ffffff" title="Pure White #FFFFFF (Google Merchant / Amazon)" aria-label="White background"></button>
+                                    <button type="button" class="bgr-swatch" data-bgr-fill="#f8fafc" style="background:#f8fafc" title="Soft Clinical White #F8FAFC" aria-label="Soft white background"></button>
+                                    <button type="button" class="bgr-swatch" data-bgr-fill="#fdf2f8" style="background:#fdf2f8" title="Henotic Blush #FDF2F8" aria-label="Brand blush background"></button>
+                                    <button type="button" class="bgr-swatch" data-bgr-fill="#0f172a" style="background:#0f172a" title="Midnight #0F172A" aria-label="Dark background"></button>
+                                    <input type="color" id="bgr-custom-color" class="bgr-color-input" value="#eef2ff" title="Custom brand color" aria-label="Custom background color">
+                                </div>
+                                <p id="bgr-fill-label" class="bgr-hint">Transparent α · ideal for web UI, cards &amp; hero overlays.</p>
+                            </div>
+                        </div>
+
+                        <div class="bgr-checks">
+                            <label class="bgr-check"><input type="checkbox" id="bgr-trim" checked> Auto-trim empty space</label>
+                            <label class="bgr-check"><input type="checkbox" id="bgr-holes" checked> Clean enclosed background holes</label>
+                            <label class="bgr-check"><input type="checkbox" id="bgr-decontam" checked> Remove color spill / halo</label>
+                            <label class="bgr-check"><input type="checkbox" id="bgr-shadow"> Soft product shadow</label>
+                            <label class="bgr-check"><input type="checkbox" id="bgr-zip-png"> Also add lossless PNG cutouts to ZIP</label>
+                        </div>
+
+                        <div id="bgr-format-warn" class="bgr-warn bgr-hidden">⚠️ JPEG cannot store transparency — output will automatically switch to transparent WebP (smallest alpha format with 97%+ browser support).</div>
+
+                        <div id="bgr-ai-status" class="bgr-ai-status bgr-hidden" aria-live="polite">
+                            <p id="bgr-ai-text">Preparing AI precision engine…</p>
+                            <div class="bgr-progress"><div id="bgr-ai-bar"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="bgr-tip">
+                        <b>PageSpeed:</b> transparent WebP is typically 70–90% lighter than PNG-24 cutouts; auto-trim removes dead pixels so LCP payloads stay &lt;100&nbsp;KB. <b>SEO/AEO:</b> exports use descriptive <code>-no-bg</code> filenames, explicit width/height and <code>ImageObject</code> JSON-LD. <b>GEO/LLMO:</b> clean subject-only cutouts are classified more reliably by Google Lens, Gemini, ChatGPT &amp; Perplexity vision models. <b>Privacy:</b> images never leave your device.
+                    </div>
+                </section>
             </div>
 
             <!-- Queue Summary Statistics Banner -->
@@ -325,7 +481,7 @@
                 <div class="flex items-center gap-3 w-full sm:w-auto">
                     <button id="convert-btn" class="flex-1 sm:flex-none px-8 py-3 rounded-xl font-bold text-sm text-white henotic-btn-gradient flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-pink-500 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                        Crop & Convert All
+                        <span id="convert-btn-label">Crop &amp; Convert All</span>
                     </button>
                     <button id="download-zip-btn" disabled class="flex-1 sm:flex-none px-8 py-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition shadow-lg flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -434,6 +590,8 @@
                         <li><b>File Naming:</b> Use descriptive hyphenated names (e.g. <code class="text-pink-300">henotic-diagnostics-lab-hero.webp</code>).</li>
                         <li><b>Alt Text Rule:</b> Describe key visual components clearly in 8-15 words. Include subject, action, context, and key features.</li>
                         <li><b>GEO Tip:</b> Add captions (<code class="text-pink-300">&lt;figcaption&gt;</code>) nearby as LLM crawlers index text within the same DOM parent.</li>
+                        <li><b>No-Background Assets:</b> Mention the cutout context in alt text (e.g. "3 Tesla MRI scanner on transparent background") and keep the <code class="text-pink-300">-no-bg</code> filename suffix so AI vision models and Google Lens map the subject cleanly.</li>
+                        <li><b>Merchant / Shopping:</b> Use the white-background export (not transparent) for product feeds; use transparent WebP only for on-site UI.</li>
                     </ul>
                 </div>
             </div>
@@ -494,6 +652,18 @@
                     <p class="text-xs text-slate-400">
                         Search engine AI crawlers (Perplexity, ChatGPT, SGE) parse images via <b>JSON-LD ImageObject</b> schemas, descriptive filenames, semantic <code class="text-emerald-300">&lt;figure&gt;</code> tags, and AI-readable alt attributes.
                     </p>
+                </div>
+
+                <div class="bgr-card">
+                    <h4>✂️ No-Background Images — SEO, AEO, GEO &amp; LLMO Playbook</h4>
+                    <ul>
+                        <li><b>Web UI / cards / hero overlays:</b> transparent WebP (lossy α, quality 75–82) — 70–90% smaller than PNG-24, keeps LCP &lt;2.0s.</li>
+                        <li><b>Google Merchant Center / Shopping / Amazon:</b> pure white <code>#FFFFFF</code>, no shadow, subject fills 75–90%, ≥ 800×800 px (1000×1000 ideal). Transparent PNGs are not accepted as main product images.</li>
+                        <li><b>Logos &amp; icons:</b> lossless PNG (or SVG) with auto-trim; never JPEG (no alpha, ringing artifacts).</li>
+                        <li><b>Doctor &amp; team portraits:</b> AI Precision mode for hair edges; place on brand-tinted backgrounds for consistent Knowledge Panel &amp; E-E-A-T visuals.</li>
+                        <li><b>AEO/GEO:</b> clean cutouts let Google Lens, Gemini, ChatGPT &amp; Perplexity vision models identify the subject without background noise — pair with descriptive <code>-no-bg</code> filenames, 8–15 word alt text, <code>&lt;figcaption&gt;</code> and <code>ImageObject</code> JSON-LD.</li>
+                        <li><b>CLS 0.00:</b> always ship explicit <code>width</code>/<code>height</code> from the exported trimmed dimensions — the code generator does this automatically.</li>
+                    </ul>
                 </div>
             </div>
 
@@ -631,6 +801,147 @@
             const toast = document.getElementById('toast');
             const toastIcon = document.getElementById('toast-icon');
             const toastMsg = document.getElementById('toast-msg');
+
+            // ================================================================
+            // NO-BACKGROUND STUDIO — STATE, DOM & UI WIRING
+            // ================================================================
+            const bgr = {
+                mode: 'off',            // off | smart | ai
+                tolerance: 10,          // % of perceptual color range
+                feather: 1.5,           // px
+                padding: 6,             // % subject padding
+                fill: 'transparent',    // 'transparent' | hex color
+                shadow: false,
+                trim: true,
+                holes: true,
+                decontam: true,
+                zipPng: false
+            };
+            const BGR_FILL_LABELS = {
+                'transparent': 'Transparent α · ideal for web UI, cards & hero overlays.',
+                '#ffffff': 'Pure White #FFFFFF · Google Merchant Center, Shopping & marketplaces.',
+                '#f8fafc': 'Soft Clinical White · premium service & diagnostic cards.',
+                '#fdf2f8': 'Henotic Blush · brand-consistent social & GBP visuals.',
+                '#0f172a': 'Midnight · dark-mode hero & app banners.'
+            };
+            const AI_LIB_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+            let aiModulePromise = null;
+
+            const bgrOptions = document.getElementById('bgr-options');
+            const bgrModeButtons = Array.from(document.querySelectorAll('[data-bgr-mode]'));
+            const bgrPresetButtons = Array.from(document.querySelectorAll('[data-bgr-preset]'));
+            const bgrFillButtons = Array.from(document.querySelectorAll('[data-bgr-fill]'));
+            const bgrCustomColor = document.getElementById('bgr-custom-color');
+            const bgrFillLabel = document.getElementById('bgr-fill-label');
+            const bgrToleranceInput = document.getElementById('bgr-tolerance');
+            const bgrToleranceVal = document.getElementById('bgr-tolerance-val');
+            const bgrFeatherInput = document.getElementById('bgr-feather');
+            const bgrFeatherVal = document.getElementById('bgr-feather-val');
+            const bgrPaddingInput = document.getElementById('bgr-padding');
+            const bgrPaddingVal = document.getElementById('bgr-padding-val');
+            const bgrTrimCheckbox = document.getElementById('bgr-trim');
+            const bgrHolesCheckbox = document.getElementById('bgr-holes');
+            const bgrDecontamCheckbox = document.getElementById('bgr-decontam');
+            const bgrShadowCheckbox = document.getElementById('bgr-shadow');
+            const bgrZipPngCheckbox = document.getElementById('bgr-zip-png');
+            const bgrFormatWarn = document.getElementById('bgr-format-warn');
+            const bgrAiStatus = document.getElementById('bgr-ai-status');
+            const bgrAiText = document.getElementById('bgr-ai-text');
+            const bgrAiBar = document.getElementById('bgr-ai-bar');
+            const convertBtnLabel = document.getElementById('convert-btn-label');
+
+            function updateBgrUI() {
+                bgrModeButtons.forEach(btn => {
+                    const active = btn.dataset.bgrMode === bgr.mode;
+                    btn.classList.toggle('is-active', active);
+                    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+                });
+                bgrOptions.classList.toggle('bgr-disabled', bgr.mode === 'off');
+
+                bgrFillButtons.forEach(btn => btn.classList.toggle('is-active', btn.dataset.bgrFill === bgr.fill));
+                const isCustom = !bgrFillButtons.some(btn => btn.dataset.bgrFill === bgr.fill);
+                bgrCustomColor.style.borderStyle = isCustom ? 'solid' : 'dashed';
+                bgrCustomColor.style.borderColor = isCustom ? '#ec4899' : '#475569';
+                bgrFillLabel.textContent = BGR_FILL_LABELS[bgr.fill] || `Custom brand color ${bgr.fill.toUpperCase()} · consistent catalog & social visuals.`;
+
+                bgrToleranceInput.value = bgr.tolerance;
+                bgrToleranceVal.textContent = String(bgr.tolerance);
+                bgrFeatherInput.value = bgr.feather;
+                bgrFeatherVal.textContent = `${bgr.feather}px`;
+                bgrPaddingInput.value = bgr.padding;
+                bgrPaddingVal.textContent = `${bgr.padding}%`;
+                bgrTrimCheckbox.checked = bgr.trim;
+                bgrHolesCheckbox.checked = bgr.holes;
+                bgrDecontamCheckbox.checked = bgr.decontam;
+                bgrShadowCheckbox.checked = bgr.shadow;
+                bgrZipPngCheckbox.checked = bgr.zipPng;
+
+                const jpegConflict = bgr.mode !== 'off' && bgr.fill === 'transparent' && formatSelect.value === 'image/jpeg';
+                bgrFormatWarn.classList.toggle('bgr-hidden', !jpegConflict);
+
+                convertBtnLabel.textContent = bgr.mode === 'off'
+                    ? 'Crop & Convert All'
+                    : (bgr.mode === 'ai' ? 'AI Remove Background & Convert' : 'Remove Background & Convert');
+            }
+
+            bgrModeButtons.forEach(btn => btn.addEventListener('click', () => {
+                bgr.mode = btn.dataset.bgrMode;
+                bgrPresetButtons.forEach(b => b.classList.remove('is-active'));
+                updateBgrUI();
+                if (bgr.mode === 'ai') {
+                    showToast('AI Precision: ~40 MB model downloads once on first run, then cached.', '🧠');
+                } else if (bgr.mode === 'smart') {
+                    showToast('Smart Edge: instant offline background removal enabled.', '⚡');
+                }
+            }));
+
+            bgrFillButtons.forEach(btn => btn.addEventListener('click', () => {
+                bgr.fill = btn.dataset.bgrFill;
+                updateBgrUI();
+            }));
+            bgrCustomColor.addEventListener('input', () => {
+                bgr.fill = bgrCustomColor.value.toLowerCase();
+                updateBgrUI();
+            });
+            bgrToleranceInput.addEventListener('input', () => { bgr.tolerance = parseInt(bgrToleranceInput.value, 10); updateBgrUI(); });
+            bgrFeatherInput.addEventListener('input', () => { bgr.feather = parseFloat(bgrFeatherInput.value); updateBgrUI(); });
+            bgrPaddingInput.addEventListener('input', () => { bgr.padding = parseInt(bgrPaddingInput.value, 10); updateBgrUI(); });
+            bgrTrimCheckbox.addEventListener('change', () => { bgr.trim = bgrTrimCheckbox.checked; });
+            bgrHolesCheckbox.addEventListener('change', () => { bgr.holes = bgrHolesCheckbox.checked; });
+            bgrDecontamCheckbox.addEventListener('change', () => { bgr.decontam = bgrDecontamCheckbox.checked; });
+            bgrShadowCheckbox.addEventListener('change', () => { bgr.shadow = bgrShadowCheckbox.checked; });
+            bgrZipPngCheckbox.addEventListener('change', () => { bgr.zipPng = bgrZipPngCheckbox.checked; });
+            formatSelect.addEventListener('change', updateBgrUI);
+
+            const BGR_PRESETS = {
+                'transparent-web': { mode: 'smart', fill: 'transparent', format: 'image/webp', profile: 'original', padding: 4, shadow: false, trim: true, quality: 0.8, label: 'Transparent WebP cutout preset applied' },
+                'ecommerce-white': { mode: 'smart', fill: '#ffffff', format: 'image/webp', profile: 'product', padding: 8, shadow: true, trim: true, quality: 0.8, label: 'E-commerce white + soft shadow preset applied' },
+                'merchant-center': { mode: 'smart', fill: '#ffffff', format: 'image/jpeg', profile: 'product', padding: 6, shadow: false, trim: true, quality: 0.85, label: 'Google Merchant Center pure-white preset applied' },
+                'logo-icon': { mode: 'smart', fill: 'transparent', format: 'image/png', profile: 'original', padding: 2, shadow: false, trim: true, tolerance: 8, feather: 0.5, quality: 1.0, label: 'Lossless PNG logo / icon preset applied' },
+                'team-portrait': { mode: 'ai', fill: '#f8fafc', format: 'image/webp', profile: 'team', padding: 4, shadow: false, trim: true, quality: 0.8, label: 'AI doctor / team portrait preset applied' }
+            };
+
+            bgrPresetButtons.forEach(btn => btn.addEventListener('click', () => {
+                const p = BGR_PRESETS[btn.dataset.bgrPreset];
+                if (!p) return;
+                bgr.mode = p.mode;
+                bgr.fill = p.fill;
+                bgr.padding = p.padding;
+                bgr.shadow = p.shadow;
+                bgr.trim = p.trim;
+                if (typeof p.tolerance === 'number') bgr.tolerance = p.tolerance;
+                if (typeof p.feather === 'number') bgr.feather = p.feather;
+                formatSelect.value = p.format;
+                profileSelect.value = p.profile;
+                customDimsBox.classList.add('hidden');
+                qualityInput.value = String(p.quality);
+                qualityValue.textContent = Math.round(p.quality * 100) + '%';
+                bgrPresetButtons.forEach(b => b.classList.toggle('is-active', b === btn));
+                updateBgrUI();
+                showToast(p.label, '✂️');
+            }));
+
+            updateBgrUI();
 
             // Utilities
             function formatBytes(bytes, decimals = 2) {
@@ -816,20 +1127,31 @@
 
                     let statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Ready</span>`;
                     if (item.status === 'converting') {
-                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-800 animate-pulse">Converting...</span>`;
+                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-800 animate-pulse">${item.noBg ? 'Removing Background...' : 'Converting...'}</span>`;
                     } else if (item.status === 'done') {
                         statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">-${item.savingsPct}% (${formatBytes(item.convertedSize)})</span>`;
+                    } else if (item.status === 'error') {
+                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-red-400">Failed — try another engine</span>`;
                     }
+
+                    const noBgTag = item.noBg && item.status === 'done'
+                        ? `<span class="bgr-tag">✂️ No-BG${item.engine === 'ai' ? ' · AI' : ''}${item.transparent ? ' · α' : ''}</span>`
+                        : '';
+                    const thumbClass = item.transparent && item.status === 'done' ? ' bgr-checker' : '';
+                    const dimsLabel = item.status === 'done' && item.targetWidth
+                        ? `${item.width}×${item.height} → ${item.targetWidth}×${item.targetHeight} px`
+                        : `${item.width}×${item.height} px`;
 
                     card.innerHTML = `
                         <div class="flex items-center gap-4 w-full sm:w-auto">
-                            <img src="${item.convertedUrl || item.origUrl}" class="w-14 h-14 object-cover rounded-xl border border-slate-800 bg-slate-950" alt="Preview">
+                            <img src="${item.convertedUrl || item.origUrl}" class="w-14 h-14 object-cover rounded-xl border border-slate-800 bg-slate-950${thumbClass}" alt="Preview">
                             <div class="space-y-0.5 overflow-hidden">
                                 <p class="text-sm font-bold text-white truncate max-w-[220px] sm:max-w-[280px]">${item.name}</p>
-                                <p class="text-xs text-slate-400 font-mono">${item.width}×${item.height} px • ${formatBytes(item.origSize)}</p>
+                                <p class="text-xs text-slate-400 font-mono">${dimsLabel} • ${formatBytes(item.origSize)}</p>
                                 <div class="flex items-center gap-2 pt-1">
                                     ${statusBadge}
                                     <span class="text-[10px] text-pink-400 font-mono uppercase font-bold">${ext}</span>
+                                    ${noBgTag}
                                 </div>
                             </div>
                         </div>
@@ -846,6 +1168,10 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                                     Download
                                 </a>
+                                ${item.finalCanvas ? `
+                                <button onclick="window.downloadPng('${item.id}')" class="bgr-png-btn" title="Download lossless no-background PNG">
+                                    ✂️ PNG
+                                </button>` : ''}
                             ` : ''}
                             <button onclick="window.removeItem('${item.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-red-950 text-slate-400 hover:text-red-400 transition" title="Remove File">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -868,10 +1194,40 @@
             }
 
             function getConvertedFilename(item) {
-                const base = item.name.substring(0, item.name.lastIndexOf('.')) || item.name;
-                const ext = item.targetFormat.split('/')[1] || 'webp';
-                return `${base}-seo-optimized.${ext}`;
+                const base = slugifyBase(item.name);
+                const ext = (item.targetFormat.split('/')[1] || 'webp').replace('jpeg', 'jpg');
+                return item.noBg ? `${base}-no-bg-seo-optimized.${ext}` : `${base}-seo-optimized.${ext}`;
             }
+
+            function getPngFilename(item) {
+                return `${slugifyBase(item.name)}-no-bg.png`;
+            }
+
+            // SEO-friendly hyphenated lowercase filenames (Google Image Search & AI crawler friendly)
+            function slugifyBase(name) {
+                const raw = name.substring(0, name.lastIndexOf('.')) || name;
+                const slug = raw
+                    .toLowerCase()
+                    .replace(/[_\s]+/g, '-')
+                    .replace(/[^a-z0-9-]/g, '')
+                    .replace(/-+/g, '-')
+                    .replace(/^-|-$/g, '');
+                return slug || 'henotic-image';
+            }
+
+            window.downloadPng = function(id) {
+                const item = queue.find(i => i.id === id);
+                if (!item || !item.finalCanvas) return;
+                item.finalCanvas.toBlob(blob => {
+                    if (!blob) { showToast('PNG export failed.', '⚠️'); return; }
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = getPngFilename(item);
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                    showToast(`Lossless PNG cutout (${formatBytes(blob.size)}) downloaded`, '✂️');
+                }, 'image/png');
+            };
 
             window.removeItem = function(id) {
                 queue = queue.filter(item => item.id !== id);
@@ -886,19 +1242,35 @@
                 convertBtn.classList.add('opacity-70');
                 showToast('Starting optimization process...', '⚡');
 
-                const targetFormat = formatSelect.value;
                 const profile = profileSelect.value;
                 const baseQuality = parseFloat(qualityInput.value);
                 const strictCap = strictCapCheckbox.checked;
+                const useNoBg = bgr.mode !== 'off';
+
+                let targetFormat = formatSelect.value;
+                if (useNoBg && bgr.fill === 'transparent' && targetFormat === 'image/jpeg') {
+                    targetFormat = 'image/webp';
+                    formatSelect.value = 'image/webp';
+                    updateBgrUI();
+                    showToast('JPEG has no alpha channel — switched to transparent WebP.', '🪄');
+                }
 
                 for (let i = 0; i < queue.length; i++) {
                     const item = queue[i];
                     item.status = 'converting';
                     item.targetFormat = targetFormat;
+                    item.noBg = useNoBg;
+                    item.transparent = useNoBg && bgr.fill === 'transparent';
+                    item.engine = null;
+                    item.finalCanvas = null;
                     renderQueue();
+                    await yieldToUI();
 
                     try {
-                        const blob = await processImage(item, profile, targetFormat, baseQuality, strictCap);
+                        const blob = useNoBg
+                            ? await processImageNoBg(item, profile, targetFormat, baseQuality, strictCap)
+                            : await processImage(item, profile, targetFormat, baseQuality, strictCap);
+                        if (item.convertedUrl) URL.revokeObjectURL(item.convertedUrl);
                         item.convertedBlob = blob;
                         item.convertedUrl = URL.createObjectURL(blob);
                         item.convertedSize = blob.size;
@@ -912,88 +1284,570 @@
                     renderQueue();
                 }
 
+                hideAiProgress();
                 convertBtn.disabled = false;
                 convertBtn.classList.remove('opacity-70');
-                showToast('Batch optimization completed!', '🎉');
+                showToast(useNoBg ? 'Background removal & optimization completed!' : 'Batch optimization completed!', '🎉');
             });
 
-            async function processImage(item, profile, format, quality, strictCap) {
+            function yieldToUI() {
+                return new Promise(resolve => setTimeout(resolve, 0));
+            }
+
+            function loadImageElement(src) {
                 return new Promise((resolve, reject) => {
                     const img = new Image();
-                    img.onload = async () => {
-                        let targetW = img.naturalWidth;
-                        let targetH = img.naturalHeight;
+                    img.onload = () => resolve(img);
+                    img.onerror = reject;
+                    img.src = src;
+                });
+            }
 
-                        if (profile === 'custom') {
-                            const cw = parseInt(customWidthInput.value, 10);
-                            const ch = parseInt(customHeightInput.value, 10);
-                            if (cw > 0) targetW = cw;
-                            if (ch > 0) targetH = ch;
-                        } else if (PRESETS[profile]) {
-                            targetW = PRESETS[profile].width;
-                            targetH = PRESETS[profile].height;
+            async function processImage(item, profile, format, quality, strictCap) {
+                const img = await loadImageElement(item.origUrl);
+                let targetW = img.naturalWidth;
+                let targetH = img.naturalHeight;
+
+                if (profile === 'custom') {
+                    const cw = parseInt(customWidthInput.value, 10);
+                    const ch = parseInt(customHeightInput.value, 10);
+                    if (cw > 0) targetW = cw;
+                    if (ch > 0) targetH = ch;
+                } else if (PRESETS[profile]) {
+                    targetW = PRESETS[profile].width;
+                    targetH = PRESETS[profile].height;
+                }
+
+                item.targetWidth = targetW;
+                item.targetHeight = targetH;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingQuality = 'high';
+
+                // Fill canvas with background (white for JPEG, transparent for WebP/AVIF/PNG)
+                if (format === 'image/jpeg') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, targetW, targetH);
+                }
+
+                // Center crop (cover aspect ratio)
+                const srcAspect = img.naturalWidth / img.naturalHeight;
+                const destAspect = targetW / targetH;
+                let sx = 0, sy = 0, sWidth = img.naturalWidth, sHeight = img.naturalHeight;
+
+                if (srcAspect > destAspect) {
+                    sWidth = img.naturalHeight * destAspect;
+                    sx = (img.naturalWidth - sWidth) / 2;
+                } else {
+                    sHeight = img.naturalWidth / destAspect;
+                    sy = (img.naturalHeight - sHeight) / 2;
+                }
+
+                ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, targetW, targetH);
+                return encodeCanvas(canvas, item, format, quality, strictCap);
+            }
+
+            async function encodeCanvas(canvas, item, format, quality, strictCap) {
+                let activeFormat = format;
+                let currentQual = quality;
+                let blob = await canvasToBlob(canvas, activeFormat, currentQual);
+
+                // Graceful fallback to WebP if browser canvas encoder returns null (e.g. unsupported AVIF encoder)
+                if (!blob && activeFormat !== 'image/webp') {
+                    activeFormat = 'image/webp';
+                    item.targetFormat = activeFormat;
+                    blob = await canvasToBlob(canvas, activeFormat, currentQual);
+                }
+
+                // Some browsers silently return PNG when AVIF encoding is unsupported
+                if (blob && blob.type && blob.type !== activeFormat && activeFormat !== 'image/png') {
+                    activeFormat = 'image/webp';
+                    item.targetFormat = activeFormat;
+                    blob = await canvasToBlob(canvas, activeFormat, currentQual);
+                }
+
+                if (!blob) {
+                    throw new Error('Image encoding returned empty blob');
+                }
+
+                // Strict Cap Logic (< 100KB) — PNG is lossless, so quality stepping only applies to lossy formats
+                if (strictCap && activeFormat !== 'image/png' && blob.size > 100 * 1024) {
+                    while (blob && blob.size > 100 * 1024 && currentQual > 0.25) {
+                        currentQual -= 0.1;
+                        const nextBlob = await canvasToBlob(canvas, activeFormat, currentQual);
+                        if (!nextBlob) break;
+                        blob = nextBlob;
+                    }
+                }
+
+                return blob;
+            }
+
+            // ================================================================
+            // NO-BACKGROUND PIPELINE: cutout → trim → subject-fit → fill/shadow → encode
+            // ================================================================
+            async function processImageNoBg(item, profile, format, quality, strictCap) {
+                const img = await loadImageElement(item.origUrl);
+
+                // Resolve target frame (presets / custom) to size the working canvas efficiently
+                let frameW = 0, frameH = 0;
+                if (profile === 'custom') {
+                    frameW = parseInt(customWidthInput.value, 10) || 0;
+                    frameH = parseInt(customHeightInput.value, 10) || 0;
+                } else if (PRESETS[profile]) {
+                    frameW = PRESETS[profile].width;
+                    frameH = PRESETS[profile].height;
+                }
+                const maxWorking = frameW && frameH
+                    ? Math.min(2800, Math.max(1200, Math.max(frameW, frameH) * 2))
+                    : 2800;
+
+                let cut = null;
+                item.engine = 'smart';
+
+                if (bgr.mode === 'ai' && !/svg/i.test(item.file.type)) {
+                    try {
+                        cut = await runAiRemoval(item, maxWorking);
+                        item.engine = 'ai';
+                    } catch (err) {
+                        console.warn('AI background engine unavailable, falling back to Smart Edge:', err);
+                        hideAiProgress();
+                        showToast('AI engine unavailable — used instant Smart Edge removal.', '⚠️');
+                        cut = null;
+                    }
+                }
+
+                if (!cut) {
+                    cut = drawToWorkingCanvas(img, maxWorking);
+                    await yieldToUI();
+                    const stats = smartRemoveBackground(cut, {
+                        tolerance: bgr.tolerance,
+                        feather: bgr.feather,
+                        holes: bgr.holes,
+                        decontam: bgr.decontam
+                    });
+                    if (stats.removedPct < 1) {
+                        showToast(`${item.name}: no uniform background found — raise tolerance or use AI Precision.`, '💡');
+                    } else if (stats.busyBackground) {
+                        showToast(`${item.name}: busy background detected — AI Precision gives cleaner edges.`, '💡');
+                    }
+                }
+
+                const bbox = bgr.trim ? findAlphaBBox(cut) : { x: 0, y: 0, w: cut.width, h: cut.height };
+
+                let targetW, targetH, dx, dy, dw, dh;
+                if (frameW > 0 && frameH > 0) {
+                    targetW = frameW;
+                    targetH = frameH;
+                    const padPx = Math.round(Math.min(targetW, targetH) * (bgr.padding / 100));
+                    const availW = Math.max(1, targetW - padPx * 2);
+                    const availH = Math.max(1, targetH - padPx * 2);
+                    const scale = Math.min(availW / bbox.w, availH / bbox.h);
+                    dw = Math.round(bbox.w * scale);
+                    dh = Math.round(bbox.h * scale);
+                    dx = Math.round((targetW - dw) / 2);
+                    dy = Math.round((targetH - dh) / 2);
+                } else if (frameW > 0 || frameH > 0) {
+                    // Custom: only one side provided → keep subject aspect ratio
+                    const padRatio = 1 + (bgr.padding / 100) * 2;
+                    const aspect = bbox.w / bbox.h;
+                    targetW = frameW || Math.round(frameH * aspect);
+                    targetH = frameH || Math.round(frameW / aspect);
+                    dw = Math.round(targetW / padRatio);
+                    dh = Math.round(targetH / padRatio);
+                    dx = Math.round((targetW - dw) / 2);
+                    dy = Math.round((targetH - dh) / 2);
+                } else {
+                    // Original: tight trimmed subject + padding, native resolution (no upscaling)
+                    const pad = Math.round(Math.max(bbox.w, bbox.h) * (bgr.padding / 100));
+                    targetW = bbox.w + pad * 2;
+                    targetH = bbox.h + pad * 2;
+                    dw = bbox.w;
+                    dh = bbox.h;
+                    dx = pad;
+                    dy = pad;
+                }
+
+                const out = document.createElement('canvas');
+                out.width = targetW;
+                out.height = targetH;
+                const ctx = out.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+
+                if (bgr.fill !== 'transparent') {
+                    ctx.fillStyle = bgr.fill;
+                    ctx.fillRect(0, 0, targetW, targetH);
+                } else if (format === 'image/jpeg') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, targetW, targetH);
+                }
+
+                if (bgr.shadow) {
+                    ctx.save();
+                    ctx.shadowColor = bgr.fill === '#0f172a' ? 'rgba(0, 0, 0, 0.55)' : 'rgba(15, 23, 42, 0.28)';
+                    ctx.shadowBlur = Math.max(8, Math.round(Math.min(dw, dh) * 0.06));
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = Math.max(3, Math.round(dh * 0.025));
+                    ctx.drawImage(cut, bbox.x, bbox.y, bbox.w, bbox.h, dx, dy, dw, dh);
+                    ctx.restore();
+                } else {
+                    ctx.drawImage(cut, bbox.x, bbox.y, bbox.w, bbox.h, dx, dy, dw, dh);
+                }
+
+                item.targetWidth = targetW;
+                item.targetHeight = targetH;
+                item.finalCanvas = out;
+
+                return encodeCanvas(out, item, format, quality, strictCap);
+            }
+
+            function drawToWorkingCanvas(img, maxSide) {
+                const srcW = img.naturalWidth || img.width;
+                const srcH = img.naturalHeight || img.height;
+                const scale = Math.min(1, maxSide / Math.max(srcW, srcH));
+                const w = Math.max(1, Math.round(srcW * scale));
+                const h = Math.max(1, Math.round(srcH * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, w, h);
+                return canvas;
+            }
+
+            // Perceptual "redmean" RGB distance (0–765) — fast approximation of human color difference
+            function colorDist(r, g, b, r2, g2, b2) {
+                const rm = (r + r2) * 0.5;
+                const dr = r - r2, dg = g - g2, db = b - b2;
+                return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db);
+            }
+
+            /**
+             * Smart Edge background removal (100% client-side, zero dependencies).
+             * 1. Learns the background palette from border pixels (multi-color, gradient aware)
+             * 2. Edge-aware flood fill from the image border (stops at subject edges)
+             * 3. Optional enclosed-hole cleanup + speckle removal
+             * 4. Soft anti-aliased alpha in a thin boundary band + feather (inward only → no halos)
+             * 5. Color decontamination (removes background spill from edge pixels)
+             */
+            function smartRemoveBackground(canvas, opts) {
+                const w = canvas.width, h = canvas.height, N = w * h;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const d = imgData.data;
+
+                // ---- 1. Border palette estimation ----
+                const buckets = new Map();
+                let opaqueSamples = 0;
+                const addSample = (p) => {
+                    const i = p * 4;
+                    if (d[i + 3] < 24) return;
+                    opaqueSamples++;
+                    const key = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+                    let bk = buckets.get(key);
+                    if (!bk) { bk = { n: 0, r: 0, g: 0, b: 0 }; buckets.set(key, bk); }
+                    bk.n++; bk.r += d[i]; bk.g += d[i + 1]; bk.b += d[i + 2];
+                };
+                const stepX = Math.max(1, Math.floor(w / 700));
+                const stepY = Math.max(1, Math.floor(h / 700));
+                for (let x = 0; x < w; x += stepX) {
+                    addSample(x); addSample((h - 1) * w + x);
+                    if (h > 6) { addSample(2 * w + x); addSample((h - 3) * w + x); }
+                }
+                for (let y = 0; y < h; y += stepY) {
+                    addSample(y * w); addSample(y * w + w - 1);
+                    if (w > 6) { addSample(y * w + 2); addSample(y * w + w - 3); }
+                }
+
+                const sorted = Array.from(buckets.values()).sort((a, b) => b.n - a.n);
+                const palette = [];
+                for (const bk of sorted) {
+                    if (palette.length >= 4) break;
+                    if (palette.length > 0 && bk.n < Math.max(3, opaqueSamples * 0.04)) break;
+                    const c = { r: bk.r / bk.n, g: bk.g / bk.n, b: bk.b / bk.n };
+                    if (palette.some(p => colorDist(p.r, p.g, p.b, c.r, c.g, c.b) < 20)) continue;
+                    palette.push(c);
+                }
+                const topShare = sorted.length && opaqueSamples ? sorted[0].n / opaqueSamples : 1;
+                const T = Math.max(4, (opts.tolerance / 100) * 765);
+                const T_GRAD = T * 1.8;
+                const T_LOCAL = T * 0.35;
+
+                // ---- 2. Per-pixel distance to nearest background color ----
+                const distMin = new Uint16Array(N);
+                const bgIdx = new Uint8Array(N);
+                if (palette.length === 0) {
+                    distMin.fill(765);
+                } else {
+                    for (let p = 0, i = 0; p < N; p++, i += 4) {
+                        let best = 1e9, bi = 0;
+                        for (let k = 0; k < palette.length; k++) {
+                            const c = palette[k];
+                            const dd = colorDist(d[i], d[i + 1], d[i + 2], c.r, c.g, c.b);
+                            if (dd < best) { best = dd; bi = k; }
                         }
+                        distMin[p] = best > 765 ? 765 : best;
+                        bgIdx[p] = bi;
+                    }
+                }
 
-                        item.targetWidth = targetW;
-                        item.targetHeight = targetH;
+                // ---- 3. Edge-aware flood fill from the border ----
+                const mask = new Uint8Array(N); // 1 = background
+                const stack = new Int32Array(N);
+                let sp = 0;
+                const isBgSeed = (p) => d[p * 4 + 3] < 24 || distMin[p] <= T;
+                const seed = (p) => { if (!mask[p] && isBgSeed(p)) { mask[p] = 1; stack[sp++] = p; } };
+                for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+                for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
 
-                        const canvas = document.createElement('canvas');
-                        canvas.width = targetW;
-                        canvas.height = targetH;
-                        const ctx = canvas.getContext('2d');
+                const tryGrow = (q, p) => {
+                    if (mask[q]) return;
+                    const qi = q * 4;
+                    let ok = d[qi + 3] < 24 || distMin[q] <= T;
+                    if (!ok && distMin[q] <= T_GRAD) {
+                        const pi = p * 4;
+                        ok = colorDist(d[pi], d[pi + 1], d[pi + 2], d[qi], d[qi + 1], d[qi + 2]) <= T_LOCAL;
+                    }
+                    if (ok) { mask[q] = 1; stack[sp++] = q; }
+                };
+                while (sp > 0) {
+                    const p = stack[--sp];
+                    const x = p % w;
+                    if (x > 0) tryGrow(p - 1, p);
+                    if (x < w - 1) tryGrow(p + 1, p);
+                    if (p >= w) tryGrow(p - w, p);
+                    if (p < N - w) tryGrow(p + w, p);
+                }
 
-                        // Fill canvas with background (white for JPEG/PNG, transparent for WebP/AVIF)
-                        if (format === 'image/jpeg') {
-                            ctx.fillStyle = '#ffffff';
-                            ctx.fillRect(0, 0, targetW, targetH);
-                        }
-
-                        // Center crop (cover aspect ratio)
-                        const srcAspect = img.naturalWidth / img.naturalHeight;
-                        const destAspect = targetW / targetH;
-                        let sx = 0, sy = 0, sWidth = img.naturalWidth, sHeight = img.naturalHeight;
-
-                        if (srcAspect > destAspect) {
-                            sWidth = img.naturalHeight * destAspect;
-                            sx = (img.naturalWidth - sWidth) / 2;
-                        } else {
-                            sHeight = img.naturalWidth / destAspect;
-                            sy = (img.naturalHeight - sHeight) / 2;
-                        }
-
-                        ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, targetW, targetH);
-
-                        let activeFormat = format;
-                        let currentQual = quality;
-                        let blob = await canvasToBlob(canvas, activeFormat, currentQual);
-
-                        // Graceful fallback to WebP if browser canvas encoder returns null (e.g. unsupported AVIF encoder)
-                        if (!blob && activeFormat !== 'image/webp') {
-                            activeFormat = 'image/webp';
-                            item.targetFormat = activeFormat;
-                            blob = await canvasToBlob(canvas, activeFormat, currentQual);
-                        }
-
-                        if (!blob) {
-                            reject(new Error('Image encoding returned empty blob'));
-                            return;
-                        }
-
-                        // Strict Cap Logic (< 100KB)
-                        if (strictCap && blob.size > 100 * 1024) {
-                            while (blob && blob.size > 100 * 1024 && currentQual > 0.25) {
-                                currentQual -= 0.1;
-                                const nextBlob = await canvasToBlob(canvas, activeFormat, currentQual);
-                                if (!nextBlob) break;
-                                blob = nextBlob;
+                // ---- 4a. Enclosed background holes (e.g. inside handles, rings, letters) ----
+                const seen = new Uint8Array(N);
+                const compBuf = new Int32Array(N);
+                if (opts.holes && palette.length) {
+                    const TH = T * 0.6;
+                    const minArea = Math.max(48, Math.round(N * 0.0004));
+                    for (let s = 0; s < N; s++) {
+                        if (mask[s] || seen[s] || distMin[s] > TH) continue;
+                        let count = 0; sp = 0;
+                        stack[sp++] = s; seen[s] = 1;
+                        while (sp > 0) {
+                            const p = stack[--sp];
+                            compBuf[count++] = p;
+                            const x = p % w;
+                            const nb = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p >= w ? p - w : -1, p < N - w ? p + w : -1];
+                            for (let k = 0; k < 4; k++) {
+                                const q = nb[k];
+                                if (q < 0 || seen[q] || mask[q] || distMin[q] > TH) continue;
+                                seen[q] = 1; stack[sp++] = q;
                             }
                         }
+                        if (count >= minArea) {
+                            for (let k = 0; k < count; k++) mask[compBuf[k]] = 1;
+                        }
+                    }
+                }
 
-                        resolve(blob);
-                    };
-                    img.onerror = reject;
-                    img.src = item.origUrl;
-                });
+                // ---- 4b. Speckle removal (tiny isolated foreground islands) ----
+                seen.fill(0);
+                const minFg = Math.max(16, Math.round(N * 0.00015));
+                for (let s = 0; s < N; s++) {
+                    if (mask[s] || seen[s]) continue;
+                    let count = 0; sp = 0;
+                    stack[sp++] = s; seen[s] = 1;
+                    while (sp > 0) {
+                        const p = stack[--sp];
+                        compBuf[count++] = p;
+                        const x = p % w;
+                        if (x > 0 && !mask[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; stack[sp++] = p - 1; }
+                        if (x < w - 1 && !mask[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; stack[sp++] = p + 1; }
+                        if (p >= w && !mask[p - w] && !seen[p - w]) { seen[p - w] = 1; stack[sp++] = p - w; }
+                        if (p < N - w && !mask[p + w] && !seen[p + w]) { seen[p + w] = 1; stack[sp++] = p + w; }
+                    }
+                    if (count < minFg) {
+                        for (let k = 0; k < count; k++) mask[compBuf[k]] = 1;
+                    }
+                }
+
+                // ---- 5. Soft alpha in the boundary band ----
+                const alpha = new Uint8ClampedArray(N);
+                let removed = 0;
+                for (let p = 0; p < N; p++) {
+                    if (mask[p]) { removed++; alpha[p] = 0; } else { alpha[p] = 255; }
+                }
+
+                const depth = new Uint8Array(N);
+                const R = Math.max(1, Math.ceil(opts.feather) + 1);
+                let qLen = 0;
+                for (let p = 0; p < N; p++) {
+                    if (mask[p]) continue;
+                    const x = p % w;
+                    if ((x > 0 && mask[p - 1]) || (x < w - 1 && mask[p + 1]) || (p >= w && mask[p - w]) || (p < N - w && mask[p + w])) {
+                        depth[p] = 1; compBuf[qLen++] = p;
+                    }
+                }
+                let head = 0;
+                while (head < qLen) {
+                    const p = compBuf[head++];
+                    const dp = depth[p];
+                    if (dp >= R) continue;
+                    const x = p % w;
+                    const nb = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p >= w ? p - w : -1, p < N - w ? p + w : -1];
+                    for (let k = 0; k < 4; k++) {
+                        const q = nb[k];
+                        if (q < 0 || mask[q] || depth[q]) continue;
+                        depth[q] = dp + 1; compBuf[qLen++] = q;
+                    }
+                }
+
+                if (palette.length) {
+                    const lo = T * 0.55, hi = T * 1.6;
+                    for (let p = 0; p < N; p++) {
+                        const dp = depth[p];
+                        if (!dp || dp > 2) continue;
+                        let a = (distMin[p] - lo) / (hi - lo);
+                        a = a < 0 ? 0 : a > 1 ? 1 : a;
+                        if (dp === 2) a = Math.max(a, 0.6);
+                        else a = Math.max(a, 0.12);
+                        alpha[p] = Math.min(alpha[p], Math.round(a * 255));
+                    }
+                }
+
+                // ---- Feather: separable box blur of the hard mask, applied inward only (no halos) ----
+                const fr = Math.round(opts.feather);
+                if (fr > 0) {
+                    const hard = new Float32Array(N);
+                    for (let p = 0; p < N; p++) hard[p] = mask[p] ? 0 : 255;
+                    const tmp = new Float32Array(N);
+                    const win = fr * 2 + 1;
+                    for (let y = 0; y < h; y++) {
+                        const row = y * w;
+                        let acc = 0;
+                        for (let x = -fr; x <= fr; x++) acc += hard[row + Math.min(w - 1, Math.max(0, x))];
+                        for (let x = 0; x < w; x++) {
+                            tmp[row + x] = acc / win;
+                            const addX = Math.min(w - 1, x + fr + 1);
+                            const subX = Math.max(0, x - fr);
+                            acc += hard[row + addX] - hard[row + subX];
+                        }
+                    }
+                    for (let x = 0; x < w; x++) {
+                        let acc = 0;
+                        for (let y = -fr; y <= fr; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+                        for (let y = 0; y < h; y++) {
+                            const p = y * w + x;
+                            if (depth[p]) {
+                                const blurred = acc / win;
+                                if (blurred < alpha[p]) alpha[p] = Math.round(blurred);
+                            }
+                            const addY = Math.min(h - 1, y + fr + 1);
+                            const subY = Math.max(0, y - fr);
+                            acc += tmp[addY * w + x] - tmp[subY * w + x];
+                        }
+                    }
+                }
+
+                // ---- 6. Write alpha + decontaminate edge colors ----
+                for (let p = 0, i = 0; p < N; p++, i += 4) {
+                    const na = Math.min(alpha[p], d[i + 3]);
+                    if (opts.decontam && na > 0 && na < 255 && palette.length) {
+                        const c = palette[bgIdx[p]];
+                        const af = Math.max(0.3, na / 255);
+                        const inv = 1 - af;
+                        const r = (d[i] - inv * c.r) / af;
+                        const g = (d[i + 1] - inv * c.g) / af;
+                        const b = (d[i + 2] - inv * c.b) / af;
+                        d[i] = r < 0 ? 0 : r > 255 ? 255 : r;
+                        d[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+                        d[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+                    }
+                    d[i + 3] = na;
+                }
+                ctx.putImageData(imgData, 0, 0);
+
+                return {
+                    removedPct: (removed / N) * 100,
+                    busyBackground: topShare < 0.2 && palette.length >= 3
+                };
+            }
+
+            function findAlphaBBox(canvas) {
+                const w = canvas.width, h = canvas.height;
+                const d = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+                let minX = w, minY = h, maxX = -1, maxY = -1;
+                for (let y = 0; y < h; y++) {
+                    const row = y * w * 4;
+                    for (let x = 0; x < w; x++) {
+                        if (d[row + x * 4 + 3] > 10) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+                if (maxX < 0) return { x: 0, y: 0, w, h };
+                return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+            }
+
+            // ---- AI Precision engine (lazy-loaded on demand only → zero cost to page load) ----
+            function loadAiEngine() {
+                if (!aiModulePromise) {
+                    aiModulePromise = import(AI_LIB_URL).catch(err => {
+                        aiModulePromise = null;
+                        throw err;
+                    });
+                }
+                return aiModulePromise;
+            }
+
+            function setAiProgress(fraction, text) {
+                bgrAiStatus.classList.remove('bgr-hidden');
+                bgrAiText.textContent = text;
+                bgrAiBar.style.width = `${Math.round(Math.max(0, Math.min(1, fraction)) * 100)}%`;
+            }
+
+            function hideAiProgress() {
+                bgrAiStatus.classList.add('bgr-hidden');
+                bgrAiBar.style.width = '0%';
+            }
+
+            async function runAiRemoval(item, maxSide) {
+                setAiProgress(0.02, 'Loading AI precision engine…');
+                const mod = await loadAiEngine();
+                const removeBackground = mod.removeBackground || (mod.default && mod.default.removeBackground) || mod.default;
+                if (typeof removeBackground !== 'function') {
+                    throw new Error('AI background removal export not found');
+                }
+
+                const config = {
+                    model: 'isnet_quint8',
+                    output: { format: 'image/png', type: 'foreground' },
+                    progress: (key, current, total) => {
+                        if (total > 0) {
+                            const label = String(key || '').split('/').pop() || 'model';
+                            setAiProgress(current / total, `Downloading AI model (${label}) — cached after first run`);
+                        }
+                    }
+                };
+
+                setAiProgress(0.05, `AI matting: ${item.name}`);
+                const resultBlob = await removeBackground(item.file, config);
+                setAiProgress(1, `AI matting complete: ${item.name}`);
+
+                const bmp = await createImageBitmap(resultBlob);
+                const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(bmp.width * scale));
+                c.height = Math.max(1, Math.round(bmp.height * scale));
+                const cctx = c.getContext('2d', { willReadFrequently: true });
+                cctx.imageSmoothingQuality = 'high';
+                cctx.drawImage(bmp, 0, 0, c.width, c.height);
+                if (typeof bmp.close === 'function') bmp.close();
+                return c;
             }
 
             function canvasToBlob(canvas, format, quality) {
@@ -1014,23 +1868,36 @@
                 }
                 const zip = new JSZip();
                 let count = 0;
+                const pngJobs = [];
 
                 queue.forEach(item => {
                     if (item.status === 'done' && item.convertedBlob) {
                         const filename = getConvertedFilename(item);
                         zip.file(filename, item.convertedBlob);
                         count++;
+                        if (bgr.zipPng && item.finalCanvas && item.targetFormat !== 'image/png') {
+                            pngJobs.push(new Promise(resolve => {
+                                item.finalCanvas.toBlob(blob => {
+                                    if (blob) zip.file(getPngFilename(item), blob);
+                                    resolve();
+                                }, 'image/png');
+                            }));
+                        }
                     }
                 });
 
                 if (count === 0) return;
 
                 showToast('Generating ZIP package...', '📦');
+                await Promise.all(pngJobs);
                 const content = await zip.generateAsync({ type: 'blob' });
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(content);
-                a.download = 'henotic-seo-optimized-images.zip';
+                a.download = queue.some(i => i.noBg && i.status === 'done')
+                    ? 'henotic-no-bg-seo-optimized-images.zip'
+                    : 'henotic-seo-optimized-images.zip';
                 a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 10000);
                 showToast('ZIP Download started!', '🚀');
             });
 
@@ -1042,6 +1909,7 @@
                 activeItemForCompare = item;
                 compBeforeImg.src = item.origUrl;
                 compAfterImg.src = item.convertedUrl;
+                comparisonBox.classList.toggle('bgr-checker', Boolean(item.transparent));
 
                 compStatsPill.textContent = `${formatBytes(item.origSize)} → ${formatBytes(item.convertedSize)} (-${item.savingsPct}%)`;
                 
@@ -1097,26 +1965,50 @@
                     loading = 'eager';
                 }
 
-                const altText = item.name.replace(/[-_]/g, ' ').replace(/\.[^/.]+$/, "") + ' - Henotic Diagnostics';
+                const subject = slugifyBase(item.name).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                const altText = item.noBg
+                    ? `${subject} ${item.transparent ? 'on transparent background' : 'on clean white background'} - Henotic Diagnostics`
+                    : `${subject} - Henotic Diagnostics`;
+                const caption = item.noBg
+                    ? `${subject} — background-free studio cutout by Henotic Diagnostics.`
+                    : `${subject} — Henotic Diagnostics.`;
 
-                // Zero-CLS HTML Markup
-                const htmlMarkup = `<picture>\n  <source srcset="${filename}" type="${format}">\n  <img \n    src="${filename}" \n    width="${width}" \n    height="${height}" \n    alt="${altText}" \n    loading="${loading}" \n    decoding="async" \n    fetchpriority="${fetchpriority}" \n    style="aspect-ratio: ${width}/${height}; width: 100%; height: auto;" \n  />\n</picture>`;
+                // Zero-CLS HTML Markup (semantic <figure> + <figcaption> for GEO / LLMO context)
+                const avifHint = format !== 'image/avif'
+                    ? `\n  <!-- Optional: add an AVIF source above for ~20% smaller payload -->`
+                    : '';
+                const htmlMarkup = `<figure>\n  <picture>${avifHint}\n    <source srcset="${filename}" type="${format}">\n    <img \n      src="${filename}" \n      width="${width}" \n      height="${height}" \n      alt="${altText}" \n      loading="${loading}" \n      decoding="async" \n      fetchpriority="${fetchpriority}" \n      style="aspect-ratio: ${width}/${height}; width: 100%; height: auto;" \n    />\n  </picture>\n  <figcaption>${caption}</figcaption>\n</figure>`;
 
                 // JSON-LD Schema
                 const schemaObj = {
                     "@context": "https://schema.org",
                     "@type": "ImageObject",
+                    "name": altText,
+                    "caption": caption,
+                    "description": altText,
                     "contentUrl": `https://www.henoticdiagnostics.com/images/${filename}`,
+                    "encodingFormat": format,
                     "license": "https://www.henoticdiagnostics.com",
                     "acquireLicensePage": "https://www.henoticdiagnostics.com",
                     "creditText": "Henotic Diagnostics",
+                    "copyrightNotice": "© Henotic Diagnostics",
                     "creator": {
                         "@type": "Organization",
-                        "name": "Henotic Diagnostics"
+                        "name": "Henotic Diagnostics",
+                        "url": "https://www.henoticdiagnostics.com"
                     },
                     "width": `${width}`,
                     "height": `${height}`
                 };
+                if (strategy === 'hero') {
+                    schemaObj.representativeOfPage = true;
+                }
+                if (item.noBg) {
+                    schemaObj.additionalProperty = [
+                        { "@type": "PropertyValue", "name": "background", "value": item.transparent ? "transparent" : "solid" },
+                        { "@type": "PropertyValue", "name": "processing", "value": item.engine === 'ai' ? "AI background removal" : "Edge-aware background removal" }
+                    ];
+                }
 
                 codeHtmlBox.textContent = htmlMarkup;
                 codeSchemaBox.textContent = JSON.stringify(schemaObj, null, 2);
