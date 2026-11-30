@@ -949,6 +949,8 @@ export interface SelectPartnersParams {
   locationName?: string;
   pincode?: string;
   limit?: number;
+  strictPincodeOnly?: boolean;
+  strictRegionOnly?: boolean;
 }
 
 /**
@@ -962,6 +964,8 @@ export function selectPartnersForPseo({
   locationName = '',
   pincode = '',
   limit = 6,
+  strictPincodeOnly = false,
+  strictRegionOnly = false,
 }: SelectPartnersParams): SelectedPseoPartner[] {
   const category = mapServiceSlugToCategory(serviceSlug);
   const qPin = pincode.trim();
@@ -978,18 +982,6 @@ export function selectPartnersForPseo({
     return false;
   };
 
-  let pool = MASTER_PARTNERS.filter(isCapable);
-  // Broaden to compatible division fallback only if specialty pool is tiny (e.g., fibroscan -> ultrasound)
-  if (pool.length === 0) {
-    if (category === 'fibroscan' || category === 'mammography') {
-      pool = MASTER_PARTNERS.filter(
-        (p) => p.serviceCategories.includes('ultrasound') || p.isFlagship
-      );
-    } else {
-      pool = MASTER_PARTNERS.filter((p) => p.isFlagship);
-    }
-  }
-
   const locObj = locationSlug
     ? LOCATION_DATABASE.find(
         (l) => l.slug === locationSlug.toLowerCase() && (!rLower || l.region === rLower)
@@ -1004,6 +996,53 @@ export function selectPartnersForPseo({
 
   const originLat = locObj?.latitude ?? null;
   const originLng = locObj?.longitude ?? null;
+
+  if (strictPincodeOnly) {
+    if (!effectivePin) return [];
+    const pinScopedAll = MASTER_PARTNERS.filter((p) => p.pincode === effectivePin);
+    if (pinScopedAll.length === 0) return [];
+
+    let pinPool = pinScopedAll.filter(isCapable);
+    if (pinPool.length === 0 && (category === 'fibroscan' || category === 'mammography')) {
+      pinPool = pinScopedAll.filter(
+        (p) => p.serviceCategories.includes('ultrasound') || p.isFlagship
+      );
+    }
+    if (pinPool.length === 0) return [];
+
+    pinPool.sort((a, b) => {
+      if (a.isFlagship && !b.isFlagship) return -1;
+      if (!a.partnerName && b.partnerName) return 1;
+      if (!a.isFlagship && b.isFlagship) return 1;
+      return a.masterId - b.masterId;
+    });
+
+    return pinPool.slice(0, limit).map((partner) => ({
+      partner,
+      distanceKm:
+        originLat !== null && originLng !== null
+          ? haversineKm(originLat, originLng, partner.latitude, partner.longitude)
+          : 0,
+      matchType: 'exact-pincode' as const,
+    }));
+  }
+
+  let pool = MASTER_PARTNERS.filter(isCapable);
+  if (strictRegionOnly && targetGroup) {
+    pool = pool.filter(
+      (p) => (rLower && p.regionSlugs.includes(rLower)) || p.regionGroup === targetGroup
+    );
+    if (pool.length === 0) return [];
+  } else if (pool.length === 0) {
+    // Broaden to compatible division fallback only if specialty pool is tiny (e.g., fibroscan -> ultrasound)
+    if (category === 'fibroscan' || category === 'mammography') {
+      pool = MASTER_PARTNERS.filter(
+        (p) => p.serviceCategories.includes('ultrasound') || p.isFlagship
+      );
+    } else {
+      pool = MASTER_PARTNERS.filter((p) => p.isFlagship);
+    }
+  }
 
   const scored: Array<{
     partner: CertifiedPartner;

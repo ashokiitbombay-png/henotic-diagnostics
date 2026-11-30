@@ -19,12 +19,13 @@ import {
   type BookingFormState,
   type BookingModalItem,
   type PartnerDepthMode,
+  type RateCardSummary,
 } from './SublimePartnerCard';
 
 const MATCH_LABELS: Record<PartnerMatchType, string> = {
   'exact-pincode': 'Exact PIN Match',
   'exact-locality': 'Local Hub Match',
-  'regional-nearest': 'Regional Partner',
+  'regional-nearest': 'Regional Center',
   'flagship-hub': 'Flagship Hub',
 };
 
@@ -32,12 +33,16 @@ interface PartnerCentersGridProps {
   partners: SelectedPseoPartner[];
   preferredDivisionId?: CertifiedDivisionId | 'all';
   depthMode?: PartnerDepthMode;
+  serviceName?: string;
+  rateCard?: RateCardSummary;
 }
 
 export default function PartnerCentersGrid({
   partners,
   preferredDivisionId = 'all',
   depthMode = 'soft',
+  serviceName,
+  rateCard,
 }: PartnerCentersGridProps) {
   const [activePrepKey, setActivePrepKey] = useState<PrepKey | null>(null);
   const [expandedPartner, setExpandedPartner] = useState<CertifiedPartner | null>(null);
@@ -45,7 +50,7 @@ export default function PartnerCentersGrid({
   const [patientForm, setPatientForm] = useState<BookingFormState>({
     name: '',
     ageGender: '',
-    scanName: '',
+    scanName: serviceName || '',
     date: '',
     time: '10:30 AM',
   });
@@ -53,7 +58,7 @@ export default function PartnerCentersGrid({
   const handleOpenBooking = (item: BookingModalItem) => {
     setPatientForm((prev) => ({
       ...prev,
-      scanName: item.scanDefault || prev.scanName,
+      scanName: item.scanDefault || serviceName || prev.scanName,
     }));
     setBookingItem(item);
   };
@@ -62,8 +67,8 @@ export default function PartnerCentersGrid({
     e.preventDefault();
     if (!bookingItem) return;
     const message = [
-      `HENOTIC DIAGNOSTICS — PARTNER CENTRE APPOINTMENT`,
-      `Partner Centre: ${bookingItem.centreTitle}`,
+      `HENOTIC DIAGNOSTICS — APPOINTMENT REQUEST`,
+      `Center: ${bookingItem.centreTitle}`,
       `Pincode / Area: PIN ${bookingItem.pincode} (${bookingItem.locality})`,
       `Address: ${bookingItem.address}`,
       `Scan / Test: ${patientForm.scanName || bookingItem.scanDefault}`,
@@ -90,7 +95,7 @@ export default function PartnerCentersGrid({
         {partners.map(({ partner, distanceKm, matchType }) => {
           const distLabel =
             matchType === 'exact-pincode'
-              ? `PIN ${partner.pincode} Match`
+              ? `PIN ${partner.pincode} Exact Match`
               : distanceKm !== null
                 ? `${distanceKm.toFixed(1)} km`
                 : MATCH_LABELS[matchType];
@@ -102,6 +107,8 @@ export default function PartnerCentersGrid({
               preferredDivisionId={preferredDivisionId}
               depthMode={depthMode}
               matchBadge={distLabel}
+              serviceName={serviceName}
+              rateCard={rateCard}
               onExpandMap={setExpandedPartner}
               onOpenPrep={(k) => setActivePrepKey(k)}
               onOpenBooking={handleOpenBooking}

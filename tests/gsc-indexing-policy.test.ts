@@ -604,6 +604,52 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     const locTplSrc = fs.readFileSync(path.join(ROOT, 'src/templates/LocationTemplate.tsx'), 'utf8');
     expect(locTplSrc.indexOf('<PartnerCenters')).toBeGreaterThan(locTplSrc.indexOf('<ClientBookingForm />'));
     expect(locTplSrc.indexOf('<PartnerCenters')).toBeGreaterThan(locTplSrc.indexOf('<LocationFAQ'));
+    expect(locTplSrc).toContain('strictPincodeOnly');
+
+    // Verify all 388 L1 service authority pages (ServiceTemplate.tsx) do NOT render partner rate cards
+    const svcTplSrc = fs.readFileSync(path.join(ROOT, 'src/templates/ServiceTemplate.tsx'), 'utf8');
+    expect(svcTplSrc).not.toContain('PartnerCenters');
+
+    // Verify strictPincodeOnly matching: Kharghar (410210) & micro-sectors ONLY return 410210 centers,
+    // Panvel (410206) ONLY returns 410206 centers, and non-matching PIN (taloja 410208) returns []
+    for (const locSlug of ['kharghar', 'kharghar-sector-12', 'kharghar-sector-36']) {
+      const strictKharghar = selectPartnersForPseo({
+        serviceSlug: 'mri-scan',
+        regionSlug: 'navi-mumbai',
+        locationSlug: locSlug,
+        strictPincodeOnly: true,
+        limit: 10,
+      });
+      expect(strictKharghar.length).toBeGreaterThanOrEqual(2);
+      expect(strictKharghar.every((m) => m.partner.pincode === '410210')).toBe(true);
+      expect(strictKharghar[0].partner.partnerName).toContain('Henotic Diagnostics');
+      expect(strictKharghar.some((m) => m.partner.partnerName.includes('Medicover Hospitals'))).toBe(true);
+    }
+
+    const strictPanvel = selectPartnersForPseo({
+      serviceSlug: 'mri-scan',
+      regionSlug: 'navi-mumbai',
+      locationSlug: 'panvel',
+      strictPincodeOnly: true,
+      limit: 10,
+    });
+    expect(strictPanvel.length).toBeGreaterThanOrEqual(2);
+    expect(strictPanvel.every((m) => m.partner.pincode === '410206')).toBe(true);
+
+    const strictTaloja = selectPartnersForPseo({
+      serviceSlug: 'mri-scan',
+      regionSlug: 'navi-mumbai',
+      locationSlug: 'taloja',
+      strictPincodeOnly: true,
+      limit: 10,
+    });
+    expect(strictTaloja).toEqual([]);
+
+    // Verify SublimePartnerCard renders dominant bold "Henotic Diagnostics" header + unified live map
+    const cardSrc = fs.readFileSync(path.join(ROOT, 'src/components/blocks/SublimePartnerCard.tsx'), 'utf8');
+    expect(cardSrc).toContain('HENOTIC_EMBED_MAP_URL');
+    expect(cardSrc).toContain('<span>Henotic Diagnostics</span>');
+    expect(cardSrc).toContain('{unitLabel}');
 
     const logistics = buildLocalLogistics({
       serviceSlug: 'liver-function-test',

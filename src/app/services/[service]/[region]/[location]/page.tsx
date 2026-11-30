@@ -153,12 +153,14 @@ export default async function ServiceLocationPage({ params }: { params: Promise<
               />
               <PartnerCenters
                 service={resolvedParams.service}
+                serviceName={formatSlug(resolvedParams.service)}
                 region={resolvedParams.region}
                 locationSlug={resolvedParams.location}
                 locationName={formatSlug(resolvedParams.location)}
                 pincode={locCtx.pincode}
                 compact
-                limit={4}
+                strictPincodeOnly
+                limit={6}
               />
             </div>
           }

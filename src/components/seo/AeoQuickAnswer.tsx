@@ -55,8 +55,8 @@ export default function AeoQuickAnswer({
   if (mode === 'service') {
     const modeValue = homeEligible ? '24/7 Home Pickup / Center' : specs.modalityLabel;
     const deliverySummary = homeEligible
-      ? 'with 24/7 doorstep blood pickup across Mumbai, Navi Mumbai, Thane, and Pune plus walk-in testing at 23 partner centers'
-      : 'at our Sector 15 Kharghar flagship laboratory and accredited Mumbai, Navi Mumbai, Thane, and Pune hubs';
+      ? 'with 24/7 doorstep blood pickup across Mumbai, Navi Mumbai, Thane, and Pune plus walk-in testing at 126 Henotic Diagnostics certified centers across 68 PIN codes'
+      : 'at our Sector 15 Kharghar flagship laboratory and 126 Henotic Diagnostics certified centers across Mumbai, Navi Mumbai, Thane, and Pune';
 
     return (
       <section aria-label="Quick clinical summary" className="qa-box">
@@ -116,19 +116,21 @@ export default function AeoQuickAnswer({
 
   if (homeEligible) {
     centerClause = resolved.isRegionalPartner
-      ? `supported by 24/7 home sample pickup in ${turnaround} and processing via ${hub.name} (${hub.locality})`
+      ? `supported by 24/7 home sample pickup in ${turnaround} and processing via Henotic Diagnostics (${hub.name}, ${hub.locality})`
       : `supported by 24/7 home phlebotomy arrival within ${turnaround} and walk-in testing at ${hub.name} (${hub.locality})`;
     centerPillValue = resolved.isRegionalPartner
       ? `24/7 Home Pickup (${turnaround})`
       : `${hub.locality} + Home Pickup`;
   } else if (resolved.isFlagshipFallback) {
     const distTag = distKm !== null ? ` (~${distKm.toFixed(0)} km via highway)` : '';
-    centerClause = `fulfilled in-center at our Sector 15, Kharghar flagship imaging suite${distTag} as advanced ${specs.modalityLabel} is not performed at ${regionName || rSlug} collection hubs`;
+    centerClause = `fulfilled in-center at Henotic Diagnostics Sector 15, Kharghar flagship imaging suite${distTag} as advanced ${specs.modalityLabel} is coordinated directly via central desk`;
     centerPillValue = `${hub.name} (Flagship Hub)`;
   } else {
     const distTag =
       distKm !== null && mode === 'location' ? ` (${distKm.toFixed(1)} km away)` : '';
-    centerClause = `fulfilled in-center via ${hub.name}, ${hub.locality}${distTag}`;
+    centerClause = resolved.isRegionalPartner
+      ? `fulfilled in-center via Henotic Diagnostics (${hub.name}, ${hub.locality})${distTag}`
+      : `fulfilled in-center via ${hub.name}, ${hub.locality}${distTag}`;
     centerPillValue =
       distKm !== null && mode === 'location'
         ? `${hub.locality} (${distKm.toFixed(1)} km)`

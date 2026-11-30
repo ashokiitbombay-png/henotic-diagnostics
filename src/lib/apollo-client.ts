@@ -9,13 +9,13 @@ import { CombinedGraphQLErrors } from '@apollo/client/errors';
 const errorLink = new ErrorLink(({ error, operation }) => {
   if (CombinedGraphQLErrors.is(error)) {
     error.errors.forEach(({ message, locations, path }) => {
-      console.error(
-        `[GraphQL Error] Operation: ${operation.operationName} | Message: ${message}`,
+      console.warn(
+        `[GraphQL Warning] Operation: ${operation.operationName} | Message: ${message}`,
         { locations, path }
       );
     });
   } else {
-    console.error(`[Network Error] Operation: ${operation.operationName}`, error);
+    console.warn(`[Network Warning] Operation: ${operation.operationName}`, error);
   }
 });
 

@@ -42,6 +42,12 @@ export interface PrepProtocolData {
   items: string[];
 }
 
+export interface RateCardSummary {
+  henoticPrice: number;
+  marketPrice: number;
+  savings: number;
+}
+
 export interface BookingModalItem {
   centreTitle: string;
   pincode: string;
@@ -267,6 +273,8 @@ export function SublimePartnerCard({
   preferredDivisionId = 'all',
   depthMode = 'soft',
   matchBadge,
+  serviceName,
+  rateCard,
   onExpandMap,
   onOpenPrep,
   onOpenBooking,
@@ -275,6 +283,8 @@ export function SublimePartnerCard({
   preferredDivisionId?: CertifiedDivisionId | 'all';
   depthMode?: PartnerDepthMode;
   matchBadge?: string;
+  serviceName?: string;
+  rateCard?: RateCardSummary;
   onExpandMap: (partner: CertifiedPartner) => void;
   onOpenPrep: (prepKey: PrepKey) => void;
   onOpenBooking: (item: BookingModalItem) => void;
@@ -333,9 +343,13 @@ export function SublimePartnerCard({
     : activeService?.divisionId || 'blood-testing';
   const theme = SUBLIME_DIVISION_THEMES[themeKey] || SUBLIME_DIVISION_THEMES.flagship;
 
+  const unitLabel = centre.isFlagship
+    ? 'Kharghar Flagship Main Center (Sector 15)'
+    : centre.partnerName;
+
   const handleCopyAddress = () => {
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(`${centre.partnerName}, ${centre.address}`);
+      navigator.clipboard.writeText(`Henotic Diagnostics — ${unitLabel}, ${centre.address}`);
       setCopiedAddr(true);
       setTimeout(() => setCopiedAddr(false), 1800);
     }
@@ -350,7 +364,7 @@ export function SublimePartnerCard({
       className="flex flex-col justify-between overflow-hidden"
     >
       <div>
-        {/* 1. SUBLIME GRADIENT HEADER BAND */}
+        {/* 1. SUBLIME GRADIENT HEADER BAND (DOMINANT HENOTIC DIAGNOSTICS BRANDING) */}
         <div className={`relative overflow-hidden ${theme.headerBg} px-5 pt-4 pb-4 text-white`}>
           <div className="pointer-events-none absolute inset-0 bg-slate-950/15" />
           <div
@@ -362,51 +376,84 @@ export function SublimePartnerCard({
           />
 
           <div className="relative z-10">
-            <div className="flex items-center justify-between gap-1.5">
-              <div className="flex min-w-0 items-center gap-1">
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/25 bg-slate-950/35 px-2 py-0.5 font-mono text-[10.5px] font-bold tracking-wide text-white backdrop-blur-sm">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/25 bg-slate-950/35 px-2.5 py-0.5 font-mono text-[10.5px] font-bold tracking-wide text-white backdrop-blur-sm">
                   <MapPin className="h-3 w-3 text-amber-300" />
                   PIN {centre.pincode}
                 </span>
-                <span className="truncate rounded-lg bg-white/18 px-2 py-0.5 text-[10.5px] font-bold text-white/95 backdrop-blur-sm">
+                <span className="max-w-[140px] truncate rounded-lg bg-white/18 px-2 py-0.5 text-[10.5px] font-bold text-white/95 backdrop-blur-sm">
                   {centre.locality}
-                </span>
-                <span className="shrink-0 rounded-lg bg-white/12 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white/85">
-                  #{centre.masterId}
                 </span>
               </div>
 
               {centre.isFlagship ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black tracking-wide text-slate-950 shadow-sm">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-slate-950 shadow-sm">
                   <Award className="h-3 w-3" />
-                  FLAGSHIP
+                  FLAGSHIP HUB
                 </span>
               ) : centre.is24x7 ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-300/40 bg-emerald-500/25 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-emerald-100 backdrop-blur-sm">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-300/40 bg-emerald-500/25 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-emerald-100 backdrop-blur-sm">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" />
                   24×7 OPEN
                 </span>
               ) : (
-                <span className="max-w-[115px] shrink-0 truncate rounded-full border border-white/20 bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white/95 backdrop-blur-sm">
-                  {matchBadge || centre.region}
+                <span className="shrink-0 rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-white backdrop-blur-sm">
+                  CORE CENTER
                 </span>
               )}
             </div>
 
-            <p className="mt-2.5 text-[10px] font-bold tracking-[0.14em] text-amber-200/95 uppercase">
-              {centre.partnerTier} · {matchBadge || centre.region}
+            <p className="mt-2.5 text-[10px] font-black tracking-[0.16em] text-amber-200 uppercase">
+              {centre.isFlagship
+                ? 'HENOTIC DIAGNOSTICS · FLAGSHIP MAIN CENTER'
+                : 'HENOTIC DIAGNOSTICS · CORE DIAGNOSTIC CENTER'}
             </p>
-            <h3 className="mt-0.5 text-[16px] leading-snug font-extrabold tracking-tight text-white">
-              {centre.partnerName}
+
+            <h3 className="mt-0.5 flex items-center gap-1.5 text-xl sm:text-[22px] leading-tight font-black tracking-tight text-white drop-shadow-xs">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-amber-300" />
+              <span>Henotic Diagnostics</span>
             </h3>
+
+            <p className="mt-1 text-[13.5px] sm:text-sm leading-snug font-extrabold text-amber-100">
+              {unitLabel}
+            </p>
+
             <p className="mt-1 line-clamp-1 text-[11px] font-medium text-white/85">
+              {matchBadge ? `${matchBadge} · ` : ''}
               {activeService?.divisionTitle}
             </p>
           </div>
         </div>
 
-        {/* 2. CERTIFIED MODALITIES */}
+        {/* 2. RATE CARD STRIP + CERTIFIED MODALITIES */}
         <div className="border-b border-slate-100 bg-slate-50/85 px-5 py-3">
+          {rateCard && (
+            <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-pink-200/80 bg-gradient-to-r from-pink-50/90 via-white to-indigo-50/80 px-3 py-2 shadow-2xs">
+              <div className="min-w-0">
+                <p className="truncate text-[10px] font-black tracking-wider text-[#b469bc] uppercase">
+                  {serviceName ? `${serviceName} Rate` : 'Henotic Official Tariff'}
+                </p>
+                <p className="text-[11px] font-bold text-slate-600">
+                  Direct Core Center Tariff
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <div className="flex items-baseline justify-end gap-1.5">
+                  <span className="text-base font-black text-slate-900">
+                    ₹{rateCard.henoticPrice.toLocaleString('en-IN')}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-400 line-through">
+                    ₹{rateCard.marketPrice.toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <span className="inline-block rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                  Save {rateCard.savings}%
+                </span>
+              </div>
+            </div>
+          )}
+
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[10px] font-extrabold tracking-wider text-slate-500 uppercase">
               Certified Modalities
@@ -447,7 +494,7 @@ export function SublimePartnerCard({
           </p>
         </div>
 
-        {/* 3. ADDRESS, OPERATING HOURS & SINGLE UNIFIED HENOTIC LIVE MAP */}
+        {/* 3. ADDRESS, OPERATING HOURS & LIVE HENOTIC GOOGLE MAP IN MIDDLE */}
         <div className="space-y-3 p-5 pb-3.5">
           <div className="flex items-start justify-between gap-2">
             <p className="text-[13px] leading-relaxed font-medium text-slate-700">
@@ -478,9 +525,9 @@ export function SublimePartnerCard({
               {centre.hours}
             </span>
 
-            <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-bold text-slate-600 ring-1 ring-slate-200">
+            <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-bold text-slate-700 ring-1 ring-pink-200">
               <ShieldCheck className="h-3 w-3 text-[#b469bc]" />
-              {centre.partnerTier}
+              Henotic Core Center
             </span>
           </div>
 
@@ -505,15 +552,15 @@ export function SublimePartnerCard({
               <iframe
                 title="Henotic Diagnostics Google Map"
                 src={HENOTIC_EMBED_MAP_URL}
-                className="h-36 w-full border-0"
+                className="h-40 w-full border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
             ) : (
-              <div className="flex h-36 w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-pink-50/70 via-purple-50/70 to-indigo-50/80 text-slate-500">
+              <div className="flex h-40 w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-pink-50/70 via-purple-50/70 to-indigo-50/80 text-slate-500">
                 <MapPin className="h-5 w-5 text-[#b469bc]" />
                 <span className="font-mono text-[11px] font-bold text-slate-600">
-                  HENOTIC MAP · PIN {centre.pincode}
+                  HENOTIC LIVE MAP · PIN {centre.pincode}
                 </span>
               </div>
             )}
@@ -538,11 +585,11 @@ export function SublimePartnerCard({
             type="button"
             onClick={() =>
               onOpenBooking({
-                centreTitle: centre.partnerName,
+                centreTitle: `Henotic Diagnostics — ${unitLabel}`,
                 pincode: centre.pincode,
                 locality: centre.locality,
                 address: centre.address,
-                scanDefault: activeService?.divisionShort || 'Diagnostic Investigation',
+                scanDefault: serviceName || activeService?.divisionShort || 'Diagnostic Investigation',
               })
             }
             className="flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-2.5 text-xs font-extrabold text-white shadow-[0_3px_0_0_#065f46] transition hover:brightness-110 active:translate-y-0.5"
@@ -600,13 +647,16 @@ export function ExpandedMapModal({
           <div className="relative z-10">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-slate-950/35 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-300">
-                HENOTIC CENTRAL HUB · PIN 410210
+                HENOTIC CENTRAL HUB · PIN {partner.pincode}
               </span>
               <span className="text-[11px] font-bold tracking-wider text-white/95 uppercase">
-                {partner.locality} · {partner.partnerTier}
+                {partner.locality} · Core Diagnostic Center
               </span>
             </div>
-            <h3 className="mt-1 text-lg font-extrabold">{partner.partnerName}</h3>
+            <h3 className="mt-1 text-lg font-black tracking-tight text-white">
+              Henotic Diagnostics
+            </h3>
+            <p className="text-xs font-bold text-amber-100">{partner.partnerName}</p>
           </div>
           <button
             type="button"
@@ -770,7 +820,7 @@ export function BookingModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Book Partner Centre Appointment"
+      aria-label="Henotic Diagnostics Appointment Booking"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
     >
       <div
@@ -783,7 +833,7 @@ export function BookingModal({
             <p className="text-[10px] font-extrabold tracking-widest text-amber-300 uppercase">
               CENTRAL APPOINTMENT DESK · {HENOTIC_PHONE}
             </p>
-            <h3 className="text-base font-extrabold">Book Partner Centre Appointment</h3>
+            <h3 className="text-base font-black">Henotic Diagnostics — Book Slot</h3>
           </div>
           <button
             type="button"

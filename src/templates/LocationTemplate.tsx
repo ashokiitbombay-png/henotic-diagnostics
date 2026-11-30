@@ -199,12 +199,15 @@ export default function LocationTemplate({
 
       <PartnerCenters
         service={service}
+        serviceName={formattedService}
         region={region}
         locationSlug={location}
         locationName={logistics.locationName}
         pincode={logistics.pincode}
+        pricing={pricing}
         compact
-        limit={4}
+        strictPincodeOnly
+        limit={6}
       />
     </div>
   );

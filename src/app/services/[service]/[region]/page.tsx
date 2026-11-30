@@ -189,7 +189,13 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
           afterSuiteSlot={
             <>
               <RelatedServices currentService={resolvedParams.service} region={resolvedParams.region} />
-              <PartnerCenters service={resolvedParams.service} region={resolvedParams.region} />
+              <PartnerCenters
+                service={resolvedParams.service}
+                serviceName={formatSlug(resolvedParams.service)}
+                region={resolvedParams.region}
+                strictRegionOnly
+                limit={6}
+              />
             </>
           }
         />
@@ -374,7 +380,15 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
       </section>
 
       {/* End-of-Page Verified Partner Centers Section */}
-      <PartnerCenters service={resolvedParams.service} region={resolvedParams.region} compact limit={6} />
+      <PartnerCenters
+        service={resolvedParams.service}
+        serviceName={serviceName}
+        region={resolvedParams.region}
+        pricing={pricing}
+        compact
+        strictRegionOnly
+        limit={6}
+      />
 
     </div>
   );
