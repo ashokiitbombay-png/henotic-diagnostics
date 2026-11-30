@@ -65,6 +65,10 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
       'nipt-pages': 'nipt-page',
       'nipt-panels': 'nipt-tests',
       'global:nipt-trust': 'nipt-tests',
+      // DEXA bone density & osteoporosis authority pages, panels & trust global
+      'dexa-pages': 'dexa-page',
+      'dexa-panels': 'dexa-scans',
+      'global:dexa-trust': 'dexa-scans',
     };
 
     return {
@@ -276,6 +280,11 @@ export async function POST(request: NextRequest) {
     } else if (contentType === 'nipt-page') {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.niptTests, 'max');
+    } else if (contentType === 'dexa-scans') {
+      revalidateTag(CACHE_TAGS.dexaScans, 'max');
+    } else if (contentType === 'dexa-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.dexaScans, 'max');
     } else if (contentType === 'post') {
       await wpCacheInvalidate('post', slug);
       await wpCachePurgeByPrefix('posts');

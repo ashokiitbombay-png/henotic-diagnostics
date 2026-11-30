@@ -102,7 +102,34 @@ export function resolveServiceSpecs(
     };
   }
 
-  if (s.includes('pet') || s.includes('nuclear') || s.includes('spect') || s.includes('dtpa') || s.includes('dopa') || s.includes('dota') || s.includes('fapi') || s.includes('mag3') || s.includes('bone-scan') || s.includes('thyroid-scan')) {
+  if (
+    s.includes('dexa') ||
+    s.includes('dxa') ||
+    s.includes('bmd') ||
+    s.includes('bone-density') ||
+    s.includes('bone-mineral') ||
+    s.includes('bone-densitometry') ||
+    s.includes('osteoporosis') ||
+    s === 'bone-scan-test'
+  ) {
+    const briefs = [
+      `Performed on a calm, open-table Dual-Energy X-Ray Absorptiometry platform, ${serviceName} measures Bone Mineral Density (g/cm²), WHO T-Scores, and age-matched Z-Scores across the Lumbar Spine (L1–L4), Hip, and Forearm in 10–15 minutes with zero tunnel confinement. Fasting is unnecessary; pause calcium supplements for 24 hours prior and wait 7–10 days after any contrast CT or barium study. MD Radiologists sign digital PDF and printed reports the same day.`,
+      `Clinicians order ${serviceName} to screen early osteopenia, stage osteoporosis, compute 10-year FRAX® fracture risk, or quantify whole-body fat percentage, visceral adipose tissue (VAT), and lean muscle mass safely. Radiation exposure remains ultra-low—less than a routine chest X-ray. Wear loose metal-free attire, carry previous BMD records for serial trend plotting, and receive verified same-day WhatsApp and paper reports.`,
+      `Quantitative ${serviceName} detects early mineral thinning years before plain X-rays show bone loss. Because no fasting or IV injections are needed, appointments finish comfortably inside 15 minutes on our open densitometry table. Just skip calcium pills 24 hours ahead and disclose hip implants or prior contrast studies so our technologists align region boxes accurately for MD Radiologist verification.`,
+      `Engineered to ISCD clinical guidelines, ${serviceName} evaluates trabecular spine and cortical femoral neck mineralization alongside optional whole-body soft-tissue composition. Open-table access suits senior citizens and claustrophobic visitors comfortably, delivering standardized WHO T-Score thresholds (-1.0 Normal, -1.0 to -2.5 Osteopenia, -2.5 or lower Osteoporosis) digitally the very same day.`,
+      `Fast, needle-free ${serviceName} supports post-menopausal bone checkups, geriatric fracture prevention, steroid monitoring, and metabolic body-composition tracking with transparent ₹4,500–₹6,000 tiering. Eat normally beforehand, omit calcium tablets for one day prior, and arrive in metal-free garments for rapid acquisition and same-day MD Radiologist reporting.`,
+    ];
+    return {
+      modalityLabel: 'Open-Table Dual-Energy X-Ray Absorptiometry (DEXA / DXA)',
+      fastingAndPrep: 'No fasting; pause calcium pills 24 hrs prior & wear metal-free clothes',
+      reportTat: 'Same-day verified digital PDF & printed T-Score/Z-Score report',
+      equipment: 'Calibrated Open-Table Central DXA Bone & Composition Scanner',
+      procedureDuration: '10–15 mins',
+      clinicalBrief: briefs[variant],
+    };
+  }
+
+  if (s.includes('pet') || s.includes('nuclear') || s.includes('spect') || s.includes('dtpa') || s.includes('dopa') || s.includes('dota') || s.includes('fapi') || s.includes('mag3') || s === 'bone-scan' || s.includes('bone-scintigraphy') || s.includes('thyroid-scan')) {
     const briefs = [
       `Hybrid molecular ${serviceName} combines functional radiotracer metabolism with anatomical CT localization to stage tumors, measure chemotherapy response, detect occult recurrence, or map organ tracer clearance accurately. Strict preparation matters for crisp tracer uptake: follow a low-carbohydrate, high-protein menu the day prior, avoid vigorous exertion for 24 hours, and maintain six hours of complete fasting aside from plain water. Diabetic patients receive tailored insulin timing after finger-stick glucose checks at reception before quiet uptake resting and whole-body gantry acquisition.`,
       `Nuclear and hybrid ${serviceName} visualizes biochemical cellular activity earlier than purely structural scans, helping oncologists, neurologists, and nephrologists evaluate lesions, thyroid nodules, bone turnover, or renal drainage. Expect roughly two to three hours total visit time covering blood sugar verification, sterile micro-dose radiotracer injection, relaxed silent uptake in a private bay, and fifteen to twenty minutes on the Time-of-Flight scanner. Six-hour water-only fasting keeps blood insulin steady for clean tracer biodistribution.`,

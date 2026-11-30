@@ -49,6 +49,7 @@ import {
 import robots from '@/app/robots';
 import { proxy } from '@/proxy';
 import { GET as getNiptSitemap } from '@/app/sitemap-nipt-tests.xml/route';
+import { GET as getDexaSitemap } from '@/app/sitemap-dexa-scans.xml/route';
 import { GET as getLegacyNumberedSitemap } from '@/app/sitemap/[id]/route';
 
 const ROOT = process.cwd();
@@ -437,7 +438,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(faqsA).toHaveLength(6);
   });
 
-  it('emits clean tiered XML sitemaps covering all 114,418 indexed URLs (2,544 L2 hubs, 111,300 L3 pages, and 574 core pages)', async () => {
+  it('emits clean tiered XML sitemaps covering all 114,461 indexed URLs (2,544 L2 hubs, 111,300 L3 pages, and 617 core pages)', async () => {
     const masterXml = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
     expect(masterXml).toContain('sitemap-core.xml');
     expect(masterXml).toContain('sitemap-hubs.xml');
@@ -450,6 +451,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(masterXml).toContain('sitemap-pune-1.xml');
     expect(masterXml).toContain('sitemap-pune-3.xml');
     expect(masterXml).toContain('sitemap-regional.xml');
+    expect(masterXml).toContain('sitemap-dexa-scans.xml');
     expect(masterXml).toContain(`<lastmod>${SITEMAP_LASTMOD}</lastmod>`);
 
     const sitemapsDir = path.join(ROOT, 'public/sitemaps');
@@ -497,9 +499,17 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
         }
       }
     }
-    expect(totalLocs).toBe(114418);
+    expect(totalLocs).toBe(114461);
     expect(coreXml).toContain('/blog/mri-3t-vs-1-5t-guide');
     expect(coreXml).toContain('/booking-system');
+
+    // Verify dynamic DEXA image sitemap includes all 47 canonical DEXA URLs & CDN images
+    const dexaRes = await getDexaSitemap();
+    const dexaXml = await dexaRes.text();
+    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/dexa-scan');
+    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/dexa-scan-body-fat');
+    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/dxa-scan-osteoporosis');
+    expect(dexaXml).not.toContain('storage.googleapis.com');
 
     // Verify dynamic NIPT image sitemap excludes typo redirects
     const niptRes = await getNiptSitemap();

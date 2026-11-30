@@ -36,6 +36,7 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
     case 'service':
     case 'health-checkup-page':
     case 'nipt-page':
+    case 'dexa-page':
       return cleanSlug ? [`/services/${cleanSlug}`] : ['/services'];
     case 'health-packages':
       return [
@@ -45,6 +46,8 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
       ];
     case 'nipt-tests':
       return ['/services/nipt-test', '/services/nips-test'];
+    case 'dexa-scans':
+      return ['/services/dexa-bone-scan', '/services/dexa-scan'];
     case 'post':
       return cleanSlug ? [`/blog/${cleanSlug}`, '/blog'] : ['/blog'];
     case 'page':

@@ -45,6 +45,9 @@ function formatPriceINR(amount: number): string {
 
 function getModalityPrepHint(serviceSlug: string): string {
   const s = serviceSlug.toLowerCase();
+  if (s.includes('dexa') || s.includes('dxa') || s.includes('bmd') || s.includes('bone-density') || s.includes('bone-mineral') || s.includes('bone-densitometry') || s.includes('osteoporosis') || s === 'bone-scan-test') {
+    return 'No fasting is required; pause calcium supplements for 24 hours before the scan, wear metal-free clothing, and wait 7–10 days after any recent barium or contrast CT study.';
+  }
   if (s.includes('mri') || s.includes('mrcp')) {
     return 'Plain MRI requires no fasting; only contrast-enhanced or MRCP protocols require a 4–6 hour fast plus a serum creatinine check and metal-safety clearance.';
   }

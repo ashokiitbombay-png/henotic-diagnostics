@@ -51,7 +51,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(fibro).not.toContain('₹2,000');
 
     const dexa = text('dexa-bone-scan');
-    expect(dexa).toContain('₹4,000');
+    expect(dexa).toContain('₹4,500');
     expect(dexa).not.toContain('₹1,200');
 
     const echo = text('2d-echo');

@@ -41,6 +41,7 @@ describe('Nginx & Edge Cache Purge Helper', () => {
       '/services/full-body-check-up',
     ]);
     expect(resolvePathsForContent('nipt-page', 'nipt-test')).toEqual(['/services/nipt-test']);
+    expect(resolvePathsForContent('dexa-page', 'dexa-scan')).toEqual(['/services/dexa-scan']);
     expect(resolvePathsForContent('health-packages', '')).toEqual([
       '/services/health-checkup',
       '/services/full-body-check-up',
@@ -49,6 +50,10 @@ describe('Nginx & Edge Cache Purge Helper', () => {
     expect(resolvePathsForContent('nipt-tests', '')).toEqual([
       '/services/nipt-test',
       '/services/nips-test',
+    ]);
+    expect(resolvePathsForContent('dexa-scans', '')).toEqual([
+      '/services/dexa-bone-scan',
+      '/services/dexa-scan',
     ]);
     expect(resolvePathsForContent('post', 'mri-guide')).toEqual(['/blog/mri-guide', '/blog']);
     expect(resolvePathsForContent('page', '/about-us')).toEqual(['/about-us']);

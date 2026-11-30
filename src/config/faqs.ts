@@ -290,11 +290,11 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
 
   // ─── DEXA BONE SCAN (4 FAQs) ──────
   {
-    servicePattern: 'dexa|bone-density|bmd-test|osteoporosis',
+    servicePattern: 'dexa|dxa|bone-density|bone-mineral-density|bone-densitometry|bmd-|bone-scan-test|osteoporosis',
     faqs: [
       {
         question: 'How much does a {service} cost at Henotic Diagnostics {location}?',
-        answer: 'The cost of {service} at Henotic Diagnostics {location} is ₹4,000, compared to the market rate of ₹6,500 at hospitals — saving 38%. This includes scanning of the lumbar spine and hip (the two most critical sites for osteoporosis assessment), detailed T-score and Z-score reporting, and specialist interpretation with no hidden charges.'
+        answer: 'The cost of {service} at Henotic Diagnostics {location} starts at ₹4,500 for Single-Site BMD (MRP ₹5,800, 22% off), ₹4,950 for our Gold-Standard 3 Body Parts Lumbar Spine, Hip & Forearm Scan with FRAX® (MRP ₹6,400, 23% off), and ₹6,000 for Whole Body DEXA with body fat & lean muscle composition (MRP ₹7,800, 23% off).'
       },
       {
         question: 'Who should get a {service} done?',

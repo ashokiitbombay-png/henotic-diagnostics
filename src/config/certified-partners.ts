@@ -769,7 +769,16 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
   const s = serviceSlug.toLowerCase();
   if (!s || s === 'all') return 'default';
 
-  if (s.includes('dexa') || s.includes('bone-density') || s.includes('bmd-')) {
+  if (
+    s.includes('dexa') ||
+    s.includes('dxa') ||
+    s.includes('bone-density') ||
+    s.includes('bone-mineral-density') ||
+    s.includes('bone-densitometry') ||
+    s.includes('bmd') ||
+    s.includes('osteoporosis') ||
+    s === 'bone-scan-test'
+  ) {
     return 'dexa';
   }
   if (s.includes('mammography') || s.includes('tomosynthesis') || s.includes('sonomammography')) {

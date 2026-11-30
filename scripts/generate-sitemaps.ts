@@ -111,6 +111,9 @@ async function writeSitemapIndex(
     stream.write(
       `  <sitemap>\n    <loc>${BASE_URL}/sitemap-nipt-tests.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
     );
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemap-dexa-scans.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
 
     stream.write('</sitemapindex>\n', () => resolve());
   });
@@ -359,7 +362,7 @@ async function main() {
     puneUrls.length +
     regionalUrls.length;
   const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-  console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 2 authority sitemaps).`);
+  console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 3 authority sitemaps).`);
   console.log(
     `Totals: core=${coreUrls.length}, hubs=${hubUrls.length}, tier1a=${tier1aUrls.length}, tier1b=${tier1bUrls.length}, tier2=${tier2Urls.length}, pune=${puneUrls.length}, regional=${regionalUrls.length}, TOTAL=${totalUrls.toLocaleString()} in ${duration}s`
   );

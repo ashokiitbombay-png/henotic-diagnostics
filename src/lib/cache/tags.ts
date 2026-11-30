@@ -22,6 +22,10 @@ export const CACHE_TAGS = {
   /** Isolated tag for NIPT prenatal panels, trust signals, and 20 authority pages */
   niptTests: 'payload:nipt-tests',
 
+  // ── DEXA Bone Scans Tag ─────────────────────────────────────────────
+  /** Isolated tag for DEXA bone density panels, trust signals, and 47 authority pages */
+  dexaScans: 'payload:dexa-scans',
+
   // ── Blog Tags ───────────────────────────────────────────────────────
   /** Tag for a specific blog post */
   post: (slug: string) => `wp:post:${slug}`,

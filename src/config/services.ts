@@ -18,7 +18,7 @@ export const services = [
   // PET CT & NUCLEAR MEDICINE
   "pet-scan", "pet-ct", "whole-body-pet-ct", "whole-body-pet-scan", "fdg-pet-ct", "oncology-pet-ct", "cardiac-pet-ct", "neurology-pet-ct", "cancer-pet-scan", "pet-cancer-screening", "spect-scan", "nuclear-medicine", "dtpa-scan", "ec-scan", "renal-scan", "renal-function-scan", "ec-renal-scan", "mag3-scan", "bone-scan", "bone-scintigraphy", "thyroid-scan", "thyroid-scintigraphy", "thyroid-uptake-scan", "parathyroid-scan", "gfr-test", "myocardial-perfusion-scan", "lung-perfusion-scan", "gastric-emptying-study", "hepatobiliary-scan", "fapi-pet-ct", "fapi-pet-scan", "dota-pet-ct", "dota-pet-scan", "dopa-scan", "dopa-pet-ct", "psma-pet-scan",
   // BONE HEALTH & DEXA
-  "dexa-bone-scan", "bone-density-test", "bmd-test", "osteoporosis-screening",
+  "dexa-bone-scan", "bone-density-test", "bmd-test", "osteoporosis-screening", "dexa-scan", "bone-mineral-density-test", "bone-density-scan", "dexa-scan-near-me", "dexa-near-me", "dxa-near-me", "dexa-scan-cost", "dexa-scan-price", "bone-density-test-cost", "bone-density-test-price", "bmd-test-price", "bmd-test-cost", "bone-mineral-density-test-price", "bone-mineral-density-test-cost", "dexa-test-cost", "dexa-test-price", "cost-of-dexa", "cost-of-dxa-scan", "dxa-cost", "bone-densitometry-test-cost", "dexa-scan-body-fat", "dexa-body-fat", "dexa-scan-for-visceral-fat", "dexa-test-for-body-fat", "dexa-scan-and-body-fat", "dxa-body-fat", "dexa-test", "dexa-scan-test", "bone-densitometry-test", "dexa-bone-density", "dxa-bone-density", "bmd-dexa-scan", "bmd-dexa", "bmd-dxa", "dexa-bone-densitometry", "bone-density-exam", "bone-scan-test", "dexa-scan-osteoporosis", "dexa-for-osteoporosis", "dexa-test-for-osteoporosis", "osteoporosis-on-dexa-scan", "osteoporosis-dxa-scan", "dxa-scan-osteoporosis",
   // CARDIOLOGY DIAGNOSTICS
   "ecg", "ecg-test", "electrocardiogram", "2d-echo", "2d-echo-test", "echo-test", "echocardiography", "color-echo", "stress-echo", "dobutamine-stress-echo", "tmt-test", "stress-test", "holter-monitoring", "24-hour-holter", "48-hour-holter", "72-hour-holter", "ambulatory-ecg", "ambulatory-bp-monitoring", "bp-monitoring", "24-hour-bp-monitoring", "heart-screening", "cardiac-screening", "cardiac-risk-assessment", "cardiac-evaluation",
   // CARDIAC INTERVENTIONS
@@ -157,6 +157,49 @@ const DIRECT_HERO_MAP: Record<string, string> = {
   "bone-density-test": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
   "bmd-test": `${HERO}/bmd-test-henotic-diagnostics_cta.webp`,
   "osteoporosis-screening": `${HERO}/osteoporosis-screening-henotic-diagnostics_cta.webp`,
+  "dexa-scan": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bone-mineral-density-test": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bone-density-scan": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-scan-near-me": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-near-me": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dxa-near-me": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-scan-cost": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-scan-price": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bone-density-test-cost": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bone-density-test-price": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bmd-test-price": `${HERO}/bmd-test-henotic-diagnostics_cta.webp`,
+  "bmd-test-cost": `${HERO}/bmd-test-henotic-diagnostics_cta.webp`,
+  "bone-mineral-density-test-price": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bone-mineral-density-test-cost": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-test-cost": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-test-price": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "cost-of-dexa": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "cost-of-dxa-scan": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dxa-cost": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bone-densitometry-test-cost": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-scan-body-fat": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-body-fat": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-scan-for-visceral-fat": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-test-for-body-fat": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-scan-and-body-fat": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dxa-body-fat": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-test": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-scan-test": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bone-densitometry-test": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-bone-density": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dxa-bone-density": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bmd-dexa-scan": `${HERO}/bmd-test-henotic-diagnostics_cta.webp`,
+  "bmd-dexa": `${HERO}/bmd-test-henotic-diagnostics_cta.webp`,
+  "bmd-dxa": `${HERO}/bmd-test-henotic-diagnostics_cta.webp`,
+  "dexa-bone-densitometry": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bone-density-exam": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "bone-scan-test": `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`,
+  "dexa-scan-osteoporosis": `${HERO}/osteoporosis-screening-henotic-diagnostics_cta.webp`,
+  "dexa-for-osteoporosis": `${HERO}/osteoporosis-screening-henotic-diagnostics_cta.webp`,
+  "dexa-test-for-osteoporosis": `${HERO}/osteoporosis-screening-henotic-diagnostics_cta.webp`,
+  "osteoporosis-on-dexa-scan": `${HERO}/osteoporosis-screening-henotic-diagnostics_cta.webp`,
+  "osteoporosis-dxa-scan": `${HERO}/osteoporosis-screening-henotic-diagnostics_cta.webp`,
+  "dxa-scan-osteoporosis": `${HERO}/osteoporosis-screening-henotic-diagnostics_cta.webp`,
   // ☢️ PET CT & NUCLEAR MEDICINE
   "pet-scan": `${HERO}/pet-ct-scan-henotic-diagnostics_cta.webp`,
   "pet-ct": `${HERO}/pet-ct-scan-henotic-diagnostics_cta.webp`,
@@ -404,6 +447,8 @@ export function getHeroImageForService(slug: string): string {
   // 2. Keyword-based fallback
   const s = slug.toLowerCase();
   if (s.includes("mri")) return `${HERO}/mri-scan-henotic-diagnostics_cta.webp`;
+  if (s.includes("dexa") || s.includes("dxa") || s.includes("bmd") || s.includes("bone-density") || s.includes("bone-mineral") || s.includes("bone-densitometry") || s.includes("osteoporosis") || s === "bone-scan-test")
+    return `${HERO}/bone-density-test-henotic-diagnostics_cta.webp`;
   if (s.includes("ct-") || s.includes("hrct")) return `${HERO}/ct-scan-henotic-diagnostics_cta.webp`;
   if (s.includes("doppler")) return `${HERO}/venous-doppler-study-henotic-diagnostics_cta.webp`;
   if (s.includes("echo")) return `${HERO}/2d-echo-test-henotic-diagnostics_cta.webp`;

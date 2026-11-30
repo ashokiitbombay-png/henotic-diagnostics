@@ -1,39 +1,46 @@
 import { describe, it, expect } from 'vitest';
-import { getPricingForService, getSavingsAmount, SERVICE_PRICING } from '../pricing';
+import { getPricingForService, getSavingsAmount } from '../pricing';
+import { DEXA_MULTI_TIER_SLUGS } from '../dexa-scan';
 
 describe('Bone Health Pricing Configuration', () => {
-  const boneSlugs = [
-    'dexa-bone-scan',
-    'bone-density-test',
-    'bmd-test',
-    'osteoporosis-screening',
-  ];
+  const wholeBodyFatSlugs = new Set([
+    'dexa-scan-body-fat',
+    'dexa-body-fat',
+    'dexa-scan-for-visceral-fat',
+    'dexa-test-for-body-fat',
+    'dexa-scan-and-body-fat',
+    'dxa-body-fat',
+  ]);
 
-  it('contains all 4 bone health slugs in SERVICE_PRICING', () => {
-    for (const slug of boneSlugs) {
+  it('contains all 47 bone health & DEXA slugs in SERVICE_PRICING', () => {
+    for (const slug of DEXA_MULTI_TIER_SLUGS) {
       const pricing = getPricingForService(slug);
-      expect(pricing).toBeDefined();
+      expect(pricing, slug).toBeDefined();
       expect(pricing?.serviceSlug).toBe(slug);
+      expect(pricing?.category).toBe('Bone Health');
+      expect(pricing?.currency).toBe('INR');
     }
   });
 
-  it('has Our Price ₹4,000, Market Avg ₹6,500, and 38% savings for all 4 bone health slugs', () => {
-    for (const slug of boneSlugs) {
-      const pricing = getPricingForService(slug);
-      expect(pricing?.henoticPrice).toBe(4000);
-      expect(pricing?.marketPrice).toBe(6500);
-      expect(pricing?.savings).toBe(38);
-      expect(pricing?.category).toBe('Bone Health');
-      expect(pricing?.currency).toBe('INR');
-      
-      // Verify savings amount
-      expect(getSavingsAmount(pricing!)).toBe(2500);
+  it('matches transparent ₹4,500 (Single-Site) & ₹6,000 (Whole Body Fat) pricing with exact math', () => {
+    for (const slug of DEXA_MULTI_TIER_SLUGS) {
+      const pricing = getPricingForService(slug)!;
+      if (wholeBodyFatSlugs.has(slug)) {
+        expect(pricing.henoticPrice).toBe(6000);
+        expect(pricing.marketPrice).toBe(7800);
+        expect(pricing.savings).toBe(23);
+        expect(getSavingsAmount(pricing)).toBe(1800);
+      } else {
+        expect(pricing.henoticPrice).toBe(4500);
+        expect(pricing.marketPrice).toBe(5800);
+        expect(pricing.savings).toBe(22);
+        expect(getSavingsAmount(pricing)).toBe(1300);
+      }
 
-      // Verify mathematical savings calculation
       const calculatedSavings = Math.round(
-        ((pricing!.marketPrice - pricing!.henoticPrice) / pricing!.marketPrice) * 100
+        ((pricing.marketPrice - pricing.henoticPrice) / pricing.marketPrice) * 100
       );
-      expect(pricing?.savings).toBe(calculatedSavings);
+      expect(pricing.savings).toBe(calculatedSavings);
     }
   });
 });

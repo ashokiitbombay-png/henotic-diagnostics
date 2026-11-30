@@ -24,6 +24,18 @@ export function formatSlug(slug: string): string {
     "3d-4d-ultrasound": "3D/4D Ultrasound",
     "dexa-bone-scan": "DEXA Bone Scan",
     "dexa-scan": "DEXA Scan",
+    "dexa-scan-for-visceral-fat": "DEXA Scan for Visceral Fat",
+    "dexa-test-for-body-fat": "DEXA Test for Body Fat",
+    "dexa-scan-and-body-fat": "DEXA Scan and Body Fat",
+    "cost-of-dexa": "Cost of DEXA",
+    "cost-of-dxa-scan": "Cost of DXA Scan",
+    "dexa-for-osteoporosis": "DEXA for Osteoporosis",
+    "dexa-test-for-osteoporosis": "DEXA Test for Osteoporosis",
+    "osteoporosis-on-dexa-scan": "Osteoporosis on DEXA Scan",
+    "dexa-scan-near-me": "DEXA Scan Near Me",
+    "dexa-near-me": "DEXA Near Me",
+    "dxa-near-me": "DXA Near Me",
+    "bone-scan-test": "Bone Scan Test",
     "full-body-check-up": "Full Body Checkup",
     "full-body-checkup": "Full Body Checkup",
     "corporate-health-checkup": "Corporate Health Checkup",
@@ -66,7 +78,7 @@ export function formatSlug(slug: string): string {
 
   const acronyms = [
     "mri", "ct", "pet", "nt", "usg", "ecg", "cbc", "lft", "kft", "hba1c",
-    "2d", "3d", "4d", "nipt", "nips", "nippt", "npt", "dna", "dexa", "bmd", "tmt",
+    "2d", "3d", "4d", "nipt", "nips", "nippt", "npt", "dna", "dexa", "dxa", "bmd", "tmt",
     "bpp", "fnac", "dtpa", "mag3", "gfr", "vdrl", "hiv", "hpv", "std", "sti",
     "tavr", "cbd", "hrct", "mrcp", "pns", "ec"
   ];

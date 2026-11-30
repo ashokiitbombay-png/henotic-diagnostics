@@ -176,6 +176,25 @@ export async function flushAndProcess(type: string): Promise<{
       return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
     }
 
+    if (type === 'dexa-scans') {
+      revalidateTag(CACHE_TAGS.dexaScans, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(resolvePathsForContent('dexa-scans', ''));
+      console.log(`✅ [Queue] Tag-invalidated DEXA scan authority suite`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
+    if (type === 'dexa-page') {
+      for (const slug of slugs) {
+        revalidateTag(CACHE_TAGS.service(slug), 'max');
+      }
+      revalidateTag(CACHE_TAGS.dexaScans, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(
+        slugs.flatMap((slug) => resolvePathsForContent('dexa-page', slug))
+      );
+      console.log(`✅ [Queue] Tag-invalidated ${slugs.length} DEXA authority page(s)`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
     if (type === 'post') {
       // Blog posts: purge list cache + invalidate each post tag
       await wpCachePurgeByPrefix('posts');

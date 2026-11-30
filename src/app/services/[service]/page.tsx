@@ -13,6 +13,9 @@ import HealthCheckupAuthorityPage, { buildHealthCheckupMetadata } from '@/compon
 import { isNiptService } from '@/config/nipt-test';
 import { getNiptPageData } from '@/lib/payload/nipt-tests';
 import NiptAuthorityPage, { buildNiptMetadata } from '@/components/nipt-test/NiptAuthorityPage';
+import { isDexaService } from '@/config/dexa-scan';
+import { getDexaPageData } from '@/lib/payload/dexa-scans';
+import DexaAuthorityPage, { buildDexaMetadata } from '@/components/dexa-scan/DexaAuthorityPage';
 import { buildRobotsMetadata, getL1IndexingDirective } from '@/lib/seo/indexing-policy';
 
 export const revalidate = 604800; // 7 days cache revalidation
@@ -24,6 +27,12 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
   if (isNiptService(resolvedParams.service)) {
     const niptData = await getNiptPageData(resolvedParams.service);
     if (niptData) return buildNiptMetadata(niptData);
+  }
+
+  // 🦴 DEXA Bone Density & Osteoporosis authority pages (47 slugs)
+  if (isDexaService(resolvedParams.service)) {
+    const dexaData = await getDexaPageData(resolvedParams.service);
+    if (dexaData) return buildDexaMetadata(dexaData);
   }
 
   const directive = getL1IndexingDirective(resolvedParams.service);
@@ -92,6 +101,12 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
   if (isNiptService(resolvedParams.service)) {
     const niptData = await getNiptPageData(resolvedParams.service);
     if (niptData) return <NiptAuthorityPage data={niptData} showRegionDirectory />;
+  }
+
+  // 🦴 DEXA Bone Density & Osteoporosis authority pages (47 slugs — no PartnerCenters on L1)
+  if (isDexaService(resolvedParams.service)) {
+    const dexaData = await getDexaPageData(resolvedParams.service);
+    if (dexaData) return <DexaAuthorityPage data={dexaData} showRegionDirectory />;
   }
 
   // 🩺 Health checkup authority pages (26 slugs) — dedicated template with
