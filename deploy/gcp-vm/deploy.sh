@@ -58,24 +58,78 @@ mkdir -p .next/standalone/.next
 rm -rf .next/standalone/.next/static
 cp -r .next/static .next/standalone/.next/static
 
+OWN_MANIFEST="$APP_DIR/.next/standalone/.next/static/.own-static-manifest"
+: > "$OWN_MANIFEST"
+for sub in chunks media; do
+  if [[ -d "$APP_DIR/.next/standalone/.next/static/$sub" ]]; then
+    while IFS= read -r -d '' own_file; do
+      rel="${own_file#"$APP_DIR/.next/standalone/.next/static/"}"
+      if [[ -n "$rel" ]]; then
+        printf '%s\n' "$rel" >> "$OWN_MANIFEST"
+      fi
+    done < <(find "$APP_DIR/.next/standalone/.next/static/$sub" -type f -print0)
+  fi
+done
+LC_ALL=C sort -u "$OWN_MANIFEST" -o "$OWN_MANIFEST" || true
+
 if [[ -n "$PREV_RELEASE" && -d "$PREV_RELEASE/.next/static" ]]; then
-  echo "🛡️ Preserving recent hashed static chunks (<=48h) from previous release for zero-404 transitions..."
+  echo "🛡️ Preserving previous release static chunks/media for zero-404 cache transitions..."
+  PRESERVED_COUNT=0
+
+  copy_prev_static_file() {
+    local rel="$1"
+    rel="${rel#./}"
+    if [[ -z "$rel" ]]; then
+      return 0
+    fi
+    if [[ "$rel" != chunks/* && "$rel" != media/* ]]; then
+      return 0
+    fi
+    if [[ "$rel" == *..* ]]; then
+      return 0
+    fi
+    local src_file="$PREV_RELEASE/.next/static/$rel"
+    local dest_file="$APP_DIR/.next/standalone/.next/static/$rel"
+    if [[ -f "$src_file" && ! -e "$dest_file" ]]; then
+      mkdir -p "$(dirname "$dest_file")"
+      if cp -p "$src_file" "$dest_file" 2>/dev/null; then
+        PRESERVED_COUNT=$((PRESERVED_COUNT + 1))
+      fi
+    fi
+  }
+
+  PREV_MANIFEST="$PREV_RELEASE/.next/static/.own-static-manifest"
+  if [[ -f "$PREV_MANIFEST" ]]; then
+    while IFS= read -r relfile || [[ -n "$relfile" ]]; do
+      if [[ -n "$relfile" ]]; then
+        copy_prev_static_file "$relfile"
+      fi
+    done < "$PREV_MANIFEST"
+  else
+    for sub in chunks media; do
+      if [[ -d "$PREV_RELEASE/.next/static/$sub" ]]; then
+        while IFS= read -r -d '' src_abs; do
+          relfile="${src_abs#"$PREV_RELEASE/.next/static/"}"
+          if [[ -n "$relfile" ]]; then
+            copy_prev_static_file "$relfile"
+          fi
+        done < <(find "$PREV_RELEASE/.next/static/$sub" -type f -print0)
+      fi
+    done
+  fi
+
   for sub in chunks media; do
     if [[ -d "$PREV_RELEASE/.next/static/$sub" ]]; then
-      mkdir -p ".next/standalone/.next/static/$sub"
-      (
-        cd "$PREV_RELEASE/.next/static/$sub"
-        find . -type f -mtime -2 -print0 | while IFS= read -r -d '' relfile; do
-          relfile="${relfile#./}"
-          dest_file="$APP_DIR/.next/standalone/.next/static/$sub/$relfile"
-          if [[ ! -e "$dest_file" ]]; then
-            mkdir -p "$(dirname "$dest_file")"
-            cp -p "$relfile" "$dest_file" 2>/dev/null || true
-          fi
-        done
-      )
+      while IFS= read -r -d '' recent_abs; do
+        relfile="${recent_abs#"$PREV_RELEASE/.next/static/"}"
+        if [[ -n "$relfile" ]]; then
+          copy_prev_static_file "$relfile"
+        fi
+      done < <(find "$PREV_RELEASE/.next/static/$sub" -type f -mtime -1 -print0)
     fi
   done
+
+  echo "🛡️ Preserved ${PRESERVED_COUNT} static chunk/media files from previous release ($PREV_RELEASE)"
 fi
 
 if [[ -f "src/lib/wordpress/failsafe-cache.json" && ! -f ".next/standalone/src/lib/wordpress/failsafe-cache.json" ]]; then
@@ -233,25 +287,67 @@ if [[ -f "$NGINX_SITE_FILE" ]] && sudo -n true 2>/dev/null; then
   fi
 fi
 
-NGINX_CACHE_DIR="/var/cache/nginx/henotic"
-if [[ -f "$NGINX_SITE_FILE" ]] && sudo -n grep -q 'proxy_cache_path' "$NGINX_SITE_FILE" 2>/dev/null; then
-  PARSED_CACHE_DIR="$(sudo -n awk '/proxy_cache_path/ {print $2; exit}' "$NGINX_SITE_FILE" 2>/dev/null || true)"
-  [[ -n "$PARSED_CACHE_DIR" ]] && NGINX_CACHE_DIR="$PARSED_CACHE_DIR"
+HAS_SUDO=false
+if sudo -n true 2>/dev/null; then
+  HAS_SUDO=true
+else
+  echo "⚠️ Deploy user ($USER) does not have NOPASSWD sudo; Nginx config sync/restart and root-owned cache purge may be skipped." >&2
 fi
 
-if sudo -n test -d "$NGINX_CACHE_DIR" 2>/dev/null || [[ -d "$NGINX_CACHE_DIR" ]]; then
-  BEFORE_CACHE_COUNT="$(sudo -n find "$NGINX_CACHE_DIR" -type f 2>/dev/null | wc -l || find "$NGINX_CACHE_DIR" -type f 2>/dev/null | wc -l || echo 0)"
-  sudo -n find "$NGINX_CACHE_DIR" -mindepth 1 -delete 2>/dev/null || find "$NGINX_CACHE_DIR" -mindepth 1 -delete 2>/dev/null || true
+NGINX_CACHE_DIRS_RAW="/var/cache/nginx/henotic"
+for cfg in /etc/nginx/nginx.conf /etc/nginx/conf.d/*.conf /etc/nginx/sites-enabled/* /etc/nginx/sites-available/*; do
+  if [[ "$HAS_SUDO" == "true" ]]; then
+    if sudo -n test -f "$cfg" 2>/dev/null; then
+      FOUND_DIRS="$(sudo -n awk '$1 == "proxy_cache_path" {print $2}' "$cfg" 2>/dev/null || true)"
+      if [[ -n "$FOUND_DIRS" ]]; then
+        NGINX_CACHE_DIRS_RAW="${NGINX_CACHE_DIRS_RAW}"$'\n'"${FOUND_DIRS}"
+      fi
+    fi
+  elif [[ -f "$cfg" ]]; then
+    FOUND_DIRS="$(awk '$1 == "proxy_cache_path" {print $2}' "$cfg" 2>/dev/null || true)"
+    if [[ -n "$FOUND_DIRS" ]]; then
+      NGINX_CACHE_DIRS_RAW="${NGINX_CACHE_DIRS_RAW}"$'\n'"${FOUND_DIRS}"
+    fi
+  fi
+done
+
+NGINX_CACHE_DIRS=()
+while IFS= read -r cache_dir; do
+  if [[ -n "$cache_dir" && "$cache_dir" == /var/cache/* ]]; then
+    NGINX_CACHE_DIRS+=("$cache_dir")
+  fi
+done < <(printf '%s\n' "$NGINX_CACHE_DIRS_RAW" | LC_ALL=C sort -u)
+
+for cache_dir in "${NGINX_CACHE_DIRS[@]}"; do
+  if [[ "$HAS_SUDO" == "true" ]]; then
+    if sudo -n test -d "$cache_dir" 2>/dev/null; then
+      BEFORE_CACHE_COUNT="$(sudo -n find "$cache_dir" -type f 2>/dev/null | wc -l || echo 0)"
+      sudo -n find "$cache_dir" -mindepth 1 -delete 2>/dev/null || true
+      AFTER_CACHE_COUNT="$(sudo -n find "$cache_dir" -type f 2>/dev/null | wc -l || echo 0)"
+      echo "🧹 Flushed Nginx proxy cache ($cache_dir via sudo): ${BEFORE_CACHE_COUNT} -> ${AFTER_CACHE_COUNT} cached files"
+    else
+      echo "ℹ️ Nginx cache directory $cache_dir does not exist"
+    fi
+  elif [[ -d "$cache_dir" ]]; then
+    BEFORE_CACHE_COUNT="$(find "$cache_dir" -type f 2>/dev/null | wc -l || echo 0)"
+    find "$cache_dir" -mindepth 1 -delete 2>/dev/null || true
+    AFTER_CACHE_COUNT="$(find "$cache_dir" -type f 2>/dev/null | wc -l || echo 0)"
+    echo "⚠️ Attempted non-sudo flush of $cache_dir: ${BEFORE_CACHE_COUNT} -> ${AFTER_CACHE_COUNT} cached files"
+  else
+    echo "⚠️ Nginx cache directory $cache_dir not found or inaccessible" >&2
+  fi
+done
+
+if [[ "$HAS_SUDO" == "true" ]]; then
   if sudo -n nginx -t 2>/dev/null; then
     sudo -n systemctl restart nginx || sudo -n systemctl reload nginx || true
+    echo "🔄 Restarted Nginx to clear in-memory proxy cache keys_zone"
+  else
+    echo "⚠️ Skipping Nginx restart because nginx -t failed" >&2
   fi
-  AFTER_CACHE_COUNT="$(sudo -n find "$NGINX_CACHE_DIR" -type f 2>/dev/null | wc -l || find "$NGINX_CACHE_DIR" -type f 2>/dev/null | wc -l || echo 0)"
-  echo "🧹 Flushed Nginx proxy cache ($NGINX_CACHE_DIR): ${BEFORE_CACHE_COUNT} -> ${AFTER_CACHE_COUNT} cached files + restarted Nginx"
-else
-  echo "⚠️ Nginx cache directory $NGINX_CACHE_DIR not found or inaccessible" >&2
 fi
 
-# Verify active stylesheet exists on disk & warm core routes cleanly via loopback 8081
+# Verify active stylesheet exists on disk & warm core routes cleanly via loopback 8081 and 443
 SAMPLE_CSS_PATH="$(curl -sf -H 'Host: www.henoticdiagnostics.com' 'http://127.0.0.1:3000/' | grep -oE '/_next/static/[^"]+\.css' | head -n 1 || true)"
 if [[ -n "$SAMPLE_CSS_PATH" ]]; then
   DISK_CSS_PATH="$CURRENT_LINK/.next/static/${SAMPLE_CSS_PATH#/_next/static/}"
@@ -263,15 +359,43 @@ if [[ -n "$SAMPLE_CSS_PATH" ]]; then
   fi
 fi
 
-echo "🔥 Warming loopback Nginx cache on key core & DEXA routes..."
-for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /services/dexa-scan /services/mri-scan /services/health-checkup /services/nipt-test; do
+echo "🔥 Warming loopback Nginx cache on key core & DEXA routes (8081 + 443)..."
+for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /services/dexa-scan /services/bone-mineral-density-test /services/mri-scan /services/health-checkup /services/nipt-test; do
   curl -sf -o /dev/null --max-time 10 \
     -H "Host: www.henoticdiagnostics.com" \
     -H "X-Cache-Refresh: 1" \
     -H "X-Cache-Refresh-Scheme: https" \
     "http://127.0.0.1:8081${warm_path}" || true
+  curl -sfk -o /dev/null --max-time 10 \
+    --resolve www.henoticdiagnostics.com:443:127.0.0.1 \
+    -H "X-Cache-Refresh: 1" \
+    "https://www.henoticdiagnostics.com${warm_path}" || true
 done
 echo "✅ Loopback Nginx cache warm complete"
+
+echo "🔎 Verifying live local HTTPS CSS assets for / and /sitemap..."
+for verify_path in / /sitemap; do
+  LIVE_HTML="$(curl -sfk --max-time 10 --resolve www.henoticdiagnostics.com:443:127.0.0.1 "https://www.henoticdiagnostics.com${verify_path}" || true)"
+  if [[ -z "$LIVE_HTML" ]]; then
+    echo "⚠️ Could not fetch https://www.henoticdiagnostics.com${verify_path} via loopback 443" >&2
+    continue
+  fi
+  CSS_LIST="$(printf '%s' "$LIVE_HTML" | grep -oE '/_next/static/[^"]+\.css' | LC_ALL=C sort -u || true)"
+  if [[ -z "$CSS_LIST" ]]; then
+    echo "⚠️ No stylesheet links extracted from ${verify_path}" >&2
+    continue
+  fi
+  while IFS= read -r css_url; do
+    if [[ -n "$css_url" ]]; then
+      css_code="$(curl -sk -o /dev/null -w '%{http_code}' --max-time 10 --resolve www.henoticdiagnostics.com:443:127.0.0.1 "https://www.henoticdiagnostics.com${css_url}" || echo "000")"
+      if [[ "$css_code" == "200" ]]; then
+        echo "✅ Live HTTPS ${verify_path} CSS OK (200): ${css_url}"
+      else
+        echo "⚠️ Live HTTPS ${verify_path} CSS returned ${css_code}: ${css_url}" >&2
+      fi
+    fi
+  done <<< "$CSS_LIST"
+done
 
 if [[ -n "${CLOUDFLARE_ZONE_ID:-}" && -n "${CLOUDFLARE_API_TOKEN:-}" ]]; then
   CF_STATUS="$(curl -s -o /dev/null -w "%{http_code}" -X POST \
