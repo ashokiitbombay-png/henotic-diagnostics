@@ -101,7 +101,7 @@ export default function DexaAuthorityPage({
   return (
     <div
       id="dexa-landing-content"
-      className="min-h-screen text-slate-900 font-sans antialiased selection:bg-purple-200 selection:text-purple-950 mt-[80px] pb-24 sm:pb-16 overflow-x-hidden w-full"
+      className="min-h-screen text-slate-900 font-sans antialiased selection:bg-purple-200 selection:text-purple-950 mt-[80px] pb-12 sm:pb-16 overflow-x-hidden w-full"
       style={{ background: PAGE_BACKGROUND }}
       data-content-source={`page:${data.source.page};panels:${data.source.panels};trust:${data.source.trust}`}
     >

@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Bone, Calendar, Phone } from 'lucide-react';
+import { Bone } from 'lucide-react';
 import type { DexaAwardItem, DexaCertificateItem, DexaPageData, DexaPanel } from '@/config/dexa-scan';
-import { DEXA_PHONE_DISPLAY, DEXA_PHONE_HREF, formatDexaINR } from '@/config/dexa-scan';
+import { formatDexaINR } from '@/config/dexa-scan';
 import DexaHeroCard from './DexaHeroCard';
 import DexaPanelCard from './DexaPanelCard';
 import DexaComparisonTable from './DexaComparisonTable';
@@ -158,25 +158,6 @@ export default function DexaInteractiveSuite({ data }: DexaInteractiveSuiteProps
       <DexaCertificateModal cert={selectedCert} onClose={() => setSelectedCert(null)} />
       <DexaAwardModal award={selectedAward} onClose={() => setSelectedAward(null)} />
       <DexaSampleReportModal open={isSampleModalOpen} onClose={() => setIsSampleModalOpen(false)} />
-
-      {/* Sticky Mobile Bottom Conversion Bar */}
-      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-purple-200 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] grid grid-cols-2 gap-2.5">
-        <a
-          href={DEXA_PHONE_HREF}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border-2 border-slate-900 bg-white text-slate-950 text-xs font-extrabold"
-        >
-          <Phone className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
-          <span>{DEXA_PHONE_DISPLAY}</span>
-        </a>
-        <button
-          type="button"
-          onClick={() => handleOpenBooking(defaultPanel)}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl bg-gradient-to-r from-purple-700 to-rose-600 text-white text-xs font-black shadow-md"
-        >
-          <Calendar className="w-3.5 h-3.5 text-amber-200" aria-hidden="true" />
-          <span>Book ₹{formatDexaINR(minPrice)}</span>
-        </button>
-      </div>
     </div>
   );
 }

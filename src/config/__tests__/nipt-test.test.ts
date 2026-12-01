@@ -61,7 +61,7 @@ describe('NIPT Test authority pages config', () => {
       expect(isNiptAuthoritySlug(slug), slug).toBe(true);
       expect(isNiptService(slug), slug).toBe(true);
       expect(getHeroImageForService(slug), slug).toBe(
-        'https://cdn.henoticdiagnostics.com/Hero%20Image/nipt-test-henotic-diagnostics_cta.webp',
+        'https://cdn.henoticdiagnostics.com/NIPT/next-generation-sequencing-lab-henotic-diagnostics.webp',
       );
     }
 

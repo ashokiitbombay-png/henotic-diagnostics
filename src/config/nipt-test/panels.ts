@@ -22,7 +22,7 @@ export const NIPT_HERO_SERP_IMAGE =
   'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/hero-image-nipt-test-trisomy-21-screening.webp';
 
 export const NIPT_HERO_BANNER_IMAGE =
-  'https://cdn.henoticdiagnostics.com/Hero%20Image/nipt-test-henotic-diagnostics_cta.webp';
+  'https://cdn.henoticdiagnostics.com/NIPT/next-generation-sequencing-lab-henotic-diagnostics.webp';
 
 export const NIPT_SAMPLE_REPORT_PDF_URL =
   'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/nipt-pdf-medical-reports.pdf';

@@ -43,4 +43,11 @@ describe('Services configuration', () => {
       'https://cdn.henoticdiagnostics.com/health-checkup/hero-images/Full%20Body%20Check%20Up-henotic-diagnostics.webp'
     );
   });
+
+  it('maps updated DEXA hero image for dexa-scan, dexa-near-me, and bone-density-test', () => {
+    const expected = 'https://cdn.henoticdiagnostics.com/DEXA-BONE-SCAN/dexa-bone-density-scan-henotic-diagnostics.webp';
+    expect(getHeroImageForService('dexa-scan')).toBe(expected);
+    expect(getHeroImageForService('dexa-near-me')).toBe(expected);
+    expect(getHeroImageForService('bone-density-test')).toBe(expected);
+  });
 });
