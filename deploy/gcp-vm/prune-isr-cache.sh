@@ -49,8 +49,8 @@ ACTIVE_TARGET_MB="$TARGET_ISR_CACHE_MB"
 if (( DISK_PCT >= DISK_WARN_PCT || INODE_PCT >= INODE_WARN_PCT )); then
   (( ACTIVE_CAP_MB > 768 )) && ACTIVE_CAP_MB=768
   (( ACTIVE_TARGET_MB > 384 )) && ACTIVE_TARGET_MB=384
-  if [[ -d /var/cache/nginx/henotic ]]; then
-    find /var/cache/nginx/henotic -type f -mmin +120 -delete 2>/dev/null || true
+  if sudo -n test -d /var/cache/nginx/henotic 2>/dev/null || [[ -d /var/cache/nginx/henotic ]]; then
+    sudo -n find /var/cache/nginx/henotic -type f -mmin +120 -delete 2>/dev/null || find /var/cache/nginx/henotic -type f -mmin +120 -delete 2>/dev/null || true
   fi
 fi
 

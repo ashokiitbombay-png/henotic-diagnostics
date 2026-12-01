@@ -52,16 +52,37 @@ echo "📂 Copying public assets and static chunks into standalone bundle..."
 rm -rf .next/standalone/public
 cp -r public .next/standalone/public
 
+PREV_RELEASE="$(readlink -f "$CURRENT_LINK" 2>/dev/null || true)"
+
 mkdir -p .next/standalone/.next
 rm -rf .next/standalone/.next/static
 cp -r .next/static .next/standalone/.next/static
+
+if [[ -n "$PREV_RELEASE" && -d "$PREV_RELEASE/.next/static" ]]; then
+  echo "🛡️ Preserving recent hashed static chunks (<=48h) from previous release for zero-404 transitions..."
+  for sub in chunks media; do
+    if [[ -d "$PREV_RELEASE/.next/static/$sub" ]]; then
+      mkdir -p ".next/standalone/.next/static/$sub"
+      (
+        cd "$PREV_RELEASE/.next/static/$sub"
+        find . -type f -mtime -2 -print0 | while IFS= read -r -d '' relfile; do
+          relfile="${relfile#./}"
+          dest_file="$APP_DIR/.next/standalone/.next/static/$sub/$relfile"
+          if [[ ! -e "$dest_file" ]]; then
+            mkdir -p "$(dirname "$dest_file")"
+            cp -p "$relfile" "$dest_file" 2>/dev/null || true
+          fi
+        done
+      )
+    fi
+  done
+fi
 
 if [[ -f "src/lib/wordpress/failsafe-cache.json" && ! -f ".next/standalone/src/lib/wordpress/failsafe-cache.json" ]]; then
   mkdir -p .next/standalone/src/lib/wordpress
   cp "src/lib/wordpress/failsafe-cache.json" ".next/standalone/src/lib/wordpress/failsafe-cache.json"
 fi
 
-PREV_RELEASE="$(readlink -f "$CURRENT_LINK" 2>/dev/null || true)"
 RELEASE_ID="$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD)"
 RELEASE_DIR="$RELEASES_DIR/$RELEASE_ID"
 
@@ -212,10 +233,45 @@ if [[ -f "$NGINX_SITE_FILE" ]] && sudo -n true 2>/dev/null; then
   fi
 fi
 
-if [[ -d /var/cache/nginx/henotic ]]; then
-  find /var/cache/nginx/henotic -type f -delete 2>/dev/null || sudo -n find /var/cache/nginx/henotic -type f -delete 2>/dev/null || true
-  echo "🧹 Flushed stale Nginx proxy cache entries under /var/cache/nginx/henotic"
+NGINX_CACHE_DIR="/var/cache/nginx/henotic"
+if [[ -f "$NGINX_SITE_FILE" ]] && sudo -n grep -q 'proxy_cache_path' "$NGINX_SITE_FILE" 2>/dev/null; then
+  PARSED_CACHE_DIR="$(sudo -n awk '/proxy_cache_path/ {print $2; exit}' "$NGINX_SITE_FILE" 2>/dev/null || true)"
+  [[ -n "$PARSED_CACHE_DIR" ]] && NGINX_CACHE_DIR="$PARSED_CACHE_DIR"
 fi
+
+if sudo -n test -d "$NGINX_CACHE_DIR" 2>/dev/null || [[ -d "$NGINX_CACHE_DIR" ]]; then
+  BEFORE_CACHE_COUNT="$(sudo -n find "$NGINX_CACHE_DIR" -type f 2>/dev/null | wc -l || find "$NGINX_CACHE_DIR" -type f 2>/dev/null | wc -l || echo 0)"
+  sudo -n find "$NGINX_CACHE_DIR" -mindepth 1 -delete 2>/dev/null || find "$NGINX_CACHE_DIR" -mindepth 1 -delete 2>/dev/null || true
+  if sudo -n nginx -t 2>/dev/null; then
+    sudo -n systemctl restart nginx || sudo -n systemctl reload nginx || true
+  fi
+  AFTER_CACHE_COUNT="$(sudo -n find "$NGINX_CACHE_DIR" -type f 2>/dev/null | wc -l || find "$NGINX_CACHE_DIR" -type f 2>/dev/null | wc -l || echo 0)"
+  echo "🧹 Flushed Nginx proxy cache ($NGINX_CACHE_DIR): ${BEFORE_CACHE_COUNT} -> ${AFTER_CACHE_COUNT} cached files + restarted Nginx"
+else
+  echo "⚠️ Nginx cache directory $NGINX_CACHE_DIR not found or inaccessible" >&2
+fi
+
+# Verify active stylesheet exists on disk & warm core routes cleanly via loopback 8081
+SAMPLE_CSS_PATH="$(curl -sf -H 'Host: www.henoticdiagnostics.com' 'http://127.0.0.1:3000/' | grep -oE '/_next/static/[^"]+\.css' | head -n 1 || true)"
+if [[ -n "$SAMPLE_CSS_PATH" ]]; then
+  DISK_CSS_PATH="$CURRENT_LINK/.next/static/${SAMPLE_CSS_PATH#/_next/static/}"
+  if [[ -f "$DISK_CSS_PATH" ]]; then
+    echo "✅ Verified active homepage stylesheet exists on disk: $SAMPLE_CSS_PATH"
+  else
+    echo "❌ Missing active homepage stylesheet on disk: $DISK_CSS_PATH" >&2
+    exit 1
+  fi
+fi
+
+echo "🔥 Warming loopback Nginx cache on key core & DEXA routes..."
+for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /services/dexa-scan /services/mri-scan /services/health-checkup /services/nipt-test; do
+  curl -sf -o /dev/null --max-time 10 \
+    -H "Host: www.henoticdiagnostics.com" \
+    -H "X-Cache-Refresh: 1" \
+    -H "X-Cache-Refresh-Scheme: https" \
+    "http://127.0.0.1:8081${warm_path}" || true
+done
+echo "✅ Loopback Nginx cache warm complete"
 
 if [[ -n "${CLOUDFLARE_ZONE_ID:-}" && -n "${CLOUDFLARE_API_TOKEN:-}" ]]; then
   CF_STATUS="$(curl -s -o /dev/null -w "%{http_code}" -X POST \
