@@ -30,6 +30,7 @@ export default function BookingModal({
     homeVisit: true
   });
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
   const [whatsAppUrl, setWhatsAppUrl] = useState('');
 
   if (!isOpen) return null;
@@ -54,6 +55,10 @@ export default function BookingModal({
       price: selectedPackage?.offerPrice,
       collectionType: formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center',
       channel: 'health_packages_modal',
+    }).then((res) => {
+      if (res.success && res.appointmentId) {
+        setAppointmentRef(res.appointmentId);
+      }
     });
 
     // Structured WhatsApp Payload
@@ -89,6 +94,7 @@ export default function BookingModal({
   const handleClose = () => {
     onClose();
     setBookingSuccess(false);
+    setAppointmentRef(null);
     setFormData({ name: '', phone: '', email: '', date: '', address: '', homeVisit: true });
   };
 
@@ -134,6 +140,11 @@ export default function BookingModal({
             <p className="text-xs sm:text-sm text-gray-600 max-w-sm mx-auto leading-relaxed">
               Your appointment request has been structured for WhatsApp helpline <span className="font-bold text-gray-900">08879327184</span>.
             </p>
+            {appointmentRef && (
+              <div className="inline-block bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800">
+                Ref: <span className="font-mono">{appointmentRef}</span> · Email &amp; WhatsApp alerts dispatched
+              </div>
+            )}
 
             <div className="pt-2 flex flex-col gap-2">
               <a

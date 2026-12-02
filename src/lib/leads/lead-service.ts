@@ -11,7 +11,10 @@ export type BookingLeadChannel =
   | 'health_packages_modal'
   | 'about_form'
   | 'contact_form'
-  | 'partner_modal';
+  | 'partner_modal'
+  | 'booking_system'
+  | 'cost_estimator'
+  | 'razorpay_checkout';
 
 export interface BookingLead {
   id: string;

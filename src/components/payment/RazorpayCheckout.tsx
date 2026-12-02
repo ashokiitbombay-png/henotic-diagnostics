@@ -15,6 +15,7 @@ interface RazorpayCheckoutProps {
   serviceName: string;
   patientName: string;
   patientPhone: string;
+  patientEmail?: string;
   onSuccess?: (paymentId: string) => void;
   onError?: (error: string) => void;
 }
@@ -24,6 +25,7 @@ export default function RazorpayCheckout({
   serviceName,
   patientName,
   patientPhone,
+  patientEmail,
   onSuccess,
   onError,
 }: RazorpayCheckoutProps) {
@@ -56,14 +58,16 @@ export default function RazorpayCheckout({
       if (!scriptLoaded) throw new Error('Failed to load payment gateway');
 
       // Create order
+      const serviceSlug = serviceName.toLowerCase().replace(/\s+/g, '-');
       const orderRes = await fetch('/api/payment/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount,
-          serviceSlug: serviceName.toLowerCase().replace(/\s+/g, '-'),
+          serviceSlug,
           patientName,
           patientPhone,
+          ...(patientEmail ? { patientEmail } : {}),
         }),
       });
 
@@ -88,6 +92,7 @@ export default function RazorpayCheckout({
         prefill: {
           name: patientName,
           contact: patientPhone,
+          ...(patientEmail ? { email: patientEmail } : {}),
         },
         theme: PAYMENT_CONFIG.theme,
         handler: async function (response: any) {
@@ -99,6 +104,11 @@ export default function RazorpayCheckout({
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
+              amount,
+              serviceSlug,
+              patientName,
+              patientPhone,
+              ...(patientEmail ? { patientEmail } : {}),
             }),
           });
 

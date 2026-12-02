@@ -26,6 +26,7 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
   const [selected, setSelected] = useState<HealthPackage | null>(initialPackage);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [success, setSuccess] = useState(false);
+  const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
   const [waUrl, setWaUrl] = useState('');
   const [minDate, setMinDate] = useState('');
 
@@ -33,6 +34,7 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
     if (open) {
       setSelected(initialPackage ?? packages[0] ?? null);
       setSuccess(false);
+      setAppointmentRef(null);
       setWaUrl('');
       // Local date (YYYY-MM-DD) computed on the client to avoid hydration drift.
       const now = new Date();
@@ -56,6 +58,10 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
       price: selected.offerPrice,
       collectionType: formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center',
       channel: 'health_checkup_modal',
+    }).then((res) => {
+      if (res.success && res.appointmentId) {
+        setAppointmentRef(res.appointmentId);
+      }
     });
 
     const message = [
@@ -86,6 +92,7 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
   const closeAndReset = () => {
     setFormData(EMPTY_FORM);
     setSuccess(false);
+    setAppointmentRef(null);
     onClose();
   };
 
@@ -131,6 +138,11 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
             <p className="text-sm text-gray-600 max-w-sm mx-auto leading-relaxed">
               Your request has been structured for our WhatsApp helpline <span className="font-bold text-gray-900">{LAB_PHONE_DISPLAY}</span>. Tap send in WhatsApp to confirm.
             </p>
+            {appointmentRef && (
+              <div className="inline-block bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800">
+                Ref: <span className="font-mono">{appointmentRef}</span> · Email &amp; WhatsApp alerts dispatched
+              </div>
+            )}
             <div className="pt-2 flex flex-col gap-2">
               <a
                 href={waUrl || `https://wa.me/${LAB_WHATSAPP_NUMBER}`}

@@ -44,6 +44,7 @@ export default function DexaBookingModal({
   const [selected, setSelected] = useState<DexaPanel | null>(initialPanel);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
   const [whatsAppUrl, setWhatsAppUrl] = useState('');
   const [minDate, setMinDate] = useState('');
 
@@ -56,6 +57,7 @@ export default function DexaBookingModal({
     if (open) {
       setSelected(initialPanel ?? panels[0] ?? null);
       setBookingSuccess(false);
+      setAppointmentRef(null);
       setWhatsAppUrl('');
       setFormData((prev) => ({
         ...prev,
@@ -71,6 +73,7 @@ export default function DexaBookingModal({
   const closeAndReset = () => {
     setFormData(EMPTY_FORM);
     setBookingSuccess(false);
+    setAppointmentRef(null);
     onClose();
   };
 
@@ -90,6 +93,10 @@ export default function DexaBookingModal({
       gender: formData.gender || undefined,
       notes: formData.notes || undefined,
       channel: 'dexa_modal',
+    }).then((res) => {
+      if (res.success && res.appointmentId) {
+        setAppointmentRef(res.appointmentId);
+      }
     });
 
     const message = [
@@ -170,6 +177,11 @@ export default function DexaBookingModal({
                 Your DEXA booking summary for <strong>{selected?.title}</strong> (₹
                 {selected ? formatDexaINR(selected.offerPrice) : ''}) is ready for our 24/7 Radiology Coordination Desk.
               </p>
+              {appointmentRef && (
+                <div className="inline-block bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800">
+                  Ref: <span className="font-mono">{appointmentRef}</span> · Email &amp; WhatsApp alerts dispatched
+                </div>
+              )}
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
                 <a
                   href={whatsAppUrl || `https://wa.me/${DEXA_WHATSAPP_NUMBER}`}

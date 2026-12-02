@@ -39,6 +39,7 @@ export default function NiptBookingModal({
   const [selected, setSelected] = useState<NiptPanel | null>(initialPanel);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
   const [whatsAppUrl, setWhatsAppUrl] = useState('');
   const [minDate, setMinDate] = useState('');
 
@@ -50,6 +51,7 @@ export default function NiptBookingModal({
     if (open) {
       setSelected(initialPanel ?? panels[0] ?? null);
       setBookingSuccess(false);
+      setAppointmentRef(null);
       setWhatsAppUrl('');
       setFormData((prev) => ({
         ...prev,
@@ -65,6 +67,7 @@ export default function NiptBookingModal({
   const closeAndReset = () => {
     setFormData(EMPTY_FORM);
     setBookingSuccess(false);
+    setAppointmentRef(null);
     onClose();
   };
 
@@ -87,6 +90,10 @@ export default function NiptBookingModal({
         .filter(Boolean)
         .join(' | ') || undefined,
       channel: 'nipt_modal',
+    }).then((res) => {
+      if (res.success && res.appointmentId) {
+        setAppointmentRef(res.appointmentId);
+      }
     });
 
     const message = [
@@ -168,6 +175,11 @@ export default function NiptBookingModal({
                 Your prenatal NIPT booking summary for <strong>{selected?.title}</strong> (₹
                 {selected ? formatNiptINR(selected.offerPrice) : ''}) has been prepared for our genetic coordination desk.
               </p>
+              {appointmentRef && (
+                <div className="inline-block bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800">
+                  Ref: <span className="font-mono">{appointmentRef}</span> · Email &amp; WhatsApp alerts dispatched
+                </div>
+              )}
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
                 <a
                   href={whatsAppUrl || `https://wa.me/${NIPT_WHATSAPP_NUMBER}`}

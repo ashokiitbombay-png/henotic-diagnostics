@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { amount, serviceSlug, patientName, patientPhone } = await request.json();
+    const { amount, serviceSlug, patientName, patientPhone, patientEmail } = await request.json();
 
     const numAmount = typeof amount === 'string' ? parseInt(amount, 10) : amount;
     if (!numAmount || !Number.isInteger(numAmount) || numAmount < 100 || numAmount > 500_000) {
@@ -64,6 +64,9 @@ export async function POST(request: NextRequest) {
           service: serviceSlug,
           patient_name: patientName,
           patient_phone: patientPhone,
+          ...(typeof patientEmail === 'string' && patientEmail.trim()
+            ? { patient_email: patientEmail.trim() }
+            : {}),
         },
       }),
     });

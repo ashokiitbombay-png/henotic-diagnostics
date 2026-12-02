@@ -27,6 +27,8 @@ import {
   getPricingCategories
 } from '@/config/pricing';
 import { LAB_WHATSAPP_NUMBER, LAB_PHONE_TEL } from '@/config/health-checkup/trust';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
 
 // WhatsApp icon SVG component
 function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -70,6 +72,11 @@ export default function DiagnosticCostEstimator() {
   const [selectedTests, setSelectedTests] = useState<ServicePricing[]>([]);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [includeHomeCollection, setIncludeHomeCollection] = useState(true);
+  const [patientName, setPatientName] = useState('');
+  const [patientPhone, setPatientPhone] = useState('');
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [bookingRef, setBookingRef] = useState<string | null>(null);
+  const [isBooking, setIsBooking] = useState(false);
 
   // All distinct categories
   const categories = useMemo(() => {
@@ -155,6 +162,73 @@ export default function DiagnosticCostEstimator() {
     if (totalMarketPrice === 0) return 0;
     return Math.round((totalPatientSavings / totalMarketPrice) * 100);
   }, [totalMarketPrice, totalPatientSavings]);
+
+  const handleBookEstimate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBookingError(null);
+    if (selectedTests.length === 0) return;
+
+    const cleanName = patientName.trim();
+    if (cleanName.length < 2) {
+      setBookingError('Please enter patient name (min 2 characters).');
+      return;
+    }
+
+    const cleanPhone = normalizeIndianMobile(patientPhone);
+    if (!cleanPhone) {
+      setBookingError('Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+
+    setIsBooking(true);
+    const serviceList = selectedTests.map((t) => t.serviceName).join(', ');
+    const collectionType = includeHomeCollection ? 'Free Home Sample Collection' : 'Visiting Center';
+    const notes = `Bundle Discount: ${bundleDiscountPercent}% | Estimated Savings: ${formatINR(totalPatientSavings)}`;
+
+    const res = await submitClientBooking({
+      name: cleanName,
+      phone: cleanPhone,
+      service: serviceList,
+      location: collectionType,
+      price: finalEstimatedPrice,
+      collectionType,
+      notes,
+      channel: 'cost_estimator',
+    });
+
+    setIsBooking(false);
+    if (res.success) {
+      setBookingRef(res.appointmentId || 'SENT');
+    } else {
+      setBookingError(res.error || 'Could not dispatch server alert.');
+    }
+
+    const testList = selectedTests
+      .map((t, idx) => `${idx + 1}. ${t.serviceName} (${formatINR(t.henoticPrice)})`)
+      .join('\n');
+    const waText = [
+      `*Henotic Diagnostics — Test Booking Request*`,
+      res.appointmentId ? `Ref ID: ${res.appointmentId}` : null,
+      `Patient: ${cleanName}`,
+      `Mobile: +91 ${cleanPhone}`,
+      `────────────────────`,
+      `Selected Investigations (${selectedTests.length}):`,
+      testList,
+      ``,
+      `*Henotic Estimate:* ${formatINR(finalEstimatedPrice)} (Saved ${formatINR(totalPatientSavings)})`,
+      `Collection: ${collectionType}`,
+    ]
+      .filter((line) => line !== null)
+      .join('\n');
+
+    try {
+      window.open(
+        `https://wa.me/${LAB_WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    } catch {}
+  };
 
   // Pre-formatted WhatsApp inquiry message
   const whatsappUrl = useMemo(() => {
@@ -569,15 +643,72 @@ Please let me know the earliest available slot.`;
 
             {/* Action CTA Buttons */}
             <div className="flex flex-col gap-2.5">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs md:text-sm shadow-md shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <WhatsAppIcon className="w-5 h-5 fill-white" />
-                <span>Confirm &amp; Book on WhatsApp</span>
-              </a>
+              {selectedTests.length > 0 ? (
+                <>
+                  <form onSubmit={handleBookEstimate} className="space-y-2.5 mb-1">
+                    <input
+                      type="text"
+                      value={patientName}
+                      onChange={(e) => {
+                        setBookingError(null);
+                        setPatientName(e.target.value);
+                      }}
+                      placeholder="Patient Name *"
+                      required
+                      aria-label="Patient Name"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                    />
+                    <input
+                      type="tel"
+                      value={patientPhone}
+                      onChange={(e) => {
+                        setBookingError(null);
+                        setPatientPhone(e.target.value);
+                      }}
+                      placeholder="10-Digit Mobile / WhatsApp *"
+                      required
+                      aria-label="Mobile Number"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                    />
+                    {bookingError && (
+                      <p className="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5" role="alert">
+                        {bookingError}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={isBooking}
+                      className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-2xl font-black text-xs md:text-sm shadow-md shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <WhatsAppIcon className="w-5 h-5 fill-white" />
+                      <span>{isBooking ? 'Registering Booking...' : 'Confirm & Book on WhatsApp'}</span>
+                    </button>
+                  </form>
+                  {bookingRef && (
+                    <p className="text-center text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2" role="status">
+                      Estimate booked{bookingRef !== 'SENT' ? ` (Ref: ${bookingRef})` : ''}. Email &amp; WhatsApp alerts sent to our care team.
+                    </p>
+                  )}
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-2xl font-bold text-xs text-center transition cursor-pointer"
+                  >
+                    Quick Chat Estimate on WhatsApp
+                  </a>
+                </>
+              ) : (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs md:text-sm shadow-md shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <WhatsAppIcon className="w-5 h-5 fill-white" />
+                  <span>Confirm &amp; Book on WhatsApp</span>
+                </a>
+              )}
 
               <a
                 href={LAB_PHONE_TEL}

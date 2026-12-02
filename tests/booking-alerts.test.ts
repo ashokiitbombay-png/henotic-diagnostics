@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,6 +27,10 @@ import {
 } from '@/lib/notifications/booking-alerts';
 import { POST as submitBooking } from '@/app/api/booking/route';
 import { GET as getAlertsHealth, POST as postAlertsTest } from '@/app/api/admin/alerts/test/route';
+import { POST as verifyPayment } from '@/app/api/payment/verify/route';
+import { POST as razorpayWebhook } from '@/app/api/payment/webhook/route';
+import { POST as createReminder } from '@/app/api/reminders/route';
+import { POST as sendReminder } from '@/app/api/reminders/send/route';
 import { resetRateLimitMemoryStore } from '@/lib/rate-limit';
 import { getStoredLeads } from '@/lib/leads/lead-service';
 
@@ -251,5 +256,228 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
     expect(health.whatsappConfigured).toBe(false);
     expect(health.missingVars).toContain('WHATSAPP_PHONE_NUMBER_ID (or WHATSAPP_API_URL)');
     expect(health.missingVars).toContain('SMTP_PASS');
+  });
+
+  it('persists and dispatches alerts for booking_system and cost_estimator channels on /api/booking', async () => {
+    process.env.SMTP_HOST = 'smtp.gmail.com';
+    process.env.SMTP_PORT = '465';
+    process.env.SMTP_USER = 'ashokiitbombay@gmail.com';
+    process.env.SMTP_PASS = 'test-app-pass';
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '112233445566778';
+    process.env.WHATSAPP_API_TOKEN = 'test-wa-token';
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string | URL, init?: RequestInit) => {
+        const parsed = init?.body ? JSON.parse(String(init.body)) : {};
+        return new Response(
+          JSON.stringify({ messages: [{ id: `wamid.${parsed.to}` }] }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      })
+    );
+
+    const sysRes = await submitBooking(
+      new NextRequest('http://localhost:3000/api/booking', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.9.9.1' },
+        body: JSON.stringify({
+          name: 'JAGDISH BHATT',
+          phone: '9769312962',
+          email: 'jagd@example.com',
+          service: 'MRI Brain Plain',
+          location: 'Henotic Kharghar Center',
+          date: '2026-12-05',
+          time: '04:00 PM',
+          price: 4500,
+          channel: 'booking_system',
+          source: '/booking-system',
+        }),
+      })
+    );
+    expect(sysRes.status).toBe(200);
+    const sysJson = await sysRes.json();
+    expect(sysJson.success).toBe(true);
+    expect(sysJson.alerts.adminEmail.status).toBe('sent');
+    expect(sysJson.alerts.adminWhatsApp.status).toBe('sent');
+
+    const estRes = await submitBooking(
+      new NextRequest('http://localhost:3000/api/booking', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.9.9.2' },
+        body: JSON.stringify({
+          name: 'Meera Joshi',
+          phone: '9820011223',
+          service: 'MRI Brain, CBC Test',
+          price: 4200,
+          collectionType: 'Free Home Sample Collection',
+          channel: 'cost_estimator',
+          source: '/pricing',
+        }),
+      })
+    );
+    expect(estRes.status).toBe(200);
+
+    const leads = getStoredLeads();
+    expect(leads).toHaveLength(2);
+    expect(leads.some((l) => l.channel === 'booking_system' && l.alertStatus?.adminEmail === 'sent')).toBe(true);
+    expect(leads.some((l) => l.channel === 'cost_estimator' && l.alertStatus?.adminWhatsApp === 'sent')).toBe(true);
+  });
+
+  it('dispatches Gmail SMTP & WhatsApp alerts once on verified Razorpay payment (/verify & /webhook) without duplicate alerts on replay', async () => {
+    process.env.RAZORPAY_KEY_SECRET = 'rzp-test-secret';
+    process.env.RAZORPAY_WEBHOOK_SECRET = 'rzp-wh-secret';
+    process.env.SMTP_HOST = 'smtp.gmail.com';
+    process.env.SMTP_PORT = '465';
+    process.env.SMTP_USER = 'ashokiitbombay@gmail.com';
+    process.env.SMTP_PASS = 'test-app-pass';
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '112233445566778';
+    process.env.WHATSAPP_API_TOKEN = 'test-wa-token';
+
+    const mockFetch = vi.fn(async (_url: string | URL, init?: RequestInit) => {
+      const parsed = init?.body ? JSON.parse(String(init.body)) : {};
+      return new Response(
+        JSON.stringify({ messages: [{ id: `wamid.${parsed.to}` }] }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    // 1. Verify endpoint payment alert + lead creation
+    const orderId = 'order_pay_alert_1';
+    const paymentId = 'pay_pay_alert_1';
+    const sig = crypto.createHmac('sha256', 'rzp-test-secret').update(`${orderId}|${paymentId}`).digest('hex');
+
+    const verifyRes = await verifyPayment(
+      new NextRequest('http://localhost:3000/api/payment/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.9.9.3' },
+        body: JSON.stringify({
+          razorpay_order_id: orderId,
+          razorpay_payment_id: paymentId,
+          razorpay_signature: sig,
+          amount: 4500,
+          serviceSlug: 'mri-scan',
+          patientName: 'Ananya Deshmukh',
+          patientPhone: '9820012345',
+          patientEmail: 'ananya@example.com',
+        }),
+      })
+    );
+    expect(verifyRes.status).toBe(200);
+    expect(sendMailMock).toHaveBeenCalledTimes(2); // Admin + Patient
+    expect(mockFetch).toHaveBeenCalledTimes(2); // Admin WA + Patient WA
+
+    // Replay of /verify should not fire duplicate emails or WhatsApp messages
+    const verifyReplay = await verifyPayment(
+      new NextRequest('http://localhost:3000/api/payment/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.9.9.4' },
+        body: JSON.stringify({
+          razorpay_order_id: orderId,
+          razorpay_payment_id: paymentId,
+          razorpay_signature: sig,
+          amount: 4500,
+          serviceSlug: 'mri-scan',
+          patientName: 'Ananya Deshmukh',
+          patientPhone: '9820012345',
+        }),
+      })
+    );
+    expect(verifyReplay.status).toBe(200);
+    expect(sendMailMock).toHaveBeenCalledTimes(2);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+
+    // 2. Webhook capture for a separate order -> dispatches alerts, and webhook retry skips duplicates
+    const whBody = JSON.stringify({
+      event: 'payment.captured',
+      payload: {
+        payment: {
+          entity: {
+            id: 'pay_wh_2',
+            order_id: 'order_wh_2',
+            amount: 350000,
+            currency: 'INR',
+            email: 'rohit@example.com',
+            notes: {
+              service: 'ct-brain',
+              patient_name: 'Rohit Nair',
+              patient_phone: '9819911223',
+            },
+          },
+        },
+      },
+    });
+    const whSig = crypto.createHmac('sha256', 'rzp-wh-secret').update(whBody).digest('hex');
+
+    const whRes = await razorpayWebhook(
+      new NextRequest('http://localhost:3000/api/payment/webhook', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-razorpay-signature': whSig, 'x-forwarded-for': '10.9.9.5' },
+        body: whBody,
+      })
+    );
+    expect(whRes.status).toBe(200);
+    expect(sendMailMock).toHaveBeenCalledTimes(4);
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+
+    // Replay same webhook -> duplicate, no extra alerts
+    const whReplay = await razorpayWebhook(
+      new NextRequest('http://localhost:3000/api/payment/webhook', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-razorpay-signature': whSig, 'x-forwarded-for': '10.9.9.6' },
+        body: whBody,
+      })
+    );
+    expect(whReplay.status).toBe(200);
+    expect((await whReplay.json()).duplicate).toBe(true);
+    expect(sendMailMock).toHaveBeenCalledTimes(4);
+
+    const leads = getStoredLeads();
+    expect(leads).toHaveLength(2);
+    expect(leads.every((l) => l.channel === 'razorpay_checkout')).toBe(true);
+  });
+
+  it('POST /api/reminders/send resolves WHATSAPP_PHONE_NUMBER_ID endpoint when WHATSAPP_API_URL is unset', async () => {
+    process.env.REMINDERS_API_KEY = 'rem-secret-test';
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '555666777888999';
+    process.env.WHATSAPP_API_TOKEN = 'rem-wa-token';
+
+    const createRes = await createReminder(
+      new NextRequest('http://localhost:3000/api/reminders', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': 'rem-secret-test', 'x-forwarded-for': '10.9.9.7' },
+        body: JSON.stringify({
+          patientName: 'Suresh Pawar',
+          patientPhone: '09820012345',
+          serviceName: 'Whole Body MRI',
+          appointmentDate: '2026-12-10',
+          appointmentTime: '11:00 AM',
+          location: 'Kharghar',
+        }),
+      })
+    );
+    expect(createRes.status).toBe(201);
+    const { reminder } = await createRes.json();
+
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ messages: [{ id: 'wamid.rem1' }] }), { status: 200 })
+    );
+    vi.stubGlobal('fetch', mockFetch);
+
+    const sendRes = await sendReminder(
+      new NextRequest('http://localhost:3000/api/reminders/send', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': 'rem-secret-test', 'x-forwarded-for': '10.9.9.8' },
+        body: JSON.stringify({ reminderId: reminder.id, channel: 'whatsapp' }),
+      })
+    );
+    expect(sendRes.status).toBe(200);
+    const json = await sendRes.json();
+    expect(json.dispatched).toBe(true);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch.mock.calls[0][0]).toBe('https://graph.facebook.com/v21.0/555666777888999/messages');
+    const sentBody = JSON.parse(String(mockFetch.mock.calls[0][1]?.body));
+    expect(sentBody.to).toBe('919820012345');
   });
 });

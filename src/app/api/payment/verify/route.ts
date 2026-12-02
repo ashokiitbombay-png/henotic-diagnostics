@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { timingSafeCompare } from '@/lib/webhook/security';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
-import { recordPayment } from '@/lib/leads/lead-service';
+import { getStoredPayments, recordLead, recordPayment } from '@/lib/leads/lead-service';
+import { sendBookingAlerts } from '@/lib/notifications/booking-alerts';
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,7 +18,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, amount, patientName, patientPhone, serviceSlug } = await request.json();
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      amount,
+      patientName,
+      patientPhone,
+      patientEmail,
+      serviceSlug,
+    } = await request.json();
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return NextResponse.json({ verified: false, message: 'Missing parameters' }, { status: 400 });
@@ -56,16 +66,78 @@ export async function POST(request: NextRequest) {
     const verified = timingSafeCompare(expectedSignature, razorpay_signature);
 
     if (verified) {
-      await recordPayment({
-        orderId: razorpay_order_id,
-        paymentId: razorpay_payment_id,
-        amount: amount || 0,
-        currency: 'INR',
-        serviceSlug,
-        patientName,
-        patientPhone,
-        status: 'verified',
-      }).catch(err => console.warn('[payment/verify] Record payment error:', err.message));
+      const existingPayments = getStoredPayments(500);
+      const alreadyRecorded = existingPayments.some(
+        (p) =>
+          p.paymentId === razorpay_payment_id ||
+          (razorpay_order_id && p.orderId === razorpay_order_id && p.status === 'verified')
+      );
+
+      if (!alreadyRecorded) {
+        await recordPayment({
+          orderId: razorpay_order_id,
+          paymentId: razorpay_payment_id,
+          amount: amount || 0,
+          currency: 'INR',
+          serviceSlug,
+          patientName,
+          patientPhone,
+          status: 'verified',
+        }).catch(err => console.warn('[payment/verify] Record payment error:', err.message));
+
+        if (patientName || patientPhone) {
+          const appointmentId = `PAY-${String(razorpay_payment_id).slice(-8).toUpperCase()}`;
+          const resolvedName = typeof patientName === 'string' && patientName.trim() ? patientName.trim() : 'Paid Online Patient';
+          const resolvedPhone = typeof patientPhone === 'string' ? patientPhone.trim() : '';
+          const resolvedEmail = typeof patientEmail === 'string' && patientEmail.trim() ? patientEmail.trim() : undefined;
+          const resolvedService = typeof serviceSlug === 'string' && serviceSlug.trim() ? serviceSlug.trim() : 'Online Paid Diagnostic Booking';
+          const numericAmount = typeof amount === 'number' && Number.isFinite(amount) && amount > 0 ? amount : undefined;
+          const notes = `Razorpay Payment Verified | Payment ID: ${razorpay_payment_id} | Order ID: ${razorpay_order_id}`;
+
+          const alerts = await sendBookingAlerts({
+            appointmentId,
+            name: resolvedName,
+            phone: resolvedPhone,
+            email: resolvedEmail,
+            service: resolvedService,
+            price: numericAmount,
+            notes,
+            channel: 'razorpay_checkout',
+            source: '/api/payment/verify',
+          }).catch(err => {
+            console.warn('[payment/verify] Alert dispatch note:', err instanceof Error ? err.message : String(err));
+            return null;
+          });
+
+          await recordLead({
+            appointmentId,
+            name: resolvedName,
+            phone: resolvedPhone,
+            email: resolvedEmail,
+            service: resolvedService,
+            price: numericAmount,
+            notes,
+            status:
+              alerts?.adminWhatsApp.status === 'sent' || alerts?.patientWhatsApp.status === 'sent'
+                ? 'whatsapp_sent'
+                : alerts?.adminEmail.status === 'sent'
+                ? 'email_sent'
+                : 'new',
+            channel: 'razorpay_checkout',
+            source: '/api/payment/verify',
+            ...(alerts
+              ? {
+                  alertStatus: {
+                    adminEmail: alerts.adminEmail.status,
+                    adminWhatsApp: alerts.adminWhatsApp.status,
+                    patientWhatsApp: alerts.patientWhatsApp.status,
+                    patientEmail: alerts.patientEmail.status,
+                  },
+                }
+              : {}),
+          }).catch(err => console.warn('[payment/verify] Lead persistence note:', err.message));
+        }
+      }
     }
 
     return NextResponse.json({

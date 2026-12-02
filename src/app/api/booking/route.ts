@@ -15,6 +15,9 @@ const ALLOWED_CHANNELS = new Set<BookingLeadChannel>([
   'about_form',
   'contact_form',
   'partner_modal',
+  'booking_system',
+  'cost_estimator',
+  'razorpay_checkout',
 ]);
 
 export async function POST(req: Request) {

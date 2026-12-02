@@ -2,7 +2,7 @@
 
 import { validateBooking } from "@/lib/validations/bookingSchema";
 import { createCrmAppointment } from "@/lib/crm/client";
-import { recordLead } from "@/lib/leads/lead-service";
+import { recordLead, type BookingLeadChannel } from "@/lib/leads/lead-service";
 import { sendBookingAlerts } from "@/lib/notifications/booking-alerts";
 
 interface BookingData {
@@ -18,6 +18,7 @@ interface BookingData {
   collectionType?: string;
   notes?: string;
   source?: string;
+  channel?: BookingLeadChannel;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
@@ -85,6 +86,8 @@ export async function submitBookingAction(formData: BookingData) {
       console.warn(`⚠️ [CRM BOOKING FAILED] Using generated appointment ID ${appointmentId}:`, crmErr.message);
     }
 
+    const resolvedChannel: BookingLeadChannel = formData.channel || "booking_form";
+
     // 2. Dispatch parallel Admin (ashokiitbombay@gmail.com + 918879327184) & Patient alerts
     const alerts = await sendBookingAlerts({
       appointmentId,
@@ -99,7 +102,7 @@ export async function submitBookingAction(formData: BookingData) {
       collectionType,
       notes,
       source,
-      channel: "booking_form",
+      channel: resolvedChannel,
       utmSource: formData.utmSource,
       utmMedium: formData.utmMedium,
       utmCampaign: formData.utmCampaign,
@@ -131,7 +134,7 @@ export async function submitBookingAction(formData: BookingData) {
           : alerts.adminEmail.status === "sent"
           ? "email_sent"
           : "new",
-      channel: "booking_form",
+      channel: resolvedChannel,
       alertStatus: {
         adminEmail: alerts.adminEmail.status,
         adminWhatsApp: alerts.adminWhatsApp.status,

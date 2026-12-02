@@ -28,7 +28,17 @@ describe('P1 Payment Webhook, Booking Hardening & Schema/FAQ Integrity', () => {
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
     delete process.env.RAZORPAY_WEBHOOK_SECRET;
     delete process.env.WHATSAPP_API_URL;
+    delete process.env.WHATSAPP_PHONE_NUMBER_ID;
     delete process.env.WHATSAPP_API_TOKEN;
+    delete process.env.WHATSAPP_ACCESS_TOKEN;
+    delete process.env.SMTP_HOST;
+    delete process.env.SMTP_PORT;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+    delete process.env.SMTP_PASSWORD;
+    delete process.env.TWILIO_ACCOUNT_SID;
+    delete process.env.TWILIO_AUTH_TOKEN;
+    delete process.env.TWILIO_FROM_NUMBER;
   });
 
   afterEach(() => {

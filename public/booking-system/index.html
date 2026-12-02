@@ -473,6 +473,18 @@
                                         <input type="text" id="referringDoctor" class="custom-input w-full pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all shadow-2xs" placeholder="e.g. Self / Dr. Charan Reddy">
                                     </div>
                                 </div>
+
+                                <div class="sm:col-span-12">
+                                    <label class="block text-sm font-bold text-slate-800 dark:text-slate-100 mb-1.5">
+                                        Patient Email <span class="text-xs font-normal text-slate-400 lowercase">(optional — for email confirmation)</span>
+                                    </label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                                            <i class="fa-regular fa-envelope"></i>
+                                        </div>
+                                        <input type="email" id="patientEmail" class="custom-input w-full pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all shadow-2xs" placeholder="e.g. patient@example.com">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -1895,6 +1907,7 @@
             age: document.getElementById('patientAge'),
             gender: document.getElementById('patientGender'),
             phone: document.getElementById('patientPhone'),
+            email: document.getElementById('patientEmail'),
             doctor: document.getElementById('referringDoctor'),
             mrp: document.getElementById('mrpPrice'),
             price: document.getElementById('finalPrice'),
@@ -2699,6 +2712,71 @@ ${partnerTagline}`;
             });
         }
 
+        let lastAlertSignature = '';
+        let lastAlertTimestamp = 0;
+
+        function dispatchBookingSystemAlerts(record, digits) {
+            try {
+                const emailVal = formEls.email && formEls.email.value ? formEls.email.value.trim() : '';
+                const doctorVal = formEls.doctor && formEls.doctor.value ? formEls.doctor.value.trim() : '';
+                const partnerObj = partners.find(p => p.id === (formEls.partner ? formEls.partner.value : '')) || partners[0];
+                const priceVal = formEls.price ? parseFloat(formEls.price.value) : NaN;
+                const timeStartVal = formEls.timeStart ? formEls.timeStart.value : '';
+                const timeEndVal = formEls.timeEnd ? formEls.timeEnd.value : '';
+                const start12 = format12HourTime(timeStartVal) || timeStartVal;
+                const end12 = format12HourTime(timeEndVal) || timeEndVal;
+                const timeFormatted = end12 ? `${start12} - ${end12}` : start12;
+
+                const prepVal = formEls.notes ? formEls.notes.value.trim() : '';
+                const notesParts = [];
+                if (doctorVal) notesParts.push(`Referring Doctor: ${doctorVal}`);
+                if (prepVal) notesParts.push(prepVal);
+                const combinedNotes = notesParts.join(' | ').slice(0, 950);
+
+                const signature = `${record.name}|${digits}|${record.tests}|${record.date}|${timeFormatted}`;
+                const now = Date.now();
+                if (signature === lastAlertSignature && now - lastAlertTimestamp < 10000) {
+                    return;
+                }
+                lastAlertSignature = signature;
+                lastAlertTimestamp = now;
+
+                const payload = {
+                    name: record.name,
+                    phone: digits,
+                    ...(emailVal ? { email: emailVal } : {}),
+                    service: record.tests || 'Diagnostic Appointment',
+                    location: partnerObj ? `${partnerObj.name} — ${partnerObj.address}` : record.center,
+                    date: record.date || undefined,
+                    time: timeFormatted || undefined,
+                    ...(!isNaN(priceVal) && priceVal > 0 ? { price: Math.round(priceVal) } : {}),
+                    age: formEls.age && formEls.age.value ? String(formEls.age.value).trim() : undefined,
+                    gender: formEls.gender && formEls.gender.value ? formEls.gender.value.trim() : undefined,
+                    notes: combinedNotes || undefined,
+                    channel: 'booking_system',
+                    source: '/booking-system',
+                };
+
+                fetch('/api/booking', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    keepalive: true,
+                    body: JSON.stringify(payload),
+                })
+                    .then((res) => (res.ok ? res.json() : null))
+                    .then((data) => {
+                        if (data && data.success && data.appointmentId) {
+                            record.serverRef = data.appointmentId;
+                            try {
+                                localStorage.setItem('henotic_history', JSON.stringify(bookingHistory));
+                            } catch (e) {}
+                            showToast(`Email & WhatsApp alerts sent · Ref: ${data.appointmentId}`, 'success', 'Booking Alert Dispatched');
+                        }
+                    })
+                    .catch(() => {});
+            } catch (e) {}
+        }
+
         // WHATSAPP DISPATCH ENGINE (SEND INSTANT WHATSAPP CONFIRMATION - 100% RESPONSIVE)
         function sendWhatsApp(mode = 'api') {
             // Field 1: Patient Name validation
@@ -2733,7 +2811,8 @@ ${partnerTagline}`;
                 return;
             }
 
-            saveBookingToHistory();
+            const record = saveBookingToHistory();
+            dispatchBookingSystemAlerts(record, digits);
 
             try {
                 if (typeof confetti === 'function') {
@@ -2802,6 +2881,7 @@ ${partnerTagline}`;
                 localStorage.setItem('henotic_history', JSON.stringify(bookingHistory));
             } catch(e) {}
             updateHistoryBadge();
+            return record;
         }
 
         function updateHistoryBadge() {

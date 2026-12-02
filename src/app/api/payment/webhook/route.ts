@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { timingSafeCompare } from '@/lib/webhook/security';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
-import { getStoredPayments, recordPayment } from '@/lib/leads/lead-service';
+import { getStoredPayments, recordLead, recordPayment } from '@/lib/leads/lead-service';
+import { sendBookingAlerts } from '@/lib/notifications/booking-alerts';
 
 const HANDLED_PAYMENT_EVENTS = new Set(['payment.captured', 'order.paid']);
 
@@ -75,16 +76,77 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ received: true, duplicate: true, paymentId });
     }
 
+    const serviceSlug = typeof notes.service === 'string' ? notes.service : undefined;
+    const patientName = typeof notes.patient_name === 'string' ? notes.patient_name : undefined;
+    const patientPhone = typeof notes.patient_phone === 'string' ? notes.patient_phone : undefined;
+    const patientEmail =
+      typeof notes.patient_email === 'string' && notes.patient_email.trim()
+        ? notes.patient_email.trim()
+        : typeof paymentEntity?.email === 'string' && paymentEntity.email.trim()
+        ? paymentEntity.email.trim()
+        : undefined;
+
     await recordPayment({
       orderId,
       paymentId,
       amount: amountInr,
       currency,
-      serviceSlug: typeof notes.service === 'string' ? notes.service : undefined,
-      patientName: typeof notes.patient_name === 'string' ? notes.patient_name : undefined,
-      patientPhone: typeof notes.patient_phone === 'string' ? notes.patient_phone : undefined,
+      serviceSlug,
+      patientName,
+      patientPhone,
       status: 'verified',
     });
+
+    if (patientName || patientPhone) {
+      const appointmentId = `PAY-${paymentId.slice(-8).toUpperCase()}`;
+      const resolvedName = patientName?.trim() || 'Paid Online Patient';
+      const resolvedPhone = patientPhone?.trim() || '';
+      const resolvedService = serviceSlug?.trim() || 'Online Paid Diagnostic Booking';
+      const alertNotes = `Razorpay Webhook Captured (${event}) | Payment ID: ${paymentId} | Order ID: ${orderId}`;
+
+      const alerts = await sendBookingAlerts({
+        appointmentId,
+        name: resolvedName,
+        phone: resolvedPhone,
+        email: patientEmail,
+        service: resolvedService,
+        price: amountInr > 0 ? amountInr : undefined,
+        notes: alertNotes,
+        channel: 'razorpay_checkout',
+        source: '/api/payment/webhook',
+      }).catch((err) => {
+        console.warn('[payment/webhook] Alert dispatch note:', err instanceof Error ? err.message : String(err));
+        return null;
+      });
+
+      await recordLead({
+        appointmentId,
+        name: resolvedName,
+        phone: resolvedPhone,
+        email: patientEmail,
+        service: resolvedService,
+        price: amountInr > 0 ? amountInr : undefined,
+        notes: alertNotes,
+        status:
+          alerts?.adminWhatsApp.status === 'sent' || alerts?.patientWhatsApp.status === 'sent'
+            ? 'whatsapp_sent'
+            : alerts?.adminEmail.status === 'sent'
+            ? 'email_sent'
+            : 'new',
+        channel: 'razorpay_checkout',
+        source: '/api/payment/webhook',
+        ...(alerts
+          ? {
+              alertStatus: {
+                adminEmail: alerts.adminEmail.status,
+                adminWhatsApp: alerts.adminWhatsApp.status,
+                patientWhatsApp: alerts.patientWhatsApp.status,
+                patientEmail: alerts.patientEmail.status,
+              },
+            }
+          : {}),
+      }).catch((err) => console.warn('[payment/webhook] Lead persistence note:', err instanceof Error ? err.message : String(err)));
+    }
 
     return NextResponse.json({ received: true, recorded: true, paymentId });
   } catch (error: any) {

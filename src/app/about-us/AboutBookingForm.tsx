@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { submitClientBooking } from "@/lib/booking/submit-client-booking";
+import { normalizeIndianMobile } from "@/lib/validations/bookingSchema";
 
 // Raw Data processing for dropdowns
 const rawCities = [
@@ -22,27 +23,44 @@ const tests = rawTests.map(formatSlug);
 
 export default function AboutBookingForm() {
   const [formData, setFormData] = useState({
-    name: "", mobile: "", test: "", center: "", date: "", time: ""
+    name: "", mobile: "", email: "", test: "", center: "", date: "", time: ""
   });
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    setErrorMsg(null);
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const filledFields = Object.values(formData).filter(value => value.trim() !== "").length;
+  const requiredValues = [
+    formData.name,
+    formData.mobile,
+    formData.test,
+    formData.center,
+    formData.date,
+    formData.time,
+  ];
+  const filledFields = requiredValues.filter(value => value.trim() !== "").length;
   const progressPercentage = Math.round((filledFields / 6) * 100);
 
   const handleWhatsAppSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setErrorMsg(null);
     if (filledFields < 6) {
-      alert("Please fill all the fields before confirming.");
+      setErrorMsg("Please fill all required fields before confirming.");
+      return;
+    }
+    const cleanPhone = normalizeIndianMobile(formData.mobile);
+    if (!cleanPhone) {
+      setErrorMsg("Please enter a valid 10-digit Indian mobile number.");
       return;
     }
     void submitClientBooking({
-      name: formData.name,
-      phone: formData.mobile,
+      name: formData.name.trim(),
+      phone: cleanPhone,
+      email: formData.email.trim() || undefined,
       service: formData.test,
       location: formData.center,
       date: formData.date,
@@ -50,9 +68,13 @@ export default function AboutBookingForm() {
       channel: 'about_form',
       source: '/about-us',
     }).then((res) => {
-      setSubmittedRef(res.appointmentId || 'SENT');
+      if (res.success) {
+        setSubmittedRef(res.appointmentId || 'SENT');
+      } else if (res.error) {
+        setErrorMsg(res.error);
+      }
     });
-    const message = `*Secure Appointment Request*%0A%0A*Name:* ${formData.name}%0A*Mobile:* ${formData.mobile}%0A*Test:* ${formData.test}%0A*Center:* ${formData.center}%0A*Date:* ${formData.date}%0A*Time:* ${formData.time}%0A%0A_Please confirm my priority booking._`;
+    const message = `*Secure Appointment Request*%0A%0A*Name:* ${formData.name}%0A*Mobile:* ${cleanPhone}%0A*Test:* ${formData.test}%0A*Center:* ${formData.center}%0A*Date:* ${formData.date}%0A*Time:* ${formData.time}%0A%0A_Please confirm my priority booking._`;
     window.open(`https://wa.me/918879327184?text=${message}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -104,14 +126,31 @@ export default function AboutBookingForm() {
                       {cities.map((city, idx) => <option key={idx} value={city}>{city}</option>)}
                     </select>
                   </div>
+                  <div>
+                    <label className="block text-xs md:text-sm font-bold text-slate-700 mb-1">Preferred Date</label>
+                    <input aria-label="Preferred Date" type="date" name="date" value={formData.date} onChange={handleInputChange} className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E55D87] outline-none transition bg-white shadow-sm font-medium" required />
+                  </div>
+                  <div>
+                    <label className="block text-xs md:text-sm font-bold text-slate-700 mb-1">Preferred Time</label>
+                    <input aria-label="Preferred Time" type="time" name="time" value={formData.time} onChange={handleInputChange} className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E55D87] outline-none transition bg-white shadow-sm font-medium" required />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-xs md:text-sm font-bold text-slate-700 mb-1">Email (Optional — for confirmation copy)</label>
+                    <input aria-label="Patient Email" type="email" name="email" value={formData.email} onChange={handleInputChange} placeholder="patient@example.com" className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E55D87] outline-none transition bg-white shadow-sm font-medium" />
+                  </div>
                 </div>
+                {errorMsg && (
+                  <p className="text-xs sm:text-sm font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2" role="alert">
+                    {errorMsg}
+                  </p>
+                )}
                 <div className="pt-6 space-y-3">
                   <button type="submit" className={`w-full flex items-center justify-center gap-2 py-4 rounded-xl font-extrabold text-white text-lg transition-all ${progressPercentage === 100 ? 'bg-[#16a34a] hover:bg-[#20b958] shadow-lg transform hover:-translate-y-1' : 'bg-[#16a34a]/60 cursor-not-allowed'}`} disabled={progressPercentage < 100}>
                     Confirm Now Via WhatsApp
                   </button>
                   {submittedRef && (
                     <p className="text-center text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2" role="status">
-                      Booking registered{submittedRef !== 'SENT' ? ` (Ref: ${submittedRef})` : ''}. Alert notifications sent to our care team.
+                      Booking registered{submittedRef !== 'SENT' ? ` (Ref: ${submittedRef})` : ''}. Email &amp; WhatsApp alerts sent to our care team.
                     </p>
                   )}
                 </div>

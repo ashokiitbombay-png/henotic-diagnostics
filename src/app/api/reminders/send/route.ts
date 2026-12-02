@@ -4,12 +4,7 @@ import { AppointmentReminder, REMINDER_TEMPLATES, ReminderChannel } from '@/conf
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
 import { verifyRemindersAuth } from '@/lib/reminders/auth';
 import { getReminderById, updateReminderStatus } from '@/lib/reminders/reminder-store';
-
-function formatWhatsAppRecipient(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  if (digits.length === 10) return `91${digits}`;
-  return digits;
-}
+import { resolveWhatsAppEndpoint, toWhatsAppE164 } from '@/lib/notifications/booking-alerts';
 
 function formatE164Phone(phone: string): string {
   const trimmed = phone.trim();
@@ -66,13 +61,13 @@ async function dispatchReminder(
   }
 
   if (channel === 'whatsapp') {
-    const waUrl = process.env.WHATSAPP_API_URL;
-    const waToken = process.env.WHATSAPP_API_TOKEN;
+    const waUrl = resolveWhatsAppEndpoint();
+    const waToken = (process.env.WHATSAPP_API_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN || '').trim();
     if (!waUrl || !waToken) {
       return { ok: true, dispatched: false, simulated: true };
     }
 
-    const to = formatWhatsAppRecipient(reminder.patientPhone);
+    const to = toWhatsAppE164(reminder.patientPhone);
     if (!to) {
       return { ok: false, status: 400, error: 'Reminder has invalid patientPhone for WhatsApp dispatch' };
     }

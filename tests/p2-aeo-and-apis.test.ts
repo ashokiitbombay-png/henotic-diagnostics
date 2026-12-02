@@ -40,6 +40,18 @@ describe('P2 API Integration Tests & AEO Helpers', () => {
     delete process.env.ADMIN_EXPORT_TOKEN;
     delete process.env.REMINDERS_API_KEY;
     delete process.env.OTP_PROVIDER;
+    delete process.env.WHATSAPP_API_URL;
+    delete process.env.WHATSAPP_PHONE_NUMBER_ID;
+    delete process.env.WHATSAPP_API_TOKEN;
+    delete process.env.WHATSAPP_ACCESS_TOKEN;
+    delete process.env.SMTP_HOST;
+    delete process.env.SMTP_PORT;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+    delete process.env.SMTP_PASSWORD;
+    delete process.env.TWILIO_ACCOUNT_SID;
+    delete process.env.TWILIO_AUTH_TOKEN;
+    delete process.env.TWILIO_FROM_NUMBER;
   });
 
   afterEach(() => {

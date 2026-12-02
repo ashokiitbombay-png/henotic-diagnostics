@@ -186,6 +186,7 @@ export default function BookingForm() {
   const [isPending, startTransition] = useTransition();
   const [availableSlots, setAvailableSlots] = useState<{ id: string; time: string; available: boolean }[]>([]);
   const [activeCert, setActiveCert] = useState<{ url: string; title: string } | null>(null);
+  const [submittedConfirmation, setSubmittedConfirmation] = useState<{ appointmentId: string; waUrl: string } | null>(null);
   const [utmData, setUtmData] = useState({
     utmSource: "",
     utmMedium: "",
@@ -289,7 +290,10 @@ export default function BookingForm() {
     // 🚀 GOOGLE ADS CONVERSION TRACKING
     trackLeadSubmission(formData.test, formData.center);
 
-    // 2. Trigger Server Action asynchronously (runs in background to write to CRM)
+    const message = `*NEW PRIORITY BOOKING*%0A%0A*Patient Details:*%0A👤 Name: ${formData.name}%0A📱 Mobile: ${formData.mobile}%0A%0A*Test Details:*%0A🏥 Center: ${formData.center}%0A🔬 Test: ${formData.test}%0A📅 Date: ${formData.date || "Not Specified"}%0A⏰ Time: ${selectedSlotTime || "Not Specified"}%0A%0A_Sent via Official Henotic Diagnostics Portal_`;
+    const waUrl = `https://wa.me/918879327184?text=${message}`;
+
+    // 2. Trigger Server Action asynchronously (runs in background to write to CRM + dispatch Email/WhatsApp alerts)
     submitBookingAction({
       name: formData.name,
       phone: formData.mobile,
@@ -298,9 +302,17 @@ export default function BookingForm() {
       date: formData.date,
       time: selectedSlotTime,
       slotId: formData.slotId === "custom" ? "custom_slot" : formData.slotId,
+      channel: "booking_form",
+      source: typeof window !== "undefined" ? window.location.pathname : undefined,
       ...utmData
     })
     .then((res) => {
+      if (res.success) {
+        setSubmittedConfirmation({
+          appointmentId: res.appointmentId || `HN-${Date.now().toString(36).toUpperCase().slice(-6)}`,
+          waUrl,
+        });
+      }
       if (res.success && res.crmBooked) {
         console.log(`✅ [CRM BOOKING SUCCESS] Appointment created in CRM. ID: ${res.appointmentId}`);
 
@@ -320,8 +332,7 @@ export default function BookingForm() {
     });
 
     // 3. ALWAYS open client-side WhatsApp message link for manual agent monitoring
-    const message = `*NEW PRIORITY BOOKING*%0A%0A*Patient Details:*%0A👤 Name: ${formData.name}%0A📱 Mobile: ${formData.mobile}%0A%0A*Test Details:*%0A🏥 Center: ${formData.center}%0A🔬 Test: ${formData.test}%0A📅 Date: ${formData.date || "Not Specified"}%0A⏰ Time: ${selectedSlotTime || "Not Specified"}%0A%0A_Sent via Official Henotic Diagnostics Portal_`;
-    window.open(`https://wa.me/918879327184?text=${message}`, '_blank');
+    window.open(waUrl, '_blank');
   };
 
   /* ─── SELECT FIELD SHARED CLASSES ─── */
@@ -576,6 +587,24 @@ export default function BookingForm() {
                     </svg>
                     Confirm Appointment via WhatsApp
                   </button>
+                  {submittedConfirmation && (
+                    <div
+                      role="status"
+                      className="mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs font-bold text-emerald-900"
+                    >
+                      <span>
+                        Appointment registered (Ref: <strong className="font-mono">{submittedConfirmation.appointmentId}</strong>). Email &amp; WhatsApp alerts sent to our care team.
+                      </span>
+                      <a
+                        href={submittedConfirmation.waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold transition"
+                      >
+                        Open WhatsApp
+                      </a>
+                    </div>
+                  )}
                 </form>
 
                 {/* ══════════════════════════════════════════════════ */}

@@ -3,11 +3,13 @@
 import React, { useState, useEffect } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
 
 export default function ContactBookingForm() {
   const [formData, setFormData] = useState({ name: '', mobile: '', test: '', center: '', date: '', time: '' });
   const [progress, setProgress] = useState(0);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const totalFields = 6;
@@ -22,14 +24,21 @@ export default function ContactBookingForm() {
   }, [formData]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setErrorMsg(null);
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleWhatsAppSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setErrorMsg(null);
+    const cleanPhone = normalizeIndianMobile(formData.mobile);
+    if (!cleanPhone) {
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
     void submitClientBooking({
-      name: formData.name,
-      phone: formData.mobile,
+      name: formData.name.trim(),
+      phone: cleanPhone,
       service: formData.test,
       location: formData.center,
       date: formData.date,
@@ -37,9 +46,13 @@ export default function ContactBookingForm() {
       channel: 'contact_form',
       source: '/contact',
     }).then((res) => {
-      setSubmittedRef(res.appointmentId || 'SENT');
+      if (res.success) {
+        setSubmittedRef(res.appointmentId || 'SENT');
+      } else if (res.error) {
+        setErrorMsg(res.error);
+      }
     });
-    const message = `Hello Henotic Diagnostics, I would like to confirm my appointment:%0A- Name: *${formData.name}*%0A- Mobile: *${formData.mobile}*%0A- Test: *${formData.test}*%0A- Center: *${formData.center}*%0A- Date: *${formData.date}*%0A- Time: *${formData.time}*`;
+    const message = `Hello Henotic Diagnostics, I would like to confirm my appointment:%0A- Name: *${formData.name}*%0A- Mobile: *${cleanPhone}*%0A- Test: *${formData.test}*%0A- Center: *${formData.center}*%0A- Date: *${formData.date}*%0A- Time: *${formData.time}*`;
     window.open(`https://wa.me/918879327184?text=${message}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -86,6 +99,11 @@ export default function ContactBookingForm() {
             <input aria-label="Select Time" type="time" name="time" value={formData.time} onChange={handleChange} required className="w-full p-4 rounded-2xl bg-white/95 backdrop-blur-xl border-0 focus:ring-4 focus:ring-white/50 text-slate-800 shadow-inner font-bold transition-all outline-none" />
           </div>
 
+          {errorMsg && (
+            <p className="text-center text-xs sm:text-sm font-bold text-rose-100 bg-rose-900/50 border border-rose-200/40 rounded-xl px-3 py-2" role="alert">
+              {errorMsg}
+            </p>
+          )}
           <button 
             type="submit" 
             className="w-full mt-8 bg-gradient-to-r from-[#25D366] to-[#1DA851] hover:from-[#1DA851] hover:to-[#128C7E] text-white font-black py-5 px-6 rounded-2xl shadow-[0_15px_30px_-5px_rgba(37,211,102,0.4)] transform transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg md:text-xl border border-[#25D366]/50"
@@ -94,7 +112,7 @@ export default function ContactBookingForm() {
           </button>
           {submittedRef && (
             <p className="text-center text-xs sm:text-sm font-bold text-white bg-emerald-900/40 border border-white/30 rounded-xl px-3 py-2" role="status">
-              Booking registered{submittedRef !== 'SENT' ? ` (Ref: ${submittedRef})` : ''}. Our coordinator will reach out shortly.
+              Booking registered{submittedRef !== 'SENT' ? ` (Ref: ${submittedRef})` : ''}. Email &amp; WhatsApp alerts sent to our care team.
             </p>
           )}
         </form>
