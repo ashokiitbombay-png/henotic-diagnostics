@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useTransition } from "react";
 import Image from "next/image";
-import { User, Phone, Activity, MapPin, Calendar, Clock, ShieldCheck, Award, FileCheck, CheckCircle2, Lock, HeartPulse } from "lucide-react";
+import { User, Phone, Activity, MapPin, Calendar, Clock, ShieldCheck, Award, FileCheck, CheckCircle2, Lock, HeartPulse, ChevronDown, Sparkles } from "lucide-react";
 
 import { services } from "@/config/services";
 import { REGION_LOCATIONS, REGION_NAMES } from "@/config/locations";
@@ -336,205 +336,251 @@ export default function BookingForm() {
   };
 
   /* ─── SELECT FIELD SHARED CLASSES ─── */
-  const selectClasses = "w-full pl-12 sm:pl-14 pr-10 py-4 sm:py-[18px] rounded-xl sm:rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-sm hover:shadow-md focus:shadow-lg focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 text-slate-900 font-semibold outline-none transition-all duration-200 appearance-none cursor-pointer text-base";
+  const selectClasses =
+    "w-full min-w-0 min-h-[52px] pl-14 sm:pl-[60px] pr-11 py-3.5 rounded-2xl bg-slate-50/80 hover:bg-white focus:bg-white border-[1.5px] border-slate-200/90 hover:border-[#b866d6]/50 focus:border-[#7379f0] focus:ring-4 focus:ring-[#ee72ae]/15 shadow-[inset_0_2px_4px_rgba(15,23,42,0.03),0_2px_10px_rgba(115,121,240,0.08)] focus:shadow-[0_10px_24px_-6px_rgba(115,121,240,0.28)] text-slate-900 font-semibold outline-none transition-all duration-200 appearance-none cursor-pointer text-base leading-snug";
 
   return (
     <>
     {/* ═══════════════════════════════════════════════════════════════ */}
-    {/* EDGE-TO-EDGE PREMIUM GRADIENT SECTION                         */}
+    {/* 3D FLOATING GRADIENT PORTAL CARD (MATCHED TO HEADER & FOOTER)    */}
     {/* ═══════════════════════════════════════════════════════════════ */}
-    <section className="w-full m-0 p-0 relative overflow-hidden block">
+    <section className="w-full max-w-4xl mx-auto px-1 sm:px-3 py-3 sm:py-6 relative">
+      <div className="relative group/card">
+        {/* Layer 1: Volumetric Header-Footer Ambient Glow behind form */}
+        <div
+          aria-hidden="true"
+          className="absolute -inset-2.5 sm:-inset-5 rounded-[2.25rem] sm:rounded-[3rem] bg-[linear-gradient(135deg,rgba(238,114,174,0.52)_0%,rgba(168,85,247,0.38)_50%,rgba(115,121,240,0.52)_100%)] blur-2xl sm:blur-3xl opacity-80 pointer-events-none"
+        />
 
-      {/* ── PRIMARY GRADIENT BACKGROUND: Indigo → Violet → Pink ── */}
-      <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500"></div>
+        {/* Layer 2: Offset 3D Stacked Extrusion Plate */}
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-3 sm:-bottom-4 inset-x-3 sm:inset-x-7 h-full rounded-[1.85rem] sm:rounded-[2.45rem] bg-header-footer-gradient opacity-35 pointer-events-none"
+        />
 
-      {/* ── DECORATIVE ANIMATED ORBS ── */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-20 -left-20 w-72 h-72 sm:w-96 sm:h-96 bg-indigo-400/30 rounded-full blur-[80px] animate-pulse"></div>
-        <div className="absolute top-1/2 right-[-10%] w-64 h-64 sm:w-80 sm:h-80 bg-pink-400/25 rounded-full blur-[60px] animate-[pulse_3s_ease-in-out_infinite]"></div>
-        <div className="absolute bottom-[-15%] left-1/3 w-56 h-56 sm:w-72 sm:h-72 bg-violet-300/20 rounded-full blur-[70px] animate-[pulse_4s_ease-in-out_infinite]"></div>
-      </div>
+        {/* Layer 3: Luminous Gradient Rim Bezel + Deep Multi-Stop 3D Drop Shadow */}
+        <div className="relative p-[3px] sm:p-[4px] rounded-[1.75rem] sm:rounded-[2.35rem] bg-[linear-gradient(135deg,#ee72ae_0%,#b866d6_50%,#7379f0_100%)] shadow-[0_34px_75px_-16px_rgba(67,56,202,0.38),0_20px_42px_-12px_rgba(217,70,143,0.30),0_8px_18px_-6px_rgba(15,23,42,0.18)]">
 
-      {/* ── SUBTLE NOISE TEXTURE ── */}
-      <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }}></div>
+          {/* ── INNER PORCELAIN GLASS CARD ── */}
+          <div className="bg-white/[0.97] backdrop-blur-2xl rounded-[1.6rem] sm:rounded-[2.15rem] overflow-hidden ring-1 ring-white/80">
 
-      {/* ── CONTENT CONTAINER ── */}
-      <div className="relative z-10 w-full px-0 sm:px-4 md:px-6 lg:px-8 py-8 sm:py-12 md:py-16 lg:py-20">
-        <div className="w-full max-w-5xl mx-auto">
+            {/* ── JEWEL GRADIENT HEADER (HIGH-CONTRAST HEADER/FOOTER HARMONY) ── */}
+            <div className="relative px-4 sm:px-8 md:px-10 py-7 sm:py-10 text-center overflow-hidden bg-[linear-gradient(135deg,#be2a77_0%,#8646c8_48%,#4f56d9_100%)]">
+              <div
+                aria-hidden="true"
+                className="absolute -top-24 -left-16 w-64 h-64 rounded-full bg-[#ee72ae]/35 blur-3xl pointer-events-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-[#7379f0]/40 blur-3xl pointer-events-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 opacity-[0.12] pointer-events-none"
+                style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "22px 22px" }}
+              />
 
-          {/* ══════════════════════════════════════════════════════ */}
-          {/* FROSTED GLASS FORM CARD                               */}
-          {/* ══════════════════════════════════════════════════════ */}
-          <div className="rounded-none sm:rounded-3xl bg-white/[0.12] backdrop-blur-2xl border-0 sm:border border-white/20 shadow-2xl shadow-black/10 overflow-hidden">
+              <div className="relative z-10">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-white text-[10px] sm:text-xs font-black uppercase tracking-[0.16em] mb-3.5 sm:mb-4 border border-white/25 shadow-sm">
+                  <Sparkles size={13} className="text-amber-300" /> Official Booking Portal
+                </div>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-white mb-2.5 sm:mb-3 tracking-tight leading-tight drop-shadow-sm">
+                  Excellence in{" "}
+                  <span className="text-amber-200">Diagnostics</span>
+                </h2>
+                <p className="text-white/90 font-semibold text-xs sm:text-base max-w-xl mx-auto leading-relaxed">
+                  12+ Years of clinical precision. NABL &amp; ISO Accredited. Trusted across Mumbai &amp; Navi Mumbai.
+                </p>
 
-            {/* ── INNER WHITE CARD ── */}
-            <div className="bg-white/95 backdrop-blur-xl rounded-none sm:rounded-3xl m-0 sm:m-[3px]">
-
-              {/* ── TOP HERO BANNER (gradient strip) ── */}
-              <div className="bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 px-4 sm:px-8 md:px-10 py-8 sm:py-10 md:py-12 text-center relative overflow-hidden">
-                {/* Subtle white overlay dots */}
-                <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "24px 24px" }}></div>
-                <div className="relative z-10">
-                  <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full bg-white/20 backdrop-blur-md text-white/90 text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] mb-4 sm:mb-5 border border-white/20">
-                    <ShieldCheck size={14} className="text-amber-300" /> Official Booking Portal
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white mb-3 sm:mb-4 tracking-tight leading-tight">
-                    Excellence in <span className="text-amber-200">Diagnostics</span>
-                  </h2>
-                  <p className="text-white/80 font-semibold text-sm sm:text-base md:text-lg max-w-2xl mx-auto">
-                    12+ Years of precision. NABL Accredited. Trusted by leading specialists.
-                  </p>
-
-                  {/* Trust Badges Row */}
-                  <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mt-5 sm:mt-6">
-                    {[
-                      { icon: Award, label: "AERB Accredited" },
-                      { icon: FileCheck, label: "PCPNDT Registered" },
-                      { icon: Activity, label: "3T MRI & 128-Slice CT" },
-                      { icon: Clock, label: "Same Day Reports" },
-                      { icon: MapPin, label: "Home Collection" },
-                    ].map(({ icon: BadgeIcon, label }) => (
-                      <span key={label} className="bg-white/15 backdrop-blur-md px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-bold text-white/90 border border-white/15 whitespace-nowrap">
-                        <BadgeIcon size={13} className="text-amber-300 shrink-0" />{label}
-                      </span>
-                    ))}
-                  </div>
+                {/* Trust Badges Row */}
+                <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2.5 mt-4 sm:mt-6">
+                  {[
+                    { icon: Award, label: "AERB Accredited" },
+                    { icon: FileCheck, label: "PCPNDT Registered" },
+                    { icon: Activity, label: "3T MRI & 128-Slice CT" },
+                    { icon: Clock, label: "Same Day Reports" },
+                    { icon: MapPin, label: "Home Collection" },
+                  ].map(({ icon: BadgeIcon, label }) => (
+                    <span
+                      key={label}
+                      className="bg-white/15 backdrop-blur-md px-2.5 sm:px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-white border border-white/20 whitespace-nowrap shadow-xs"
+                    >
+                      <BadgeIcon size={12} className="text-amber-300 shrink-0" />
+                      {label}
+                    </span>
+                  ))}
                 </div>
               </div>
+            </div>
 
-              {/* ── FORM BODY ── */}
-              <div className="px-4 sm:px-8 md:px-10 py-6 sm:py-8 md:py-10">
+            {/* ── FORM BODY ── */}
+            <div className="px-4 sm:px-8 md:px-10 py-6 sm:py-8 md:py-9">
 
-                {/* ── PROGRESS BAR ── */}
-                <div className="mb-6 sm:mb-8 bg-slate-50 p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-100">
-                  <div className="flex justify-between items-end mb-2.5 sm:mb-3">
-                    <div>
-                      <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Secure Appointment</h3>
-                      <p className="text-xs sm:text-sm font-medium text-slate-500">Complete details for priority confirmation.</p>
-                    </div>
-                    <span className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500">
+              {/* ── PROGRESS BAR CARD ── */}
+              <div className="mb-5 sm:mb-6 bg-gradient-to-br from-[#fdf5fa] via-white to-[#f4f6ff] p-4 sm:p-5 rounded-2xl border border-[#b866d6]/20 shadow-[0_8px_22px_-10px_rgba(115,121,240,0.22)]">
+                <div className="flex justify-between items-center gap-3 mb-2.5">
+                  <div>
+                    <h3 className="text-base sm:text-xl font-black text-slate-900 tracking-tight">
+                      Secure Appointment
+                    </h3>
+                    <p className="text-xs sm:text-sm font-medium text-slate-500">
+                      Complete details for instant confirmation.
+                    </p>
+                  </div>
+                  <div className="shrink-0 px-3 py-1 rounded-xl bg-white border border-[#ee72ae]/25 shadow-sm">
+                    <span className="text-xl sm:text-2xl font-black bg-header-footer-gradient bg-clip-text text-transparent">
                       {progress}%
                     </span>
                   </div>
-                  <div className="w-full bg-slate-200/60 h-2.5 sm:h-3 rounded-full overflow-hidden">
-                    <div 
-                      className="h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 shadow-[0_0_12px_rgba(139,92,246,0.5)]"
-                      style={{ width: `${progress}%` }}
-                    ></div>
+                </div>
+                <div className="w-full bg-slate-200/75 h-2.5 sm:h-3 rounded-full overflow-hidden p-0.5 shadow-inner">
+                  <div
+                    className="h-full rounded-full transition-all duration-700 ease-out bg-header-footer-gradient shadow-[0_0_12px_rgba(238,114,174,0.55)]"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* ── BOOKING FORM ── */}
+              <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 w-full">
+
+                {/* Trust Signals Strip */}
+                <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-6 bg-gradient-to-r from-[#ee72ae]/10 via-[#b866d6]/10 to-[#7379f0]/10 py-2.5 px-3 sm:px-4 rounded-2xl border border-[#b866d6]/20">
+                  <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-slate-700 uppercase tracking-wide">
+                    <Lock size={13} className="text-[#5558e8]" /> 256-Bit Secure
+                  </div>
+                  <div className="hidden sm:block w-1 h-1 rounded-full bg-[#b866d6]/50" />
+                  <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-slate-700 uppercase tracking-wide">
+                    <HeartPulse size={13} className="text-[#d9468f]" /> Priority Care
+                  </div>
+                  <div className="hidden sm:block w-1 h-1 rounded-full bg-[#b866d6]/50" />
+                  <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-slate-700 uppercase tracking-wide">
+                    <ShieldCheck size={13} className="text-[#7c3aed]" /> No Hidden Fees
                   </div>
                 </div>
 
-                {/* ── BOOKING FORM ── */}
-                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 w-full">
-                  
-                  {/* Trust Signals Bar */}
-                  <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-6 bg-gradient-to-r from-indigo-50 via-violet-50 to-pink-50 py-3 px-4 rounded-xl sm:rounded-2xl border border-indigo-100/60">
-                    <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-slate-700 uppercase tracking-wide">
-                      <Lock size={13} className="text-indigo-500" /> 256-Bit Secure
-                    </div>
-                    <div className="hidden sm:block w-1 h-1 rounded-full bg-violet-300"></div>
-                    <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-slate-700 uppercase tracking-wide">
-                      <HeartPulse size={13} className="text-pink-500" /> Priority Care
-                    </div>
-                    <div className="hidden sm:block w-1 h-1 rounded-full bg-violet-300"></div>
-                    <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-slate-700 uppercase tracking-wide">
-                      <ShieldCheck size={13} className="text-violet-500" /> No Hidden Fees
-                    </div>
-                  </div>
+                {/* Name + Mobile Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                  <Input
+                    label="Patient Name *"
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    placeholder="Full patient name"
+                    icon={User}
+                  />
+                  <Input
+                    label="Mobile Number *"
+                    type="tel"
+                    name="mobile"
+                    value={formData.mobile}
+                    onChange={handleChange}
+                    required
+                    placeholder="10-digit WhatsApp number"
+                    icon={Phone}
+                  />
+                </div>
 
-                  {/* Name + Mobile Row: Vertical on mobile, horizontal on desktop */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 w-full">
-                    <Input 
-                      type="text" 
-                      name="name" 
-                      value={formData.name} 
-                      onChange={handleChange} 
-                      required 
-                      placeholder="Patient Name" 
-                      icon={User} 
-                    />
-                    <Input 
-                      type="tel" 
-                      name="mobile" 
-                      value={formData.mobile} 
-                      onChange={handleChange} 
-                      required 
-                      placeholder="Mobile Number" 
-                      icon={Phone} 
-                    />
-                  </div>
-
+                {/* Test + Center Row on Desktop, Stacked on Mobile */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                   {/* Test Select */}
-                  <div className="relative group w-full">
-                    <div className="absolute inset-y-0 left-0 pl-4 sm:pl-5 flex items-center pointer-events-none z-10">
-                      <Activity className="text-slate-400 group-focus-within:text-violet-500 transition-colors duration-200" size={20} />
-                    </div>
-                    <select aria-label="Select Test Category" name="test" value={formData.test} onChange={handleChange} required className={selectClasses}>
-                      <option value="" disabled className="text-slate-400">Select Test Name</option>
-                      {SERVICES.map((category, idx) => (
-                        <optgroup key={idx} label={category.category} className="font-bold text-slate-900 bg-slate-50">
-                          {category.items.map((test, i) => (
-                            <option key={i} value={test} className="font-medium text-slate-700 bg-white">{test}</option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                    <div className="absolute inset-y-0 right-0 pr-4 sm:pr-5 flex items-center pointer-events-none">
-                      <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
+                  <div className="relative group w-full min-w-0 flex flex-col gap-1.5">
+                    <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 pl-1 select-none">
+                      Diagnostic Test / Scan *
+                    </label>
+                    <div className="relative w-full min-w-0">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 sm:pl-4 flex items-center pointer-events-none z-10">
+                        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#ee72ae]/12 to-[#7379f0]/15 flex items-center justify-center text-[#7c3aed] group-focus-within:from-[#ee72ae]/25 group-focus-within:to-[#7379f0]/25 group-focus-within:text-[#be2a77] transition-all duration-200">
+                          <Activity size={17} />
+                        </div>
+                      </div>
+                      <select aria-label="Select Test Category" name="test" value={formData.test} onChange={handleChange} required className={selectClasses}>
+                        <option value="" disabled className="text-slate-400">Select Test Name</option>
+                        {SERVICES.map((category, idx) => (
+                          <optgroup key={idx} label={category.category} className="font-bold text-slate-900 bg-slate-50">
+                            {category.items.map((test, i) => (
+                              <option key={i} value={test} className="font-medium text-slate-700 bg-white">{test}</option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                      <div className="absolute inset-y-0 right-0 pr-3.5 sm:pr-4 flex items-center pointer-events-none">
+                        <ChevronDown size={18} className="text-[#7379f0]" />
+                      </div>
                     </div>
                   </div>
 
                   {/* Center Select */}
-                  <div className="relative group w-full">
-                    <div className="absolute inset-y-0 left-0 pl-4 sm:pl-5 flex items-center pointer-events-none z-10">
-                      <MapPin className="text-slate-400 group-focus-within:text-violet-500 transition-colors duration-200" size={20} />
-                    </div>
-                    <select aria-label="Select Nearest Center" name="center" value={formData.center} onChange={handleChange} required className={selectClasses}>
-                      <option value="" disabled className="text-slate-400">Select Nearest Center</option>
-                      {LOCATIONS.map((region, idx) => (
-                        <optgroup key={idx} label={region.region} className="font-bold text-slate-900 bg-slate-50">
-                          {region.cities.map((city, i) => (
-                            <option key={i} value={`${city}, ${region.region}`} className="font-medium text-slate-700 bg-white">{city}</option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                    <div className="absolute inset-y-0 right-0 pr-4 sm:pr-5 flex items-center pointer-events-none">
-                      <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
-                    </div>
-                  </div>
-
-                  {/* Date + Time Row */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 w-full">
-                    <Input 
-                      aria-label="Select Date" 
-                      type="date" 
-                      name="date" 
-                      value={formData.date} 
-                      onChange={handleChange} 
-                      required 
-                      icon={Calendar} 
-                      className="cursor-pointer"
-                    />
-                    
-                    {isPending ? (
-                      <div className="relative group w-full">
-                        <div className="w-full pl-4 sm:pl-5 pr-5 py-4 sm:py-[18px] rounded-xl sm:rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-400 font-semibold text-base select-none animate-pulse">
-                          Loading available slots...
+                  <div className="relative group w-full min-w-0 flex flex-col gap-1.5">
+                    <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 pl-1 select-none">
+                      Nearest Diagnostic Center *
+                    </label>
+                    <div className="relative w-full min-w-0">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 sm:pl-4 flex items-center pointer-events-none z-10">
+                        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#ee72ae]/12 to-[#7379f0]/15 flex items-center justify-center text-[#7c3aed] group-focus-within:from-[#ee72ae]/25 group-focus-within:to-[#7379f0]/25 group-focus-within:text-[#be2a77] transition-all duration-200">
+                          <MapPin size={17} />
                         </div>
                       </div>
-                    ) : availableSlots.length > 0 ? (
-                      <div className="flex flex-col gap-4 sm:gap-5 w-full">
-                        <div className="relative group w-full">
-                          <div className="absolute inset-y-0 left-0 pl-4 sm:pl-5 flex items-center pointer-events-none z-10">
-                            <Clock className="text-slate-400 group-focus-within:text-violet-500 transition-colors duration-200" size={20} />
+                      <select aria-label="Select Nearest Center" name="center" value={formData.center} onChange={handleChange} required className={selectClasses}>
+                        <option value="" disabled className="text-slate-400">Select Nearest Center</option>
+                        {LOCATIONS.map((region, idx) => (
+                          <optgroup key={idx} label={region.region} className="font-bold text-slate-900 bg-slate-50">
+                            {region.cities.map((city, i) => (
+                              <option key={i} value={`${city}, ${region.region}`} className="font-medium text-slate-700 bg-white">{city}</option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                      <div className="absolute inset-y-0 right-0 pr-3.5 sm:pr-4 flex items-center pointer-events-none">
+                        <ChevronDown size={18} className="text-[#7379f0]" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Date + Time Row: Clean single-column on mobile, 2-column on sm+ */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                  <Input
+                    label="Preferred Date *"
+                    aria-label="Select Date"
+                    type="date"
+                    name="date"
+                    value={formData.date}
+                    onChange={handleChange}
+                    required
+                    icon={Calendar}
+                    className="cursor-pointer"
+                  />
+
+                  {isPending ? (
+                    <div className="flex flex-col gap-1.5 w-full min-w-0">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 pl-1 select-none">
+                        Preferred Time Slot *
+                      </span>
+                      <div className="w-full min-h-[52px] px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm text-slate-400 font-semibold text-base select-none animate-pulse flex items-center">
+                        Loading available slots...
+                      </div>
+                    </div>
+                  ) : availableSlots.length > 0 ? (
+                    <div className="flex flex-col gap-3 w-full min-w-0">
+                      <div className="relative group w-full min-w-0 flex flex-col gap-1.5">
+                        <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 pl-1 select-none">
+                          Preferred Time Slot *
+                        </label>
+                        <div className="relative w-full min-w-0">
+                          <div className="absolute inset-y-0 left-0 pl-3.5 sm:pl-4 flex items-center pointer-events-none z-10">
+                            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#ee72ae]/12 to-[#7379f0]/15 flex items-center justify-center text-[#7c3aed] group-focus-within:from-[#ee72ae]/25 group-focus-within:to-[#7379f0]/25 group-focus-within:text-[#be2a77] transition-all duration-200">
+                              <Clock size={17} />
+                            </div>
                           </div>
-                          <select 
+                          <select
                             aria-label="Select Appointment Slot"
-                            name="slotId" 
-                            value={formData.slotId} 
-                            onChange={handleChange} 
-                            required 
+                            name="slotId"
+                            value={formData.slotId}
+                            onChange={handleChange}
+                            required
                             className={selectClasses}
                           >
                             <option value="" disabled>Select Time Slot</option>
@@ -545,108 +591,111 @@ export default function BookingForm() {
                             ))}
                             <option value="custom">Choose Custom Time...</option>
                           </select>
-                          <div className="absolute inset-y-0 right-0 pr-4 sm:pr-5 flex items-center pointer-events-none">
-                            <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
+                          <div className="absolute inset-y-0 right-0 pr-3.5 sm:pr-4 flex items-center pointer-events-none">
+                            <ChevronDown size={18} className="text-[#7379f0]" />
                           </div>
                         </div>
-
-                        {formData.slotId === "custom" && (
-                          <Input 
-                            aria-label="Select Custom Time" 
-                            type="time" 
-                            name="time" 
-                            value={formData.time} 
-                            onChange={handleChange} 
-                            required 
-                            icon={Clock} 
-                            className="cursor-pointer"
-                          />
-                        )}
                       </div>
-                    ) : (
-                      <Input 
-                        aria-label="Select Time" 
-                        type="time" 
-                        name="time" 
-                        value={formData.time} 
-                        onChange={handleChange} 
-                        required 
-                        icon={Clock} 
-                        className="cursor-pointer"
-                      />
-                    )}
-                  </div>
 
-                  {/* ── PREMIUM WHATSAPP SUBMIT BUTTON ── */}
-                  <button 
-                    type="submit" 
-                    className="w-full mt-4 sm:mt-6 py-4 sm:py-5 px-6 rounded-xl sm:rounded-2xl transform transition-all duration-300 flex items-center justify-center gap-2.5 sm:gap-3 text-base sm:text-lg md:text-xl font-black text-white bg-gradient-to-r from-[#25D366] to-[#1DA851] shadow-[0_12px_30px_-6px_rgba(37,211,102,0.5)] hover:shadow-[0_18px_40px_-6px_rgba(37,211,102,0.7)] hover:-translate-y-0.5 active:translate-y-0 cursor-pointer border border-emerald-400/30"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="white" className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 drop-shadow-md">
-                      <path d="M16.004 0h-.008C7.174 0 0 7.176 0 16c0 3.5 1.13 6.742 3.046 9.378L1.054 31.29l6.118-1.958A15.9 15.9 0 0016.004 32C24.826 32 32 24.822 32 16S24.826 0 16.004 0zm9.336 22.594c-.39 1.1-1.932 2.012-3.182 2.278-.856.18-1.974.324-5.738-1.234-4.816-1.994-7.912-6.878-8.152-7.196-.232-.318-1.934-2.578-1.934-4.916s1.224-3.486 1.658-3.964c.434-.478.95-.598 1.266-.598.316 0 .63.004.906.016.29.014.68-.11 1.064.812.39.94 1.328 3.242 1.444 3.478.116.236.194.512.038.83-.156.318-.234.516-.468.796-.234.278-.492.622-.702.834-.234.236-.478.492-.206.964.274.472 1.216 2.006 2.61 3.25 1.792 1.6 3.304 2.096 3.774 2.33.47.234.746.196 1.02-.118.274-.316 1.178-1.374 1.492-1.846.316-.472.63-.39 1.064-.234.434.156 2.748 1.296 3.218 1.532.47.236.784.354.9.55.116.194.116 1.138-.274 2.236z"/>
-                    </svg>
-                    Confirm Appointment via WhatsApp
-                  </button>
-                  {submittedConfirmation && (
-                    <div
-                      role="status"
-                      className="mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs font-bold text-emerald-900"
-                    >
-                      <span>
-                        Appointment registered (Ref: <strong className="font-mono">{submittedConfirmation.appointmentId}</strong>). Email &amp; WhatsApp alerts sent to our care team.
-                      </span>
-                      <a
-                        href={submittedConfirmation.waUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shrink-0 inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold transition"
-                      >
-                        Open WhatsApp
-                      </a>
+                      {formData.slotId === "custom" && (
+                        <Input
+                          label="Custom Time *"
+                          aria-label="Select Custom Time"
+                          type="time"
+                          name="time"
+                          value={formData.time}
+                          onChange={handleChange}
+                          required
+                          icon={Clock}
+                          className="cursor-pointer"
+                        />
+                      )}
                     </div>
+                  ) : (
+                    <Input
+                      label="Preferred Time *"
+                      aria-label="Select Time"
+                      type="time"
+                      name="time"
+                      value={formData.time}
+                      onChange={handleChange}
+                      required
+                      icon={Clock}
+                      className="cursor-pointer"
+                    />
                   )}
-                </form>
-
-                {/* ══════════════════════════════════════════════════ */}
-                {/* ACCREDITATIONS — PREMIUM DARK GLASS               */}
-                {/* ══════════════════════════════════════════════════ */}
-                <div className="mt-8 sm:mt-10 rounded-2xl sm:rounded-3xl overflow-hidden relative">
-                  {/* Dark gradient background */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900"></div>
-                  {/* Subtle dot pattern */}
-                  <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px)", backgroundSize: "20px 20px" }}></div>
-                  
-                  <div className="relative z-10 p-6 sm:p-8">
-                    <h4 className="text-center text-white/90 text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] mb-5 sm:mb-6 flex items-center justify-center gap-2">
-                      <CheckCircle2 size={15} className="text-amber-400" /> Accredited by National Bodies
-                    </h4>
-                    <div className="flex flex-wrap justify-center gap-4 sm:gap-6 md:gap-8">
-                      {ACCREDITATIONS.map((acc, index) => {
-                        const certUrl = CERTIFICATE_MAP[acc.title.toUpperCase()] || CERTIFICATE_MAP[acc.title];
-                        return (
-                          <button 
-                            key={index} 
-                            type="button"
-                            onClick={() => certUrl && setActiveCert({ url: certUrl, title: `${acc.title} Certificate — Henotic Diagnostics` })}
-                            className={`flex flex-col items-center group ${certUrl ? 'cursor-pointer' : 'cursor-default'}`}
-                            aria-label={certUrl ? `View ${acc.title} certificate` : acc.title}
-                            title={certUrl ? `Click to view ${acc.title} Certificate` : acc.title}
-                          >
-                            <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-white/95 rounded-xl sm:rounded-2xl flex items-center justify-center p-2 sm:p-2.5 md:p-3 mb-2 sm:mb-3 shadow-lg shadow-black/20 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-xl group-hover:shadow-violet-500/20 group-active:scale-95 border border-white/50">
-                              <Image width={56} height={56} src={acc.img} alt={acc.title} className="w-full h-full object-contain" />
-                            </div>
-                            <span className="text-[9px] sm:text-[10px] md:text-xs font-black text-slate-400 tracking-wider uppercase group-hover:text-white transition-colors">{acc.title}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
                 </div>
 
+                {/* ── 3D BEVELED WHATSAPP SUBMIT BUTTON ── */}
+                <button
+                  type="submit"
+                  className="w-full mt-2 sm:mt-4 py-4 sm:py-[18px] px-6 rounded-2xl transform transition-all duration-300 flex items-center justify-center gap-2.5 sm:gap-3 text-base sm:text-lg font-black text-white bg-gradient-to-r from-[#10b981] via-[#16a34a] to-[#059669] shadow-[0_18px_36px_-10px_rgba(5,150,105,0.55),inset_0_1px_0_rgba(255,255,255,0.35)] hover:shadow-[0_22px_44px_-8px_rgba(5,150,105,0.68)] hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer border-b-[4px] border-emerald-900/45"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="white" className="w-6 h-6 shrink-0 drop-shadow-md">
+                    <path d="M16.004 0h-.008C7.174 0 0 7.176 0 16c0 3.5 1.13 6.742 3.046 9.378L1.054 31.29l6.118-1.958A15.9 15.9 0 0016.004 32C24.826 32 32 24.822 32 16S24.826 0 16.004 0zm9.336 22.594c-.39 1.1-1.932 2.012-3.182 2.278-.856.18-1.974.324-5.738-1.234-4.816-1.994-7.912-6.878-8.152-7.196-.232-.318-1.934-2.578-1.934-4.916s1.224-3.486 1.658-3.964c.434-.478.95-.598 1.266-.598.316 0 .63.004.906.016.29.014.68-.11 1.064.812.39.94 1.328 3.242 1.444 3.478.116.236.194.512.038.83-.156.318-.234.516-.468.796-.234.278-.492.622-.702.834-.234.236-.478.492-.206.964.274.472 1.216 2.006 2.61 3.25 1.792 1.6 3.304 2.096 3.774 2.33.47.234.746.196 1.02-.118.274-.316 1.178-1.374 1.492-1.846.316-.472.63-.39 1.064-.234.434.156 2.748 1.296 3.218 1.532.47.236.784.354.9.55.116.194.116 1.138-.274 2.236z"/>
+                  </svg>
+                  <span>Confirm Appointment via WhatsApp</span>
+                </button>
+                {submittedConfirmation && (
+                  <div
+                    role="status"
+                    className="mt-3 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs font-bold text-emerald-900 shadow-sm"
+                  >
+                    <span>
+                      Appointment registered (Ref: <strong className="font-mono">{submittedConfirmation.appointmentId}</strong>). Email &amp; WhatsApp alerts sent to our care team.
+                    </span>
+                    <a
+                      href={submittedConfirmation.waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold transition"
+                    >
+                      Open WhatsApp
+                    </a>
+                  </div>
+                )}
+              </form>
+
+              {/* ══════════════════════════════════════════════════ */}
+              {/* ACCREDITATIONS — PLUM-INDIGO BRAND GLASS          */}
+              {/* ══════════════════════════════════════════════════ */}
+              <div className="mt-7 sm:mt-8 rounded-2xl sm:rounded-3xl overflow-hidden relative bg-[linear-gradient(135deg,#161130_0%,#26194d_55%,#3a174a_100%)] shadow-[0_18px_40px_-14px_rgba(38,25,77,0.45)] border border-white/15">
+                <div className="h-[2px] w-full bg-header-footer-gradient opacity-80" />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 opacity-10 pointer-events-none"
+                  style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.35) 1px, transparent 1px)", backgroundSize: "20px 20px" }}
+                />
+
+                <div className="relative z-10 px-3 py-5 sm:p-7">
+                  <h4 className="text-center text-white/95 text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] mb-4 sm:mb-5 flex items-center justify-center gap-2">
+                    <CheckCircle2 size={15} className="text-amber-300" /> Accredited by National Bodies
+                  </h4>
+                  <div className="grid grid-cols-5 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-6 md:gap-8">
+                    {ACCREDITATIONS.map((acc, index) => {
+                      const certUrl = CERTIFICATE_MAP[acc.title.toUpperCase()] || CERTIFICATE_MAP[acc.title];
+                      return (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => certUrl && setActiveCert({ url: certUrl, title: `${acc.title} Certificate — Henotic Diagnostics` })}
+                          className={`flex flex-col items-center group ${certUrl ? 'cursor-pointer' : 'cursor-default'}`}
+                          aria-label={certUrl ? `View ${acc.title} certificate` : acc.title}
+                          title={certUrl ? `Click to view ${acc.title} Certificate` : acc.title}
+                        >
+                          <div className="w-full max-w-[52px] sm:max-w-none aspect-square sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] bg-white rounded-xl sm:rounded-2xl flex items-center justify-center p-1.5 sm:p-2.5 mb-1.5 sm:mb-2 shadow-[0_10px_24px_-6px_rgba(0,0,0,0.45)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_14px_28px_-6px_rgba(238,114,174,0.45)] group-active:scale-95 border border-white/60">
+                            <Image width={56} height={56} src={acc.img} alt={acc.title} className="w-full h-full object-contain" />
+                          </div>
+                          <span className="text-[9px] sm:text-[11px] font-black text-white/75 tracking-wider uppercase group-hover:text-white transition-colors">{acc.title}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
+
             </div>
           </div>
-
         </div>
       </div>
     </section>

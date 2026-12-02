@@ -1,7 +1,7 @@
-// Henotic Diagnostics — Service Worker v4 (Purges all stale v1/v2/v3 caches)
-// Direct Network-First for Navigation, Cache-first for Static Assets
+// Henotic Diagnostics — Service Worker v5 (Purges stale caches & bypasses localhost dev)
+// Direct Network-First for Navigation, Cache-first for Static Assets in production only
 
-const CACHE_NAME = 'henotic-v4';
+const CACHE_NAME = 'henotic-v5';
 const APP_SHELL = ['/contact', '/about-us'];
 
 const OFFLINE_HTML = `<!DOCTYPE html>
@@ -31,14 +31,17 @@ const OFFLINE_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
-// Install — pre-cache offline fallback shell
+// Install — pre-cache offline fallback shell (skip on localhost)
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW v4] Pre-caching offline shell');
-      return cache.addAll(APP_SHELL).catch(() => {});
-    })
-  );
+  const isLocal = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
+  if (!isLocal) {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then((cache) => {
+        console.log('[SW v5] Pre-caching offline shell');
+        return cache.addAll(APP_SHELL).catch(() => {});
+      })
+    );
+  }
   self.skipWaiting();
 });
 
@@ -71,8 +74,9 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests
+  // Skip non-GET requests or localhost dev server (deterministic dev chunks must never be SW-cached)
   if (request.method !== 'GET') return;
+  if (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1') return;
 
   // Skip cross-origin requests — let CDN, analytics, and third-party APIs handle caching directly
   if (url.origin !== self.location.origin) return;

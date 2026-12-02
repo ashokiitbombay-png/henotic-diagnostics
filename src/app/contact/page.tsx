@@ -134,24 +134,24 @@ export default function ContactUs() {
         </section>
 
         {/* --- PREMIUM BOOKING FORM SECTION --- */}
-        <section className="py-8" id="booking">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <section className="py-8 sm:py-12 pb-16 sm:pb-12" id="booking">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
             
-            <div className="px-4">
-              <span className="inline-flex items-center gap-2 py-2 px-5 rounded-full bg-blue-100 text-[#4568dc] font-extrabold text-xs tracking-widest uppercase mb-6 shadow-sm border border-blue-200">
+            <div className="px-2 sm:px-4">
+              <span className="inline-flex items-center gap-2 py-2 px-5 rounded-full bg-header-footer-gradient text-white font-extrabold text-xs tracking-widest uppercase mb-5 shadow-[0_8px_22px_-6px_rgba(115,121,240,0.45)]">
                 <ShieldCheck size={16} /> Official Booking Portal
               </span>
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 mb-8 leading-tight tracking-tight">
-                Excellence in <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4568dc] to-[#b06ab3]">Diagnostics</span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 mb-6 sm:mb-8 leading-tight tracking-tight">
+                Excellence in <br/> <span className="bg-header-footer-gradient bg-clip-text text-transparent">Diagnostics</span>
               </h2>
-              <p className="text-xl text-slate-600 mb-8 font-medium leading-relaxed">
+              <p className="text-base sm:text-xl text-slate-600 mb-8 font-medium leading-relaxed">
                 <strong className="text-slate-900">12+ Years</strong> of precision. NABL Accredited. <br/>
                 Trusted by leading specialists across Mumbai.
               </p>
               
-              <div className="flex flex-col gap-4 mt-10">
-                <a href="tel:08879327184" className="flex items-center gap-4 p-4 rounded-2xl bg-white shadow-lg border border-slate-100 hover:border-[#4568dc] transition-colors w-max group">
-                  <div className="bg-blue-50 p-3 rounded-full text-[#4568dc] group-hover:scale-110 transition-transform"><Phone size={24}/></div>
+              <div className="flex flex-col gap-4 mt-8 sm:mt-10">
+                <a href="tel:08879327184" className="flex items-center gap-4 p-4 rounded-2xl bg-white shadow-[0_14px_30px_-10px_rgba(115,121,240,0.28)] border border-[#b866d6]/25 hover:border-[#7379f0] transition-all w-full sm:w-max group">
+                  <div className="bg-gradient-to-br from-[#ee72ae]/15 to-[#7379f0]/15 p-3 rounded-full text-[#7c3aed] group-hover:scale-110 transition-transform"><Phone size={24}/></div>
                   <div>
                     <p className="text-xs font-bold text-slate-500 uppercase">Emergency &amp; Booking</p>
                     <p className="text-xl font-black text-slate-900">08879327184</p>
