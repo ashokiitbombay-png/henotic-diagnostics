@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { submitClientBooking } from "@/lib/booking/submit-client-booking";
 
 // Raw Data processing for dropdowns
 const rawCities = [
@@ -23,6 +24,7 @@ export default function AboutBookingForm() {
   const [formData, setFormData] = useState({
     name: "", mobile: "", test: "", center: "", date: "", time: ""
   });
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -38,8 +40,20 @@ export default function AboutBookingForm() {
       alert("Please fill all the fields before confirming.");
       return;
     }
+    void submitClientBooking({
+      name: formData.name,
+      phone: formData.mobile,
+      service: formData.test,
+      location: formData.center,
+      date: formData.date,
+      time: formData.time,
+      channel: 'about_form',
+      source: '/about-us',
+    }).then((res) => {
+      setSubmittedRef(res.appointmentId || 'SENT');
+    });
     const message = `*Secure Appointment Request*%0A%0A*Name:* ${formData.name}%0A*Mobile:* ${formData.mobile}%0A*Test:* ${formData.test}%0A*Center:* ${formData.center}%0A*Date:* ${formData.date}%0A*Time:* ${formData.time}%0A%0A_Please confirm my priority booking._`;
-    window.open(`https://wa.me/918879327184?text=${message}`, '_blank');
+    window.open(`https://wa.me/918879327184?text=${message}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -91,10 +105,15 @@ export default function AboutBookingForm() {
                     </select>
                   </div>
                 </div>
-                <div className="pt-6">
+                <div className="pt-6 space-y-3">
                   <button type="submit" className={`w-full flex items-center justify-center gap-2 py-4 rounded-xl font-extrabold text-white text-lg transition-all ${progressPercentage === 100 ? 'bg-[#16a34a] hover:bg-[#20b958] shadow-lg transform hover:-translate-y-1' : 'bg-[#16a34a]/60 cursor-not-allowed'}`} disabled={progressPercentage < 100}>
                     Confirm Now Via WhatsApp
                   </button>
+                  {submittedRef && (
+                    <p className="text-center text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2" role="status">
+                      Booking registered{submittedRef !== 'SENT' ? ` (Ref: ${submittedRef})` : ''}. Alert notifications sent to our care team.
+                    </p>
+                  )}
                 </div>
               </form>
             </div>

@@ -5,6 +5,7 @@ import { Calendar, CheckCircle2, MessageCircle, Phone, X } from 'lucide-react';
 import type { NiptLocationContext, NiptPanel } from '@/config/nipt-test';
 import { NIPT_PHONE_DISPLAY, NIPT_PHONE_HREF, NIPT_WHATSAPP_NUMBER, formatNiptINR } from '@/config/nipt-test';
 import { useModalA11y } from '@/components/health-checkup/useModalA11y';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 interface NiptBookingModalProps {
   open: boolean;
@@ -70,6 +71,23 @@ export default function NiptBookingModal({
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!formData.name || !formData.phone || !selected) return;
+
+    void submitClientBooking({
+      name: formData.name,
+      phone: formData.phone,
+      service: `${pageKeyword} — ${selected.title}`,
+      location: formData.address || defaultLocationText || 'Kharghar Genetic Lab',
+      date: formData.date || undefined,
+      price: selected.offerPrice,
+      collectionType: formData.homeVisit ? 'Home Maternal Blood Collection' : 'Visit Kharghar Genetic Lab',
+      notes: [
+        formData.gestationWeeks ? `Gestation: ${formData.gestationWeeks} weeks` : null,
+        formData.pregnancyType ? `Type: ${formData.pregnancyType}` : null,
+      ]
+        .filter(Boolean)
+        .join(' | ') || undefined,
+      channel: 'nipt_modal',
+    });
 
     const message = [
       `*NEW NIPT PRENATAL SCREENING APPOINTMENT*`,

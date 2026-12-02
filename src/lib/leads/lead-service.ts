@@ -1,24 +1,47 @@
 import fs from 'fs';
 import path from 'path';
 
+export type BookingLeadChannel =
+  | 'booking_form'
+  | 'floating_bar'
+  | 'direct_modal'
+  | 'dexa_modal'
+  | 'nipt_modal'
+  | 'health_checkup_modal'
+  | 'health_packages_modal'
+  | 'about_form'
+  | 'contact_form'
+  | 'partner_modal';
+
 export interface BookingLead {
   id: string;
   createdAt: string;
+  appointmentId?: string;
   name: string;
   phone: string;
   service: string;
+  email?: string;
   location?: string;
   date?: string;
   time?: string;
   slotId?: string;
+  price?: number;
+  collectionType?: string;
+  source?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
   utmTerm?: string;
   utmContent?: string;
   status: 'new' | 'whatsapp_sent' | 'email_sent' | 'pending_contact';
-  channel?: 'booking_form' | 'floating_bar' | 'direct_modal';
+  channel?: BookingLeadChannel;
   notes?: string;
+  alertStatus?: {
+    adminEmail: string;
+    adminWhatsApp: string;
+    patientWhatsApp: string;
+    patientEmail: string;
+  };
 }
 
 export interface PaymentRecord {

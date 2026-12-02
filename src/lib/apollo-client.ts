@@ -19,57 +19,23 @@ const errorLink = new ErrorLink(({ error, operation }) => {
   }
 });
 
-// ── Retry Link (Exponential Backoff + Circuit Breaker) ───────────────────
-
-const WP_CIRCUIT_COOLDOWN_MS = 60_000;
-let wpCircuitOpenUntil = 0;
-
-function isProductionBuildPhase(): boolean {
-  return process.env.NEXT_PHASE === 'phase-production-build';
-}
-
-const wpTimeoutFetch: typeof fetch = async (input, init) => {
-  if (Date.now() < wpCircuitOpenUntil) {
-    throw new Error('WordPress CMS circuit open (origin unreachable)');
-  }
-
-  const timeoutMs = isProductionBuildPhase() ? 3500 : 5000;
-  const timeoutSignal = AbortSignal.timeout(timeoutMs);
-  const signal = init?.signal
-    ? AbortSignal.any([init.signal, timeoutSignal])
-    : timeoutSignal;
-
-  try {
-    const res = await fetch(input, { ...init, signal });
-    if (res.status >= 502 && res.status <= 526) {
-      wpCircuitOpenUntil = Date.now() + WP_CIRCUIT_COOLDOWN_MS;
-    }
-    return res;
-  } catch (err) {
-    wpCircuitOpenUntil = Date.now() + WP_CIRCUIT_COOLDOWN_MS;
-    throw err;
-  }
+/**
+ * Legacy WordPress CMS origin is permanently stopped.
+ * Short-circuit all accidental GraphQL network calls cleanly without outbound fetches or waits.
+ */
+const wpDisabledFetch: typeof fetch = async () => {
+  throw new Error('WordPress GraphQL CMS is permanently disabled (100% local/Payload mode)');
 };
 
 const retryLink = new RetryLink({
   delay: {
-    initial: 300,
-    max: 3000,
-    jitter: true,
+    initial: 50,
+    max: 50,
+    jitter: false,
   },
   attempts: {
-    max: isProductionBuildPhase() ? 1 : 2,
-    retryIf: (error) => {
-      if (!error) return false;
-      if (Date.now() < wpCircuitOpenUntil) return false;
-      const errObj = error as unknown as { statusCode?: number; name?: string };
-      if (errObj.name === 'AbortError' || errObj.name === 'TimeoutError') return false;
-      const code = errObj.statusCode;
-      if (code === 400 || code === 404 || (typeof code === 'number' && code >= 520)) {
-        return false;
-      }
-      return true;
-    },
+    max: 0,
+    retryIf: () => false,
   },
 });
 
@@ -79,17 +45,12 @@ let _client: ApolloClient | null = null;
 
 export const getClient = () => {
   if (!_client) {
-    const rawUrl = (process.env.WORDPRESS_API_URL || process.env.NEXT_PUBLIC_WORDPRESS_API_URL || '').trim();
-    const isValidUrl = rawUrl.startsWith('http://') || rawUrl.startsWith('https://');
-    const uri = isValidUrl ? rawUrl : 'https://cms.henoticdiagnostics.com/graphql';
-
     const batchLink = new BatchHttpLink({
-      uri,
-      fetch: wpTimeoutFetch,
-      // Use Next.js native fetch caching for fast page loads
-      fetchOptions: { next: { revalidate: 3600 } },
-      batchMax: 5,         // Batch up to 5 queries together
-      batchInterval: 20,   // Delay up to 20ms to bundle requests
+      uri: 'http://127.0.0.1:0/disabled-cms-graphql',
+      fetch: wpDisabledFetch,
+      fetchOptions: { cache: 'no-store' },
+      batchMax: 5,
+      batchInterval: 20,
     });
 
     _client = new ApolloClient({

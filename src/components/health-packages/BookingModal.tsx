@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Calendar, CheckCircle2 } from 'lucide-react';
 import type { HealthPackage } from '@/config/health-packages';
 import { HEALTH_PACKAGES } from '@/config/health-packages';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -42,6 +43,18 @@ export default function BookingModal({
       : regionName 
       ? ` (${regionName})` 
       : '';
+
+    void submitClientBooking({
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email || undefined,
+      service: `${selectedPackage?.title || 'Health Checkup Package'}`,
+      location: [locationName, regionName, formData.address].filter(Boolean).join(', ') || 'Home Collection',
+      date: formData.date || undefined,
+      price: selectedPackage?.offerPrice,
+      collectionType: formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center',
+      channel: 'health_packages_modal',
+    });
 
     // Structured WhatsApp Payload
     const message = [

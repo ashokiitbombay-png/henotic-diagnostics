@@ -38,6 +38,7 @@ import {
   type BookingModalItem,
   type PartnerDepthMode,
 } from './SublimePartnerCard';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 const VIEW_MODES = [
   { id: 'pincode', label: 'By Pincode', icon: MapPin },
@@ -70,6 +71,7 @@ export default function CityPartnerDirectory({
   const [bookingItem, setBookingItem] = useState<BookingModalItem | null>(null);
   const [patientForm, setPatientForm] = useState<BookingFormState>({
     name: '',
+    phone: '',
     ageGender: '',
     scanName: '',
     date: '',
@@ -202,6 +204,18 @@ export default function CityPartnerDirectory({
   const handleSendBookingWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!bookingItem) return;
+    if (patientForm.phone.trim()) {
+      void submitClientBooking({
+        name: patientForm.name || 'Patient',
+        phone: patientForm.phone,
+        service: patientForm.scanName || bookingItem.scanDefault || 'Diagnostic Appointment',
+        location: `${bookingItem.centreTitle} (PIN ${bookingItem.pincode}, ${bookingItem.locality}, ${cityName})`,
+        date: patientForm.date || undefined,
+        time: patientForm.time || '10:30 AM',
+        notes: patientForm.ageGender ? `Age/Gender: ${patientForm.ageGender}` : undefined,
+        channel: 'partner_modal',
+      });
+    }
     const message = [
       `HENOTIC DIAGNOSTICS — ${cityName.toUpperCase()} PARTNER CENTRE APPOINTMENT`,
       `Partner Centre: ${bookingItem.centreTitle}`,
@@ -209,11 +223,12 @@ export default function CityPartnerDirectory({
       `Address: ${bookingItem.address}`,
       `Scan / Test: ${patientForm.scanName || bookingItem.scanDefault}`,
       `Patient Name: ${patientForm.name || 'Patient'}`,
+      patientForm.phone ? `Mobile: ${patientForm.phone}` : null,
       `Age / Gender: ${patientForm.ageGender || 'Adult'}`,
       `Preferred Date: ${patientForm.date || 'Earliest Slot'}`,
       `Preferred Time: ${patientForm.time || '10:30 AM'}`,
       `Central Helpline: ${HENOTIC_PHONE}`,
-    ].join('\n');
+    ].filter(Boolean).join('\n');
 
     window.open(
       `${HENOTIC_WA_LINK}?text=${encodeURIComponent(message)}`,

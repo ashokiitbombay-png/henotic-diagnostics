@@ -10,6 +10,7 @@ import {
   formatDexaINR,
 } from '@/config/dexa-scan';
 import { useModalA11y } from '@/components/health-checkup/useModalA11y';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 interface DexaBookingModalProps {
   open: boolean;
@@ -76,6 +77,20 @@ export default function DexaBookingModal({
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!formData.name || !formData.phone || !selected) return;
+
+    void submitClientBooking({
+      name: formData.name,
+      phone: formData.phone,
+      service: `${pageKeyword} — ${selected.title}`,
+      location: defaultLocationText || 'Kharghar Flagship Center',
+      date: formData.date || undefined,
+      time: formData.preferredSlot,
+      price: selected.offerPrice,
+      age: formData.age || undefined,
+      gender: formData.gender || undefined,
+      notes: formData.notes || undefined,
+      channel: 'dexa_modal',
+    });
 
     const message = [
       `*NEW DEXA SCAN APPOINTMENT REQUEST*`,

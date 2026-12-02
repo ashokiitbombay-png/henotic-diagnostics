@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { MessageCircle } from 'lucide-react';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 export default function ContactBookingForm() {
   const [formData, setFormData] = useState({ name: '', mobile: '', test: '', center: '', date: '', time: '' });
   const [progress, setProgress] = useState(0);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   useEffect(() => {
     const totalFields = 6;
@@ -25,8 +27,20 @@ export default function ContactBookingForm() {
 
   const handleWhatsAppSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    void submitClientBooking({
+      name: formData.name,
+      phone: formData.mobile,
+      service: formData.test,
+      location: formData.center,
+      date: formData.date,
+      time: formData.time,
+      channel: 'contact_form',
+      source: '/contact',
+    }).then((res) => {
+      setSubmittedRef(res.appointmentId || 'SENT');
+    });
     const message = `Hello Henotic Diagnostics, I would like to confirm my appointment:%0A- Name: *${formData.name}*%0A- Mobile: *${formData.mobile}*%0A- Test: *${formData.test}*%0A- Center: *${formData.center}*%0A- Date: *${formData.date}*%0A- Time: *${formData.time}*`;
-    window.open(`https://wa.me/9108879327184?text=${message}`, '_blank');
+    window.open(`https://wa.me/918879327184?text=${message}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -78,6 +92,11 @@ export default function ContactBookingForm() {
           >
             <MessageCircle size={24} className="fill-current" /> Confirm via WhatsApp
           </button>
+          {submittedRef && (
+            <p className="text-center text-xs sm:text-sm font-bold text-white bg-emerald-900/40 border border-white/30 rounded-xl px-3 py-2" role="status">
+              Booking registered{submittedRef !== 'SENT' ? ` (Ref: ${submittedRef})` : ''}. Our coordinator will reach out shortly.
+            </p>
+          )}
         </form>
       </div>
     </div>

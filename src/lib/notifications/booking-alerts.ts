@@ -1,0 +1,748 @@
+import nodemailer from 'nodemailer';
+import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+
+export { normalizeIndianMobile };
+
+export const DEFAULT_ADMIN_EMAIL = 'ashokiitbombay@gmail.com';
+export const DEFAULT_ADMIN_WHATSAPP = '918879327184';
+export const DEFAULT_HELPLINE_DISPLAY = '088793 27184';
+export const DEFAULT_CLINIC_ADDRESS =
+  '2nd Floor, Millennium Empire Business Park, Plot No 47, Sector 15, Kharghar, Navi Mumbai 410210';
+
+export interface BookingAlertPayload {
+  appointmentId: string;
+  name: string;
+  phone: string;
+  service: string;
+  email?: string;
+  location?: string;
+  date?: string;
+  time?: string;
+  price?: number;
+  collectionType?: string;
+  age?: string;
+  gender?: string;
+  notes?: string;
+  source?: string;
+  channel?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  isTest?: boolean;
+  skipPatientNotifications?: boolean;
+}
+
+export type AlertDeliveryStatus = 'sent' | 'simulated' | 'skipped' | 'failed';
+
+export interface ChannelAlertResult {
+  status: AlertDeliveryStatus;
+  recipient?: string;
+  provider?: 'smtp' | 'whatsapp' | 'twilio' | 'mock';
+  messageId?: string;
+  reason?: string;
+}
+
+export interface BookingAlertSummary {
+  appointmentId: string;
+  adminEmail: ChannelAlertResult;
+  adminWhatsApp: ChannelAlertResult;
+  patientWhatsApp: ChannelAlertResult;
+  patientEmail: ChannelAlertResult;
+}
+
+export interface AlertConfigurationHealth {
+  adminEmail: string;
+  adminWhatsAppMasked: string;
+  smtpConfigured: boolean;
+  whatsappConfigured: boolean;
+  whatsappHasToken: boolean;
+  whatsappHasEndpoint: boolean;
+  whatsappGraphVersion: string;
+  twilioConfigured: boolean;
+  missingVars: string[];
+}
+
+/**
+ * Formats a phone number into WhatsApp Cloud API E.164 digits without `+`
+ * (e.g. `08879327184`, `9108879327184`, or `+91 88793 27184` -> `918879327184`).
+ */
+export function toWhatsAppE164(raw: string): string {
+  if (!raw || typeof raw !== 'string') return '';
+  const local10 = normalizeIndianMobile(raw);
+  if (local10) return `91${local10}`;
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('91') && digits.length >= 12) {
+    const rest = digits.slice(2).replace(/^0+/, '');
+    if (/^[6-9]\d{9}$/.test(rest)) return `91${rest}`;
+  }
+  if (digits.length >= 10 && digits.length <= 15) return digits;
+  return '';
+}
+
+function isValidEmail(email?: string): email is string {
+  return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+export function escapeHtml(str: string = ''): string {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+export function resolveWhatsAppEndpoint(): string | null {
+  const directUrl = process.env.WHATSAPP_API_URL?.trim();
+  if (directUrl) return directUrl;
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  if (!phoneNumberId) return null;
+  const version = (process.env.WHATSAPP_GRAPH_VERSION || 'v21.0').trim();
+  return `https://graph.facebook.com/${version}/${phoneNumberId}/messages`;
+}
+
+function resolveWhatsAppToken(): string | null {
+  const token = (process.env.WHATSAPP_API_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN || '').trim();
+  return token || null;
+}
+
+function resolveSmtpConfig() {
+  const host = process.env.SMTP_HOST?.trim();
+  const port = parseInt(process.env.SMTP_PORT || '587', 10) || 587;
+  const user = process.env.SMTP_USER?.trim();
+  const pass = (process.env.SMTP_PASS || process.env.SMTP_PASSWORD || '').trim();
+  const from = (process.env.SMTP_FROM || user || '').trim();
+  return {
+    configured: Boolean(host && user && pass),
+    host,
+    port,
+    user,
+    pass,
+    from,
+  };
+}
+
+function maskPhone(e164: string): string {
+  if (!e164 || e164.length < 4) return 'unconfigured';
+  return `+${e164.slice(0, 2)}******${e164.slice(-4)}`;
+}
+
+export function getAlertConfigurationHealth(): AlertConfigurationHealth {
+  const smtp = resolveSmtpConfig();
+  const waEndpoint = resolveWhatsAppEndpoint();
+  const waToken = resolveWhatsAppToken();
+  const adminEmail = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim();
+  const adminWhatsApp = toWhatsAppE164(process.env.WHATSAPP_ADMIN_PHONE || DEFAULT_ADMIN_WHATSAPP);
+  const twilioConfigured = Boolean(
+    process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER
+  );
+
+  const missingVars: string[] = [];
+  if (!waToken) missingVars.push('WHATSAPP_API_TOKEN');
+  if (!waEndpoint) missingVars.push('WHATSAPP_PHONE_NUMBER_ID (or WHATSAPP_API_URL)');
+  if (!process.env.SMTP_HOST) missingVars.push('SMTP_HOST');
+  if (!process.env.SMTP_USER) missingVars.push('SMTP_USER');
+  if (!smtp.pass) missingVars.push('SMTP_PASS');
+
+  return {
+    adminEmail,
+    adminWhatsAppMasked: maskPhone(adminWhatsApp),
+    smtpConfigured: smtp.configured,
+    whatsappConfigured: Boolean(waEndpoint && waToken),
+    whatsappHasToken: Boolean(waToken),
+    whatsappHasEndpoint: Boolean(waEndpoint),
+    whatsappGraphVersion: (process.env.WHATSAPP_GRAPH_VERSION || 'v21.0').trim(),
+    twilioConfigured,
+    missingVars,
+  };
+}
+
+function formatIstTimestamp(): string {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString();
+  }
+}
+
+async function postWhatsAppGraph(
+  endpoint: string,
+  token: string,
+  body: Record<string, unknown>
+): Promise<{ ok: true; messageId?: string } | { ok: false; code?: number; message: string }> {
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const code = typeof data?.error?.code === 'number' ? data.error.code : res.status;
+      const message =
+        typeof data?.error?.message === 'string'
+          ? data.error.message
+          : `WhatsApp Cloud API HTTP ${res.status}`;
+      return { ok: false, code, message };
+    }
+    const messageId = Array.isArray(data?.messages) ? data.messages[0]?.id : undefined;
+    return { ok: true, messageId };
+  } catch (err) {
+    return {
+      ok: false,
+      message: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+function buildAdminWhatsAppText(payload: BookingAlertPayload, istTime: string): string {
+  const local10 = normalizeIndianMobile(payload.phone);
+  const displayPhone = local10 ? `+91 ${local10}` : payload.phone;
+  const ageGender = [payload.age ? `${payload.age} yrs` : null, payload.gender || null]
+    .filter(Boolean)
+    .join(' / ');
+
+  return [
+    payload.isTest ? '🧪 *[TEST ALERT] HENOTIC DIAGNOSTICS BOOKING*' : '🚨 *NEW PRIORITY APPOINTMENT BOOKING*',
+    `━━━━━━━━━━━━━━━━━━━━━━`,
+    `🆔 *Booking ID:* ${payload.appointmentId}`,
+    `👤 *Patient:* ${payload.name}`,
+    `📱 *Mobile:* ${displayPhone}`,
+    payload.email ? `📧 *Email:* ${payload.email}` : null,
+    ageGender ? `🩺 *Age / Gender:* ${ageGender}` : null,
+    `🔬 *Test / Scan:* ${payload.service}`,
+    typeof payload.price === 'number' ? `💰 *Price:* ₹${payload.price.toLocaleString('en-IN')}` : null,
+    `🏥 *Center / Area:* ${payload.location || 'Kharghar / General'}`,
+    `🗓️ *Date:* ${payload.date || 'Earliest Available'}`,
+    `⏰ *Time Slot:* ${payload.time || 'Earliest Slot'}`,
+    payload.collectionType ? `🏠 *Collection:* ${payload.collectionType}` : null,
+    payload.notes ? `📝 *Notes:* ${payload.notes}` : null,
+    payload.source || payload.channel ? `🌐 *Source:* ${[payload.channel, payload.source].filter(Boolean).join(' · ')}` : null,
+    `🕒 *Booked At (IST):* ${istTime}`,
+    `━━━━━━━━━━━━━━━━━━━━━━`,
+    local10 ? `Quick WhatsApp Patient: https://wa.me/91${local10}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+function buildAdminEmailContent(payload: BookingAlertPayload, istTime: string) {
+  const local10 = normalizeIndianMobile(payload.phone);
+  const telHref = local10 ? `tel:+91${local10}` : `tel:${payload.phone.replace(/[^\d+]/g, '')}`;
+  const waHref = local10 ? `https://wa.me/91${local10}` : '';
+
+  const safeId = escapeHtml(payload.appointmentId);
+  const safeName = escapeHtml(payload.name);
+  const safePhone = escapeHtml(local10 ? `+91 ${local10}` : payload.phone);
+  const safeEmail = isValidEmail(payload.email) ? escapeHtml(payload.email.trim()) : 'Not provided';
+  const safeService = escapeHtml(payload.service);
+  const safeLocation = escapeHtml(payload.location || 'Kharghar Flagship / General');
+  const safeDate = escapeHtml(payload.date || 'Earliest Available');
+  const safeTime = escapeHtml(payload.time || 'Earliest Slot');
+  const safePrice =
+    typeof payload.price === 'number' ? `₹${payload.price.toLocaleString('en-IN')}` : 'As per rate card';
+  const safeCollection = escapeHtml(payload.collectionType || 'Not specified');
+  const ageGender = [payload.age ? `${payload.age} yrs` : null, payload.gender || null]
+    .filter(Boolean)
+    .join(' / ');
+  const safeAgeGender = ageGender ? escapeHtml(ageGender) : 'Not provided';
+  const safeNotes = payload.notes ? escapeHtml(payload.notes) : 'None';
+  const safeOrigin = escapeHtml([payload.channel, payload.source].filter(Boolean).join(' · ') || 'Website Portal');
+  const safeUtm = escapeHtml(
+    [payload.utmSource, payload.utmMedium, payload.utmCampaign].filter(Boolean).join(' / ') || 'Direct / Organic'
+  );
+  const safeIst = escapeHtml(istTime);
+
+  const prefix = payload.isTest ? '[TEST ALERT] ' : '';
+  const subject = `${prefix}🚨 NEW PRIORITY BOOKING - ${payload.name} (${payload.service}) [${payload.appointmentId}]`;
+
+  const rows: Array<[string, string]> = [
+    ['Appointment ID', `<strong>${safeId}</strong>`],
+    ['Patient Name', `<strong>${safeName}</strong>`],
+    ['Mobile Phone', `<a href="${escapeHtml(telHref)}" style="color:#0f172a;font-weight:bold;text-decoration:none;">${safePhone}</a>`],
+    ['Patient Email', safeEmail],
+    ['Age / Gender', safeAgeGender],
+    ['Selected Scan / Test', `<strong>${safeService}</strong>`],
+    ['Estimated / Offer Price', safePrice],
+    ['Clinic / Location', safeLocation],
+    ['Preferred Date', safeDate],
+    ['Preferred Time Slot', safeTime],
+    ['Collection Mode', safeCollection],
+    ['Notes', safeNotes],
+    ['Portal Channel / Page', safeOrigin],
+    ['UTM Attribution', safeUtm],
+    ['Booked At (IST)', safeIst],
+  ];
+
+  const tableRowsHtml = rows
+    .map(
+      ([label, val]) => `
+        <tr>
+          <td style="padding:10px 12px;background-color:#f8fafc;font-weight:bold;width:36%;color:#334155;border:1px solid #cbd5e1;font-size:13px;">${label}</td>
+          <td style="padding:10px 12px;color:#0f172a;border:1px solid #cbd5e1;font-size:14px;">${val}</td>
+        </tr>`
+    )
+    .join('');
+
+  const html = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#312e81 60%,#701a75 100%);padding:22px 24px;color:#ffffff;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#fde68a;margin-bottom:6px;">
+          ${payload.isTest ? 'Diagnostic Alert System Test' : 'Henotic Diagnostics • Priority Booking Alert'}
+        </div>
+        <h2 style="margin:0;font-size:20px;line-height:1.3;">${safeService} — ${safeName}</h2>
+        <p style="margin:6px 0 0;font-size:13px;color:#e2e8f0;">Ref: ${safeId} • ${safeIst}</p>
+      </div>
+      <div style="padding:20px 24px;">
+        <div style="margin-bottom:18px;">
+          <a href="${escapeHtml(telHref)}" style="display:inline-block;background:#0f172a;color:#ffffff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;margin-right:8px;">
+            Call Patient (${safePhone})
+          </a>
+          ${
+            waHref
+              ? `<a href="${escapeHtml(waHref)}" style="display:inline-block;background:#059669;color:#ffffff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;">WhatsApp Patient</a>`
+              : ''
+          }
+        </div>
+        <table style="border-collapse:collapse;width:100%;">${tableRowsHtml}</table>
+        <p style="color:#64748b;font-size:12px;margin:20px 0 0;text-align:center;">
+          Henotic Diagnostics Unified Alert System • Helpline ${DEFAULT_HELPLINE_DISPLAY}
+        </p>
+      </div>
+    </div>`;
+
+  const text = [
+    `${prefix}NEW APPOINTMENT BOOKING ALERT - HENOTIC DIAGNOSTICS`,
+    `Appointment ID: ${payload.appointmentId}`,
+    `Patient: ${payload.name}`,
+    `Phone: ${local10 ? `+91 ${local10}` : payload.phone}`,
+    `Email: ${isValidEmail(payload.email) ? payload.email.trim() : 'Not provided'}`,
+    ageGender ? `Age / Gender: ${ageGender}` : null,
+    `Service: ${payload.service}`,
+    `Price: ${safePrice}`,
+    `Center / Location: ${payload.location || 'Kharghar Flagship / General'}`,
+    `Date: ${payload.date || 'Earliest Available'}`,
+    `Time: ${payload.time || 'Earliest Slot'}`,
+    `Collection Mode: ${payload.collectionType || 'Not specified'}`,
+    payload.notes ? `Notes: ${payload.notes}` : null,
+    `Source: ${[payload.channel, payload.source].filter(Boolean).join(' · ') || 'Website Portal'}`,
+    `Booked At (IST): ${istTime}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  return { subject, html, text };
+}
+
+function buildPatientEmailContent(payload: BookingAlertPayload) {
+  const safeName = escapeHtml(payload.name);
+  const safeService = escapeHtml(payload.service);
+  const safeId = escapeHtml(payload.appointmentId);
+  const safeLocation = escapeHtml(payload.location || DEFAULT_CLINIC_ADDRESS);
+  const safeDate = escapeHtml(payload.date || 'Earliest Available Slot');
+  const safeTime = escapeHtml(payload.time || 'Our team will confirm your exact slot');
+
+  const subject = `Appointment Request Received: ${payload.service} [${payload.appointmentId}] — Henotic Diagnostics`;
+  const html = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;background:#ffffff;">
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#4c1d95 100%);padding:22px 24px;color:#ffffff;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#a7f3d0;">
+          Henotic Diagnostics • NABL &amp; ISO Accredited
+        </div>
+        <h2 style="margin:6px 0 0;font-size:20px;">Appointment Request Received</h2>
+      </div>
+      <div style="padding:22px 24px;color:#0f172a;font-size:14px;line-height:1.6;">
+        <p style="margin-top:0;">Dear <strong>${safeName}</strong>,</p>
+        <p>Thank you for booking with <strong>Henotic Diagnostics</strong>. Our clinical coordination desk has received your appointment request and will reach out shortly to confirm your slot.</p>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:16px 0;">
+          <p style="margin:4px 0;"><strong>Reference ID:</strong> ${safeId}</p>
+          <p style="margin:4px 0;"><strong>Test / Package:</strong> ${safeService}</p>
+          <p style="margin:4px 0;"><strong>Center / Area:</strong> ${safeLocation}</p>
+          <p style="margin:4px 0;"><strong>Preferred Date:</strong> ${safeDate}</p>
+          <p style="margin:4px 0;"><strong>Preferred Time:</strong> ${safeTime}</p>
+        </div>
+        <p>Need urgent assistance? Call us 24/7 at <a href="tel:08879327184" style="color:#4c1d95;font-weight:700;">${DEFAULT_HELPLINE_DISPLAY}</a> or message us on <a href="https://wa.me/918879327184" style="color:#059669;font-weight:700;">WhatsApp</a>.</p>
+        <p style="color:#64748b;font-size:12px;margin-bottom:0;">${DEFAULT_CLINIC_ADDRESS}</p>
+      </div>
+    </div>`;
+
+  const text = [
+    `Dear ${payload.name},`,
+    `Thank you for booking ${payload.service} with Henotic Diagnostics.`,
+    `Reference ID: ${payload.appointmentId}`,
+    `Center / Area: ${payload.location || DEFAULT_CLINIC_ADDRESS}`,
+    `Preferred Date: ${payload.date || 'Earliest Available Slot'}`,
+    `Preferred Time: ${payload.time || 'Our team will confirm your exact slot'}`,
+    `24/7 Helpline: ${DEFAULT_HELPLINE_DISPLAY} | WhatsApp: https://wa.me/918879327184`,
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
+async function sendAdminEmailAlert(
+  payload: BookingAlertPayload,
+  istTime: string
+): Promise<ChannelAlertResult> {
+  const adminEmail = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim();
+  const smtp = resolveSmtpConfig();
+
+  if (!smtp.configured || !smtp.host || !smtp.user) {
+    console.warn(
+      `⚠️ [BOOKING ALERT - EMAIL SIMULATED] SMTP credentials incomplete. Intended admin alert -> ${adminEmail} (${payload.appointmentId})`
+    );
+    return {
+      status: 'simulated',
+      recipient: adminEmail,
+      provider: 'mock',
+      reason: 'SMTP_HOST/SMTP_USER/SMTP_PASS not configured',
+    };
+  }
+
+  const { subject, html, text } = buildAdminEmailContent(payload, istTime);
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.port === 465,
+      auth: { user: smtp.user, pass: smtp.pass },
+    });
+
+    const info = await transporter.sendMail({
+      from: `"Henotic Diagnostics Alerts" <${smtp.from}>`,
+      to: adminEmail,
+      replyTo: isValidEmail(payload.email) ? payload.email.trim() : undefined,
+      subject,
+      text,
+      html,
+    });
+
+    console.log(`✅ [BOOKING ALERT - EMAIL SENT] Admin alert delivered to ${adminEmail} (${payload.appointmentId})`);
+    return {
+      status: 'sent',
+      recipient: adminEmail,
+      provider: 'smtp',
+      messageId: info?.messageId,
+    };
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    console.error(`❌ [BOOKING ALERT - EMAIL FAILED] ${adminEmail}:`, reason);
+    return {
+      status: 'failed',
+      recipient: adminEmail,
+      provider: 'smtp',
+      reason,
+    };
+  }
+}
+
+async function sendPatientEmailAlert(payload: BookingAlertPayload): Promise<ChannelAlertResult> {
+  if (payload.skipPatientNotifications || payload.isTest) {
+    return { status: 'skipped', reason: 'Skipped for test alert' };
+  }
+  if (!isValidEmail(payload.email)) {
+    return { status: 'skipped', reason: 'No valid patient email provided' };
+  }
+
+  const smtp = resolveSmtpConfig();
+  const to = payload.email.trim();
+  if (!smtp.configured || !smtp.host || !smtp.user) {
+    return {
+      status: 'simulated',
+      recipient: to,
+      provider: 'mock',
+      reason: 'SMTP credentials not configured',
+    };
+  }
+
+  const { subject, html, text } = buildPatientEmailContent(payload);
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.port === 465,
+      auth: { user: smtp.user, pass: smtp.pass },
+    });
+    const info = await transporter.sendMail({
+      from: `"Henotic Diagnostics" <${smtp.from}>`,
+      to,
+      subject,
+      text,
+      html,
+    });
+    return {
+      status: 'sent',
+      recipient: to,
+      provider: 'smtp',
+      messageId: info?.messageId,
+    };
+  } catch (err) {
+    return {
+      status: 'failed',
+      recipient: to,
+      provider: 'smtp',
+      reason: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+async function sendAdminWhatsAppAlert(
+  payload: BookingAlertPayload,
+  istTime: string
+): Promise<ChannelAlertResult> {
+  const recipient = toWhatsAppE164(process.env.WHATSAPP_ADMIN_PHONE || DEFAULT_ADMIN_WHATSAPP);
+  const endpoint = resolveWhatsAppEndpoint();
+  const token = resolveWhatsAppToken();
+  const textBody = buildAdminWhatsAppText(payload, istTime);
+
+  if (!endpoint || !token || !recipient) {
+    console.warn(
+      `⚠️ [BOOKING ALERT - WHATSAPP ADMIN SIMULATED] Credentials incomplete. Intended -> +${recipient || DEFAULT_ADMIN_WHATSAPP} (${payload.appointmentId})`
+    );
+    return {
+      status: 'simulated',
+      recipient: recipient || DEFAULT_ADMIN_WHATSAPP,
+      provider: 'mock',
+      reason: !token
+        ? 'WHATSAPP_API_TOKEN not configured'
+        : !endpoint
+        ? 'WHATSAPP_PHONE_NUMBER_ID / WHATSAPP_API_URL not configured'
+        : 'Invalid WHATSAPP_ADMIN_PHONE',
+    };
+  }
+
+  const templateName = process.env.WHATSAPP_ADMIN_TEMPLATE_NAME?.trim();
+  if (templateName) {
+    const templateRes = await postWhatsAppGraph(endpoint, token, {
+      messaging_product: 'whatsapp',
+      to: recipient,
+      type: 'template',
+      template: {
+        name: templateName,
+        language: { code: (process.env.WHATSAPP_TEMPLATE_LANG || 'en').trim() },
+        components: [
+          {
+            type: 'body',
+            parameters: [
+              { type: 'text', text: payload.name.slice(0, 60) },
+              { type: 'text', text: payload.service.slice(0, 80) },
+              { type: 'text', text: (normalizeIndianMobile(payload.phone) || payload.phone).slice(0, 20) },
+              { type: 'text', text: (payload.location || 'Kharghar').slice(0, 60) },
+            ],
+          },
+        ],
+      },
+    });
+    if (templateRes.ok) {
+      console.log(`✅ [BOOKING ALERT - WHATSAPP ADMIN SENT] Template alert -> +${recipient} (${payload.appointmentId})`);
+      return {
+        status: 'sent',
+        recipient,
+        provider: 'whatsapp',
+        messageId: templateRes.messageId,
+      };
+    }
+    console.warn(
+      `⚠️ [BOOKING ALERT - WHATSAPP ADMIN TEMPLATE FALLBACK] ${templateRes.code ?? ''} ${templateRes.message}; falling back to text.`
+    );
+  }
+
+  const textRes = await postWhatsAppGraph(endpoint, token, {
+    messaging_product: 'whatsapp',
+    to: recipient,
+    type: 'text',
+    text: {
+      preview_url: false,
+      body: textBody,
+    },
+  });
+
+  if (textRes.ok) {
+    console.log(`✅ [BOOKING ALERT - WHATSAPP ADMIN SENT] Text alert -> +${recipient} (${payload.appointmentId})`);
+    return {
+      status: 'sent',
+      recipient,
+      provider: 'whatsapp',
+      messageId: textRes.messageId,
+    };
+  }
+
+  console.error(
+    `❌ [BOOKING ALERT - WHATSAPP ADMIN FAILED] +${recipient}: (${textRes.code ?? 'ERR'}) ${textRes.message}`
+  );
+  return {
+    status: 'failed',
+    recipient,
+    provider: 'whatsapp',
+    reason: textRes.code ? `(${textRes.code}) ${textRes.message}` : textRes.message,
+  };
+}
+
+async function sendTwilioSmsFallback(toE164: string, messageText: string): Promise<ChannelAlertResult> {
+  const sid = process.env.TWILIO_ACCOUNT_SID?.trim();
+  const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
+  const from = process.env.TWILIO_FROM_NUMBER?.trim();
+  if (!sid || !authToken || !from) {
+    return {
+      status: 'simulated',
+      recipient: toE164,
+      provider: 'mock',
+      reason: 'WhatsApp & Twilio credentials not configured',
+    };
+  }
+
+  try {
+    const authHeader = 'Basic ' + Buffer.from(`${sid}:${authToken}`).toString('base64');
+    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+      method: 'POST',
+      headers: {
+        Authorization: authHeader,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({
+        To: `+${toE164}`,
+        From: from,
+        Body: messageText,
+      }).toString(),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) {
+      return { status: 'sent', recipient: toE164, provider: 'twilio' };
+    }
+    return {
+      status: 'failed',
+      recipient: toE164,
+      provider: 'twilio',
+      reason: `Twilio HTTP ${res.status}`,
+    };
+  } catch (err) {
+    return {
+      status: 'failed',
+      recipient: toE164,
+      provider: 'twilio',
+      reason: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+async function sendPatientWhatsAppConfirmation(payload: BookingAlertPayload): Promise<ChannelAlertResult> {
+  if (payload.skipPatientNotifications || payload.isTest) {
+    return { status: 'skipped', reason: 'Skipped for test alert' };
+  }
+
+  const recipient = toWhatsAppE164(payload.phone);
+  if (!recipient) {
+    return { status: 'skipped', reason: 'Invalid patient mobile number' };
+  }
+
+  const locationText = payload.location || 'Henotic Diagnostics Kharghar';
+  const confirmText = `Dear ${payload.name}, your appointment request for ${payload.service} at ${locationText} (${payload.date || 'Earliest Slot'}${payload.time ? `, ${payload.time}` : ''}) has been received! Ref: ${payload.appointmentId}. Helpline: ${DEFAULT_HELPLINE_DISPLAY}.`;
+
+  const endpoint = resolveWhatsAppEndpoint();
+  const token = resolveWhatsAppToken();
+
+  if (!endpoint || !token) {
+    return sendTwilioSmsFallback(recipient, confirmText);
+  }
+
+  const templateName = (process.env.WHATSAPP_PATIENT_TEMPLATE_NAME || 'booking_confirmation').trim();
+  const templateRes = await postWhatsAppGraph(endpoint, token, {
+    messaging_product: 'whatsapp',
+    to: recipient,
+    type: 'template',
+    template: {
+      name: templateName,
+      language: { code: (process.env.WHATSAPP_TEMPLATE_LANG || 'en').trim() },
+      components: [
+        {
+          type: 'body',
+          parameters: [
+            { type: 'text', text: payload.name.slice(0, 60) },
+            { type: 'text', text: payload.service.slice(0, 80) },
+            { type: 'text', text: locationText.slice(0, 60) },
+          ],
+        },
+      ],
+    },
+  });
+
+  if (templateRes.ok) {
+    return {
+      status: 'sent',
+      recipient,
+      provider: 'whatsapp',
+      messageId: templateRes.messageId,
+    };
+  }
+
+  // Fallback to text message if template is missing/unapproved (e.g. 132001 / 131009 / 100)
+  const textRes = await postWhatsAppGraph(endpoint, token, {
+    messaging_product: 'whatsapp',
+    to: recipient,
+    type: 'text',
+    text: { preview_url: false, body: confirmText },
+  });
+
+  if (textRes.ok) {
+    return {
+      status: 'sent',
+      recipient,
+      provider: 'whatsapp',
+      messageId: textRes.messageId,
+    };
+  }
+
+  const twilioFallback = await sendTwilioSmsFallback(recipient, confirmText);
+  if (twilioFallback.status === 'sent') return twilioFallback;
+
+  return {
+    status: 'failed',
+    recipient,
+    provider: 'whatsapp',
+    reason: templateRes.code ? `(${templateRes.code}) ${templateRes.message}` : templateRes.message,
+  };
+}
+
+function unwrapSettled(
+  result: PromiseSettledResult<ChannelAlertResult>,
+  fallbackRecipient?: string
+): ChannelAlertResult {
+  if (result.status === 'fulfilled') return result.value;
+  return {
+    status: 'failed',
+    recipient: fallbackRecipient,
+    reason: result.reason instanceof Error ? result.reason.message : String(result.reason),
+  };
+}
+
+/**
+ * Fans out booking alerts across Admin Email (`ashokiitbombay@gmail.com`),
+ * Admin WhatsApp (`918879327184`), Patient WhatsApp/SMS confirmation,
+ * and Patient confirmation email. Never throws.
+ */
+export async function sendBookingAlerts(payload: BookingAlertPayload): Promise<BookingAlertSummary> {
+  const istTime = formatIstTimestamp();
+  const [adminEmailRes, adminWaRes, patientWaRes, patientEmailRes] = await Promise.allSettled([
+    sendAdminEmailAlert(payload, istTime),
+    sendAdminWhatsAppAlert(payload, istTime),
+    sendPatientWhatsAppConfirmation(payload),
+    sendPatientEmailAlert(payload),
+  ]);
+
+  return {
+    appointmentId: payload.appointmentId,
+    adminEmail: unwrapSettled(adminEmailRes, process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL),
+    adminWhatsApp: unwrapSettled(adminWaRes, process.env.WHATSAPP_ADMIN_PHONE || DEFAULT_ADMIN_WHATSAPP),
+    patientWhatsApp: unwrapSettled(patientWaRes, payload.phone),
+    patientEmail: unwrapSettled(patientEmailRes, payload.email),
+  };
+}

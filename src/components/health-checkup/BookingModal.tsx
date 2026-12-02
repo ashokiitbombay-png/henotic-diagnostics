@@ -5,6 +5,7 @@ import { Calendar, CircleCheck, X } from 'lucide-react';
 import type { HealthPackage } from '@/config/health-checkup';
 import { LAB_PHONE_DISPLAY, LAB_PHONE_TEL, LAB_WHATSAPP_NUMBER, formatINR } from '@/config/health-checkup';
 import { useModalA11y } from './useModalA11y';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 interface BookingModalProps {
   open: boolean;
@@ -17,8 +18,8 @@ interface BookingModalProps {
 const EMPTY_FORM = { name: '', phone: '', email: '', date: '', address: '', homeVisit: true };
 
 /**
- * Appointment request modal. Builds a structured WhatsApp message to the
- * lab helpline — no personal data is stored or sent to our servers.
+ * Appointment request modal. Records zero-drop lead & server alerts (Email + WhatsApp)
+ * and opens a pre-filled WhatsApp confirmation link to the lab helpline.
  */
 export default function BookingModal({ open, packages, initialPackage, pageKeyword, onClose }: BookingModalProps) {
   const ref = useModalA11y<HTMLDivElement>(open, onClose);
@@ -44,6 +45,18 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!formData.name || !formData.phone || !selected) return;
+
+    void submitClientBooking({
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email || undefined,
+      service: `${pageKeyword} — ${selected.title}`,
+      location: formData.address || 'Kharghar / Home Collection',
+      date: formData.date || undefined,
+      price: selected.offerPrice,
+      collectionType: formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center',
+      channel: 'health_checkup_modal',
+    });
 
     const message = [
       `*NEW HEALTH CHECKUP BOOKING REQUEST*`,

@@ -21,6 +21,7 @@ import {
   type PartnerDepthMode,
   type RateCardSummary,
 } from './SublimePartnerCard';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 const MATCH_LABELS: Record<PartnerMatchType, string> = {
   'exact-pincode': 'Exact PIN Match',
@@ -49,6 +50,7 @@ export default function PartnerCentersGrid({
   const [bookingItem, setBookingItem] = useState<BookingModalItem | null>(null);
   const [patientForm, setPatientForm] = useState<BookingFormState>({
     name: '',
+    phone: '',
     ageGender: '',
     scanName: serviceName || '',
     date: '',
@@ -66,6 +68,19 @@ export default function PartnerCentersGrid({
   const handleSendBookingWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!bookingItem) return;
+    if (patientForm.phone.trim()) {
+      void submitClientBooking({
+        name: patientForm.name || 'Patient',
+        phone: patientForm.phone,
+        service: patientForm.scanName || bookingItem.scanDefault || serviceName || 'Diagnostic Appointment',
+        location: `${bookingItem.centreTitle} (PIN ${bookingItem.pincode}, ${bookingItem.locality})`,
+        date: patientForm.date || undefined,
+        time: patientForm.time || '10:30 AM',
+        price: rateCard?.henoticPrice,
+        notes: patientForm.ageGender ? `Age/Gender: ${patientForm.ageGender}` : undefined,
+        channel: 'partner_modal',
+      });
+    }
     const message = [
       `HENOTIC DIAGNOSTICS — APPOINTMENT REQUEST`,
       `Center: ${bookingItem.centreTitle}`,
@@ -73,11 +88,12 @@ export default function PartnerCentersGrid({
       `Address: ${bookingItem.address}`,
       `Scan / Test: ${patientForm.scanName || bookingItem.scanDefault}`,
       `Patient Name: ${patientForm.name || 'Patient'}`,
+      patientForm.phone ? `Mobile: ${patientForm.phone}` : null,
       `Age / Gender: ${patientForm.ageGender || 'Adult'}`,
       `Preferred Date: ${patientForm.date || 'Today / Earliest Slot'}`,
       `Preferred Time: ${patientForm.time || '10:30 AM'}`,
       `Central Booking Helpline: ${HENOTIC_PHONE}`,
-    ].join('\n');
+    ].filter(Boolean).join('\n');
 
     window.open(
       `${HENOTIC_WA_LINK}?text=${encodeURIComponent(message)}`,
