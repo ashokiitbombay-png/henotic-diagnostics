@@ -26,6 +26,10 @@ export const CACHE_TAGS = {
   /** Isolated tag for DEXA bone density panels, trust signals, and 47 authority pages */
   dexaScans: 'payload:dexa-scans',
 
+  // ── Allergy Testing Tag ─────────────────────────────────────────────
+  /** Isolated tag for Specific IgE allergy panels, trust signals, and 12 authority pages */
+  allergyTests: 'payload:allergy-tests',
+
   // ── Blog Tags ───────────────────────────────────────────────────────
   /** Tag for a specific blog post */
   post: (slug: string) => `wp:post:${slug}`,

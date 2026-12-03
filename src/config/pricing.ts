@@ -308,6 +308,22 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'gut-health-test', serviceName: 'Comprehensive Gut Health Test', henoticPrice: 6500, marketPrice: 9500, savings: 32, currency: 'INR', category: 'Gut Microbiome' },
   { serviceSlug: 'stool-microbiome-analysis', serviceName: 'Stool Microbiome Analysis', henoticPrice: 7500, marketPrice: 11000, savings: 32, currency: 'INR', category: 'Gut Microbiome' },
   { serviceSlug: 'microbiome-dna-sequencing', serviceName: 'Microbiome DNA Sequencing (16S/Shotgun)', henoticPrice: 9500, marketPrice: 14000, savings: 32, currency: 'INR', category: 'Gut Microbiome' },
+
+  // ────────────────────────────────────
+  // ALLERGY TESTING & SPECIFIC IgE (12)
+  // ────────────────────────────────────
+  { serviceSlug: 'allergy-test', serviceName: 'Allergy Test (Specific IgE Blood Panel)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-testing', serviceName: 'Allergy Testing (Food, Inhalant & Drug IgE)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-blood-test', serviceName: 'Allergy Blood Test (Serum Specific IgE)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-test-cost', serviceName: 'Allergy Test Cost & Package Rates', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-test-price', serviceName: 'Allergy Test Price List', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-test-near-me', serviceName: 'Allergy Test Near Me (Free Home Collection)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-testing-lab', serviceName: 'NABL Accredited Allergy Testing Lab', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-profile-test', serviceName: 'Allergy Profile Test (Veg, Non-Veg & Drug IgE)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-panel-test', serviceName: 'Allergy Panel Test (Class 0-6 Grading)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'comprehensive-allergy-test', serviceName: 'Comprehensive Allergy Test (200+ Allergens)', henoticPrice: 12500, marketPrice: 17500, savings: 29, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-screening-test', serviceName: 'Allergy Screening Test', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'allergy-diagnosis-test', serviceName: 'Allergy Diagnosis Test', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
 ];
 
 // ────────────────────────────────────

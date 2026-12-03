@@ -16,6 +16,9 @@ import NiptAuthorityPage, { buildNiptMetadata } from '@/components/nipt-test/Nip
 import { isDexaService } from '@/config/dexa-scan';
 import { getDexaPageData } from '@/lib/payload/dexa-scans';
 import DexaAuthorityPage, { buildDexaMetadata } from '@/components/dexa-scan/DexaAuthorityPage';
+import { isAllergyService } from '@/config/allergy-test';
+import { getAllergyPageData } from '@/lib/payload/allergy-tests';
+import AllergyAuthorityPage, { buildAllergyMetadata } from '@/components/allergy-test/AllergyAuthorityPage';
 import { buildRobotsMetadata, getL1IndexingDirective } from '@/lib/seo/indexing-policy';
 
 export const revalidate = 604800; // 7 days cache revalidation
@@ -33,6 +36,12 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
   if (isDexaService(resolvedParams.service)) {
     const dexaData = await getDexaPageData(resolvedParams.service);
     if (dexaData) return buildDexaMetadata(dexaData);
+  }
+
+  // 🧪 Allergy Testing & Specific IgE authority pages (12 slugs)
+  if (isAllergyService(resolvedParams.service)) {
+    const allergyData = await getAllergyPageData(resolvedParams.service);
+    if (allergyData) return buildAllergyMetadata(allergyData);
   }
 
   const directive = getL1IndexingDirective(resolvedParams.service);
@@ -107,6 +116,12 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
   if (isDexaService(resolvedParams.service)) {
     const dexaData = await getDexaPageData(resolvedParams.service);
     if (dexaData) return <DexaAuthorityPage data={dexaData} showRegionDirectory />;
+  }
+
+  // 🧪 Allergy Testing & Specific IgE authority pages (12 slugs — no PartnerCenters on L1)
+  if (isAllergyService(resolvedParams.service)) {
+    const allergyData = await getAllergyPageData(resolvedParams.service);
+    if (allergyData) return <AllergyAuthorityPage data={allergyData} showRegionDirectory />;
   }
 
   // 🩺 Health checkup authority pages (26 slugs) — dedicated template with

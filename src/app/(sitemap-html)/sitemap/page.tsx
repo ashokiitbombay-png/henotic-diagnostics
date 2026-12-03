@@ -19,7 +19,7 @@ import {
 
 export const metadata: Metadata = {
   title: 'Sitemap — All Pages | Henotic Diagnostics',
-  description: 'Browse the complete sitemap of Henotic Diagnostics — 114,000+ indexed pages across 388 diagnostic services, 8 regions, 350 locations, and 126 certified partner centers.',
+  description: 'Browse the complete sitemap of Henotic Diagnostics — 114,400+ indexed pages across 399 diagnostic services, 8 regions, 350 locations, and 126 certified partner centers.',
   alternates: { canonical: 'https://www.henoticdiagnostics.com/sitemap' },
 };
 
@@ -92,6 +92,9 @@ export default function HTMLSitemap() {
             </a>
             <a href="/sitemap-dexa-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> DEXA &amp; Bone Health XML
+            </a>
+            <a href="/sitemap-allergy-tests.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Allergy Testing XML
             </a>
             <a href="/robots.txt" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Robots.txt
@@ -217,6 +220,10 @@ export default function HTMLSitemap() {
               <a href="/sitemap-health-checkups.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>❤️ Health Checkups</span>
                 <span className="text-[10px] text-emerald-500 font-normal">26 Slugs + Images</span>
+              </a>
+              <a href="/sitemap-allergy-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🧪 Allergy Authority</span>
+                <span className="text-[10px] text-rose-500 font-normal">12 Slugs + Images</span>
               </a>
               {(() => {
                 const sitemapsDir = path.join(process.cwd(), 'public', 'sitemaps');

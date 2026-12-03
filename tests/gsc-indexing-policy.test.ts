@@ -50,6 +50,7 @@ import robots from '@/app/robots';
 import { proxy } from '@/proxy';
 import { GET as getNiptSitemap } from '@/app/sitemap-nipt-tests.xml/route';
 import { GET as getDexaSitemap } from '@/app/sitemap-dexa-scans.xml/route';
+import { GET as getAllergySitemap } from '@/app/sitemap-allergy-tests.xml/route';
 import { GET as getLegacyNumberedSitemap } from '@/app/sitemap/[id]/route';
 
 const ROOT = process.cwd();
@@ -452,6 +453,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(masterXml).toContain('sitemap-pune-3.xml');
     expect(masterXml).toContain('sitemap-regional.xml');
     expect(masterXml).toContain('sitemap-dexa-scans.xml');
+    expect(masterXml).toContain('sitemap-allergy-tests.xml');
     expect(masterXml).toContain(`<lastmod>${SITEMAP_LASTMOD}</lastmod>`);
 
     const sitemapsDir = path.join(ROOT, 'public/sitemaps');
@@ -499,7 +501,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
         }
       }
     }
-    expect(totalLocs).toBe(114461);
+    expect(totalLocs).toBe(114472);
     expect(coreXml).toContain('/blog/mri-3t-vs-1-5t-guide');
     expect(coreXml).toContain('/booking-system');
 
@@ -510,6 +512,14 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/dexa-scan-body-fat');
     expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/dxa-scan-osteoporosis');
     expect(dexaXml).not.toContain('storage.googleapis.com');
+
+    // Verify dynamic Allergy image sitemap includes all 12 Allergy URLs & CDN images
+    const allergyRes = await getAllergySitemap();
+    const allergyXml = await allergyRes.text();
+    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-test');
+    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/comprehensive-allergy-test');
+    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-test-cost');
+    expect(allergyXml).not.toContain('storage.googleapis.com');
 
     // Verify dynamic NIPT image sitemap excludes typo redirects
     const niptRes = await getNiptSitemap();

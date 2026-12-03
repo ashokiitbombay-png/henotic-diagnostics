@@ -2,7 +2,7 @@ export const services = [
   // DIAGNOSTIC CENTER & HEALTH SCREENING
   "diagnostic-center", "medical-imaging-center", "radiology-center", "pathology-lab", "diagnostic-lab", "diagnostic-services", "medical-diagnostics", "diagnostic-imaging", "medical-imaging", "radiology-services", "health-checkup", "full-body-check-up", "master-health-checkup", "executive-health-checkup", "executive-health-screening", "preventive-health-checkup", "preventive-health-screening", "annual-health-checkup", "corporate-health-checkup", "employee-health-checkup", "pre-employment-health-checkup", "wellness-screening", "health-screening", "women-health-checkup", "women-health-screening", "men-health-checkup", "men-health-screening", "senior-citizen-health-checkup", "senior-health-checkup", "family-health-checkup", "heart-health-checkup", "cardiac-health-checkup", "diabetes-health-checkup", "diabetes-health-screening", "cancer-screening", "cancer-screening-package",
   // PATHOLOGY & LAB TESTS
-  "blood-test", "lab-test", "pathology-test", "home-blood-collection", "cbc-test", "lipid-profile", "thyroid-test", "thyroid-profile", "liver-function-test", "kidney-function-test", "diabetes-test", "hba1c-test", "vitamin-d-test", "vitamin-b12-test", "iron-profile", "urine-test", "stool-test", "hormone-test", "allergy-test", "tumor-marker-test", "infection-test", "covid-test", "dengue-test", "malaria-test", "typhoid-test",
+  "blood-test", "lab-test", "pathology-test", "home-blood-collection", "cbc-test", "lipid-profile", "thyroid-test", "thyroid-profile", "liver-function-test", "kidney-function-test", "diabetes-test", "hba1c-test", "vitamin-d-test", "vitamin-b12-test", "iron-profile", "urine-test", "stool-test", "hormone-test", "allergy-test", "allergy-testing", "allergy-blood-test", "allergy-test-cost", "allergy-test-price", "allergy-test-near-me", "allergy-testing-lab", "allergy-profile-test", "allergy-panel-test", "comprehensive-allergy-test", "allergy-screening-test", "allergy-diagnosis-test", "tumor-marker-test", "infection-test", "covid-test", "dengue-test", "malaria-test", "typhoid-test",
   // ULTRASOUND & SONOGRAPHY
   "ultrasound", "sonography", "usg-scan", "abdominal-ultrasound", "pelvic-ultrasound", "abdomen-pelvis-ultrasound", "whole-abdomen-ultrasound", "whole-abdomen-sonography", "upper-abdomen-sonography", "lower-abdomen-sonography", "kidney-ultrasound", "kub-ultrasound", "prostate-ultrasound", "scrotal-ultrasound", "testicular-ultrasound", "groin-ultrasound", "inguinal-ultrasound", "thyroid-ultrasound", "breast-ultrasound", "neck-ultrasound", "neck-sonography", "parotid-ultrasound", "salivary-gland-ultrasound", "axilla-ultrasound", "soft-tissue-ultrasound", "musculoskeletal-ultrasound", "vascular-ultrasound", "small-parts-ultrasound", "transvaginal-ultrasound", "transrectal-ultrasound", "guided-ultrasound", "guided-fnac", "guided-biopsy", "ultrasound-guided-procedure",
   // PREGNANCY & FETAL MEDICINE
@@ -43,6 +43,7 @@ export const services = [
 const HERO = "https://cdn.henoticdiagnostics.com/Hero%20Image";
 const DEXA_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/DEXA-BONE-SCAN/dexa-bone-density-scan-henotic-diagnostics.webp";
 const NIPT_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/NIPT/next-generation-sequencing-lab-henotic-diagnostics.webp";
+const ALLERGY_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/allergy-testing-hero-image-henotic-diagnostics.webp";
 
 /** Direct slug → image mapping (highest priority) */
 const DIRECT_HERO_MAP: Record<string, string> = {
@@ -426,7 +427,18 @@ const DIRECT_HERO_MAP: Record<string, string> = {
   "urine-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
   "stool-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
   "hormone-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
-  "allergy-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
+  "allergy-test": ALLERGY_HERO_IMAGE,
+  "allergy-testing": ALLERGY_HERO_IMAGE,
+  "allergy-blood-test": ALLERGY_HERO_IMAGE,
+  "allergy-test-cost": ALLERGY_HERO_IMAGE,
+  "allergy-test-price": ALLERGY_HERO_IMAGE,
+  "allergy-test-near-me": ALLERGY_HERO_IMAGE,
+  "allergy-testing-lab": ALLERGY_HERO_IMAGE,
+  "allergy-profile-test": ALLERGY_HERO_IMAGE,
+  "allergy-panel-test": ALLERGY_HERO_IMAGE,
+  "comprehensive-allergy-test": ALLERGY_HERO_IMAGE,
+  "allergy-screening-test": ALLERGY_HERO_IMAGE,
+  "allergy-diagnosis-test": ALLERGY_HERO_IMAGE,
   "tumor-marker-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
   "infection-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
   "covid-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
@@ -471,6 +483,7 @@ export function getHeroImageForService(slug: string): string {
   if (s.includes("sono") || s.includes("pregnan") || s.includes("fetal") || s.includes("trimester"))
     return `${HERO}/sonography-henotic-diagnostics_cta.webp`;
   if (s.includes("ultra") || s.includes("usg")) return `${HERO}/ultrasound-abdomen-henotic-diagnostics_cta.webp`;
+  if (s.includes("allergy")) return ALLERGY_HERO_IMAGE;
   if (s.includes("pathol") || s.includes("blood") || s.includes("lab") || s.includes("test"))
     return `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`;
   if (s.includes("checkup") || s.includes("screening") || s.includes("diagnostic") || s.includes("radiology"))

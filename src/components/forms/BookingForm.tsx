@@ -56,8 +56,10 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "blood-test", "lab-test", "pathology-test", "home-blood-collection", "cbc-test", "lipid-profile", 
     "thyroid-test", "thyroid-profile", "liver-function-test", "kidney-function-test", "diabetes-test", 
     "hba1c-test", "vitamin-d-test", "vitamin-b12-test", "iron-profile", "urine-test", "stool-test", 
-    "hormone-test", "allergy-test", "tumor-marker-test", "infection-test", "covid-test", "dengue-test", 
-    "malaria-test", "typhoid-test"
+    "hormone-test", "allergy-test", "allergy-testing", "allergy-blood-test", "allergy-test-cost",
+    "allergy-test-price", "allergy-test-near-me", "allergy-testing-lab", "allergy-profile-test",
+    "allergy-panel-test", "comprehensive-allergy-test", "allergy-screening-test", "allergy-diagnosis-test",
+    "tumor-marker-test", "infection-test", "covid-test", "dengue-test", "malaria-test", "typhoid-test"
   ],
   "Ultrasound & Sonography": [
     "ultrasound", "sonography", "usg-scan", "abdominal-ultrasound", "pelvic-ultrasound", "abdomen-pelvis-ultrasound", 

@@ -14,6 +14,9 @@ import NiptAuthorityPage, { buildNiptMetadata } from '@/components/nipt-test/Nip
 import { isDexaService, type DexaLocationContext } from '@/config/dexa-scan';
 import { getDexaPageData } from '@/lib/payload/dexa-scans';
 import DexaAuthorityPage, { buildDexaMetadata } from '@/components/dexa-scan/DexaAuthorityPage';
+import { isAllergyService, type AllergyLocationContext } from '@/config/allergy-test';
+import { getAllergyPageData } from '@/lib/payload/allergy-tests';
+import AllergyAuthorityPage, { buildAllergyMetadata } from '@/components/allergy-test/AllergyAuthorityPage';
 import CrossLocationLinks from '@/components/seo/CrossLocationLinks';
 import ServiceAreaTargeting from '@/components/seo/ServiceAreaTargeting';
 import PeopleAlsoSearchFor from '@/components/seo/PeopleAlsoSearchFor';
@@ -58,6 +61,22 @@ async function resolveDexaLocationContext(region: string, location: string): Pro
   };
 }
 
+async function resolveAllergyLocationContext(region: string, location: string): Promise<AllergyLocationContext> {
+  const locMeta = await getPayloadLocation(location, region);
+  return {
+    regionSlug: region,
+    regionName: locMeta?.regionName || REGION_NAMES[region] || formatSlug(region),
+    locationSlug: location,
+    locationName: locMeta?.name || formatSlug(location),
+    pincode: locMeta?.pincode,
+    latitude: locMeta?.latitude,
+    longitude: locMeta?.longitude,
+    homeCollectionTurnaround: locMeta?.homeCollectionTurnaround,
+    nearestPartnerHub: locMeta?.nearestPartnerHub,
+    microNeighborhoods: CITY_MICRO_NEIGHBORHOODS[location.toLowerCase()] || [],
+  };
+}
+
 // ==========================================
 // 1. DYNAMIC SEO METADATA GENERATOR
 // ==========================================
@@ -74,6 +93,12 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
     const locCtx = await resolveDexaLocationContext(resolvedParams.region, resolvedParams.location);
     const dexaData = await getDexaPageData(resolvedParams.service, locCtx);
     if (dexaData) return buildDexaMetadata(dexaData);
+  }
+
+  if (isAllergyService(resolvedParams.service)) {
+    const locCtx = await resolveAllergyLocationContext(resolvedParams.region, resolvedParams.location);
+    const allergyData = await getAllergyPageData(resolvedParams.service, locCtx);
+    if (allergyData) return buildAllergyMetadata(allergyData);
   }
 
   const directive = getL3IndexingDirective(
@@ -202,6 +227,55 @@ export default async function ServiceLocationPage({ params }: { params: Promise<
       return (
         <DexaAuthorityPage
           data={dexaData}
+          afterSuiteSlot={
+            <div className="space-y-4">
+              <CrossLocationLinks
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                currentLocation={resolvedParams.location}
+              />
+              <ServiceAreaTargeting
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                location={resolvedParams.location}
+              />
+              <PeopleAlsoSearchFor currentServiceSlug={resolvedParams.service} />
+              <RelatedServices
+                currentService={resolvedParams.service}
+                region={resolvedParams.region}
+                location={resolvedParams.location}
+              />
+              <LocalSEOMastery
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                location={resolvedParams.location}
+              />
+              <PartnerCenters
+                service={resolvedParams.service}
+                serviceName={formatSlug(resolvedParams.service)}
+                region={resolvedParams.region}
+                locationSlug={resolvedParams.location}
+                locationName={formatSlug(resolvedParams.location)}
+                pincode={locCtx.pincode}
+                compact
+                strictPincodeOnly
+                limit={6}
+              />
+            </div>
+          }
+        />
+      );
+    }
+  }
+
+  // 🧪 Allergy hyper-local micro-city authority experience across all 350+ locations
+  if (isAllergyService(resolvedParams.service)) {
+    const locCtx = await resolveAllergyLocationContext(resolvedParams.region, resolvedParams.location);
+    const allergyData = await getAllergyPageData(resolvedParams.service, locCtx);
+    if (allergyData) {
+      return (
+        <AllergyAuthorityPage
+          data={allergyData}
           afterSuiteSlot={
             <div className="space-y-4">
               <CrossLocationLinks

@@ -5,6 +5,7 @@ export type BookingLeadChannel =
   | 'booking_form'
   | 'floating_bar'
   | 'direct_modal'
+  | 'allergy_modal'
   | 'dexa_modal'
   | 'nipt_modal'
   | 'health_checkup_modal'

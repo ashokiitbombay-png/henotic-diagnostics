@@ -45,6 +45,9 @@ export async function GET() {
   </sitemap>
   <sitemap>
     <loc>${BASE_URL}/sitemap-dexa-scans.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemap-allergy-tests.xml</loc>
   </sitemap>`;
 
   xml += `

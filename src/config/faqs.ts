@@ -170,7 +170,7 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
 
   // ─── BLOOD TESTS & PATHOLOGY (6 FAQs) ──
   {
-    servicePattern: 'blood-test|lab-test|pathology-test|cbc|lipid-profile|thyroid-test|thyroid-profile|liver-function|kidney-function|diabetes-test|hba1c|vitamin-d|vitamin-b12|iron-profile|urine-test|stool-test|hormone-test|allergy-test|tumor-marker|infection-test|covid|dengue|malaria|typhoid|home-blood-collection',
+    servicePattern: 'blood-test|lab-test|pathology-test|cbc|lipid-profile|thyroid-test|thyroid-profile|liver-function|kidney-function|diabetes-test|hba1c|vitamin-d|vitamin-b12|iron-profile|urine-test|stool-test|hormone-test|allergy|tumor-marker|infection-test|covid|dengue|malaria|typhoid|home-blood-collection',
     faqs: [
       {
         question: 'What is the cost of {service} at Henotic Diagnostics {location}?',

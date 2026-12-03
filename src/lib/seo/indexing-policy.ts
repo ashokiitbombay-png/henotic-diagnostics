@@ -205,6 +205,18 @@ export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
   'chromosome-analysis': 'chromosomal-analysis',
   'carrier-testing': 'carrier-screening',
   'fertility-genetic-screening': 'fertility-genetic-test',
+  // Allergy Testing & Specific IgE authority keyword variants (11) → canonical L2/L3 primary 'allergy-test' (L1 stays independently indexed)
+  'allergy-testing': 'allergy-test',
+  'allergy-blood-test': 'allergy-test',
+  'allergy-test-cost': 'allergy-test',
+  'allergy-test-price': 'allergy-test',
+  'allergy-test-near-me': 'allergy-test',
+  'allergy-testing-lab': 'allergy-test',
+  'allergy-profile-test': 'allergy-test',
+  'allergy-panel-test': 'allergy-test',
+  'comprehensive-allergy-test': 'allergy-test',
+  'allergy-screening-test': 'allergy-test',
+  'allergy-diagnosis-test': 'allergy-test',
 };
 
 /**
