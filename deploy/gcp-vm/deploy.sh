@@ -34,6 +34,21 @@ if [[ -f "$APP_DIR/.env.local" ]]; then
   done < "$APP_DIR/.env.local"
 fi
 
+# Non-blocking preflight alert audit so missing/placeholder SMTP or WhatsApp secrets surface clearly in deploy logs
+is_placeholder_secret() {
+  local v="${1:-}"
+  [[ -z "$v" || "$v" =~ ^(\<.*\>|[Yy][Oo][Uu][Rr]_|[Pp][Aa][Ss][Tt][Ee]_|[Cc][Hh][Aa][Nn][Gg][Ee]_[Mm][Ee]) ]]
+}
+if is_placeholder_secret "${SMTP_PASS:-}"; then
+  echo "⚠️ SMTP_PASS in $APP_DIR/.env.local is missing or a placeholder — Gmail booking alerts will be simulated until updated." >&2
+fi
+if is_placeholder_secret "${WHATSAPP_PHONE_NUMBER_ID:-}" && is_placeholder_secret "${WHATSAPP_API_URL:-}"; then
+  echo "⚠️ WHATSAPP_PHONE_NUMBER_ID / WHATSAPP_API_URL missing in $APP_DIR/.env.local — WhatsApp alerts will rely on WABA discovery or remain simulated." >&2
+fi
+if is_placeholder_secret "${WHATSAPP_API_TOKEN:-}"; then
+  echo "⚠️ WHATSAPP_API_TOKEN missing or placeholder in $APP_DIR/.env.local — WhatsApp Cloud API alerts will be simulated." >&2
+fi
+
 # Strip Vercel/Turbo/Nx environment flags so static build output behaves strictly as self-hosted GCP VM
 for v in $(env | awk -F= '/^(VERCEL($|_)|TURBO_|NX_DAEMON$)/ {print $1}'); do
   unset "$v" || true
@@ -360,7 +375,7 @@ if [[ -n "$SAMPLE_CSS_PATH" ]]; then
 fi
 
 echo "🔥 Warming loopback Nginx cache on key core & DEXA routes (8081 + 443)..."
-for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /services/dexa-scan /services/bone-mineral-density-test /services/mri-scan /services/health-checkup /services/nipt-test; do
+for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /services/dexa-scan /services/bone-mineral-density-test /services/mri-scan /services/health-checkup /services/nipt-test /services/allergy-test /services/allergy-test-cost; do
   curl -sf -o /dev/null --max-time 10 \
     -H "Host: www.henoticdiagnostics.com" \
     -H "X-Cache-Refresh: 1" \

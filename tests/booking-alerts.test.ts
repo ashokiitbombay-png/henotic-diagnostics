@@ -697,4 +697,86 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
     expect(params[1].text).toBe('Allergy Test Cost (Kharghar)');
     expect(params[2].text).toBe('2026-12-05 11:30 AM | Ref HN-BC001');
   });
+
+  it('supports 4-param and 5-param custom production admin_booking_alert WhatsApp templates', async () => {
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '1547994531712020';
+    process.env.WHATSAPP_API_TOKEN = 'meta-live-token';
+    process.env.WHATSAPP_ADMIN_TEMPLATE_NAME = 'admin_booking_alert';
+    process.env.WHATSAPP_TEMPLATE_LANG = 'en';
+
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ messages: [{ id: 'wamid.admin4' }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    vi.stubGlobal('fetch', mockFetch);
+
+    // 1. Default 4-param admin template
+    const res4 = await sendBookingAlerts({
+      appointmentId: 'HN-ADM4',
+      name: 'Neha Kulkarni',
+      phone: '9820012345',
+      service: 'DEXA Bone Scan',
+      location: 'Kharghar',
+      date: '2026-12-06',
+      time: '09:30 AM',
+      skipPatientNotifications: true,
+    });
+    expect(res4.adminWhatsApp.status).toBe('sent');
+    const body4 = JSON.parse(String(mockFetch.mock.calls[0][1]?.body));
+    expect(body4.template.components[0].parameters).toEqual([
+      { type: 'text', text: 'Neha Kulkarni' },
+      { type: 'text', text: 'DEXA Bone Scan' },
+      { type: 'text', text: '9820012345' },
+      { type: 'text', text: 'Kharghar · 2026-12-06 09:30 AM | Ref HN-ADM4' },
+    ]);
+
+    // 2. 5-param override for full structured admin template
+    process.env.WHATSAPP_ADMIN_TEMPLATE_PARAMS = '5';
+    mockFetch.mockClear();
+    const res5 = await sendBookingAlerts({
+      appointmentId: 'HN-ADM5',
+      name: 'Neha Kulkarni',
+      phone: '08879327184',
+      service: 'Allergy Screening Test',
+      location: 'Panvel',
+      date: '2026-12-06',
+      time: '04:15 PM',
+      skipPatientNotifications: true,
+    });
+    expect(res5.adminWhatsApp.status).toBe('sent');
+    const body5 = JSON.parse(String(mockFetch.mock.calls[0][1]?.body));
+    expect(body5.template.components[0].parameters).toEqual([
+      { type: 'text', text: 'HN-ADM5' },
+      { type: 'text', text: 'Neha Kulkarni' },
+      { type: 'text', text: '+91 8879327184' },
+      { type: 'text', text: 'Allergy Screening Test' },
+      { type: 'text', text: 'Panvel · 2026-12-06 04:15 PM' },
+    ]);
+  });
+
+  it('allows Google Ads, DoubleClick & GTM conversion endpoints in next.config.js Content-Security-Policy while preserving scoped tool CSP', async () => {
+    const nextConfigPath = path.resolve(process.cwd(), 'next.config.js');
+    delete require.cache[require.resolve(nextConfigPath)];
+    const nextConfig = require(nextConfigPath) as {
+      headers: () => Promise<Array<{ source: string; headers: Array<{ key: string; value: string }> }>>;
+    };
+    const headerRules = await nextConfig.headers();
+    const globalRule = headerRules.find((r) => r.source === '/(.*)');
+    const toolRule = headerRules.find((r) => r.source === '/seo-image-optimizer/:path*');
+    const globalCsp = globalRule?.headers.find((h) => h.key === 'Content-Security-Policy')?.value || '';
+    const toolCsp = toolRule?.headers.find((h) => h.key === 'Content-Security-Policy')?.value || '';
+
+    expect(globalCsp).toContain('https://www.googleadservices.com');
+    expect(globalCsp).toContain('https://googleads.g.doubleclick.net');
+    expect(globalCsp).toContain('https://*.doubleclick.net');
+    expect(globalCsp).toContain('https://www.google.com');
+    expect(globalCsp).toContain("media-src 'self' https://cdn.henoticdiagnostics.com");
+    expect(globalCsp).toContain('https://ep2.adtrafficquality.google');
+    expect(globalCsp).toContain("object-src 'none'");
+    expect(globalCsp).toContain("frame-ancestors 'none'");
+    expect(toolCsp).toContain("worker-src 'self' blob:");
+    expect(toolCsp).toContain('https://staticimgly.com');
+  });
 });
