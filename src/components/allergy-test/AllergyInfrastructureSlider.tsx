@@ -9,7 +9,6 @@ import {
   Pause,
   Play,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { ALLERGY_SPECTRUM_CSS, type AllergyInfrastructureItem } from '@/config/allergy-test';
 import { useAutoplay, useCardsPerView } from '@/components/health-checkup/useSlider';
@@ -144,49 +143,25 @@ export default function AllergyInfrastructureSlider({ items }: AllergyInfrastruc
           {items.map((item, idx) => (
             <div key={idx} style={{ width: `${100 / perView}%` }} className="shrink-0 px-1 sm:px-2.5">
               <figure
-                className={`group relative rounded-[1.85rem] overflow-hidden bg-white/90 backdrop-blur-xl border border-white/90 ring-1 ${
+                aria-label={item.title}
+                className={`group relative rounded-[1.85rem] overflow-hidden bg-white/75 backdrop-blur-2xl border border-white/95 ring-1 ${
                   item.featured ? 'ring-emerald-300/90' : 'ring-purple-200/75'
-                } shadow-[0_22px_55px_-14px_rgba(88,28,135,0.22),0_10px_24px_-10px_rgba(15,23,42,0.14)] hover:shadow-[0_28px_68px_-14px_rgba(88,28,135,0.30)] hover:-translate-y-1 transition-all duration-300 flex flex-col h-full`}
+                } shadow-[0_24px_60px_-14px_rgba(88,28,135,0.22),0_12px_28px_-10px_rgba(15,23,42,0.16)] hover:shadow-[0_30px_72px_-14px_rgba(88,28,135,0.32)] hover:-translate-y-1 transition-all duration-300 flex flex-col h-full`}
               >
-                {/* Full-Bleed Facility Banner Header (Zero arch clipping / zero pill overlap) */}
-                <div className="relative h-60 sm:h-64 w-full overflow-hidden bg-slate-950 shrink-0">
-                  <img
-                    src={item.image}
-                    alt={`${item.title} - Henotic Diagnostics`}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/20"
-                    aria-hidden="true"
-                  />
-
-                  {/* Top Frosted Glass Pill Bar (Flex justify-between avoids collisions on 360px viewports) */}
-                  <div className="absolute top-3.5 inset-x-3.5 z-20 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/25 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-md">
-                      <Sparkles className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
-                      <span>{item.topPillLabel}</span>
-                    </span>
-                    <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border border-white text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-md shrink-0">
-                      {item.metricValue}
-                    </span>
-                  </div>
-
-                  {/* Bottom Overlaid Hero Status Pill + Title + Subtitle */}
-                  <div className="absolute bottom-4 inset-x-4 z-20 text-white space-y-1.5">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/95 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-md">
-                      <ShieldCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
-                      <span>
-                        {item.statusBadge} • {item.tag}
-                      </span>
-                    </span>
-                    <h3 className="text-lg sm:text-xl font-black leading-tight text-white drop-shadow-sm">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs font-medium text-slate-200 leading-snug">
-                      {item.subtitle}
-                    </p>
+                {/* Crystal-Clear Unobstructed Photo Frame with Subtle Frosted Glass Bezel (Zero overlaid text) */}
+                <div className="p-2.5 sm:p-3 pb-0 shrink-0">
+                  <div className="relative h-64 sm:h-72 w-full rounded-[1.35rem] overflow-hidden bg-slate-100 ring-1 ring-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_10px_24px_-8px_rgba(15,23,42,0.18)]">
+                    <img
+                      src={item.image}
+                      alt={`${item.title} - Henotic Diagnostics`}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-0 rounded-[1.35rem] ring-1 ring-inset ring-white/40 bg-gradient-to-br from-white/15 via-transparent to-transparent"
+                      aria-hidden="true"
+                    />
                   </div>
                 </div>
 

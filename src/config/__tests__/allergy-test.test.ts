@@ -65,7 +65,7 @@ describe('Allergy Testing & Specific IgE authority pages config', () => {
       expect(mapServiceSlugToCategory(slug), slug).toBe('blood-test');
       expect(isHomeCollectionService(slug), slug).toBe(true);
       expect(getHeroImageForService(slug), slug).toBe(
-        'https://cdn.henoticdiagnostics.com/Allergy/allergy-testing-hero-image-henotic-diagnostics.webp',
+        'https://cdn.henoticdiagnostics.com/Allergy/first-hero-image-non-vegetarian-food-allergy-panel-henotic-diagnostics.webp',
       );
     }
 

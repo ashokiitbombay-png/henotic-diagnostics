@@ -43,7 +43,7 @@ export const services = [
 const HERO = "https://cdn.henoticdiagnostics.com/Hero%20Image";
 const DEXA_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/DEXA-BONE-SCAN/dexa-bone-density-scan-henotic-diagnostics.webp";
 const NIPT_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/NIPT/next-generation-sequencing-lab-henotic-diagnostics.webp";
-const ALLERGY_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/allergy-testing-hero-image-henotic-diagnostics.webp";
+const ALLERGY_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/first-hero-image-non-vegetarian-food-allergy-panel-henotic-diagnostics.webp";
 
 /** Direct slug → image mapping (highest priority) */
 const DIRECT_HERO_MAP: Record<string, string> = {
