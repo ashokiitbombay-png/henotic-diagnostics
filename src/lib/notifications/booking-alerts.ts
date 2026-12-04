@@ -670,7 +670,11 @@ async function sendAdminWhatsAppAlert(
     const isZeroParamTemplate = templateName.toLowerCase() === 'hello_world' || paramOverride === '0';
     const isThreeParamTemplate =
       !isZeroParamTemplate &&
-      (templateName.toLowerCase() === 'booking_confirmation' || paramOverride === '3');
+      (paramOverride === '3' ||
+        (paramOverride !== '4' &&
+          paramOverride !== '5' &&
+          templateName.toLowerCase() === 'booking_confirmation'));
+    const isFiveParamTemplate = !isZeroParamTemplate && !isThreeParamTemplate && paramOverride === '5';
     const langCode = isZeroParamTemplate
       ? process.env.WHATSAPP_TEMPLATE_LANG?.trim() || 'en_US'
       : process.env.WHATSAPP_TEMPLATE_LANG?.trim() || 'en';
@@ -689,11 +693,25 @@ async function sendAdminWhatsAppAlert(
             { type: 'text', text: sanitizeTemplateParam(`${payload.service} (${payload.location || 'Kharghar'})`, 90) },
             { type: 'text', text: sanitizeTemplateParam(`${scheduleText} | Ref ${payload.appointmentId}`, 80) },
           ]
+        : isFiveParamTemplate
+        ? [
+            { type: 'text', text: sanitizeTemplateParam(payload.appointmentId, 30) },
+            { type: 'text', text: sanitizeTemplateParam(payload.name, 60) },
+            { type: 'text', text: sanitizeTemplateParam(`+91 ${localPhone}`, 24) },
+            { type: 'text', text: sanitizeTemplateParam(payload.service, 80) },
+            { type: 'text', text: sanitizeTemplateParam(`${payload.location || 'Kharghar'} · ${scheduleText}`, 90) },
+          ]
         : [
             { type: 'text', text: sanitizeTemplateParam(payload.name, 60) },
             { type: 'text', text: sanitizeTemplateParam(payload.service, 80) },
             { type: 'text', text: sanitizeTemplateParam(localPhone, 20) },
-            { type: 'text', text: sanitizeTemplateParam(payload.location || 'Kharghar', 60) },
+            {
+              type: 'text',
+              text: sanitizeTemplateParam(
+                `${payload.location || 'Kharghar'} · ${scheduleText} | Ref ${payload.appointmentId}`,
+                90
+              ),
+            },
           ];
       templatePayload.components = [{ type: 'body', parameters: bodyParams }];
     }
