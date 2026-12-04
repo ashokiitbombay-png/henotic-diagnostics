@@ -22,6 +22,7 @@ import {
   DEFAULT_ADMIN_WHATSAPP,
   getAlertConfigurationHealth,
   normalizeIndianMobile,
+  resetWhatsAppDiscoveryCache,
   sendBookingAlerts,
   toWhatsAppE164,
 } from '@/lib/notifications/booking-alerts';
@@ -42,6 +43,7 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
 
   beforeEach(() => {
     resetRateLimitMemoryStore();
+    resetWhatsAppDiscoveryCache();
     tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'henotic-alerts-test-'));
     process.env.LEAD_DATA_DIR = tempDataDir;
     delete process.env.MONGODB_URI;
@@ -56,9 +58,13 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
     delete process.env.ADMIN_EMAIL;
     delete process.env.WHATSAPP_API_URL;
     delete process.env.WHATSAPP_PHONE_NUMBER_ID;
+    delete process.env.WHATSAPP_BUSINESS_ACCOUNT_ID;
     delete process.env.WHATSAPP_API_TOKEN;
     delete process.env.WHATSAPP_ACCESS_TOKEN;
     delete process.env.WHATSAPP_ADMIN_PHONE;
+    delete process.env.WHATSAPP_ADMIN_TEMPLATE_NAME;
+    delete process.env.WHATSAPP_ADMIN_TEMPLATE_PARAMS;
+    delete process.env.WHATSAPP_TEMPLATE_LANG;
     delete process.env.TWILIO_ACCOUNT_SID;
     delete process.env.TWILIO_AUTH_TOKEN;
     delete process.env.TWILIO_FROM_NUMBER;
@@ -559,5 +565,136 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
     expect(formatPreferredTime12h('12:00')).toBe('12:00 PM');
     expect(formatPreferredTime12h('')).toBe('');
     expect(formatPreferredTime12h('10:30 AM')).toBe('10:30 AM');
+  });
+
+  it('flags placeholder WhatsApp credentials as unconfigured, auto-discovers WABA Phone Number ID with caching, supports hello_world, and adds Meta error hints', async () => {
+    // 1. Placeholder WhatsApp env values must never be treated as live config
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '<YOUR_PHONE_NUMBER_ID>';
+    process.env.WHATSAPP_API_TOKEN = 'YOUR_META_TOKEN';
+    const placeholderHealth = getAlertConfigurationHealth();
+    expect(placeholderHealth.whatsappConfigured).toBe(false);
+    expect(placeholderHealth.missingVars).toContain('WHATSAPP_API_TOKEN (placeholder not replaced)');
+    expect(placeholderHealth.missingVars).toContain('WHATSAPP_PHONE_NUMBER_ID (placeholder not replaced)');
+
+    // 2. WABA auto-discovery + hello_world 0-parameter template + 10-min cache reuse
+    delete process.env.WHATSAPP_PHONE_NUMBER_ID;
+    process.env.WHATSAPP_BUSINESS_ACCOUNT_ID = '2259362567974667';
+    process.env.WHATSAPP_API_TOKEN = 'meta-live-token';
+    process.env.WHATSAPP_ADMIN_TEMPLATE_NAME = 'hello_world';
+
+    const mockFetch = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.includes('/phone_numbers')) {
+        return new Response(JSON.stringify({ data: [{ id: '999888777666555', display_phone_number: '+1 555 019 9999' }] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ messages: [{ id: 'wamid.discovered1' }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    const first = await sendBookingAlerts({
+      appointmentId: 'HN-WABA1',
+      name: 'Meera Nair',
+      phone: '9820012345',
+      service: 'Allergy Test',
+      skipPatientNotifications: true,
+    });
+    expect(first.adminWhatsApp.status).toBe('sent');
+    expect(first.adminWhatsApp.messageId).toBe('wamid.discovered1');
+    expect(mockFetch).toHaveBeenCalledTimes(2); // 1 GET /phone_numbers + 1 POST /messages
+    expect(mockFetch.mock.calls[0][0]).toBe(
+      'https://graph.facebook.com/v21.0/2259362567974667/phone_numbers?fields=id,display_phone_number'
+    );
+    expect(mockFetch.mock.calls[1][0]).toBe('https://graph.facebook.com/v21.0/999888777666555/messages');
+    const helloBody = JSON.parse(String(mockFetch.mock.calls[1][1]?.body));
+    expect(helloBody.template.name).toBe('hello_world');
+    expect(helloBody.template.language.code).toBe('en_US');
+    expect(helloBody.template.components).toBeUndefined();
+
+    // Second send reuses cached phoneNumberId without calling /phone_numbers again
+    mockFetch.mockClear();
+    const second = await sendBookingAlerts({
+      appointmentId: 'HN-WABA2',
+      name: 'Meera Nair',
+      phone: '9820012345',
+      service: 'Allergy Test',
+      skipPatientNotifications: true,
+    });
+    expect(second.adminWhatsApp.status).toBe('sent');
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    // 3. Actionable hints on Meta 131030 and 131047 rejections
+    delete process.env.WHATSAPP_ADMIN_TEMPLATE_NAME;
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: { code: 131030, message: 'Recipient phone number not in allowed list' } }), {
+        status: 400,
+      })
+    );
+    const err131030 = await sendBookingAlerts({
+      appointmentId: 'HN-ERR1',
+      name: 'Sonal Jain',
+      phone: '9820012345',
+      service: 'Allergy Test',
+      skipPatientNotifications: true,
+    });
+    expect(err131030.adminWhatsApp.status).toBe('failed');
+    expect(err131030.adminWhatsApp.reason).toContain('allowed recipient list');
+
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: { code: 131047, message: 'Re-engagement message' } }), {
+        status: 400,
+      })
+    );
+    const err131047 = await sendBookingAlerts({
+      appointmentId: 'HN-ERR2',
+      name: 'Sonal Jain',
+      phone: '9820012345',
+      service: 'Allergy Test',
+      skipPatientNotifications: true,
+    });
+    expect(err131047.adminWhatsApp.status).toBe('failed');
+    expect(err131047.adminWhatsApp.reason).toContain('WHATSAPP_ADMIN_TEMPLATE_NAME');
+  });
+
+  it('sends 3 sanitized body parameters matching approved booking_confirmation template when WHATSAPP_ADMIN_TEMPLATE_NAME=booking_confirmation', async () => {
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '1547994531712020';
+    process.env.WHATSAPP_API_TOKEN = 'meta-live-token';
+    process.env.WHATSAPP_ADMIN_TEMPLATE_NAME = 'booking_confirmation';
+    process.env.WHATSAPP_TEMPLATE_LANG = 'en';
+
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ messages: [{ id: 'wamid.bc123' }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    vi.stubGlobal('fetch', mockFetch);
+
+    const res = await sendBookingAlerts({
+      appointmentId: 'HN-BC001',
+      name: 'Rohan\nDeshmukh',
+      phone: '08879327184',
+      service: 'Allergy\tTest Cost',
+      location: 'Kharghar',
+      date: '2026-12-05',
+      time: '11:30 AM',
+      skipPatientNotifications: true,
+    });
+
+    expect(res.adminWhatsApp.status).toBe('sent');
+    expect(res.adminWhatsApp.messageId).toBe('wamid.bc123');
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(String(mockFetch.mock.calls[0][1]?.body));
+    expect(body.template.name).toBe('booking_confirmation');
+    expect(body.template.language.code).toBe('en');
+    const params = body.template.components[0].parameters;
+    expect(params).toHaveLength(3);
+    expect(params[0].text).toBe('Admin — Rohan Deshmukh (+91 8879327184)');
+    expect(params[1].text).toBe('Allergy Test Cost (Kharghar)');
+    expect(params[2].text).toBe('2026-12-05 11:30 AM | Ref HN-BC001');
   });
 });

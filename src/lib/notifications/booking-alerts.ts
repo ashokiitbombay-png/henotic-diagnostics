@@ -93,23 +93,105 @@ export function escapeHtml(str: string = ''): string {
     .replace(/'/g, '&#039;');
 }
 
+function isPlaceholderSecret(val: string): boolean {
+  if (!val) return false;
+  return /^(?:<.*>|YOUR_|PASTE_|CHANGE_ME)/i.test(val.trim()) || /<YOUR_|PASTE_THE_|PASTE_YOUR_/i.test(val);
+}
+
+let cachedDiscoveredPhone: { wabaId: string; phoneNumberId: string; expiresAt: number } | null = null;
+
+export function resetWhatsAppDiscoveryCache(): void {
+  cachedDiscoveredPhone = null;
+}
+
+export function formatWhatsAppErrorHint(code?: number, message?: string): string {
+  const base = code ? `(${code}) ${message || 'WhatsApp API error'}` : message || 'WhatsApp API error';
+  if (code === 131030) {
+    return `${base} — Add recipient (+91 8879327184) to Meta WhatsApp API Setup allowed recipient list.`;
+  }
+  if (code === 131047) {
+    return `${base} — 24h customer service window closed; reply to the WhatsApp business number or set an approved WHATSAPP_ADMIN_TEMPLATE_NAME.`;
+  }
+  if (code === 190) {
+    return `${base} — Access token expired or invalid; regenerate a permanent System User token.`;
+  }
+  if (code === 10 || code === 100 || code === 200) {
+    return `${base} — System User lacks WABA asset assignment or whatsapp_business_messaging + whatsapp_business_management permissions.`;
+  }
+  return base;
+}
+
 export function resolveWhatsAppEndpoint(): string | null {
   const directUrl = process.env.WHATSAPP_API_URL?.trim();
-  if (directUrl) return directUrl;
+  if (directUrl && !isPlaceholderSecret(directUrl)) return directUrl;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
-  if (!phoneNumberId) return null;
+  if (!phoneNumberId || isPlaceholderSecret(phoneNumberId)) return null;
   const version = (process.env.WHATSAPP_GRAPH_VERSION || 'v21.0').trim();
   return `https://graph.facebook.com/${version}/${phoneNumberId}/messages`;
 }
 
 function resolveWhatsAppToken(): string | null {
   const token = (process.env.WHATSAPP_API_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN || '').trim();
-  return token || null;
+  if (!token || isPlaceholderSecret(token)) return null;
+  return token;
 }
 
-function isPlaceholderSecret(val: string): boolean {
-  if (!val) return false;
-  return /^(?:<.*>|YOUR_|PASTE_|CHANGE_ME)/i.test(val.trim()) || /<YOUR_|PASTE_THE_|PASTE_YOUR_/i.test(val);
+export async function resolveWhatsAppEndpointAsync(
+  token: string | null
+): Promise<{ endpoint: string | null; discoveryError?: string }> {
+  const staticEndpoint = resolveWhatsAppEndpoint();
+  if (staticEndpoint) return { endpoint: staticEndpoint };
+
+  const wabaId = process.env.WHATSAPP_BUSINESS_ACCOUNT_ID?.trim();
+  if (!wabaId || isPlaceholderSecret(wabaId) || !token) {
+    return { endpoint: null };
+  }
+
+  const version = (process.env.WHATSAPP_GRAPH_VERSION || 'v21.0').trim();
+  if (cachedDiscoveredPhone && cachedDiscoveredPhone.wabaId === wabaId && cachedDiscoveredPhone.expiresAt > Date.now()) {
+    return {
+      endpoint: `https://graph.facebook.com/${version}/${cachedDiscoveredPhone.phoneNumberId}/messages`,
+    };
+  }
+
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/${version}/${wabaId}/phone_numbers?fields=id,display_phone_number`,
+      {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(8_000),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const code = typeof data?.error?.code === 'number' ? data.error.code : res.status;
+      const msg =
+        typeof data?.error?.message === 'string'
+          ? data.error.message
+          : `WhatsApp WABA HTTP ${res.status}`;
+      return { endpoint: null, discoveryError: formatWhatsAppErrorHint(code, msg) };
+    }
+    const discoveredId =
+      Array.isArray(data?.data) && typeof data.data[0]?.id === 'string' ? data.data[0].id.trim() : '';
+    if (!discoveredId) {
+      return {
+        endpoint: null,
+        discoveryError: 'No Phone Number ID found under WHATSAPP_BUSINESS_ACCOUNT_ID.',
+      };
+    }
+    cachedDiscoveredPhone = {
+      wabaId,
+      phoneNumberId: discoveredId,
+      expiresAt: Date.now() + 10 * 60_000,
+    };
+    return { endpoint: `https://graph.facebook.com/${version}/${discoveredId}/messages` };
+  } catch (err) {
+    return {
+      endpoint: null,
+      discoveryError: err instanceof Error ? err.message : String(err),
+    };
+  }
 }
 
 export function resolveSmtpConfig() {
@@ -178,6 +260,8 @@ export function getAlertConfigurationHealth(): AlertConfigurationHealth {
   const smtp = resolveSmtpConfig();
   const waEndpoint = resolveWhatsAppEndpoint();
   const waToken = resolveWhatsAppToken();
+  const rawWaToken = (process.env.WHATSAPP_API_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN || '').trim();
+  const rawWaPhoneId = (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
   const adminEmail = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim();
   const adminWhatsApp = toWhatsAppE164(process.env.WHATSAPP_ADMIN_PHONE || DEFAULT_ADMIN_WHATSAPP);
   const twilioConfigured = Boolean(
@@ -185,8 +269,18 @@ export function getAlertConfigurationHealth(): AlertConfigurationHealth {
   );
 
   const missingVars: string[] = [];
-  if (!waToken) missingVars.push('WHATSAPP_API_TOKEN');
-  if (!waEndpoint) missingVars.push('WHATSAPP_PHONE_NUMBER_ID (or WHATSAPP_API_URL)');
+  if (!waToken) {
+    missingVars.push(
+      isPlaceholderSecret(rawWaToken) ? 'WHATSAPP_API_TOKEN (placeholder not replaced)' : 'WHATSAPP_API_TOKEN'
+    );
+  }
+  if (!waEndpoint) {
+    missingVars.push(
+      isPlaceholderSecret(rawWaPhoneId)
+        ? 'WHATSAPP_PHONE_NUMBER_ID (placeholder not replaced)'
+        : 'WHATSAPP_PHONE_NUMBER_ID (or WHATSAPP_API_URL)'
+    );
+  }
   if (!smtp.host) missingVars.push('SMTP_HOST');
   if (!smtp.user) missingVars.push('SMTP_USER');
   if (!smtp.pass) {
@@ -530,16 +624,31 @@ async function sendPatientEmailAlert(payload: BookingAlertPayload): Promise<Chan
   }
 }
 
+function sanitizeTemplateParam(value: string, maxLen: number): string {
+  const collapsed = (value || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  return (collapsed || '-').slice(0, maxLen);
+}
+
 async function sendAdminWhatsAppAlert(
   payload: BookingAlertPayload,
   istTime: string
 ): Promise<ChannelAlertResult> {
   const recipient = toWhatsAppE164(process.env.WHATSAPP_ADMIN_PHONE || DEFAULT_ADMIN_WHATSAPP);
-  const endpoint = resolveWhatsAppEndpoint();
   const token = resolveWhatsAppToken();
+  const { endpoint, discoveryError } = await resolveWhatsAppEndpointAsync(token);
   const textBody = buildAdminWhatsAppText(payload, istTime);
 
   if (!endpoint || !token || !recipient) {
+    if (discoveryError && token && recipient) {
+      const reason = `Could not resolve Phone Number ID from WABA: ${discoveryError}`;
+      console.error(`❌ [BOOKING ALERT - WHATSAPP ADMIN FAILED] +${recipient}: ${reason}`);
+      return {
+        status: 'failed',
+        recipient,
+        provider: 'whatsapp',
+        reason,
+      };
+    }
     console.warn(
       `⚠️ [BOOKING ALERT - WHATSAPP ADMIN SIMULATED] Credentials incomplete. Intended -> +${recipient || DEFAULT_ADMIN_WHATSAPP} (${payload.appointmentId})`
     );
@@ -557,25 +666,43 @@ async function sendAdminWhatsAppAlert(
 
   const templateName = process.env.WHATSAPP_ADMIN_TEMPLATE_NAME?.trim();
   if (templateName) {
+    const paramOverride = process.env.WHATSAPP_ADMIN_TEMPLATE_PARAMS?.trim();
+    const isZeroParamTemplate = templateName.toLowerCase() === 'hello_world' || paramOverride === '0';
+    const isThreeParamTemplate =
+      !isZeroParamTemplate &&
+      (templateName.toLowerCase() === 'booking_confirmation' || paramOverride === '3');
+    const langCode = isZeroParamTemplate
+      ? process.env.WHATSAPP_TEMPLATE_LANG?.trim() || 'en_US'
+      : process.env.WHATSAPP_TEMPLATE_LANG?.trim() || 'en';
+    const templatePayload: Record<string, unknown> = {
+      name: templateName,
+      language: { code: langCode },
+    };
+    if (!isZeroParamTemplate) {
+      const localPhone = normalizeIndianMobile(payload.phone) || payload.phone;
+      const scheduleText = [payload.date || 'Earliest Date', payload.time || null]
+        .filter(Boolean)
+        .join(' ');
+      const bodyParams = isThreeParamTemplate
+        ? [
+            { type: 'text', text: sanitizeTemplateParam(`Admin — ${payload.name} (+91 ${localPhone})`, 80) },
+            { type: 'text', text: sanitizeTemplateParam(`${payload.service} (${payload.location || 'Kharghar'})`, 90) },
+            { type: 'text', text: sanitizeTemplateParam(`${scheduleText} | Ref ${payload.appointmentId}`, 80) },
+          ]
+        : [
+            { type: 'text', text: sanitizeTemplateParam(payload.name, 60) },
+            { type: 'text', text: sanitizeTemplateParam(payload.service, 80) },
+            { type: 'text', text: sanitizeTemplateParam(localPhone, 20) },
+            { type: 'text', text: sanitizeTemplateParam(payload.location || 'Kharghar', 60) },
+          ];
+      templatePayload.components = [{ type: 'body', parameters: bodyParams }];
+    }
+
     const templateRes = await postWhatsAppGraph(endpoint, token, {
       messaging_product: 'whatsapp',
       to: recipient,
       type: 'template',
-      template: {
-        name: templateName,
-        language: { code: (process.env.WHATSAPP_TEMPLATE_LANG || 'en').trim() },
-        components: [
-          {
-            type: 'body',
-            parameters: [
-              { type: 'text', text: payload.name.slice(0, 60) },
-              { type: 'text', text: payload.service.slice(0, 80) },
-              { type: 'text', text: (normalizeIndianMobile(payload.phone) || payload.phone).slice(0, 20) },
-              { type: 'text', text: (payload.location || 'Kharghar').slice(0, 60) },
-            ],
-          },
-        ],
-      },
+      template: templatePayload,
     });
     if (templateRes.ok) {
       console.log(`✅ [BOOKING ALERT - WHATSAPP ADMIN SENT] Template alert -> +${recipient} (${payload.appointmentId})`);
@@ -611,14 +738,15 @@ async function sendAdminWhatsAppAlert(
     };
   }
 
+  const failureReason = formatWhatsAppErrorHint(textRes.code, textRes.message);
   console.error(
-    `❌ [BOOKING ALERT - WHATSAPP ADMIN FAILED] +${recipient}: (${textRes.code ?? 'ERR'}) ${textRes.message}`
+    `❌ [BOOKING ALERT - WHATSAPP ADMIN FAILED] +${recipient}: ${failureReason}`
   );
   return {
     status: 'failed',
     recipient,
     provider: 'whatsapp',
-    reason: textRes.code ? `(${textRes.code}) ${textRes.message}` : textRes.message,
+    reason: failureReason,
   };
 }
 
@@ -682,14 +810,16 @@ async function sendPatientWhatsAppConfirmation(payload: BookingAlertPayload): Pr
   const locationText = payload.location || 'Henotic Diagnostics Kharghar';
   const confirmText = `Dear ${payload.name}, your appointment request for ${payload.service} at ${locationText} (${payload.date || 'Earliest Slot'}${payload.time ? `, ${payload.time}` : ''}) has been received! Ref: ${payload.appointmentId}. Helpline: ${DEFAULT_HELPLINE_DISPLAY}.`;
 
-  const endpoint = resolveWhatsAppEndpoint();
   const token = resolveWhatsAppToken();
+  const { endpoint } = await resolveWhatsAppEndpointAsync(token);
 
   if (!endpoint || !token) {
     return sendTwilioSmsFallback(recipient, confirmText);
   }
 
   const templateName = (process.env.WHATSAPP_PATIENT_TEMPLATE_NAME || 'booking_confirmation').trim();
+  const patientWhenWhere =
+    [payload.date, payload.time, locationText].filter(Boolean).join(', ') || locationText;
   const templateRes = await postWhatsAppGraph(endpoint, token, {
     messaging_product: 'whatsapp',
     to: recipient,
@@ -701,9 +831,9 @@ async function sendPatientWhatsAppConfirmation(payload: BookingAlertPayload): Pr
         {
           type: 'body',
           parameters: [
-            { type: 'text', text: payload.name.slice(0, 60) },
-            { type: 'text', text: payload.service.slice(0, 80) },
-            { type: 'text', text: locationText.slice(0, 60) },
+            { type: 'text', text: sanitizeTemplateParam(payload.name, 60) },
+            { type: 'text', text: sanitizeTemplateParam(payload.service, 80) },
+            { type: 'text', text: sanitizeTemplateParam(patientWhenWhere, 80) },
           ],
         },
       ],
@@ -743,7 +873,7 @@ async function sendPatientWhatsAppConfirmation(payload: BookingAlertPayload): Pr
     status: 'failed',
     recipient,
     provider: 'whatsapp',
-    reason: templateRes.code ? `(${templateRes.code}) ${templateRes.message}` : templateRes.message,
+    reason: formatWhatsAppErrorHint(templateRes.code, templateRes.message),
   };
 }
 

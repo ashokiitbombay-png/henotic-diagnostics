@@ -5,7 +5,7 @@ import { verifyRemindersAuth } from '@/lib/reminders/auth';
 import { getReminderById, updateReminderStatus } from '@/lib/reminders/reminder-store';
 import {
   resolveSmtpConfig,
-  resolveWhatsAppEndpoint,
+  resolveWhatsAppEndpointAsync,
   sendSmtpMail,
   toWhatsAppE164,
 } from '@/lib/notifications/booking-alerts';
@@ -55,8 +55,8 @@ async function dispatchReminder(
   }
 
   if (channel === 'whatsapp') {
-    const waUrl = resolveWhatsAppEndpoint();
     const waToken = (process.env.WHATSAPP_API_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN || '').trim();
+    const { endpoint: waUrl } = await resolveWhatsAppEndpointAsync(waToken || null);
     if (!waUrl || !waToken) {
       return { ok: true, dispatched: false, simulated: true };
     }
