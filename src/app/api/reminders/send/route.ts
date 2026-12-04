@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
 import { AppointmentReminder, REMINDER_TEMPLATES, ReminderChannel } from '@/config/reminders';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
 import { verifyRemindersAuth } from '@/lib/reminders/auth';
 import { getReminderById, updateReminderStatus } from '@/lib/reminders/reminder-store';
-import { resolveWhatsAppEndpoint, toWhatsAppE164 } from '@/lib/notifications/booking-alerts';
+import {
+  resolveSmtpConfig,
+  resolveWhatsAppEndpoint,
+  sendSmtpMail,
+  toWhatsAppE164,
+} from '@/lib/notifications/booking-alerts';
 
 function formatE164Phone(phone: string): string {
   const trimmed = phone.trim();
@@ -24,10 +28,8 @@ async function dispatchReminder(
   | { ok: false; status: number; error: string }
 > {
   if (channel === 'email') {
-    const host = process.env.SMTP_HOST;
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS || process.env.SMTP_PASSWORD;
-    if (!host || !user || !pass) {
+    const smtp = resolveSmtpConfig();
+    if (!smtp.configured || !smtp.host || !smtp.user) {
       return { ok: true, dispatched: false, simulated: true };
     }
     if (!reminder.patientEmail) {
@@ -37,18 +39,10 @@ async function dispatchReminder(
     const emailContent = typeof message === 'string'
       ? { subject: `Appointment Reminder: ${reminder.serviceName} - Henotic Diagnostics`, body: message }
       : message;
-    const port = parseInt(process.env.SMTP_PORT || '587', 10);
-    const from = process.env.SMTP_FROM || user;
 
     try {
-      const transporter = nodemailer.createTransport({
-        host,
-        port,
-        secure: port === 465,
-        auth: { user, pass },
-      });
-      await transporter.sendMail({
-        from: `"Henotic Diagnostics" <${from}>`,
+      await sendSmtpMail(smtp, {
+        from: `"Henotic Diagnostics" <${smtp.from}>`,
         to: reminder.patientEmail,
         subject: emailContent.subject,
         text: emailContent.body,

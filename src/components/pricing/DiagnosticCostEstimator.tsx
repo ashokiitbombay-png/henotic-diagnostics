@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import {
   Search,
@@ -27,7 +27,7 @@ import {
   getPricingCategories
 } from '@/config/pricing';
 import { LAB_WHATSAPP_NUMBER, LAB_PHONE_TEL } from '@/config/health-checkup/trust';
-import { submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
 
 // WhatsApp icon SVG component
@@ -74,9 +74,17 @@ export default function DiagnosticCostEstimator() {
   const [includeHomeCollection, setIncludeHomeCollection] = useState(true);
   const [patientName, setPatientName] = useState('');
   const [patientPhone, setPatientPhone] = useState('');
+  const [preferredDate, setPreferredDate] = useState('');
+  const [preferredTime, setPreferredTime] = useState('');
+  const [minDate, setMinDate] = useState('');
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [bookingRef, setBookingRef] = useState<string | null>(null);
   const [isBooking, setIsBooking] = useState(false);
+
+  useEffect(() => {
+    const now = new Date();
+    setMinDate(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+  }, []);
 
   // All distinct categories
   const categories = useMemo(() => {
@@ -184,12 +192,15 @@ export default function DiagnosticCostEstimator() {
     const serviceList = selectedTests.map((t) => t.serviceName).join(', ');
     const collectionType = includeHomeCollection ? 'Free Home Sample Collection' : 'Visiting Center';
     const notes = `Bundle Discount: ${bundleDiscountPercent}% | Estimated Savings: ${formatINR(totalPatientSavings)}`;
+    const formattedTime = formatPreferredTime12h(preferredTime);
 
     const res = await submitClientBooking({
       name: cleanName,
       phone: cleanPhone,
       service: serviceList,
       location: collectionType,
+      date: preferredDate || undefined,
+      time: formattedTime || undefined,
       price: finalEstimatedPrice,
       collectionType,
       notes,
@@ -211,6 +222,8 @@ export default function DiagnosticCostEstimator() {
       res.appointmentId ? `Ref ID: ${res.appointmentId}` : null,
       `Patient: ${cleanName}`,
       `Mobile: +91 ${cleanPhone}`,
+      preferredDate ? `Preferred Date: ${preferredDate}` : null,
+      formattedTime ? `Preferred Time: ${formattedTime}` : null,
       `────────────────────`,
       `Selected Investigations (${selectedTests.length}):`,
       testList,
@@ -670,6 +683,33 @@ Please let me know the earliest available slot.`;
                       aria-label="Mobile Number"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
                     />
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label htmlFor="estimator-date" className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1 pl-1">
+                          Preferred Date
+                        </label>
+                        <input
+                          id="estimator-date"
+                          type="date"
+                          min={minDate || undefined}
+                          value={preferredDate}
+                          onChange={(e) => setPreferredDate(e.target.value)}
+                          className="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="estimator-time" className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1 pl-1">
+                          Preferred Time
+                        </label>
+                        <input
+                          id="estimator-time"
+                          type="time"
+                          value={preferredTime}
+                          onChange={(e) => setPreferredTime(e.target.value)}
+                          className="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                        />
+                      </div>
+                    </div>
                     {bookingError && (
                       <p className="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5" role="alert">
                         {bookingError}

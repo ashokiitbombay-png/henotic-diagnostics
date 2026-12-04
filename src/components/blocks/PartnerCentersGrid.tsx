@@ -21,7 +21,7 @@ import {
   type PartnerDepthMode,
   type RateCardSummary,
 } from './SublimePartnerCard';
-import { submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 const MATCH_LABELS: Record<PartnerMatchType, string> = {
   'exact-pincode': 'Exact PIN Match',
@@ -54,7 +54,7 @@ export default function PartnerCentersGrid({
     ageGender: '',
     scanName: serviceName || '',
     date: '',
-    time: '10:30 AM',
+    time: '10:30',
   });
 
   const handleOpenBooking = (item: BookingModalItem) => {
@@ -68,6 +68,7 @@ export default function PartnerCentersGrid({
   const handleSendBookingWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!bookingItem) return;
+    const formattedTime = formatPreferredTime12h(patientForm.time) || '10:30 AM';
     if (patientForm.phone.trim()) {
       void submitClientBooking({
         name: patientForm.name || 'Patient',
@@ -75,7 +76,7 @@ export default function PartnerCentersGrid({
         service: patientForm.scanName || bookingItem.scanDefault || serviceName || 'Diagnostic Appointment',
         location: `${bookingItem.centreTitle} (PIN ${bookingItem.pincode}, ${bookingItem.locality})`,
         date: patientForm.date || undefined,
-        time: patientForm.time || '10:30 AM',
+        time: formattedTime,
         price: rateCard?.henoticPrice,
         notes: patientForm.ageGender ? `Age/Gender: ${patientForm.ageGender}` : undefined,
         channel: 'partner_modal',
@@ -91,7 +92,7 @@ export default function PartnerCentersGrid({
       patientForm.phone ? `Mobile: ${patientForm.phone}` : null,
       `Age / Gender: ${patientForm.ageGender || 'Adult'}`,
       `Preferred Date: ${patientForm.date || 'Today / Earliest Slot'}`,
-      `Preferred Time: ${patientForm.time || '10:30 AM'}`,
+      `Preferred Time: ${formattedTime}`,
       `Central Booking Helpline: ${HENOTIC_PHONE}`,
     ].filter(Boolean).join('\n');
 

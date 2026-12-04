@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { type SendMailOptions } from 'nodemailer';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
 
 export { normalizeIndianMobile };
@@ -107,11 +107,19 @@ function resolveWhatsAppToken(): string | null {
   return token || null;
 }
 
-function resolveSmtpConfig() {
-  const host = process.env.SMTP_HOST?.trim();
-  const port = parseInt(process.env.SMTP_PORT || '587', 10) || 587;
+function isPlaceholderSecret(val: string): boolean {
+  if (!val) return false;
+  return /^(?:<.*>|YOUR_|PASTE_|CHANGE_ME)/i.test(val.trim()) || /<YOUR_|PASTE_THE_|PASTE_YOUR_/i.test(val);
+}
+
+export function resolveSmtpConfig() {
   const user = process.env.SMTP_USER?.trim();
-  const pass = (process.env.SMTP_PASS || process.env.SMTP_PASSWORD || '').trim();
+  const explicitHost = process.env.SMTP_HOST?.trim();
+  const host = explicitHost || (user?.toLowerCase().endsWith('@gmail.com') ? 'smtp.gmail.com' : '');
+  const defaultPort = host === 'smtp.gmail.com' ? 465 : 587;
+  const port = parseInt(process.env.SMTP_PORT || String(defaultPort), 10) || defaultPort;
+  const rawPass = (process.env.SMTP_PASS || process.env.SMTP_PASSWORD || '').trim();
+  const pass = isPlaceholderSecret(rawPass) ? '' : rawPass.replace(/\s+/g, '');
   const from = (process.env.SMTP_FROM || user || '').trim();
   return {
     configured: Boolean(host && user && pass),
@@ -120,7 +128,45 @@ function resolveSmtpConfig() {
     user,
     pass,
     from,
+    isPlaceholderPass: isPlaceholderSecret(rawPass),
   };
+}
+
+function isSmtpConnectionError(err: unknown): boolean {
+  const code = (err as { code?: string })?.code || '';
+  return ['ECONNECTION', 'ETIMEDOUT', 'ESOCKET', 'ECONNREFUSED', 'ENETUNREACH'].includes(code);
+}
+
+export async function sendSmtpMail(
+  smtp: ReturnType<typeof resolveSmtpConfig>,
+  mailOptions: SendMailOptions
+) {
+  const tryPort = async (port: number) => {
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port,
+      secure: port === 465,
+      ...(port === 587 ? { requireTLS: true } : {}),
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
+      auth: { user: smtp.user, pass: smtp.pass },
+    });
+    return transporter.sendMail(mailOptions);
+  };
+
+  try {
+    return await tryPort(smtp.port);
+  } catch (err) {
+    if (smtp.host === 'smtp.gmail.com' && (smtp.port === 465 || smtp.port === 587) && isSmtpConnectionError(err)) {
+      const fallbackPort = smtp.port === 465 ? 587 : 465;
+      console.warn(
+        `⚠️ [BOOKING ALERT - SMTP PORT FALLBACK] Primary port ${smtp.port} failed (${err instanceof Error ? err.message : String(err)}); retrying on port ${fallbackPort}.`
+      );
+      return tryPort(fallbackPort);
+    }
+    throw err;
+  }
 }
 
 function maskPhone(e164: string): string {
@@ -141,9 +187,11 @@ export function getAlertConfigurationHealth(): AlertConfigurationHealth {
   const missingVars: string[] = [];
   if (!waToken) missingVars.push('WHATSAPP_API_TOKEN');
   if (!waEndpoint) missingVars.push('WHATSAPP_PHONE_NUMBER_ID (or WHATSAPP_API_URL)');
-  if (!process.env.SMTP_HOST) missingVars.push('SMTP_HOST');
-  if (!process.env.SMTP_USER) missingVars.push('SMTP_USER');
-  if (!smtp.pass) missingVars.push('SMTP_PASS');
+  if (!smtp.host) missingVars.push('SMTP_HOST');
+  if (!smtp.user) missingVars.push('SMTP_USER');
+  if (!smtp.pass) {
+    missingVars.push(smtp.isPlaceholderPass ? 'SMTP_PASS (placeholder not replaced)' : 'SMTP_PASS');
+  }
 
   return {
     adminEmail,
@@ -410,14 +458,7 @@ async function sendAdminEmailAlert(
   const { subject, html, text } = buildAdminEmailContent(payload, istTime);
 
   try {
-    const transporter = nodemailer.createTransport({
-      host: smtp.host,
-      port: smtp.port,
-      secure: smtp.port === 465,
-      auth: { user: smtp.user, pass: smtp.pass },
-    });
-
-    const info = await transporter.sendMail({
+    const info = await sendSmtpMail(smtp, {
       from: `"Henotic Diagnostics Alerts" <${smtp.from}>`,
       to: adminEmail,
       replyTo: isValidEmail(payload.email) ? payload.email.trim() : undefined,
@@ -426,7 +467,7 @@ async function sendAdminEmailAlert(
       html,
     });
 
-    console.log(`✅ [BOOKING ALERT - EMAIL SENT] Admin alert delivered to ${adminEmail} (${payload.appointmentId})`);
+    console.log(`✅ [BOOKING ALERT - EMAIL SENT] Admin alert delivered to ${adminEmail} (${payload.appointmentId}) [${info?.messageId || 'sent'}]`);
     return {
       status: 'sent',
       recipient: adminEmail,
@@ -466,13 +507,7 @@ async function sendPatientEmailAlert(payload: BookingAlertPayload): Promise<Chan
 
   const { subject, html, text } = buildPatientEmailContent(payload);
   try {
-    const transporter = nodemailer.createTransport({
-      host: smtp.host,
-      port: smtp.port,
-      secure: smtp.port === 465,
-      auth: { user: smtp.user, pass: smtp.pass },
-    });
-    const info = await transporter.sendMail({
+    const info = await sendSmtpMail(smtp, {
       from: `"Henotic Diagnostics" <${smtp.from}>`,
       to,
       subject,

@@ -2,6 +2,22 @@
 
 import type { BookingLeadChannel } from '@/lib/leads/lead-service';
 
+/**
+ * Converts HTML `<input type="time">` 24-hour `HH:MM` strings into a readable 12-hour
+ * `hh:mm AM/PM` string while passing through already-formatted slots unchanged.
+ */
+export function formatPreferredTime12h(value?: string): string {
+  const trimmed = (value || '').trim();
+  if (!trimmed) return '';
+  const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(trimmed);
+  if (!match) return trimmed;
+  const hour24 = parseInt(match[1], 10);
+  const minute = match[2];
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${String(hour12).padStart(2, '0')}:${minute} ${period}`;
+}
+
 export interface ClientBookingPayload {
   name: string;
   phone: string;
@@ -24,6 +40,10 @@ export interface ClientBookingResponse {
   appointmentId?: string;
   error?: string;
   message?: string;
+  alerts?: {
+    adminEmail?: { status: string; reason?: string };
+    adminWhatsApp?: { status: string; reason?: string };
+  };
 }
 
 /**

@@ -33,6 +33,8 @@ import { POST as createReminder } from '@/app/api/reminders/route';
 import { POST as sendReminder } from '@/app/api/reminders/send/route';
 import { resetRateLimitMemoryStore } from '@/lib/rate-limit';
 import { getStoredLeads } from '@/lib/leads/lead-service';
+import { validateBooking } from '@/lib/validations/bookingSchema';
+import { formatPreferredTime12h } from '@/lib/booking/submit-client-booking';
 
 describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
   const originalEnv = { ...process.env };
@@ -479,5 +481,83 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
     expect(mockFetch.mock.calls[0][0]).toBe('https://graph.facebook.com/v21.0/555666777888999/messages');
     const sentBody = JSON.parse(String(mockFetch.mock.calls[0][1]?.body));
     expect(sentBody.to).toBe('919820012345');
+  });
+
+  it('strips spaces in Gmail App Passwords, flags placeholder passwords, and falls back from port 465 to 587', async () => {
+    // 1. Placeholder password must be flagged unconfigured / simulated
+    process.env.SMTP_HOST = 'smtp.gmail.com';
+    process.env.SMTP_PORT = '465';
+    process.env.SMTP_USER = 'ashokiitbombay@gmail.com';
+    process.env.SMTP_PASS = '<YOUR_16_CHAR_GMAIL_APP_PASSWORD>';
+
+    expect(getAlertConfigurationHealth().smtpConfigured).toBe(false);
+    const simRes = await sendBookingAlerts({
+      appointmentId: 'HN-PLACEHOLDER',
+      name: 'Riya Patil',
+      phone: '9820012345',
+      service: 'Allergy Test',
+    });
+    expect(simRes.adminEmail.status).toBe('simulated');
+    expect(sendMailMock).not.toHaveBeenCalled();
+
+    // 2. Spaces in Gmail 16-char App Password must be stripped cleanly
+    process.env.SMTP_PASS = 'abcd efgh ijkl mnop';
+    await sendBookingAlerts({
+      appointmentId: 'HN-SPACES',
+      name: 'Riya Patil',
+      phone: '9820012345',
+      service: 'Allergy Test',
+    });
+    expect(createTransportMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
+        auth: { user: 'ashokiitbombay@gmail.com', pass: 'abcdefghijklmnop' },
+      })
+    );
+
+    // 3. Port 465 ECONNECTION automatically retries on port 587 (secure: false, requireTLS: true)
+    sendMailMock.mockClear();
+    createTransportMock.mockClear();
+    const connErr = Object.assign(new Error('connect ETIMEDOUT 142.250.4.108:465'), { code: 'ETIMEDOUT' });
+    sendMailMock
+      .mockRejectedValueOnce(connErr)
+      .mockResolvedValueOnce({ messageId: 'smtp-fallback-587' });
+
+    const fallbackRes = await sendBookingAlerts({
+      appointmentId: 'HN-PORTFB',
+      name: 'Kiran Joshi',
+      phone: '9820012345',
+      service: 'Allergy Blood Test',
+    });
+    expect(fallbackRes.adminEmail.status).toBe('sent');
+    expect(fallbackRes.adminEmail.messageId).toBe('smtp-fallback-587');
+    expect(createTransportMock).toHaveBeenNthCalledWith(1, expect.objectContaining({ port: 465, secure: true }));
+    expect(createTransportMock).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ port: 587, secure: false, requireTLS: true })
+    );
+  });
+
+  it('accepts today IST YYYY-MM-DD dates in validateBooking without UTC midnight skew', () => {
+    const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const res = validateBooking({
+      name: 'Anita Sharma',
+      phone: '08879327184',
+      service: 'Comprehensive Allergy Test',
+      date: todayIst,
+    });
+    expect(res.success).toBe(true);
+    expect(res.data?.date).toBe(todayIst);
+  });
+
+  it('formats HTML time input 24h HH:MM strings cleanly into 12h AM/PM display strings', () => {
+    expect(formatPreferredTime12h('09:30')).toBe('09:30 AM');
+    expect(formatPreferredTime12h('14:15')).toBe('02:15 PM');
+    expect(formatPreferredTime12h('00:05')).toBe('12:05 AM');
+    expect(formatPreferredTime12h('12:00')).toBe('12:00 PM');
+    expect(formatPreferredTime12h('')).toBe('');
+    expect(formatPreferredTime12h('10:30 AM')).toBe('10:30 AM');
   });
 });

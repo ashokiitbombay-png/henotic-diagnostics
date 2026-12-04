@@ -10,7 +10,8 @@ import {
   formatAllergyINR,
 } from '@/config/allergy-test';
 import { useModalA11y } from '@/components/health-checkup/useModalA11y';
-import { submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
 
 interface AllergyBookingModalProps {
   open: boolean;
@@ -27,8 +28,8 @@ const EMPTY_FORM = {
   age: '',
   gender: 'Female',
   date: '',
+  time: '',
   collectionMode: 'Free Home Sample Collection',
-  preferredSlot: 'Morning (7 AM – 11 AM)',
   notes: '',
 };
 
@@ -46,6 +47,8 @@ export default function AllergyBookingModal({
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
+  const [alertStatusNote, setAlertStatusNote] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [whatsAppUrl, setWhatsAppUrl] = useState('');
   const [minDate, setMinDate] = useState('');
 
@@ -59,6 +62,8 @@ export default function AllergyBookingModal({
       setSelected(initialPanel ?? panels.find((p) => p.popular) ?? panels[0] ?? null);
       setBookingSuccess(false);
       setAppointmentRef(null);
+      setAlertStatusNote(null);
+      setFormError(null);
       setWhatsAppUrl('');
       setFormData((prev) => ({
         ...prev,
@@ -75,20 +80,30 @@ export default function AllergyBookingModal({
     setFormData(EMPTY_FORM);
     setBookingSuccess(false);
     setAppointmentRef(null);
+    setAlertStatusNote(null);
+    setFormError(null);
     onClose();
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone || !selected) return;
+    setFormError(null);
+    if (!formData.name.trim() || !selected) return;
+    const cleanPhone = normalizeIndianMobile(formData.phone);
+    if (!cleanPhone) {
+      setFormError('Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+
+    const formattedTime = formatPreferredTime12h(formData.time);
 
     void submitClientBooking({
-      name: formData.name,
-      phone: formData.phone,
+      name: formData.name.trim(),
+      phone: cleanPhone,
       service: `${pageKeyword} — ${selected.title}`,
       location: defaultLocationText || 'Kharghar Flagship Center',
       date: formData.date || undefined,
-      time: formData.preferredSlot,
+      time: formattedTime || 'Earliest Available Slot',
       price: selected.offerPrice,
       collectionType: formData.collectionMode,
       age: formData.age || undefined,
@@ -98,6 +113,17 @@ export default function AllergyBookingModal({
     }).then((res) => {
       if (res.success && res.appointmentId) {
         setAppointmentRef(res.appointmentId);
+        const emailSent = res.alerts?.adminEmail?.status === 'sent';
+        const waSent = res.alerts?.adminWhatsApp?.status === 'sent';
+        setAlertStatusNote(
+          emailSent && waSent
+            ? 'Email & WhatsApp alerts sent to clinic desk'
+            : emailSent
+            ? 'Email alert sent to clinic desk'
+            : 'Request registered with coordination desk'
+        );
+      } else if (res.error) {
+        setAlertStatusNote(res.error);
       }
     });
 
@@ -115,7 +141,7 @@ export default function AllergyBookingModal({
       `📞 *Phone Number:* ${formData.phone}`,
       formData.age ? `🎂 *Age / Gender:* ${formData.age} yrs / ${formData.gender}` : `👤 *Gender:* ${formData.gender}`,
       formData.date ? `🗓️ *Preferred Date:* ${formData.date}` : `🗓️ *Preferred Date:* Earliest Available Slot`,
-      `⏰ *Preferred Slot:* ${formData.preferredSlot}`,
+      formattedTime ? `⏰ *Preferred Time:* ${formattedTime}` : `⏰ *Preferred Time:* Earliest Available Slot`,
       formData.notes ? `📝 *Notes:* ${formData.notes}` : null,
       `━━━━━━━━━━━━━━━━━━━━━━`,
       `Sent via Henotic Diagnostics Allergy Portal`,
@@ -182,7 +208,7 @@ export default function AllergyBookingModal({
               </p>
               {appointmentRef && (
                 <div className="inline-block bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800">
-                  Ref: <span className="font-mono">{appointmentRef}</span> · Email &amp; WhatsApp alerts dispatched
+                  Ref: <span className="font-mono">{appointmentRef}</span> · {alertStatusNote || 'Alerts dispatched'}
                 </div>
               )}
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
@@ -206,6 +232,11 @@ export default function AllergyBookingModal({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {formError && (
+                <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-800">
+                  {formError}
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-extrabold text-slate-700 mb-1.5" htmlFor="allergy-panel-select">
                   Select Allergy Panel
@@ -258,7 +289,7 @@ export default function AllergyBookingModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-extrabold text-slate-700 mb-1" htmlFor="allergy-patient-age">
                     Age (Years)
@@ -290,7 +321,10 @@ export default function AllergyBookingModal({
                     <option value="Other">Other</option>
                   </select>
                 </div>
-                <div className="col-span-2 sm:col-span-1">
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
                   <label className="block text-xs font-extrabold text-slate-700 mb-1" htmlFor="allergy-patient-date">
                     Preferred Date
                   </label>
@@ -303,39 +337,33 @@ export default function AllergyBookingModal({
                     className={inputCls}
                   />
                 </div>
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1" htmlFor="allergy-patient-time">
+                    Preferred Time
+                  </label>
+                  <input
+                    id="allergy-patient-time"
+                    type="time"
+                    value={formData.time}
+                    onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                    className={inputCls}
+                  />
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1" htmlFor="allergy-collection-mode">
-                    Sample Collection Mode
-                  </label>
-                  <select
-                    id="allergy-collection-mode"
-                    value={formData.collectionMode}
-                    onChange={(e) => setFormData({ ...formData, collectionMode: e.target.value })}
-                    className={inputCls}
-                  >
-                    <option value="Free Home Sample Collection">Free Home Sample Collection</option>
-                    <option value="Walk-In at Sector 15, Kharghar Lab">Walk-In at Sector 15, Kharghar Lab</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1" htmlFor="allergy-slot">
-                    Preferred Slot
-                  </label>
-                  <select
-                    id="allergy-slot"
-                    value={formData.preferredSlot}
-                    onChange={(e) => setFormData({ ...formData, preferredSlot: e.target.value })}
-                    className={inputCls}
-                  >
-                    <option value="Morning (7 AM – 11 AM)">Morning (7 AM – 11 AM)</option>
-                    <option value="Midday (11 AM – 3 PM)">Midday (11 AM – 3 PM)</option>
-                    <option value="Evening (3 PM – 7 PM)">Evening (3 PM – 7 PM)</option>
-                    <option value="Urgent / Earliest Slot">Urgent / Earliest Slot</option>
-                  </select>
-                </div>
+              <div>
+                <label className="block text-xs font-extrabold text-slate-700 mb-1" htmlFor="allergy-collection-mode">
+                  Sample Collection Mode
+                </label>
+                <select
+                  id="allergy-collection-mode"
+                  value={formData.collectionMode}
+                  onChange={(e) => setFormData({ ...formData, collectionMode: e.target.value })}
+                  className={inputCls}
+                >
+                  <option value="Free Home Sample Collection">Free Home Sample Collection</option>
+                  <option value="Walk-In at Sector 15, Kharghar Lab">Walk-In at Sector 15, Kharghar Lab</option>
+                </select>
               </div>
 
               <div>

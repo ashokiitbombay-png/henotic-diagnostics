@@ -81,13 +81,19 @@ export function validateBooking(data: any): ValidationResult {
     errors.service = "Please select a diagnostic test/scan.";
   }
 
-  // 5. Booking Date Validation (if provided)
+  // 5. Booking Date Validation (timezone-safe IST YYYY-MM-DD comparison)
   if (date) {
-    const selectedDate = new Date(date);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (!Number.isNaN(selectedDate.getTime()) && selectedDate < today) {
-      errors.date = "Booking date cannot be in the past.";
+    const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      if (date < todayIst) {
+        errors.date = "Booking date cannot be in the past.";
+      }
+    } else {
+      const selectedDate = new Date(date);
+      const todayMidnight = new Date(`${todayIst}T00:00:00+05:30`);
+      if (!Number.isNaN(selectedDate.getTime()) && selectedDate < todayMidnight) {
+        errors.date = "Booking date cannot be in the past.";
+      }
     }
   }
 

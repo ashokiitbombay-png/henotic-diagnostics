@@ -5,7 +5,8 @@ import { Calendar, CheckCircle2, MessageCircle, Phone, X } from 'lucide-react';
 import type { NiptLocationContext, NiptPanel } from '@/config/nipt-test';
 import { NIPT_PHONE_DISPLAY, NIPT_PHONE_HREF, NIPT_WHATSAPP_NUMBER, formatNiptINR } from '@/config/nipt-test';
 import { useModalA11y } from '@/components/health-checkup/useModalA11y';
-import { submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
 
 interface NiptBookingModalProps {
   open: boolean;
@@ -22,6 +23,7 @@ const EMPTY_FORM = {
   gestationWeeks: '',
   pregnancyType: 'Singleton Pregnancy',
   date: '',
+  time: '',
   address: '',
   homeVisit: true,
 };
@@ -40,6 +42,8 @@ export default function NiptBookingModal({
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
+  const [alertStatusNote, setAlertStatusNote] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [whatsAppUrl, setWhatsAppUrl] = useState('');
   const [minDate, setMinDate] = useState('');
 
@@ -52,6 +56,8 @@ export default function NiptBookingModal({
       setSelected(initialPanel ?? panels[0] ?? null);
       setBookingSuccess(false);
       setAppointmentRef(null);
+      setAlertStatusNote(null);
+      setFormError(null);
       setWhatsAppUrl('');
       setFormData((prev) => ({
         ...prev,
@@ -68,19 +74,30 @@ export default function NiptBookingModal({
     setFormData(EMPTY_FORM);
     setBookingSuccess(false);
     setAppointmentRef(null);
+    setAlertStatusNote(null);
+    setFormError(null);
     onClose();
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone || !selected) return;
+    setFormError(null);
+    if (!formData.name.trim() || !selected) return;
+    const cleanPhone = normalizeIndianMobile(formData.phone);
+    if (!cleanPhone) {
+      setFormError('Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+
+    const formattedTime = formatPreferredTime12h(formData.time);
 
     void submitClientBooking({
-      name: formData.name,
-      phone: formData.phone,
+      name: formData.name.trim(),
+      phone: cleanPhone,
       service: `${pageKeyword} — ${selected.title}`,
       location: formData.address || defaultLocationText || 'Kharghar Genetic Lab',
       date: formData.date || undefined,
+      time: formattedTime || undefined,
       price: selected.offerPrice,
       collectionType: formData.homeVisit ? 'Home Maternal Blood Collection' : 'Visit Kharghar Genetic Lab',
       notes: [
@@ -93,6 +110,17 @@ export default function NiptBookingModal({
     }).then((res) => {
       if (res.success && res.appointmentId) {
         setAppointmentRef(res.appointmentId);
+        const emailSent = res.alerts?.adminEmail?.status === 'sent';
+        const waSent = res.alerts?.adminWhatsApp?.status === 'sent';
+        setAlertStatusNote(
+          emailSent && waSent
+            ? 'Email & WhatsApp alerts sent to clinic desk'
+            : emailSent
+            ? 'Email alert sent to clinic desk'
+            : 'Request registered with coordination desk'
+        );
+      } else if (res.error) {
+        setAlertStatusNote(res.error);
       }
     });
 
@@ -110,6 +138,7 @@ export default function NiptBookingModal({
       formData.gestationWeeks ? `🤰 *Gestational Age:* ${formData.gestationWeeks} Weeks` : null,
       `👶 *Pregnancy Type:* ${formData.pregnancyType}`,
       formData.date ? `🗓️ *Preferred Date:* ${formData.date}` : `🗓️ *Preferred Date:* Earliest Available Slot`,
+      formattedTime ? `⏰ *Preferred Time:* ${formattedTime}` : `⏰ *Preferred Time:* Earliest Available Slot`,
       `🏠 *Collection Mode:* ${formData.homeVisit ? 'Home Maternal Blood Collection' : 'Visit Kharghar Genetic Lab'}`,
       formData.address ? `📍 *Location / Address:* ${formData.address}` : null,
       `━━━━━━━━━━━━━━━━━━━━━━`,
@@ -177,7 +206,7 @@ export default function NiptBookingModal({
               </p>
               {appointmentRef && (
                 <div className="inline-block bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800">
-                  Ref: <span className="font-mono">{appointmentRef}</span> · Email &amp; WhatsApp alerts dispatched
+                  Ref: <span className="font-mono">{appointmentRef}</span> · {alertStatusNote || 'Alerts dispatched'}
                 </div>
               )}
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
@@ -201,6 +230,11 @@ export default function NiptBookingModal({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {formError && (
+                <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-800">
+                  {formError}
+                </div>
+              )}
               {selected && (
                 <div className="rounded-2xl bg-purple-50/90 border border-purple-200/80 p-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -320,17 +354,30 @@ export default function NiptBookingModal({
                     className={inputCls}
                   />
                 </div>
-                <div className="flex items-end pb-1">
-                  <label className="flex items-center gap-2 p-2.5 rounded-xl bg-purple-50 text-xs font-semibold text-purple-900 border border-purple-100 w-full cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.homeVisit}
-                      onChange={(e) => setFormData({ ...formData, homeVisit: e.target.checked })}
-                      className="rounded text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
-                    />
-                    <span>Home Maternal Blood Collection</span>
+                <div>
+                  <label htmlFor="nipt-time" className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Preferred Time
                   </label>
+                  <input
+                    id="nipt-time"
+                    type="time"
+                    value={formData.time}
+                    onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                    className={inputCls}
+                  />
                 </div>
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-purple-50 text-xs font-semibold text-purple-900 border border-purple-100 w-full cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.homeVisit}
+                    onChange={(e) => setFormData({ ...formData, homeVisit: e.target.checked })}
+                    className="rounded text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+                  />
+                  <span>Home Maternal Blood Collection</span>
+                </label>
               </div>
 
               <div>

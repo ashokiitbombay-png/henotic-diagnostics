@@ -38,7 +38,7 @@ import {
   type BookingModalItem,
   type PartnerDepthMode,
 } from './SublimePartnerCard';
-import { submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 const VIEW_MODES = [
   { id: 'pincode', label: 'By Pincode', icon: MapPin },
@@ -75,7 +75,7 @@ export default function CityPartnerDirectory({
     ageGender: '',
     scanName: '',
     date: '',
-    time: '10:30 AM',
+    time: '10:30',
   });
 
   const pincodeChips = useMemo(() => {
@@ -204,6 +204,7 @@ export default function CityPartnerDirectory({
   const handleSendBookingWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!bookingItem) return;
+    const formattedTime = formatPreferredTime12h(patientForm.time) || '10:30 AM';
     if (patientForm.phone.trim()) {
       void submitClientBooking({
         name: patientForm.name || 'Patient',
@@ -211,7 +212,7 @@ export default function CityPartnerDirectory({
         service: patientForm.scanName || bookingItem.scanDefault || 'Diagnostic Appointment',
         location: `${bookingItem.centreTitle} (PIN ${bookingItem.pincode}, ${bookingItem.locality}, ${cityName})`,
         date: patientForm.date || undefined,
-        time: patientForm.time || '10:30 AM',
+        time: formattedTime,
         notes: patientForm.ageGender ? `Age/Gender: ${patientForm.ageGender}` : undefined,
         channel: 'partner_modal',
       });
@@ -226,7 +227,7 @@ export default function CityPartnerDirectory({
       patientForm.phone ? `Mobile: ${patientForm.phone}` : null,
       `Age / Gender: ${patientForm.ageGender || 'Adult'}`,
       `Preferred Date: ${patientForm.date || 'Earliest Slot'}`,
-      `Preferred Time: ${patientForm.time || '10:30 AM'}`,
+      `Preferred Time: ${formattedTime}`,
       `Central Helpline: ${HENOTIC_PHONE}`,
     ].filter(Boolean).join('\n');
 

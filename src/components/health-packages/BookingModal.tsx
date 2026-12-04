@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Calendar, CheckCircle2 } from 'lucide-react';
 import type { HealthPackage } from '@/config/health-packages';
 import { HEALTH_PACKAGES } from '@/config/health-packages';
-import { submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
+import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -26,18 +27,38 @@ export default function BookingModal({
     phone: '',
     email: '',
     date: '',
+    time: '',
     address: '',
     homeVisit: true
   });
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
+  const [alertStatusNote, setAlertStatusNote] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [whatsAppUrl, setWhatsAppUrl] = useState('');
+  const [minDate, setMinDate] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setFormError(null);
+      const now = new Date();
+      setMinDate(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone) return;
+    setFormError(null);
+    if (!formData.name.trim() || !formData.phone.trim()) return;
+    const cleanPhone = normalizeIndianMobile(formData.phone);
+    if (!cleanPhone) {
+      setFormError('Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+
+    const formattedTime = formatPreferredTime12h(formData.time);
 
     const locContext = locationName && regionName 
       ? ` (${locationName}, ${regionName})` 
@@ -46,18 +67,30 @@ export default function BookingModal({
       : '';
 
     void submitClientBooking({
-      name: formData.name,
-      phone: formData.phone,
+      name: formData.name.trim(),
+      phone: cleanPhone,
       email: formData.email || undefined,
       service: `${selectedPackage?.title || 'Health Checkup Package'}`,
       location: [locationName, regionName, formData.address].filter(Boolean).join(', ') || 'Home Collection',
       date: formData.date || undefined,
+      time: formattedTime || undefined,
       price: selectedPackage?.offerPrice,
       collectionType: formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center',
       channel: 'health_packages_modal',
     }).then((res) => {
       if (res.success && res.appointmentId) {
         setAppointmentRef(res.appointmentId);
+        const emailSent = res.alerts?.adminEmail?.status === 'sent';
+        const waSent = res.alerts?.adminWhatsApp?.status === 'sent';
+        setAlertStatusNote(
+          emailSent && waSent
+            ? 'Email & WhatsApp alerts sent to clinic desk'
+            : emailSent
+            ? 'Email alert sent to clinic desk'
+            : 'Request registered with coordination desk'
+        );
+      } else if (res.error) {
+        setAlertStatusNote(res.error);
       }
     });
 
@@ -73,6 +106,7 @@ export default function BookingModal({
       `📞 *Phone Number:* ${formData.phone}`,
       formData.email ? `📧 *Email:* ${formData.email}` : null,
       formData.date ? `🗓️ *Preferred Date:* ${formData.date}` : `🗓️ *Preferred Date:* Earliest available`,
+      formattedTime ? `⏰ *Preferred Time:* ${formattedTime}` : `⏰ *Preferred Time:* Earliest available`,
       `🏠 *Sample Collection:* ${formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center'}`,
       formData.address ? `📍 *Address:* ${formData.address}` : null,
       `━━━━━━━━━━━━━━━━━━━━━━`,
@@ -95,7 +129,9 @@ export default function BookingModal({
     onClose();
     setBookingSuccess(false);
     setAppointmentRef(null);
-    setFormData({ name: '', phone: '', email: '', date: '', address: '', homeVisit: true });
+    setAlertStatusNote(null);
+    setFormError(null);
+    setFormData({ name: '', phone: '', email: '', date: '', time: '', address: '', homeVisit: true });
   };
 
   return (
@@ -106,11 +142,11 @@ export default function BookingModal({
       onClick={handleClose}
     >
       <div 
-        className="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-gray-900 to-gray-800 text-white relative">
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-gray-900 to-gray-800 text-white relative shrink-0">
           <button
             type="button"
             onClick={handleClose}
@@ -142,7 +178,7 @@ export default function BookingModal({
             </p>
             {appointmentRef && (
               <div className="inline-block bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800">
-                Ref: <span className="font-mono">{appointmentRef}</span> · Email &amp; WhatsApp alerts dispatched
+                Ref: <span className="font-mono">{appointmentRef}</span> · {alertStatusNote || 'Alerts dispatched'}
               </div>
             )}
 
@@ -170,7 +206,12 @@ export default function BookingModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+          <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 overflow-y-auto">
+            {formError && (
+              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-800">
+                {formError}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                 Select / Switch Package
@@ -222,28 +263,45 @@ export default function BookingModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                <label htmlFor="hp-date" className="block text-xs font-bold text-gray-700 uppercase mb-1">
                   Preferred Date
                 </label>
                 <input
+                  id="hp-date"
                   type="date"
+                  min={minDate || undefined}
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                   className="w-full text-xs rounded-xl border border-gray-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-600"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-                  Email Address (Optional)
+                <label htmlFor="hp-time" className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                  Preferred Time
                 </label>
                 <input
-                  type="email"
-                  placeholder="For digital reports"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  id="hp-time"
+                  type="time"
+                  value={formData.time}
+                  onChange={(e) => setFormData({ ...formData, time: e.target.value })}
                   className="w-full text-xs rounded-xl border border-gray-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-600"
                 />
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="hp-email" className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                Email Address (Optional)
+              </label>
+              <input
+                id="hp-email"
+                type="email"
+                autoComplete="email"
+                placeholder="For digital reports"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="w-full text-xs rounded-xl border border-gray-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-600"
+              />
             </div>
 
             <div>

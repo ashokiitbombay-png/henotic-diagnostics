@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { services } from "@/config/services";
 import { submitBookingAction } from "@/actions/booking";
+import { formatPreferredTime12h } from "@/lib/booking/submit-client-booking";
 import { trackLeadSubmission } from "@/lib/analytics/tracking";
 
 // Quick category presets for Step 1
@@ -92,6 +93,7 @@ export default function MultiStepBookingModal() {
   const [selectedLocation, setSelectedLocation] = useState<string>("kharghar");
 
   const [appointmentDate, setAppointmentDate] = useState<string>("");
+  const [preferredTime, setPreferredTime] = useState<string>("");
   const [selectedSlot, setSelectedSlot] = useState<string>("morning");
 
   // Prescription Upload State
@@ -210,7 +212,9 @@ export default function MultiStepBookingModal() {
       const locationText = locationObj ? locationObj.name : selectedLocation;
 
       const timeSlotObj = TIME_SLOTS.find((t) => t.id === selectedSlot);
-      const timeText = timeSlotObj ? timeSlotObj.label : selectedSlot;
+      const slotLabel = timeSlotObj ? timeSlotObj.label : selectedSlot;
+      const formattedPreferredTime = formatPreferredTime12h(preferredTime);
+      const timeText = formattedPreferredTime ? `${formattedPreferredTime} (${slotLabel})` : slotLabel;
 
       // Submit via Server Action
       const result = await submitBookingAction({
@@ -242,7 +246,11 @@ export default function MultiStepBookingModal() {
 
   const getWhatsAppBookingLink = () => {
     const serviceName = formatSlugToTitle(selectedService);
-    const text = `Hello Henotic Diagnostics, I would like to confirm my appointment:\n\n• Test: ${serviceName}\n• Patient Name: ${patientName}\n• Mobile: ${patientPhone}\n• Location: ${selectedLocation}\n• Date: ${appointmentDate || "Flexible"}\n• Slot: ${selectedSlot}\n• Reference: ${bookingRef || "Direct Web"}`;
+    const timeSlotObj = TIME_SLOTS.find((t) => t.id === selectedSlot);
+    const slotLabel = timeSlotObj ? timeSlotObj.label : selectedSlot;
+    const formattedPreferredTime = formatPreferredTime12h(preferredTime);
+    const resolvedTime = formattedPreferredTime ? `${formattedPreferredTime} (${slotLabel})` : slotLabel;
+    const text = `Hello Henotic Diagnostics, I would like to confirm my appointment:\n\n• Test: ${serviceName}\n• Patient Name: ${patientName}\n• Mobile: ${patientPhone}\n• Location: ${selectedLocation}\n• Date: ${appointmentDate || "Flexible"}\n• Time: ${resolvedTime}\n• Reference: ${bookingRef || "Direct Web"}`;
     return `https://wa.me/918879327184?text=${encodeURIComponent(text)}`;
   };
 
@@ -560,12 +568,9 @@ export default function MultiStepBookingModal() {
                 </p>
               </div>
 
-              {/* Date Quick Selection */}
+              {/* Date & Time Selection */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Appointment Date <span className="text-rose-500">*</span>
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-2">
+                <div className="grid grid-cols-2 gap-2 mb-3">
                   {[
                     { label: "Today (Fast-Track)", val: new Date().toISOString().split("T")[0] },
                     {
@@ -586,13 +591,33 @@ export default function MultiStepBookingModal() {
                       {preset.label}
                     </button>
                   ))}
-                  <input
-                    type="date"
-                    value={appointmentDate}
-                    min={new Date().toISOString().split("T")[0]}
-                    onChange={(e) => setAppointmentDate(e.target.value)}
-                    className="col-span-2 sm:col-span-1 py-1.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="ms-preferred-date" className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Preferred Date <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="ms-preferred-date"
+                      type="date"
+                      value={appointmentDate}
+                      min={new Date().toISOString().split("T")[0]}
+                      onChange={(e) => setAppointmentDate(e.target.value)}
+                      className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ms-preferred-time" className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Preferred Time
+                    </label>
+                    <input
+                      id="ms-preferred-time"
+                      type="time"
+                      value={preferredTime}
+                      onChange={(e) => setPreferredTime(e.target.value)}
+                      className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -752,9 +777,9 @@ export default function MultiStepBookingModal() {
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 font-bold block mb-0.5">Date & Slot</span>
+                    <span className="text-slate-400 font-bold block mb-0.5">Date &amp; Time</span>
                     <span className="font-extrabold text-slate-800">
-                      {appointmentDate} ({TIME_SLOTS.find((t) => t.id === selectedSlot)?.label.split(" ")[0]})
+                      {appointmentDate} · {preferredTime ? `${formatPreferredTime12h(preferredTime)} (${TIME_SLOTS.find((t) => t.id === selectedSlot)?.label.split(" ")[0]})` : TIME_SLOTS.find((t) => t.id === selectedSlot)?.label.split(" ")[0]}
                     </span>
                   </div>
                 </div>
