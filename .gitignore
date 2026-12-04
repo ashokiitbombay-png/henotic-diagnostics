@@ -44,7 +44,8 @@ next-env.d.ts
 project-tree.txt
 app-tree.txt
 
-# GCP VM atomic release symlinks & backups
+# GCP VM atomic release symlinks, backups & runtime leads
 .live-releases/
 current
 backups/
+/data/
