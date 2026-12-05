@@ -86,6 +86,28 @@ const PAYLOAD_INDEXES: CollectionIndexes[] = [
       { name: 'idx_locations_isActive', key: { isActive: 1, slug: 1 }, background: true, purpose: 'Active location enumeration' },
     ],
   },
+  ...['health-packages', 'nipt-panels', 'dexa-panels', 'allergy-panels'].map((collection): CollectionIndexes => {
+    const prefix = collection.replace(/-/g, '_');
+    return {
+      collection,
+      payloadSlug: collection,
+      indexes: [
+        { name: `idx_${prefix}_code`, key: { code: 1 }, unique: true, background: true, purpose: `O(1) ${collection} lookup by code` },
+        { name: `idx_${prefix}_active_sort`, key: { isActive: 1, sortOrder: 1 }, background: true, purpose: `Active ${collection} ordered by sortOrder` },
+      ],
+    };
+  }),
+  ...['health-checkup-pages', 'nipt-pages', 'dexa-pages', 'allergy-pages'].map((collection): CollectionIndexes => {
+    const prefix = collection.replace(/-/g, '_');
+    return {
+      collection,
+      payloadSlug: collection,
+      indexes: [
+        { name: `idx_${prefix}_slug`, key: { slug: 1 }, unique: true, background: true, purpose: `O(1) ${collection} lookup by slug` },
+        { name: `idx_${prefix}_active_slug`, key: { isActive: 1, slug: 1 }, background: true, purpose: `Active ${collection} enumeration` },
+      ],
+    };
+  }),
 ];
 
 // ── Main ─────────────────────────────────────────────────────────────────────

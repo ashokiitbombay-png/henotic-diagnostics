@@ -25,14 +25,14 @@ export const STATIC_NIPT_TRUST_CONTENT: NiptTrustContent = {
       subtitle: 'Dedicated Molecular & Prenatal Screening Division',
       tag: 'NGS Facility',
       image:
-        'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/next-generation-gene-sequencing-laboratory-henotic-diagnostics.webp',
+        'https://cdn.henoticdiagnostics.com/NIPT/next-generation-gene-sequencing-laboratory-henotic-diagnostics.webp',
     },
     {
       title: 'Molecular Genetic Reception Desk',
       subtitle: 'Streamlined Prenatal Registration & Consent Assistance',
       tag: 'Reception Area',
       image:
-        'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/reception-molecular-genetic-testing-laboratory-henotic-diagnostics.webp',
+        'https://cdn.henoticdiagnostics.com/NIPT/reception-molecular-genetic-testing-laboratory-henotic-diagnostics.webp',
     },
     {
       title: 'Expectant Mother Comfort Lounge',
@@ -46,14 +46,14 @@ export const STATIC_NIPT_TRUST_CONTENT: NiptTrustContent = {
       subtitle: 'High-Precision Cell-Free DNA Processing Workflow',
       tag: 'Sequencing Lab',
       image:
-        'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/genetic-sequencing-testing-henotic-diagnostics.webp',
+        'https://cdn.henoticdiagnostics.com/NIPT/genetic-sequencing-testing-henotic-diagnostics.webp',
     },
     {
       title: 'Automated NGS Testing Laboratory',
       subtitle: 'Strict ISO & CAP-Aligned Quality Control Pipelines',
       tag: 'NGS Working Area',
       image:
-        'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/ngs-testing-laboratory-henotic-diagnostics.webp',
+        'https://cdn.henoticdiagnostics.com/NIPT/ngs-testing-laboratory-henotic-diagnostics.webp',
     },
   ],
   doctors: [
@@ -119,7 +119,7 @@ export const STATIC_NIPT_TRUST_CONTENT: NiptTrustContent = {
       description:
         'Honored with the Outstanding Achievement Award in Healthcare Diagnostics for uncompromising clinical accuracy and rapid diagnostic turnarounds.',
       image:
-        'https://storage.googleapis.com/wp-media-henoticbucket/Awards/India%20Excellence-henotic-diagnostics-certified.webp',
+        'https://cdn.henoticdiagnostics.com/Awards/India%20Excellence-henotic-diagnostics-certified.webp',
       badgeLabel: 'Excellence',
       accentGlow: '#e7569b',
     },
@@ -132,7 +132,7 @@ export const STATIC_NIPT_TRUST_CONTENT: NiptTrustContent = {
       description:
         'Proudly presented the Grand Trophy for Best Diagnostic Center in Central Region, marking exceptional regional service standards.',
       image:
-        'https://storage.googleapis.com/wp-media-henoticbucket/Awards/asiatoday-henotic-diagnostics-certified.webp',
+        'https://cdn.henoticdiagnostics.com/Awards/asiatoday-henotic-diagnostics-certified.webp',
       badgeLabel: 'Continental',
       accentGlow: '#6c6cf6',
     },
@@ -145,7 +145,7 @@ export const STATIC_NIPT_TRUST_CONTENT: NiptTrustContent = {
       description:
         'Commended for relentless 24/7 RT-PCR sample handling, frontline mobile medical support, and emergency pandemic service delivery.',
       image:
-        'https://storage.googleapis.com/wp-media-henoticbucket/Awards/corona-purshkar-henotic-diagnostics-certified.webp',
+        'https://cdn.henoticdiagnostics.com/Awards/corona-purshkar-henotic-diagnostics-certified.webp',
       badgeLabel: 'COVID Hero',
       accentGlow: '#bb60b9',
     },
@@ -158,7 +158,7 @@ export const STATIC_NIPT_TRUST_CONTENT: NiptTrustContent = {
       description:
         'Certificate of Appreciation for maintaining premier healthcare screening drives and corporate welfare partnerships across state branches.',
       image:
-        'https://storage.googleapis.com/wp-media-henoticbucket/Awards/sbi-award-henotic-diagnostics-certified.webp',
+        'https://cdn.henoticdiagnostics.com/Awards/sbi-award-henotic-diagnostics-certified.webp',
       badgeLabel: 'Corporate Trust',
       accentGlow: '#9f68c8',
     },
@@ -171,7 +171,7 @@ export const STATIC_NIPT_TRUST_CONTENT: NiptTrustContent = {
       description:
         'Recognized for near-zero diagnostic deviation, strict adherence to ISO 15189 compliance, and premier sample archival pipelines.',
       image:
-        'https://storage.googleapis.com/wp-media-henoticbucket/Awards/six-sigma-henotic-diagnostics-certified.webp',
+        'https://cdn.henoticdiagnostics.com/Awards/six-sigma-henotic-diagnostics-certified.webp',
       badgeLabel: 'Quality Assurance',
       accentGlow: '#8f64cf',
     },

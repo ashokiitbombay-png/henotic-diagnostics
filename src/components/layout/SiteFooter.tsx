@@ -207,12 +207,9 @@ export default function SiteFooter() {
             <Link href={routesConfig.terms}>Terms of Service</Link>
             <Link href="/cancellation-policy">Cancellation Policy</Link>
             <Link href="/delivery-policy">Delivery Policy</Link>
-            <Link href="/disclaimers">Disclaimers</Link>
             <Link href="/grievance-policy">Grievance Redressal</Link>
             <Link href="/medical-disclaimer">Medical Disclaimer</Link>
-            <Link href="/refund-returns">Refund &amp; Returns</Link>
             <Link href="/refund-policy">Refund Policy</Link>
-            <Link href="/return-policy">Return Policy</Link>
           </div>
         </div>
 

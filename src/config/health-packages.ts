@@ -261,7 +261,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 6495,
     offerPrice: 2500,
     discount: '62% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/advanced-health-profile-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/advanced-health-profile-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#EDE9FE]', // Lavender
       accentBorder: 'border-purple-200',
@@ -300,7 +300,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 10309,
     offerPrice: 3800,
     discount: '63% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/executive-health-checkup-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/executive-health-checkup-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#DCFCE7]', // Sage Green
       accentBorder: 'border-emerald-200',
@@ -343,7 +343,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 8755,
     offerPrice: 3800,
     discount: '57% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/women-routine-health-screening-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/women-routine-health-screening-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#FEF3C7]', // Pale Beige
       accentBorder: 'border-amber-200',
@@ -385,7 +385,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 8750,
     offerPrice: 3800,
     discount: '57% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/complete-body-checkup-navi-mumbai-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/complete-body-checkup-navi-mumbai-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#E0E7FF]', // Light Blue-Lavender
       accentBorder: 'border-blue-200',
@@ -425,7 +425,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 8750,
     offerPrice: 3800,
     discount: '57% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/seniors-whole-body-health-profile-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/seniors-whole-body-health-profile-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#FCE7F3]', // Blush Pink
       accentBorder: 'border-pink-200',
@@ -465,7 +465,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 12500,
     offerPrice: 9999,
     discount: '20% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/comprehensive-health-checkup-kharghar-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/comprehensive-health-checkup-kharghar-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#CFFAFE]', // Pale Cyan
       accentBorder: 'border-cyan-200',
@@ -505,7 +505,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 4500,
     offerPrice: 2650,
     discount: '41% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/women-health-checkup-packages-in-pune-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/women-health-checkup-packages-in-pune-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#FCE7F3]', // Soft Rose
       accentBorder: 'border-pink-300',
@@ -537,7 +537,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 4500,
     offerPrice: 2650,
     discount: '41% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/fit-man-whole-body-health-checkup-mumbai-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/fit-man-whole-body-health-checkup-mumbai-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#E0F2FE]', // Sky Blue
       accentBorder: 'border-sky-300',
@@ -568,7 +568,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 4500,
     offerPrice: 3800,
     discount: '16% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/full-body-health-checkup-package-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/full-body-health-checkup-package-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#EDE9FE]', // Lavender
       accentBorder: 'border-purple-300',
@@ -599,7 +599,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 5500,
     offerPrice: 4500,
     discount: '18% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/comprehensive-full-body-checkup-in-navi-mumbai-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/comprehensive-full-body-checkup-in-navi-mumbai-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#FEF9C3]', // Light Cream Yellow
       accentBorder: 'border-yellow-300',
@@ -630,7 +630,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 6500,
     offerPrice: 4800,
     discount: '26% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/comprehensive-profile-full-body-checkup-cost-in-pune-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/comprehensive-profile-full-body-checkup-cost-in-pune-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#E0E7FF]', // Periwinkle Blue
       accentBorder: 'border-indigo-300',
@@ -661,7 +661,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 3800,
     offerPrice: 2800,
     discount: '26% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/fever-profile.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/fever-profile.webp',
     archTheme: {
       archBg: 'bg-[#FFEDD5]', // Soft Orange
       accentBorder: 'border-orange-300',
@@ -690,7 +690,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 4500,
     offerPrice: 3200,
     discount: '29% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/women-pcod-affordable-full-body-checkup-mumbai-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/women-pcod-affordable-full-body-checkup-mumbai-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#FDF2F8]', // Soft Fuchsia
       accentBorder: 'border-pink-300',
@@ -719,7 +719,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 4200,
     offerPrice: 2650,
     discount: '37% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/women-executive-health-checkup-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/women-executive-health-checkup-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#F3E8FF]', // Soft Purple
       accentBorder: 'border-purple-300',
@@ -749,7 +749,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 2650,
     offerPrice: 1650,
     discount: '38% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/obase-man-full-body-checkup-in-navi-mumbai-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/obase-man-full-body-checkup-in-navi-mumbai-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#CCFBF1]', // Pale Teal
       accentBorder: 'border-teal-300',
@@ -779,7 +779,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 5800,
     offerPrice: 4500,
     discount: '22% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/women-tumour-panel-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/women-tumour-panel-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#FCE7F3]', // Blush Pink
       accentBorder: 'border-pink-300',
@@ -807,7 +807,7 @@ export const HEALTH_PACKAGES: HealthPackage[] = [
     mrp: 5800,
     offerPrice: 3500,
     discount: '40% OFF',
-    imageUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/health-checkup/men-tumour-panel-henotic-diagnostics.webp',
+    imageUrl: 'https://cdn.henoticdiagnostics.com/health-checkup/men-tumour-panel-henotic-diagnostics.webp',
     archTheme: {
       archBg: 'bg-[#E0E7FF]', // Lavender Blue
       accentBorder: 'border-indigo-300',
@@ -924,7 +924,7 @@ export const AWARDS_DATA: AwardData[] = [
     year: "2023",
     organization: "ET Now & Industry Leaders Forum",
     description: "Honored with the Outstanding Achievement Award in Healthcare Diagnostics for uncompromising clinical accuracy and rapid diagnostic turnarounds.",
-    image: "https://storage.googleapis.com/wp-media-henoticbucket/Awards/India%20Excellence-henotic-diagnostics-certified.webp",
+    image: "https://cdn.henoticdiagnostics.com/Awards/India%20Excellence-henotic-diagnostics-certified.webp",
     badgeLabel: "Excellence",
     accentGlow: "#e7569b"
   },
@@ -935,7 +935,7 @@ export const AWARDS_DATA: AwardData[] = [
     year: "2022",
     organization: "Asia Today Research & Media",
     description: "Proudly presented the Grand Trophy for Best Diagnostic Center in Central Region, marking exceptional regional service standards.",
-    image: "https://storage.googleapis.com/wp-media-henoticbucket/Awards/asiatoday-henotic-diagnostics-certified.webp",
+    image: "https://cdn.henoticdiagnostics.com/Awards/asiatoday-henotic-diagnostics-certified.webp",
     badgeLabel: "Continental",
     accentGlow: "#6c6cf6"
   },
@@ -946,7 +946,7 @@ export const AWARDS_DATA: AwardData[] = [
     year: "2021",
     organization: "National Medical Council & Red Cross",
     description: "Commended for relentless 24/7 RT-PCR sample handling, frontline mobile medical support, and emergency pandemic service delivery.",
-    image: "https://storage.googleapis.com/wp-media-henoticbucket/Awards/corona-purshkar-henotic-diagnostics-certified.webp",
+    image: "https://cdn.henoticdiagnostics.com/Awards/corona-purshkar-henotic-diagnostics-certified.webp",
     badgeLabel: "COVID Hero",
     accentGlow: "#bb60b9"
   },
@@ -957,7 +957,7 @@ export const AWARDS_DATA: AwardData[] = [
     year: "2022",
     organization: "State Bank of India Corporate Wellness",
     description: "Certificate of Appreciation for maintaining premier healthcare screening drives and corporate welfare partnerships across state branches.",
-    image: "https://storage.googleapis.com/wp-media-henoticbucket/Awards/sbi-award-henotic-diagnostics-certified.webp",
+    image: "https://cdn.henoticdiagnostics.com/Awards/sbi-award-henotic-diagnostics-certified.webp",
     badgeLabel: "Corporate Trust",
     accentGlow: "#9f68c8"
   },
@@ -968,7 +968,7 @@ export const AWARDS_DATA: AwardData[] = [
     year: "2023",
     organization: "Healthcare Quality & Six Sigma Council",
     description: "Recognized for near-zero diagnostic deviation, strict adherence to ISO 15189 compliance, and premier sample archival pipelines.",
-    image: "https://storage.googleapis.com/wp-media-henoticbucket/Awards/six-sigma-henotic-diagnostics-certified.webp",
+    image: "https://cdn.henoticdiagnostics.com/Awards/six-sigma-henotic-diagnostics-certified.webp",
     badgeLabel: "Quality Assurance",
     accentGlow: "#8f64cf"
   }

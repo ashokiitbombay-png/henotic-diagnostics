@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Read-only audit of production environment variables & connectivity on the GCP VM.
+# Never prints raw secret values.
+# Usage: bash deploy/gcp-vm/audit-prod-env.sh [path-to-env-file]
+
+ENV_FILE="${1:-/var/www/henotic-diagnostics/.env.local}"
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "❌ Env file not found: $ENV_FILE" >&2
+  exit 1
+fi
+
+while IFS= read -r line || [[ -n "$line" ]]; do
+  line="${line%$'\r'}"
+  [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+  [[ "$line" == export\ * ]] && line="${line#export }"
+  if [[ "$line" =~ ^([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
+    key="${BASH_REMATCH[1]}"
+    val="${BASH_REMATCH[2]}"
+    if [[ "$val" =~ ^\"(.*)\"$ ]]; then
+      val="${BASH_REMATCH[1]}"
+    elif [[ "$val" =~ ^\'(.*)\'$ ]]; then
+      val="${BASH_REMATCH[1]}"
+    fi
+    export "$key=$val"
+  fi
+done < "$ENV_FILE"
+
+classify_val() {
+  local v="${1:-}"
+  if [[ -z "${v//[[:space:]]/}" ]]; then
+    echo "MISSING"
+    return
+  fi
+  if [[ "$v" =~ (\[SENSITIVE\]|^<.*>$|^[Yy][Oo][Uu][Rr]_|^[Pp][Aa][Ss][Tt][Ee]_|^[Cc][Hh][Aa][Nn][Gg][Ee]_[Mm][Ee]|example\.com) ]]; then
+    echo "PLACEHOLDER"
+    return
+  fi
+  echo "CONFIGURED"
+}
+
+ISSUES=0
+
+check_var() {
+  local name="$1"
+  local required="${2:-optional}"
+  local val="${!name:-}"
+  local state
+  state="$(classify_val "$val")"
+  if [[ "$state" == "CONFIGURED" ]]; then
+    printf "  ✅ %-32s CONFIGURED\n" "$name"
+  elif [[ "$state" == "PLACEHOLDER" ]]; then
+    printf "  ⚠️  %-32s PLACEHOLDER\n" "$name"
+    [[ "$required" == "required" ]] && ISSUES=$((ISSUES + 1))
+  else
+    if [[ "$required" == "required" ]]; then
+      printf "  ❌ %-32s MISSING\n" "$name"
+      ISSUES=$((ISSUES + 1))
+    else
+      printf "  ⚪ %-32s MISSING (optional)\n" "$name"
+    fi
+  fi
+}
+
+echo "🔎 Auditing $ENV_FILE (read-only; secrets masked)"
+echo "================================================================"
+
+echo ""
+echo "▸ MongoDB & Payload CMS"
+check_var MONGODB_URI required
+check_var PAYLOAD_CMS_URL required
+check_var PAYLOAD_API_KEY optional
+check_var PAYLOAD_WEBHOOK_SECRET optional
+
+echo ""
+echo "▸ Upstash Redis Rate Limiting"
+check_var UPSTASH_REDIS_REST_URL required
+check_var UPSTASH_REDIS_REST_TOKEN required
+
+echo ""
+echo "▸ Razorpay Payments"
+check_var NEXT_PUBLIC_RAZORPAY_KEY_ID required
+check_var RAZORPAY_KEY_SECRET required
+check_var WEBHOOK_SIGNING_SECRET required
+
+echo ""
+echo "▸ Booking Alerts (Gmail SMTP & WhatsApp)"
+check_var SMTP_HOST optional
+check_var SMTP_USER optional
+check_var SMTP_PASS required
+check_var BOOKING_ALERT_TO optional
+check_var WHATSAPP_PHONE_NUMBER_ID optional
+check_var WHATSAPP_API_TOKEN required
+check_var WHATSAPP_ADMIN_PHONES optional
+check_var WHATSAPP_ADMIN_TEMPLATE_NAME optional
+
+echo ""
+echo "▸ OTP Gateway (Twilio / MSG91)"
+check_var TWILIO_ACCOUNT_SID optional
+check_var TWILIO_AUTH_TOKEN optional
+check_var TWILIO_VERIFY_SERVICE_SID optional
+check_var MSG91_AUTH_KEY optional
+
+echo ""
+echo "▸ Admin & Cron Security"
+check_var ADMIN_EXPORT_TOKEN required
+check_var ADMIN_TASK_TOKEN required
+check_var REMINDERS_API_KEY required
+
+echo ""
+echo "▸ Analytics & Tracking"
+check_var NEXT_PUBLIC_GTM_ID required
+check_var NEXT_PUBLIC_GA4_ID optional
+check_var NEXT_PUBLIC_CLARITY_ID optional
+check_var NEXT_PUBLIC_META_PIXEL_ID optional
+
+echo ""
+echo "▸ Live HTTP Health Checks (5s timeout)"
+if [[ "$(classify_val "${PAYLOAD_CMS_URL:-}")" == "CONFIGURED" ]]; then
+  payload_base="${PAYLOAD_CMS_URL%/}"
+  payload_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api" || echo "000")"
+  echo "  • Payload API (${payload_base}/api): HTTP $payload_code"
+else
+  echo "  • Payload API: SKIPPED (PAYLOAD_CMS_URL not configured)"
+fi
+
+if [[ "$(classify_val "${UPSTASH_REDIS_REST_URL:-}")" == "CONFIGURED" && "$(classify_val "${UPSTASH_REDIS_REST_TOKEN:-}")" == "CONFIGURED" ]]; then
+  upstash_base="${UPSTASH_REDIS_REST_URL%/}"
+  upstash_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H "Authorization: Bearer ${UPSTASH_REDIS_REST_TOKEN}" "${upstash_base}/ping" || echo "000")"
+  echo "  • Upstash Redis (/ping): HTTP $upstash_code"
+  [[ "$upstash_code" != "200" ]] && ISSUES=$((ISSUES + 1))
+else
+  echo "  • Upstash Redis (/ping): SKIPPED (UPSTASH_REDIS_REST_* not configured)"
+fi
+
+echo ""
+echo "================================================================"
+if [[ "$ISSUES" -eq 0 ]]; then
+  echo "✅ Audit clean: all required environment checks passed."
+else
+  echo "⚠️ Audit found $ISSUES required configuration/health gap(s)."
+fi

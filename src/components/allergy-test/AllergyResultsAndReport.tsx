@@ -13,8 +13,10 @@ import {
 
 /** Cross-Browser Sample Allergy & IgE Medical Report PDF Viewer (Cloud Viewer / Direct / Structured Summary). */
 export function SampleAllergyPdfViewer({ isFullScreen = false }: { isFullScreen?: boolean }) {
-  const [viewMode, setViewMode] = useState<'gdocs' | 'native' | 'summary'>('gdocs');
-  const [isLoading, setIsLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'gdocs' | 'native' | 'summary'>(
+    isFullScreen ? 'gdocs' : 'summary',
+  );
+  const [isLoading, setIsLoading] = useState(isFullScreen);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -42,9 +44,9 @@ export function SampleAllergyPdfViewer({ isFullScreen = false }: { isFullScreen?
         <div className="inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/10">
           {(
             [
+              { id: 'summary', label: 'Visual Preview' },
               { id: 'gdocs', label: 'PDF Viewer' },
               { id: 'native', label: 'Direct PDF' },
-              { id: 'summary', label: 'Visual Preview' },
             ] as const
           ).map((mode) => (
             <button
@@ -102,6 +104,7 @@ export function SampleAllergyPdfViewer({ isFullScreen = false }: { isFullScreen?
             key={`gdocs-${reloadKey}`}
             src={`${ALLERGY_SAMPLE_REPORT_EMBED_URL}&r=${reloadKey}`}
             title="Sample Allergy & IgE Test Report PDF - Henotic Diagnostics"
+            loading="lazy"
             onLoad={() => setIsLoading(false)}
             className="w-full h-full border-0 bg-white"
             allowFullScreen

@@ -15,8 +15,10 @@ const DEXA_SAMPLE_REPORT_EMBED_URL = `https://docs.google.com/gview?url=${encode
 
 /** Cross-Browser Sample DEXA BMD Report PDF Viewer (Cloud Viewer / Direct / Structured Summary). */
 export function SampleDexaPdfViewer({ isFullScreen = false }: { isFullScreen?: boolean }) {
-  const [viewMode, setViewMode] = useState<'gdocs' | 'native' | 'summary'>('gdocs');
-  const [isLoading, setIsLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'gdocs' | 'native' | 'summary'>(
+    isFullScreen ? 'gdocs' : 'summary',
+  );
+  const [isLoading, setIsLoading] = useState(isFullScreen);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -44,9 +46,9 @@ export function SampleDexaPdfViewer({ isFullScreen = false }: { isFullScreen?: b
         <div className="inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/10">
           {(
             [
+              { id: 'summary', label: 'Visual Preview' },
               { id: 'gdocs', label: 'PDF Viewer' },
               { id: 'native', label: 'Direct PDF' },
-              { id: 'summary', label: 'Visual Preview' },
             ] as const
           ).map((mode) => (
             <button
@@ -104,6 +106,7 @@ export function SampleDexaPdfViewer({ isFullScreen = false }: { isFullScreen?: b
             key={`gdocs-${reloadKey}`}
             src={`${DEXA_SAMPLE_REPORT_EMBED_URL}&r=${reloadKey}`}
             title="Sample DEXA Bone Density Medical Report PDF - Henotic Diagnostics"
+            loading="lazy"
             onLoad={() => setIsLoading(false)}
             className="w-full h-full border-0 bg-white"
             allowFullScreen

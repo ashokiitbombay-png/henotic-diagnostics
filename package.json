@@ -41,7 +41,10 @@
     "payload:indexes": "tsx --env-file=.env.local scripts/payload-create-indexes.ts",
     "payload:seed:health": "tsx --env-file=.env.local scripts/payload-seed-health-checkups.ts",
     "payload:seed:nipt": "tsx --env-file=.env.local scripts/payload-seed-nipt.ts",
+    "payload:seed:dexa": "tsx --env-file=.env.local scripts/payload-seed-dexa.ts",
+    "payload:seed:allergy": "tsx --env-file=.env.local scripts/payload-seed-allergy.ts",
     "payload:seed:locations": "tsx --env-file=.env.local scripts/payload-seed-locations.ts",
+    "env:audit": "tsx --env-file=.env.local scripts/env-audit.ts",
     "cache:clean-trashed": "tsx scripts/clear-trashed-cache.ts"
   },
   "devDependencies": {
