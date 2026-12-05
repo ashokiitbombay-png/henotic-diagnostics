@@ -20,7 +20,18 @@ import { CONDITIONS } from '../src/config/conditions';
 import { COMPARISONS } from '../src/config/comparisons';
 import { GMC_PRODUCTS } from '../src/config/gmc-products';
 import { HEALTH_CHECKUP_SLUGS } from '../src/config/health-checkup';
+import { DEXA_AUTHORITY_SLUGS } from '../src/config/dexa-scan';
+import { ALLERGY_AUTHORITY_SLUGS } from '../src/config/allergy-test';
 import { STATIC_BLOG_ARTICLES } from '../src/config/blog-articles';
+import blogRedirects from '../src/config/blog-redirects.json';
+import { isValidServiceSlug } from '../src/lib/seo/slug-validator';
+import {
+  DEPRECATED_REGIONS,
+  DUPLICATE_RAIGAD_LOCATIONS,
+  getL1IndexingDirective,
+  getL2IndexingDirective,
+  getL3IndexingDirective,
+} from '../src/lib/seo/indexing-policy';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -35,8 +46,8 @@ async function collectUrls(mode: string, customUrl?: string): Promise<string[]> 
 
   if (mode === 'cities') {
     urlSet.add(`${BASE_URL}/city`);
-  urlSet.add(`${BASE_URL}/pricing`);
-  urlSet.add(`${BASE_URL}/locations`);
+    urlSet.add(`${BASE_URL}/pricing`);
+    urlSet.add(`${BASE_URL}/locations`);
     for (const city of CITIES) {
       urlSet.add(`${BASE_URL}/city/${city.slug}`);
     }
@@ -61,21 +72,46 @@ async function collectUrls(mode: string, customUrl?: string): Promise<string[]> 
     if (urlSet.size > 0) return Array.from(urlSet);
   }
 
-  // Default / priorities mode: Core + City Hubs + Services + Build Priorities
-  urlSet.add(`${BASE_URL}/`);
-  urlSet.add(`${BASE_URL}/about`);
-  urlSet.add(`${BASE_URL}/contact`);
-  urlSet.add(`${BASE_URL}/services`);
-  urlSet.add(`${BASE_URL}/city`);
+  // Default / priorities mode: Canonical Core + City Hubs + Services + Build Priorities
+  const coreRoutes = [
+    '',
+    '/about-us',
+    '/contact',
+    '/services',
+    '/city',
+    '/locations',
+    '/pricing',
+    '/doctors',
+    '/conditions',
+    '/compare',
+    '/leadership',
+    '/gallery',
+    '/booking-system',
+    '/blog',
+  ];
+  for (const route of coreRoutes) {
+    urlSet.add(`${BASE_URL}${route || '/'}`);
+  }
 
   // All 9 City Hubs
   for (const city of CITIES) {
     urlSet.add(`${BASE_URL}/city/${city.slug}`);
   }
 
-  // All Services
+  // Canonical indexable L1 Services (filters out redirected synonyms/typos)
   for (const service of services) {
-    urlSet.add(`${BASE_URL}/services/${service}`);
+    const l1 = getL1IndexingDirective(service);
+    if (l1.includeInSitemap) {
+      urlSet.add(l1.canonicalUrl);
+    }
+  }
+
+  // Authority Hubs (Health Checkups, DEXA, Allergy) filtered through L1 policy
+  for (const slug of [...HEALTH_CHECKUP_SLUGS, ...DEXA_AUTHORITY_SLUGS, ...ALLERGY_AUTHORITY_SLUGS]) {
+    const l1 = getL1IndexingDirective(slug);
+    if (l1.includeInSitemap) {
+      urlSet.add(l1.canonicalUrl);
+    }
   }
 
   // Conditions & Comparisons
@@ -86,35 +122,52 @@ async function collectUrls(mode: string, customUrl?: string): Promise<string[]> 
     urlSet.add(`${BASE_URL}/compare/${comp.slug}`);
   }
 
-  // GMC High-Authority Product Landing Pages (17 products)
+  // GMC High-Authority Product Landing Pages
   for (const prod of GMC_PRODUCTS) {
     urlSet.add(`${BASE_URL}/gmc/${prod.slug}`);
   }
 
-  // Health Checkup Authority Hubs (26 slugs)
-  for (const slug of HEALTH_CHECKUP_SLUGS) {
-    urlSet.add(`${BASE_URL}/services/${slug}`);
-  }
-
-  // Clinical Knowledge Base Blog Articles
-  urlSet.add(`${BASE_URL}/blog`);
+  // Clinical Knowledge Base Blog Articles (exclude redirected or service-colliding slugs)
+  const blogRedirectMap = blogRedirects as Record<string, string>;
   for (const article of STATIC_BLOG_ARTICLES) {
+    if (article.slug in blogRedirectMap || isValidServiceSlug(article.slug)) continue;
     urlSet.add(`${BASE_URL}/blog/${article.slug}`);
   }
 
-  // Include 4,486 build priority URLs if file exists
+  // Include priority L2 region & L3 location routes from build-priorities.json object
   const prioritiesPath = path.resolve(process.cwd(), 'src/config/build-priorities.json');
   if (fs.existsSync(prioritiesPath)) {
     try {
-      const priorities: Array<{ service: string; region: string; location: string }> = JSON.parse(
-        fs.readFileSync(prioritiesPath, 'utf8')
-      );
-      for (const item of priorities) {
-        urlSet.add(`${BASE_URL}/services/${item.service}/${item.region}/${item.location}`);
+      const manifest = JSON.parse(fs.readFileSync(prioritiesPath, 'utf8')) as {
+        region?: Array<{ service: string; region: string }>;
+        location?: Array<{ service: string; region: string; location: string }>;
+      };
+      let l2Count = 0;
+      let l3Count = 0;
+
+      for (const item of manifest.region ?? []) {
+        if (!item.service || !item.region || DEPRECATED_REGIONS.has(item.region)) continue;
+        const l2 = getL2IndexingDirective(item.service, item.region);
+        if (l2.includeInSitemap) {
+          urlSet.add(l2.canonicalUrl);
+          l2Count++;
+        }
       }
-      console.log(`🎯 Included ${priorities.length} high-priority PSEO location routes.`);
-    } catch {
-      // fallback
+
+      for (const item of manifest.location ?? []) {
+        if (!item.service || !item.region || !item.location) continue;
+        if (DEPRECATED_REGIONS.has(item.region)) continue;
+        if (item.region === 'raigad' && DUPLICATE_RAIGAD_LOCATIONS.has(item.location)) continue;
+        const l3 = getL3IndexingDirective(item.service, item.region, item.location);
+        if (l3.includeInSitemap) {
+          urlSet.add(l3.canonicalUrl);
+          l3Count++;
+        }
+      }
+
+      console.log(`🎯 Included ${l2Count} priority L2 hubs and ${l3Count} priority L3 location routes.`);
+    } catch (err) {
+      console.warn('⚠️ Failed to read build-priorities.json:', err);
     }
   }
 

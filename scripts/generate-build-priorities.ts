@@ -11,33 +11,40 @@ import path from 'path';
 import { services } from '../src/config/services';
 import { REGION_LOCATIONS } from '../src/config/locations';
 import { CONDITIONS } from '../src/config/conditions';
+import {
+  DEPRECATED_REGIONS,
+  DUPLICATE_RAIGAD_LOCATIONS,
+  getL1IndexingDirective,
+  getL2IndexingDirective,
+  getL3IndexingDirective,
+} from '../src/lib/seo/indexing-policy';
 
 // ============================================================
 // TIER DEFINITIONS
 // ============================================================
 
 const T1_SERVICES = new Set([
-  'mri-scan', 'ct-scan', 'pet-scan', 'ultrasound', 'blood-test',
-  '2d-echo', 'dexa-bone-scan', 'full-body-check-up', 'nipt-test', 'ecg',
+  'mri-scan', 'ct-scan', 'ultrasound', 'blood-test',
+  '2d-echo', 'dexa-bone-scan', 'dexa-scan', 'allergy-test', 'full-body-check-up', 'nipt-test', 'ecg',
   'tmt-test', 'holter-monitoring', 'mammography', 'pregnancy-sonography',
   'anomaly-scan', 'nt-scan', 'color-doppler', 'fibroscan', 'angiography',
-  'angioplasty', 'hrct-scan', 'whole-body-pet-ct', 'cardiac-ct-scan',
+  'hrct-scan', 'whole-body-pet-ct', 'cardiac-ct-scan',
   'thyroid-test', 'liver-function-test', 'kidney-function-test',
   'master-health-checkup', 'health-checkup', 'preventive-health-checkup',
   'cancer-screening', 'cbc-test', 'lipid-profile', 'hba1c-test',
   'vitamin-d-test', 'vitamin-b12-test', 'hsg-test', 'abdominal-ultrasound',
   'pelvic-ultrasound', 'breast-ultrasound', 'mri-brain', 'mri-knee',
   'mri-spine', 'ct-brain', 'hrct-chest', 'pet-ct', 'spect-scan',
-  'bone-scan', 'cardiac-mri', 'fetal-echo', 'genetic-test',
+  'bone-scan', 'cardiac-mri', 'fetal-echocardiography', 'genetic-test',
   'stress-echo', 'dobutamine-stress-echo',
 ]);
 
-// Priority-ordered regions (by traffic volume)
+// Priority-ordered regions (by traffic volume, canonical regions only)
 const REGION_PRIORITY = [
   'navi-mumbai', 'thane', 'western-suburbs', 'pune',
   'central-suburbs', 'south-mumbai', 'eastern-suburbs',
-  'raigad', 'mumbai-suburban',
-];
+  'raigad',
+].filter((r) => !DEPRECATED_REGIONS.has(r));
 
 // Top metro locations across all regions (highest patient booking & traffic volume)
 const TOP_LOCATIONS = [
@@ -101,13 +108,14 @@ interface RegionEntry { service: string; region: string; tier: number }
 interface LocationEntry { service: string; region: string; location: string; tier: number }
 interface ConditionEntry { condition: string; tier: number }
 
-// 1. Service priorities (all 401, tiered)
+// 1. Service priorities (canonical indexable services only, tiered)
+const indexableServices = services.filter((s) => getL1IndexingDirective(s).includeInSitemap);
 const serviceEntries: ServiceEntry[] = [];
 const t2Services: string[] = [];
 const t3Services: string[] = [];
 
-// T1 first (in order from T1_SERVICES, filtered to actual services array)
-for (const s of services) {
+// T1 first (in order from T1_SERVICES, filtered to actual indexable services array)
+for (const s of indexableServices) {
   if (T1_SERVICES.has(s)) {
     serviceEntries.push({ service: s, tier: 1 });
   }
@@ -115,7 +123,7 @@ for (const s of services) {
 
 // T2: next 150 services not in T1
 let t2Count = 0;
-for (const s of services) {
+for (const s of indexableServices) {
   if (!T1_SERVICES.has(s) && t2Count < 150) {
     serviceEntries.push({ service: s, tier: 2 });
     t2Services.push(s);
@@ -124,20 +132,21 @@ for (const s of services) {
 }
 
 // T3: remaining services
-for (const s of services) {
+for (const s of indexableServices) {
   if (!T1_SERVICES.has(s) && !t2Services.includes(s)) {
     serviceEntries.push({ service: s, tier: 3 });
     t3Services.push(s);
   }
 }
 
-// 2. Region priorities
+// 2. Region priorities (canonical L2 indexable combinations only)
 const regionEntries: RegionEntry[] = [];
 
-// T1: T1 services × all regions
-const t1ServiceList = services.filter(s => T1_SERVICES.has(s));
+// T1: T1 services × all canonical regions
+const t1ServiceList = indexableServices.filter(s => T1_SERVICES.has(s));
 for (const s of t1ServiceList) {
   for (const r of REGION_PRIORITY) {
+    if (DEPRECATED_REGIONS.has(r) || !getL2IndexingDirective(s, r).includeInSitemap) continue;
     regionEntries.push({ service: s, region: r, tier: 1 });
   }
 }
@@ -146,6 +155,7 @@ for (const s of t1ServiceList) {
 const top5Regions = REGION_PRIORITY.slice(0, 5);
 for (const s of t2Services) {
   for (const r of top5Regions) {
+    if (DEPRECATED_REGIONS.has(r) || !getL2IndexingDirective(s, r).includeInSitemap) continue;
     regionEntries.push({ service: s, region: r, tier: 2 });
   }
 }
@@ -154,16 +164,20 @@ for (const s of t2Services) {
 const top3Regions = REGION_PRIORITY.slice(0, 3);
 for (const s of t3Services) {
   for (const r of top3Regions) {
+    if (DEPRECATED_REGIONS.has(r) || !getL2IndexingDirective(s, r).includeInSitemap) continue;
     regionEntries.push({ service: s, region: r, tier: 3 });
   }
 }
 
-// 3. Location priorities
+// 3. Location priorities (canonical L3 indexable combinations only)
 const locationEntries: LocationEntry[] = [];
 
 // T1: T1 services × top locations
 for (const s of t1ServiceList) {
   for (const loc of TOP_LOCATIONS) {
+    if (DEPRECATED_REGIONS.has(loc.region)) continue;
+    if (loc.region === 'raigad' && DUPLICATE_RAIGAD_LOCATIONS.has(loc.city)) continue;
+    if (!getL3IndexingDirective(s, loc.region, loc.city).includeInSitemap) continue;
     locationEntries.push({
       service: s,
       region: loc.region,
@@ -177,6 +191,9 @@ for (const s of t1ServiceList) {
 const top15Locations = TOP_LOCATIONS.slice(0, 15);
 for (const s of t2Services) {
   for (const loc of top15Locations) {
+    if (DEPRECATED_REGIONS.has(loc.region)) continue;
+    if (loc.region === 'raigad' && DUPLICATE_RAIGAD_LOCATIONS.has(loc.city)) continue;
+    if (!getL3IndexingDirective(s, loc.region, loc.city).includeInSitemap) continue;
     locationEntries.push({
       service: s,
       region: loc.region,
