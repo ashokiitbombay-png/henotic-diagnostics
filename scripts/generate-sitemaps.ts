@@ -47,6 +47,7 @@ const TOP_SERVICES = new Set([
   'hrct-chest',
   'whole-body-pet-ct',
   'nipt-test',
+  'allergy-test',
 ]);
 
 async function writeChunkFile(filePath: string, urls: SitemapUrl[]): Promise<void> {

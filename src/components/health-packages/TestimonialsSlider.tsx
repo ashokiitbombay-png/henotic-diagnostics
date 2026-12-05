@@ -109,7 +109,7 @@ export default function TestimonialsSlider() {
                 className="bg-white p-2.5 rounded-2xl shadow-sm border border-gray-100 hover:scale-105 transition shrink-0"
               >
                 <img
-                  src="https://storage.googleapis.com/wp-media-henoticbucket/Google%20Trust%20Symbols/Google-name.webp"
+                  src="https://cdn.henoticdiagnostics.com/Google%20Trust%20Symbols/Google-name.webp"
                   alt="Google Reviews Rating"
                   className="h-7 sm:h-8 w-auto object-contain"
                 />
@@ -230,7 +230,7 @@ export default function TestimonialsSlider() {
                     title="Verified review"
                   >
                     <img
-                      src="https://storage.googleapis.com/wp-media-henoticbucket/Google%20Trust%20Symbols/google-g-logo.webp"
+                      src="https://cdn.henoticdiagnostics.com/Google%20Trust%20Symbols/google-g-logo.webp"
                       alt="Google G"
                       className="w-4 h-4 object-contain"
                     />

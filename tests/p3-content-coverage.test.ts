@@ -5,20 +5,23 @@ import { services } from '@/config/services';
 import { getFAQsForService, UNIVERSAL_FAQS } from '@/config/faqs';
 import { SERVICE_PRICING } from '@/config/pricing';
 import { CITY_MICRO_NEIGHBORHOODS, LOCATION_DATABASE } from '@/config/locations';
+import { PAYLOAD_INDEXES } from '@/lib/payload/indexes';
 
 const ROOT = process.cwd();
 
-function walkTsxFiles(dir: string, out: string[] = []): string[] {
+function walkCodeFiles(dir: string, exts: string[] = ['.tsx'], out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      walkTsxFiles(full, out);
-    } else if (entry.name.endsWith('.tsx')) {
+      walkCodeFiles(full, exts, out);
+    } else if (exts.some((ext) => entry.name.endsWith(ext))) {
       out.push(full);
     }
   }
   return out;
 }
+
+const walkTsxFiles = (dir: string, out: string[] = []) => walkCodeFiles(dir, ['.tsx'], out);
 
 describe('P3 Content Depth, Accessibility & Hygiene', () => {
   it('removes mock-trashed-service from failsafe-cache.json and keeps valid JSON', () => {
@@ -154,5 +157,65 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(
       fs.existsSync(path.join(ROOT, 'public/seo-image-optimizer/seo-optimizer-tailwind.css'))
     ).toBe(true);
+  });
+
+  it('removes 301-redirect legacy policy links from SiteFooter and keeps canonical policy links', () => {
+    const footerSrc = fs.readFileSync(path.join(ROOT, 'src/components/layout/SiteFooter.tsx'), 'utf8');
+    expect(footerSrc).not.toContain('href="/disclaimers"');
+    expect(footerSrc).not.toContain('href="/refund-returns"');
+    expect(footerSrc).not.toContain('href="/return-policy"');
+    for (const canonical of [
+      '/cancellation-policy',
+      '/delivery-policy',
+      '/grievance-policy',
+      '/medical-disclaimer',
+      '/refund-policy',
+    ]) {
+      expect(footerSrc, canonical).toContain(`href="${canonical}"`);
+    }
+  });
+
+  it('has zero hardcoded storage.googleapis.com/wp-media-henoticbucket URLs in src/config and src/components', () => {
+    const files = [
+      ...walkCodeFiles(path.join(ROOT, 'src/config'), ['.ts', '.tsx']),
+      ...walkCodeFiles(path.join(ROOT, 'src/components'), ['.ts', '.tsx']),
+    ];
+    const offending = files
+      .filter((file) =>
+        fs.readFileSync(file, 'utf8').includes('storage.googleapis.com/wp-media-henoticbucket'),
+      )
+      .map((file) => path.relative(ROOT, file).replace(/\\/g, '/'));
+    expect(offending).toEqual([]);
+  });
+
+  it('defaults inline DEXA and Allergy sample PDF viewers to Visual Preview ("summary")', () => {
+    const dexaViewer = fs.readFileSync(
+      path.join(ROOT, 'src/components/dexa-scan/DexaResultsAndReport.tsx'),
+      'utf8',
+    );
+    const allergyViewer = fs.readFileSync(
+      path.join(ROOT, 'src/components/allergy-test/AllergyResultsAndReport.tsx'),
+      'utf8',
+    );
+    expect(dexaViewer).toContain("isFullScreen ? 'gdocs' : 'summary'");
+    expect(allergyViewer).toContain("isFullScreen ? 'gdocs' : 'summary'");
+  });
+
+  it('covers all authority clusters in PAYLOAD_INDEXES and ships allergy & dexa seed scripts', () => {
+    const indexedCollections = new Set(PAYLOAD_INDEXES.map((c) => c.payloadSlug));
+    for (const slug of [
+      'health-packages',
+      'health-checkup-pages',
+      'nipt-panels',
+      'nipt-pages',
+      'dexa-panels',
+      'dexa-pages',
+      'allergy-panels',
+      'allergy-pages',
+    ]) {
+      expect(indexedCollections.has(slug), slug).toBe(true);
+    }
+    expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-allergy.ts'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-dexa.ts'))).toBe(true);
   });
 });

@@ -19,19 +19,19 @@ export const NIPT_GOOGLE_MAPS_URL = 'https://maps.app.goo.gl/6J463EV2yW53ExF19';
 export const NIPT_GOOGLE_PROFILE_URL = 'https://share.google/IcBtvtVjwozCBFMPp';
 
 export const NIPT_HERO_SERP_IMAGE =
-  'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/hero-image-nipt-test-trisomy-21-screening.webp';
+  'https://cdn.henoticdiagnostics.com/NIPT/hero-image-nipt-test-trisomy-21-screening.webp';
 
 export const NIPT_HERO_BANNER_IMAGE =
   'https://cdn.henoticdiagnostics.com/NIPT/next-generation-sequencing-lab-henotic-diagnostics.webp';
 
 export const NIPT_SAMPLE_REPORT_PDF_URL =
-  'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/nipt-pdf-medical-reports.pdf';
+  'https://cdn.henoticdiagnostics.com/NIPT/nipt-pdf-medical-reports.pdf';
 
 export const GOOGLE_WORDMARK_LOGO =
-  'https://storage.googleapis.com/wp-media-henoticbucket/Google%20Trust%20Symbols/Google-name.webp';
+  'https://cdn.henoticdiagnostics.com/Google%20Trust%20Symbols/Google-name.webp';
 
 export const GOOGLE_G_BADGE =
-  'https://storage.googleapis.com/wp-media-henoticbucket/Google%20Trust%20Symbols/google-g-logo.webp';
+  'https://cdn.henoticdiagnostics.com/Google%20Trust%20Symbols/google-g-logo.webp';
 
 export const STATIC_NIPT_PANELS: NiptPanel[] = [
   {
@@ -48,7 +48,7 @@ export const STATIC_NIPT_PANELS: NiptPanel[] = [
     subtitle:
       'Targeted cell-free fetal DNA screening for the three most common chromosomal trisomies from 10 weeks of pregnancy.',
     imageUrl:
-      'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/nipt-test-for-pregnancy.webp',
+      'https://cdn.henoticdiagnostics.com/NIPT/nipt-test-for-pregnancy.webp',
     imageAlt:
       'NIPT Basic Screening Panel for Pregnancy Trisomy 21, 18, 13 at Henotic Diagnostics',
     imageWidth: 800,
@@ -99,7 +99,7 @@ export const STATIC_NIPT_PANELS: NiptPanel[] = [
     subtitle:
       'Expanded whole-genome cell-free DNA screening covering common trisomies, sex chromosome aneuploidies, microdeletions, rare autosomal trisomies, and CNVs.',
     imageUrl:
-      'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/nipt-test-trisomy-18-screening.webp',
+      'https://cdn.henoticdiagnostics.com/NIPT/nipt-test-trisomy-18-screening.webp',
     imageAlt:
       'Comprehensive NIPT Test Panel Genome-Wide Chromosomal & Trisomy 18 Screening',
     imageWidth: 800,
@@ -156,7 +156,7 @@ export const STATIC_NIPT_PANELS: NiptPanel[] = [
     subtitle:
       'Includes Basic and Comprehensive parameters, plus selected additional conditions:',
     imageUrl:
-      'https://storage.googleapis.com/wp-media-henoticbucket/NIPT/nipt-test-trisomy-21-screening.webp',
+      'https://cdn.henoticdiagnostics.com/NIPT/nipt-test-trisomy-21-screening.webp',
     imageAlt:
       'Advanced NIPT Test Panel Microdeletions & Trisomy 21 Screening at Henotic Diagnostics',
     imageWidth: 800,

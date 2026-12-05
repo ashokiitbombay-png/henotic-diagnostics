@@ -227,6 +227,52 @@ const LOCATIONS_INDEXES: CollectionIndexes = {
   ],
 };
 
+function panelClusterIndexes(collection: string, label: string): CollectionIndexes {
+  const prefix = collection.replace(/-/g, '_');
+  return {
+    collection,
+    payloadSlug: collection,
+    indexes: [
+      {
+        name: `idx_${prefix}_code`,
+        key: { code: 1 },
+        unique: true,
+        background: true,
+        purpose: `O(1) ${label} panel lookup by code`,
+      },
+      {
+        name: `idx_${prefix}_active_sort`,
+        key: { isActive: 1, sortOrder: 1 },
+        background: true,
+        purpose: `Active ${label} panels ordered by sortOrder`,
+      },
+    ],
+  };
+}
+
+function pageClusterIndexes(collection: string, label: string): CollectionIndexes {
+  const prefix = collection.replace(/-/g, '_');
+  return {
+    collection,
+    payloadSlug: collection,
+    indexes: [
+      {
+        name: `idx_${prefix}_slug`,
+        key: { slug: 1 },
+        unique: true,
+        background: true,
+        purpose: `O(1) ${label} authority page lookup by slug`,
+      },
+      {
+        name: `idx_${prefix}_active_slug`,
+        key: { isActive: 1, slug: 1 },
+        background: true,
+        purpose: `Active ${label} authority page enumeration`,
+      },
+    ],
+  };
+}
+
 // ── Exported Index Registry ──────────────────────────────────────────────────
 
 /**
@@ -234,13 +280,15 @@ const LOCATIONS_INDEXES: CollectionIndexes = {
  * Used by `scripts/payload-create-indexes.ts` for automated index management.
  *
  * Performance targets:
- * | Collection  | Document Count | Target Latency |
- * |-------------|----------------|----------------|
- * | services    | 400+           | < 10ms         |
- * | regions     | 9              | < 5ms          |
- * | conditions  | 200+           | < 10ms         |
- * | categories  | 20+            | < 5ms          |
- * | locations   | 80+            | < 5ms          |
+ * | Collection            | Document Count | Target Latency |
+ * |-----------------------|----------------|----------------|
+ * | services              | 400+           | < 10ms         |
+ * | regions               | 9              | < 5ms          |
+ * | conditions            | 200+           | < 10ms         |
+ * | categories            | 20+            | < 5ms          |
+ * | locations             | 80+            | < 5ms          |
+ * | authority panels      | 10+            | < 5ms          |
+ * | authority pages       | 80+            | < 5ms          |
  */
 export const PAYLOAD_INDEXES: CollectionIndexes[] = [
   SERVICES_INDEXES,
@@ -248,6 +296,14 @@ export const PAYLOAD_INDEXES: CollectionIndexes[] = [
   CONDITIONS_INDEXES,
   CATEGORIES_INDEXES,
   LOCATIONS_INDEXES,
+  panelClusterIndexes('health-packages', 'Health Checkup'),
+  pageClusterIndexes('health-checkup-pages', 'Health Checkup'),
+  panelClusterIndexes('nipt-panels', 'NIPT'),
+  pageClusterIndexes('nipt-pages', 'NIPT'),
+  panelClusterIndexes('dexa-panels', 'DEXA'),
+  pageClusterIndexes('dexa-pages', 'DEXA'),
+  panelClusterIndexes('allergy-panels', 'Allergy'),
+  pageClusterIndexes('allergy-pages', 'Allergy'),
 ];
 
 /**
