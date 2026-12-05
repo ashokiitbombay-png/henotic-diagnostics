@@ -9,7 +9,7 @@ export const BASE_URL = 'https://www.henoticdiagnostics.com';
  * Deterministic sitemap lastmod date updated only on structural content/catalog releases
  * (never computed per request via `new Date()`).
  */
-export const SITEMAP_LASTMOD = '2026-11-25';
+export const SITEMAP_LASTMOD = '2026-12-05';
 
 export type LocationTier = '1A' | '1B' | '2' | '2P' | '3';
 

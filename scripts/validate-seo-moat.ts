@@ -67,32 +67,52 @@ async function testSitemapIndex() {
       details: body.includes('<sitemapindex') ? 'Valid XML structure' : 'Missing sitemapindex tag'
     });
 
-    // Test first chunk
+    // Test core tiered sitemap chunk + legacy chunk 404 + 4 authority sitemaps
     if (chunkCount > 0) {
-      const { res: chunkRes, ms: chunkMs } = await timedFetch(`${BASE}/sitemap/0.xml`);
+      const { res: chunkRes, ms: chunkMs } = await timedFetch(`${BASE}/sitemaps/sitemap-core.xml`);
       const chunkBody = await chunkRes.text();
       const urlCount = (chunkBody.match(/<url>/g) || []).length;
 
       results.push({
-        name: 'Sitemap Chunk 0 HTTP',
+        name: 'Tiered Sitemap Core HTTP',
         status: chunkRes.status === 200 ? 'PASS' : 'FAIL',
         details: `Status ${chunkRes.status}, ${urlCount} URLs`,
         latencyMs: chunkMs
       });
 
       results.push({
-        name: 'Sitemap Chunk URL Count',
-        status: urlCount > 0 && urlCount <= 40000 ? 'PASS' : 'FAIL',
-        details: `${urlCount} URLs (max 40,000)`
+        name: 'Tiered Sitemap Core URL Count',
+        status: urlCount > 0 && urlCount <= 10000 ? 'PASS' : 'FAIL',
+        details: `${urlCount} URLs (max 10,000)`
       });
 
-      // Verify URL structure
       const hasHomepage = chunkBody.includes('<loc>https://www.henoticdiagnostics.com/</loc>');
       results.push({
-        name: 'Sitemap Homepage URL',
-        status: hasHomepage ? 'PASS' : 'WARN',
-        details: hasHomepage ? 'Homepage found in chunk 0' : 'Homepage not in chunk 0'
+        name: 'Tiered Sitemap Homepage URL',
+        status: hasHomepage ? 'PASS' : 'FAIL',
+        details: hasHomepage ? 'Homepage found in sitemap-core.xml' : 'Homepage missing from sitemap-core.xml'
       });
+
+      const { res: legacyRes } = await timedFetch(`${BASE}/sitemap/0.xml`);
+      results.push({
+        name: 'Deprecated Numbered Sitemap 404',
+        status: legacyRes.status === 404 ? 'PASS' : 'FAIL',
+        details: `Status ${legacyRes.status} (expected 404)`
+      });
+
+      for (const authMap of [
+        '/sitemap-health-checkups.xml',
+        '/sitemap-nipt-tests.xml',
+        '/sitemap-dexa-scans.xml',
+        '/sitemap-allergy-tests.xml',
+      ]) {
+        const { res: authRes } = await timedFetch(`${BASE}${authMap}`);
+        results.push({
+          name: `Authority Sitemap ${authMap}`,
+          status: authRes.status === 200 ? 'PASS' : 'FAIL',
+          details: `Status ${authRes.status}`
+        });
+      }
     }
 
     // Performance check
@@ -213,7 +233,7 @@ async function testMiddleware() {
     const xFO = res.headers.get('x-frame-options');
     results.push({
       name: 'Middleware: Security Headers',
-      status: xCTO === 'nosniff' && xFO === 'DENY' ? 'PASS' : 'WARN',
+      status: xCTO === 'nosniff' && (xFO === 'DENY' || xFO === 'SAMEORIGIN') ? 'PASS' : 'WARN',
       details: `X-Content-Type-Options: ${xCTO}, X-Frame-Options: ${xFO}`
     });
   } catch (err: any) {

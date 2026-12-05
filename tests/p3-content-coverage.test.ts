@@ -218,4 +218,52 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-allergy.ts'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-dexa.ts'))).toBe(true);
   });
+
+  it('has zero legacy GCS bucket URLs in static booking and optimizer HTML portals', () => {
+    for (const rel of [
+      'public/booking-system/index.html',
+      'public/seo-image-optimizer/index.html',
+    ]) {
+      const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+      expect(html, rel).not.toContain('storage.googleapis.com/wp-media-henoticbucket');
+    }
+  });
+
+  it('keeps build-priorities.json free of deprecated regions and redirected slugs', () => {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'src/config/build-priorities.json'), 'utf8'),
+    ) as {
+      service: Array<{ service: string; tier: number }>;
+      region: Array<{ service: string; region: string; tier: number }>;
+      location: Array<{ service: string; region: string; location: string; tier: number }>;
+    };
+
+    const serviceSet = new Set(manifest.service.map((s) => s.service));
+    expect(serviceSet.has('allergy-test')).toBe(true);
+    expect(serviceSet.has('dexa-scan')).toBe(true);
+
+    for (const badSlug of ['pet-scan', 'nip-t-test', 'ecg-test']) {
+      expect(serviceSet.has(badSlug), badSlug).toBe(false);
+    }
+    expect(manifest.region.some((r) => r.service === 'angioplasty')).toBe(false);
+    expect(manifest.location.some((l) => l.service === 'angioplasty')).toBe(false);
+    expect(manifest.region.some((r) => r.region === 'mumbai-suburban')).toBe(false);
+    expect(manifest.location.some((l) => l.region === 'mumbai-suburban')).toBe(false);
+  });
+
+  it('keeps llms.txt and llms-full.txt synchronized on 114,472 URLs, 4 authority sitemaps, and DEXA/Allergy pricing', () => {
+    const llms = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf8');
+    const llmsFull = fs.readFileSync(path.join(ROOT, 'public/llms-full.txt'), 'utf8');
+
+    for (const [label, body] of [
+      ['llms.txt', llms],
+      ['llms-full.txt', llmsFull],
+    ]) {
+      expect(body, label).toContain('114,472');
+      expect(body, label).toContain('4 authority sitemaps');
+      expect(body, label).toContain('/services/allergy-test');
+    }
+    expect(llmsFull).toContain('| DEXA Bone Scan | ₹4,500 |');
+    expect(llmsFull).not.toContain('| DEXA Bone Scan | ₹4,000 |');
+  });
 });
