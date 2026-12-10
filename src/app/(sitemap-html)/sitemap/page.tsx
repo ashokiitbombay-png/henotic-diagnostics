@@ -19,7 +19,7 @@ import {
 
 export const metadata: Metadata = {
   title: 'Sitemap — All Pages | Henotic Diagnostics',
-  description: 'Browse the complete sitemap of Henotic Diagnostics — 114,400+ indexed pages across 399 diagnostic services, 8 regions, 350 locations, and 126 certified partner centers.',
+  description: 'Browse the complete sitemap of Henotic Diagnostics — 114,480+ indexed pages across 414 diagnostic services, 8 regions, 350 locations, and 126 certified partner centers.',
   alternates: { canonical: 'https://www.henoticdiagnostics.com/sitemap' },
 };
 
@@ -95,6 +95,9 @@ export default function HTMLSitemap() {
             </a>
             <a href="/sitemap-allergy-tests.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Allergy Testing XML
+            </a>
+            <a href="/sitemap-liquid-biopsy.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Liquid Biopsy NGS XML
             </a>
             <a href="/robots.txt" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Robots.txt
@@ -224,6 +227,10 @@ export default function HTMLSitemap() {
               <a href="/sitemap-allergy-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>🧪 Allergy Authority</span>
                 <span className="text-[10px] text-rose-500 font-normal">12 Slugs + Images</span>
+              </a>
+              <a href="/sitemap-liquid-biopsy.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🧬 Liquid Biopsy NGS</span>
+                <span className="text-[10px] text-indigo-500 font-normal">16 Slugs + Images</span>
               </a>
               {(() => {
                 const sitemapsDir = path.join(process.cwd(), 'public', 'sitemaps');

@@ -17,6 +17,9 @@ import DexaAuthorityPage, { buildDexaMetadata } from '@/components/dexa-scan/Dex
 import { isAllergyService, type AllergyLocationContext } from '@/config/allergy-test';
 import { getAllergyPageData } from '@/lib/payload/allergy-tests';
 import AllergyAuthorityPage, { buildAllergyMetadata } from '@/components/allergy-test/AllergyAuthorityPage';
+import { isLiquidBiopsyService, type LiquidBiopsyLocationContext } from '@/config/liquid-biopsy';
+import { getLiquidBiopsyPageData } from '@/lib/payload/liquid-biopsy';
+import LiquidBiopsyAuthorityPage, { buildLiquidBiopsyMetadata } from '@/components/liquid-biopsy/LiquidBiopsyAuthorityPage';
 import CrossLocationLinks from '@/components/seo/CrossLocationLinks';
 import ServiceAreaTargeting from '@/components/seo/ServiceAreaTargeting';
 import PeopleAlsoSearchFor from '@/components/seo/PeopleAlsoSearchFor';
@@ -77,6 +80,22 @@ async function resolveAllergyLocationContext(region: string, location: string): 
   };
 }
 
+async function resolveLiquidBiopsyLocationContext(region: string, location: string): Promise<LiquidBiopsyLocationContext> {
+  const locMeta = await getPayloadLocation(location, region);
+  return {
+    regionSlug: region,
+    regionName: locMeta?.regionName || REGION_NAMES[region] || formatSlug(region),
+    locationSlug: location,
+    locationName: locMeta?.name || formatSlug(location),
+    pincode: locMeta?.pincode,
+    latitude: locMeta?.latitude,
+    longitude: locMeta?.longitude,
+    homeCollectionTurnaround: locMeta?.homeCollectionTurnaround,
+    nearestPartnerHub: locMeta?.nearestPartnerHub,
+    microNeighborhoods: CITY_MICRO_NEIGHBORHOODS[location.toLowerCase()] || [],
+  };
+}
+
 // ==========================================
 // 1. DYNAMIC SEO METADATA GENERATOR
 // ==========================================
@@ -99,6 +118,12 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
     const locCtx = await resolveAllergyLocationContext(resolvedParams.region, resolvedParams.location);
     const allergyData = await getAllergyPageData(resolvedParams.service, locCtx);
     if (allergyData) return buildAllergyMetadata(allergyData);
+  }
+
+  if (isLiquidBiopsyService(resolvedParams.service)) {
+    const locCtx = await resolveLiquidBiopsyLocationContext(resolvedParams.region, resolvedParams.location);
+    const lbData = await getLiquidBiopsyPageData(resolvedParams.service, locCtx);
+    if (lbData) return buildLiquidBiopsyMetadata(lbData);
   }
 
   const directive = getL3IndexingDirective(
@@ -276,6 +301,55 @@ export default async function ServiceLocationPage({ params }: { params: Promise<
       return (
         <AllergyAuthorityPage
           data={allergyData}
+          afterSuiteSlot={
+            <div className="space-y-4">
+              <CrossLocationLinks
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                currentLocation={resolvedParams.location}
+              />
+              <ServiceAreaTargeting
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                location={resolvedParams.location}
+              />
+              <PeopleAlsoSearchFor currentServiceSlug={resolvedParams.service} />
+              <RelatedServices
+                currentService={resolvedParams.service}
+                region={resolvedParams.region}
+                location={resolvedParams.location}
+              />
+              <LocalSEOMastery
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                location={resolvedParams.location}
+              />
+              <PartnerCenters
+                service={resolvedParams.service}
+                serviceName={formatSlug(resolvedParams.service)}
+                region={resolvedParams.region}
+                locationSlug={resolvedParams.location}
+                locationName={formatSlug(resolvedParams.location)}
+                pincode={locCtx.pincode}
+                compact
+                strictPincodeOnly
+                limit={6}
+              />
+            </div>
+          }
+        />
+      );
+    }
+  }
+
+  // 🧬 Liquid Biopsy NGS hyper-local micro-city authority experience across all 350/361 locations
+  if (isLiquidBiopsyService(resolvedParams.service)) {
+    const locCtx = await resolveLiquidBiopsyLocationContext(resolvedParams.region, resolvedParams.location);
+    const lbData = await getLiquidBiopsyPageData(resolvedParams.service, locCtx);
+    if (lbData) {
+      return (
+        <LiquidBiopsyAuthorityPage
+          data={lbData}
           afterSuiteSlot={
             <div className="space-y-4">
               <CrossLocationLinks

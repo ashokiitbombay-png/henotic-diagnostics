@@ -304,6 +304,8 @@ export const PAYLOAD_INDEXES: CollectionIndexes[] = [
   pageClusterIndexes('dexa-pages', 'DEXA'),
   panelClusterIndexes('allergy-panels', 'Allergy'),
   pageClusterIndexes('allergy-pages', 'Allergy'),
+  panelClusterIndexes('liquid-biopsy-panels', 'Liquid Biopsy'),
+  pageClusterIndexes('liquid-biopsy-pages', 'Liquid Biopsy'),
 ];
 
 /**

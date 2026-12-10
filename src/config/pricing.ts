@@ -298,8 +298,27 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'targeted-gene-panel', serviceName: 'Targeted NGS Gene Panel', henoticPrice: 12500, marketPrice: 18000, savings: 31, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'chromosomal-microarray', serviceName: 'Chromosomal Microarray (CMA)', henoticPrice: 13500, marketPrice: 19000, savings: 29, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'carrier-screening', serviceName: 'Genetic Carrier Screening Panel', henoticPrice: 6500, marketPrice: 10000, savings: 35, currency: 'INR', category: 'Genomic Sequencing' },
-  { serviceSlug: 'liquid-biopsy-ngs', serviceName: 'Liquid Biopsy (ctDNA NGS)', henoticPrice: 28500, marketPrice: 40000, savings: 29, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-ngs', serviceName: 'Liquid Biopsy (ctDNA NGS)', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'metagenomic-sequencing', serviceName: 'Metagenomic Sequencing', henoticPrice: 16500, marketPrice: 24000, savings: 31, currency: 'INR', category: 'Genomic Sequencing' },
+
+  // ────────────────────────────────────
+  // LIQUID BIOPSY NGS & ctDNA PROFILING (15)
+  // ────────────────────────────────────
+  { serviceSlug: 'liquid-biopsy-test', serviceName: 'Liquid Biopsy Test (ctDNA NGS Panel)', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-test-cost', serviceName: 'Liquid Biopsy Test Cost & Tariff', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-test-price', serviceName: 'Liquid Biopsy Test Price List', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-blood-test', serviceName: 'Liquid Biopsy Blood Test (cfDNA / ctDNA)', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-for-cancer', serviceName: 'Liquid Biopsy for Cancer Genomic Profiling', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-testing-laboratory', serviceName: 'CAP/NABL Liquid Biopsy Testing Laboratory', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-test-near-me', serviceName: 'Liquid Biopsy Test Near Me (24/7 Home Pickup)', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-diagnostic-services', serviceName: 'Liquid Biopsy Diagnostic Services', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'advanced-liquid-biopsy-test', serviceName: 'Advanced Liquid Biopsy Test (500+ Gene CGP)', henoticPrice: 90000, marketPrice: 112500, savings: 20, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-test-booking', serviceName: 'Liquid Biopsy Test Online Booking', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-cancer-test-price', serviceName: 'Liquid Biopsy Cancer Test Price', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-sample-collection', serviceName: 'Liquid Biopsy Sample Collection (cfDNA Tubes)', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-test-centre', serviceName: 'Liquid Biopsy Test Centre (Kharghar & Hubs)', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-molecular-testing', serviceName: 'Liquid Biopsy Molecular Testing & MRD Assay', henoticPrice: 75000, marketPrice: 90000, savings: 17, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy-lab-near-me', serviceName: 'Liquid Biopsy Lab Near Me', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
 
   // ────────────────────────────────────
   // GUT MICROBIOME (4)

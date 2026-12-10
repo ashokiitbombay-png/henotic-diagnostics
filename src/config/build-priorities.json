@@ -1,10 +1,10 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-12-05T04:07:14.067Z",
+  "generatedAt": "2026-12-10T12:13:31.270Z",
   "totalPreBuild": {
-    "service": 442,
-    "region": 1437,
-    "location": 3903,
+    "service": 457,
+    "region": 1442,
+    "location": 3946,
     "condition": 92
   },
   "service": [
@@ -214,6 +214,14 @@
     },
     {
       "service": "genetic-test",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-test",
       "tier": 1
     },
     {
@@ -1701,7 +1709,59 @@
       "tier": 3
     },
     {
-      "service": "liquid-biopsy-ngs",
+      "service": "liquid-biopsy-test-cost",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-test-price",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-blood-test",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-for-cancer",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-testing-laboratory",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-test-near-me",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-diagnostic-services",
+      "tier": 3
+    },
+    {
+      "service": "advanced-liquid-biopsy-test",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-test-booking",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-cancer-test-price",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-sample-collection",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-test-centre",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-molecular-testing",
+      "tier": 3
+    },
+    {
+      "service": "liquid-biopsy-lab-near-me",
       "tier": 3
     },
     {
@@ -3819,6 +3879,46 @@
       "tier": 1
     },
     {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "thane",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "western-suburbs",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "pune",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "central-suburbs",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "south-mumbai",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "eastern-suburbs",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "raigad",
+      "tier": 1
+    },
+    {
       "service": "diagnostic-center",
       "region": "navi-mumbai",
       "tier": 2
@@ -8675,21 +8775,6 @@
     },
     {
       "service": "cell-free-dna-sequencing",
-      "region": "western-suburbs",
-      "tier": 3
-    },
-    {
-      "service": "liquid-biopsy-ngs",
-      "region": "navi-mumbai",
-      "tier": 3
-    },
-    {
-      "service": "liquid-biopsy-ngs",
-      "region": "thane",
-      "tier": 3
-    },
-    {
-      "service": "liquid-biopsy-ngs",
       "region": "western-suburbs",
       "tier": 3
     },
@@ -22119,6 +22204,264 @@
     },
     {
       "service": "genetic-test",
+      "region": "pune",
+      "location": "pimpri-chinchwad",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "kharghar",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "panvel",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "vashi",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "nerul",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "cbd-belapur",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "seawoods",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "kamothe",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "kalamboli",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "taloja",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "kopar-khairane",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "navi-mumbai",
+      "location": "airoli",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "south-mumbai",
+      "location": "colaba",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "south-mumbai",
+      "location": "cuffe-parade",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "south-mumbai",
+      "location": "fort",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "south-mumbai",
+      "location": "marine-lines",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "south-mumbai",
+      "location": "worli",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "south-mumbai",
+      "location": "lower-parel",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "south-mumbai",
+      "location": "dadar",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "western-suburbs",
+      "location": "andheri",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "western-suburbs",
+      "location": "bandra",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "western-suburbs",
+      "location": "juhu",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "western-suburbs",
+      "location": "goregaon",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "western-suburbs",
+      "location": "malad",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "western-suburbs",
+      "location": "kandivali",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "western-suburbs",
+      "location": "borivali",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "central-suburbs",
+      "location": "ghatkopar",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "central-suburbs",
+      "location": "kurla",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "central-suburbs",
+      "location": "chembur",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "central-suburbs",
+      "location": "mulund",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "central-suburbs",
+      "location": "powai",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "thane",
+      "location": "thane-west",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "thane",
+      "location": "dombivli",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "thane",
+      "location": "kalyan",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "thane",
+      "location": "mira-road",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "thane",
+      "location": "bhiwandi",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "pune",
+      "location": "pune-city",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "pune",
+      "location": "kothrud",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "pune",
+      "location": "baner",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "pune",
+      "location": "hinjewadi",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "pune",
+      "location": "hadapsar",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "pune",
+      "location": "viman-nagar",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
+      "region": "pune",
+      "location": "wakad",
+      "tier": 1
+    },
+    {
+      "service": "liquid-biopsy-ngs",
       "region": "pune",
       "location": "pimpri-chinchwad",
       "tier": 1

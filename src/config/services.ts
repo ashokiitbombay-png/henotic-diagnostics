@@ -28,7 +28,7 @@ export const services = [
   // GENETIC TESTING
   "prenatal-test", "prenatal-genetic-testing", "nipt-test", "nips-test", "nippt", "nipt-non-invasive-prenatal-testing", "blood-test-nipt", "non-invasive-prenatal-diagnosis", "price-of-nipt-test", "nipt-lab-test", "down-syndrome-prenatal-diagnosis", "nipt-test-in-pregnancy-cost", "non-invasive-prenatal-screening-nipt", "non-invasive-prenatal-test-nipt", "prenatal-down-syndrome", "nips", "nipt-testing-cost", "nipt-test-pregnancy", "nipt-test-for-pregnancy", "non-invasive-prenatal-screening-test", "cost-for-nipt-test", "nip-t-test", "npt-test-pregnancy", "pregnancy-test-nipt", "karyotype-test", "chromosomal-analysis", "chromosomal-testing", "chromosome-analysis", "genetic-test", "genetic-screening", "genetic-counselling", "genetic-counselling-service", "carrier-screening", "carrier-testing", "dna-test", "dna-analysis", "paternity-test", "relationship-dna-test", "molecular-diagnostics", "cytogenetics", "fertility-genetic-test", "fertility-genetic-screening", "reproductive-genetics", "fetal-genetic-testing",
   // GENOMIC SEQUENCING
-  "whole-exome-sequencing", "whole-genome-sequencing", "clinical-exome-sequencing", "targeted-gene-panel", "next-generation-sequencing", "trio-whole-exome-sequencing", "rna-sequencing", "transcriptome-sequencing", "exome-plus-sequencing", "mitochondrial-genome-sequencing", "long-read-genome-sequencing", "copy-number-variation-analysis", "chromosomal-microarray", "whole-transcriptome-sequencing", "metagenomic-sequencing", "16s-rrna-sequencing", "cell-free-dna-sequencing", "liquid-biopsy-ngs", "somatic-tumor-sequencing", "germline-sequencing",
+  "whole-exome-sequencing", "whole-genome-sequencing", "clinical-exome-sequencing", "targeted-gene-panel", "next-generation-sequencing", "trio-whole-exome-sequencing", "rna-sequencing", "transcriptome-sequencing", "exome-plus-sequencing", "mitochondrial-genome-sequencing", "long-read-genome-sequencing", "copy-number-variation-analysis", "chromosomal-microarray", "whole-transcriptome-sequencing", "metagenomic-sequencing", "16s-rrna-sequencing", "cell-free-dna-sequencing", "liquid-biopsy-ngs", "liquid-biopsy-test", "liquid-biopsy-test-cost", "liquid-biopsy-test-price", "liquid-biopsy-blood-test", "liquid-biopsy-for-cancer", "liquid-biopsy-testing-laboratory", "liquid-biopsy-test-near-me", "liquid-biopsy-diagnostic-services", "advanced-liquid-biopsy-test", "liquid-biopsy-test-booking", "liquid-biopsy-cancer-test-price", "liquid-biopsy-sample-collection", "liquid-biopsy-test-centre", "liquid-biopsy-molecular-testing", "liquid-biopsy-lab-near-me", "somatic-tumor-sequencing", "germline-sequencing",
   // MICROBIOME TESTING
   "gut-microbiome-test", "gut-health-test", "stool-microbiome-analysis", "gut-dysbiosis-test", "gut-flora-analysis", "microbiome-dna-sequencing",
   // UROLOGY
@@ -44,6 +44,7 @@ const HERO = "https://cdn.henoticdiagnostics.com/Hero%20Image";
 const DEXA_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/DEXA-BONE-SCAN/dexa-bone-density-scan-henotic-diagnostics.webp";
 const NIPT_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/NIPT/next-generation-sequencing-lab-henotic-diagnostics.webp";
 const ALLERGY_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/first-hero-image-non-vegetarian-food-allergy-panel-henotic-diagnostics.webp";
+const LIQUID_BIOPSY_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/henotic-diagnostics-advanced-ngs-sequencing-platform-mobile-with-bg.webp";
 
 /** Direct slug → image mapping (highest priority) */
 const DIRECT_HERO_MAP: Record<string, string> = {
@@ -445,6 +446,23 @@ const DIRECT_HERO_MAP: Record<string, string> = {
   "dengue-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
   "malaria-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
   "typhoid-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
+  // 🧬 LIQUID BIOPSY NGS & ctDNA PROFILING
+  "liquid-biopsy-ngs": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-test": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-test-cost": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-test-price": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-blood-test": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-for-cancer": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-testing-laboratory": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-test-near-me": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-diagnostic-services": LIQUID_BIOPSY_HERO_IMAGE,
+  "advanced-liquid-biopsy-test": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-test-booking": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-cancer-test-price": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-sample-collection": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-test-centre": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-molecular-testing": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-lab-near-me": LIQUID_BIOPSY_HERO_IMAGE,
 };
 
 /** Default hero image for services without a specific mapping */
@@ -484,6 +502,7 @@ export function getHeroImageForService(slug: string): string {
     return `${HERO}/sonography-henotic-diagnostics_cta.webp`;
   if (s.includes("ultra") || s.includes("usg")) return `${HERO}/ultrasound-abdomen-henotic-diagnostics_cta.webp`;
   if (s.includes("allergy")) return ALLERGY_HERO_IMAGE;
+  if (s.includes("liquid-biopsy")) return LIQUID_BIOPSY_HERO_IMAGE;
   if (s.includes("pathol") || s.includes("blood") || s.includes("lab") || s.includes("test"))
     return `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`;
   if (s.includes("checkup") || s.includes("screening") || s.includes("diagnostic") || s.includes("radiology"))

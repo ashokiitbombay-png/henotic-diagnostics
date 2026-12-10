@@ -48,6 +48,7 @@ const TOP_SERVICES = new Set([
   'whole-body-pet-ct',
   'nipt-test',
   'allergy-test',
+  'liquid-biopsy-ngs',
 ]);
 
 async function writeChunkFile(filePath: string, urls: SitemapUrl[]): Promise<void> {
@@ -117,6 +118,9 @@ async function writeSitemapIndex(
     );
     stream.write(
       `  <sitemap>\n    <loc>${BASE_URL}/sitemap-allergy-tests.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemap-liquid-biopsy.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
     );
 
     stream.write('</sitemapindex>\n', () => resolve());
@@ -366,7 +370,7 @@ async function main() {
     puneUrls.length +
     regionalUrls.length;
   const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-  console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 4 authority sitemaps).`);
+  console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 5 authority sitemaps).`);
   console.log(
     `Totals: core=${coreUrls.length}, hubs=${hubUrls.length}, tier1a=${tier1aUrls.length}, tier1b=${tier1bUrls.length}, tier2=${tier2Urls.length}, pune=${puneUrls.length}, regional=${regionalUrls.length}, TOTAL=${totalUrls.toLocaleString()} in ${duration}s`
   );

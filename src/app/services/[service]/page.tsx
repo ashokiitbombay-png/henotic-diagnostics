@@ -19,6 +19,9 @@ import DexaAuthorityPage, { buildDexaMetadata } from '@/components/dexa-scan/Dex
 import { isAllergyService } from '@/config/allergy-test';
 import { getAllergyPageData } from '@/lib/payload/allergy-tests';
 import AllergyAuthorityPage, { buildAllergyMetadata } from '@/components/allergy-test/AllergyAuthorityPage';
+import { isLiquidBiopsyService } from '@/config/liquid-biopsy';
+import { getLiquidBiopsyPageData } from '@/lib/payload/liquid-biopsy';
+import LiquidBiopsyAuthorityPage, { buildLiquidBiopsyMetadata } from '@/components/liquid-biopsy/LiquidBiopsyAuthorityPage';
 import { buildRobotsMetadata, getL1IndexingDirective } from '@/lib/seo/indexing-policy';
 
 export const revalidate = 604800; // 7 days cache revalidation
@@ -42,6 +45,12 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
   if (isAllergyService(resolvedParams.service)) {
     const allergyData = await getAllergyPageData(resolvedParams.service);
     if (allergyData) return buildAllergyMetadata(allergyData);
+  }
+
+  // 🧬 Liquid Biopsy NGS & ctDNA Oncology authority pages (16 slugs)
+  if (isLiquidBiopsyService(resolvedParams.service)) {
+    const lbData = await getLiquidBiopsyPageData(resolvedParams.service);
+    if (lbData) return buildLiquidBiopsyMetadata(lbData);
   }
 
   const directive = getL1IndexingDirective(resolvedParams.service);
@@ -122,6 +131,12 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
   if (isAllergyService(resolvedParams.service)) {
     const allergyData = await getAllergyPageData(resolvedParams.service);
     if (allergyData) return <AllergyAuthorityPage data={allergyData} showRegionDirectory />;
+  }
+
+  // 🧬 Liquid Biopsy NGS & ctDNA Oncology authority pages (16 slugs — no PartnerCenters on L1)
+  if (isLiquidBiopsyService(resolvedParams.service)) {
+    const lbData = await getLiquidBiopsyPageData(resolvedParams.service);
+    if (lbData) return <LiquidBiopsyAuthorityPage data={lbData} showRegionDirectory />;
   }
 
   // 🩺 Health checkup authority pages (26 slugs) — dedicated template with

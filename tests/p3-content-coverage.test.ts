@@ -188,7 +188,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(offending).toEqual([]);
   });
 
-  it('defaults inline DEXA and Allergy sample PDF viewers to Visual Preview ("summary")', () => {
+  it('defaults inline DEXA, Allergy, and Liquid Biopsy sample PDF viewers to Visual Preview ("summary")', () => {
     const dexaViewer = fs.readFileSync(
       path.join(ROOT, 'src/components/dexa-scan/DexaResultsAndReport.tsx'),
       'utf8',
@@ -197,11 +197,16 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       path.join(ROOT, 'src/components/allergy-test/AllergyResultsAndReport.tsx'),
       'utf8',
     );
+    const lbViewer = fs.readFileSync(
+      path.join(ROOT, 'src/components/liquid-biopsy/LiquidBiopsyResultsAndReport.tsx'),
+      'utf8',
+    );
     expect(dexaViewer).toContain("isFullScreen ? 'gdocs' : 'summary'");
     expect(allergyViewer).toContain("isFullScreen ? 'gdocs' : 'summary'");
+    expect(lbViewer).toContain("isFullScreen ? 'gdocs' : 'summary'");
   });
 
-  it('covers all authority clusters in PAYLOAD_INDEXES and ships allergy & dexa seed scripts', () => {
+  it('covers all authority clusters in PAYLOAD_INDEXES and ships allergy, dexa & liquid-biopsy seed scripts', () => {
     const indexedCollections = new Set(PAYLOAD_INDEXES.map((c) => c.payloadSlug));
     for (const slug of [
       'health-packages',
@@ -212,11 +217,14 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       'dexa-pages',
       'allergy-panels',
       'allergy-pages',
+      'liquid-biopsy-panels',
+      'liquid-biopsy-pages',
     ]) {
       expect(indexedCollections.has(slug), slug).toBe(true);
     }
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-allergy.ts'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-dexa.ts'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-liquid-biopsy.ts'))).toBe(true);
   });
 
   it('has zero legacy GCS bucket URLs in static booking and optimizer HTML portals', () => {
@@ -251,7 +259,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(manifest.location.some((l) => l.region === 'mumbai-suburban')).toBe(false);
   });
 
-  it('keeps llms.txt and llms-full.txt synchronized on 114,472 URLs, 4 authority sitemaps, and DEXA/Allergy pricing', () => {
+  it('keeps llms.txt and llms-full.txt synchronized on 114,487 URLs, 5 authority sitemaps, and DEXA/Allergy/Liquid Biopsy pricing', () => {
     const llms = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf8');
     const llmsFull = fs.readFileSync(path.join(ROOT, 'public/llms-full.txt'), 'utf8');
 
@@ -259,11 +267,13 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       ['llms.txt', llms],
       ['llms-full.txt', llmsFull],
     ]) {
-      expect(body, label).toContain('114,472');
-      expect(body, label).toContain('4 authority sitemaps');
+      expect(body, label).toContain('114,487');
+      expect(body, label).toContain('5 authority sitemaps');
       expect(body, label).toContain('/services/allergy-test');
+      expect(body, label).toContain('/services/liquid-biopsy-ngs');
     }
     expect(llmsFull).toContain('| DEXA Bone Scan | ₹4,500 |');
     expect(llmsFull).not.toContain('| DEXA Bone Scan | ₹4,000 |');
+    expect(llmsFull).toContain('| Liquid Biopsy NGS (ctDNA Profiling) | ₹45,000 |');
   });
 });
