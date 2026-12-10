@@ -155,6 +155,11 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "exome-plus-sequencing", "mitochondrial-genome-sequencing", "long-read-genome-sequencing",
     "copy-number-variation-analysis", "chromosomal-microarray", "whole-transcriptome-sequencing",
     "metagenomic-sequencing", "16s-rrna-sequencing", "cell-free-dna-sequencing", "liquid-biopsy-ngs",
+    "liquid-biopsy-test", "liquid-biopsy-test-cost", "liquid-biopsy-test-price", "liquid-biopsy-blood-test",
+    "liquid-biopsy-for-cancer", "liquid-biopsy-testing-laboratory", "liquid-biopsy-test-near-me",
+    "liquid-biopsy-diagnostic-services", "advanced-liquid-biopsy-test", "liquid-biopsy-test-booking",
+    "liquid-biopsy-cancer-test-price", "liquid-biopsy-sample-collection", "liquid-biopsy-test-centre",
+    "liquid-biopsy-molecular-testing", "liquid-biopsy-lab-near-me",
     "somatic-tumor-sequencing", "germline-sequencing"
   ],
   "Microbiome Testing": [

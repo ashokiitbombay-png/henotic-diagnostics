@@ -375,7 +375,7 @@ if [[ -n "$SAMPLE_CSS_PATH" ]]; then
 fi
 
 echo "🔥 Warming loopback Nginx cache on key core & DEXA routes (8081 + 443)..."
-for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /services/dexa-scan /services/bone-mineral-density-test /services/mri-scan /services/health-checkup /services/nipt-test /services/allergy-test /services/allergy-test-cost; do
+for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /services/dexa-scan /services/bone-mineral-density-test /services/mri-scan /services/health-checkup /services/nipt-test /services/allergy-test /services/allergy-test-cost /services/liquid-biopsy-ngs /services/liquid-biopsy-test /services/liquid-biopsy-test-cost; do
   curl -sf -o /dev/null --max-time 10 \
     -H "Host: www.henoticdiagnostics.com" \
     -H "X-Cache-Refresh: 1" \

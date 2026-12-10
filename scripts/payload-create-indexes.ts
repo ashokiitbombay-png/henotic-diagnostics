@@ -86,7 +86,7 @@ const PAYLOAD_INDEXES: CollectionIndexes[] = [
       { name: 'idx_locations_isActive', key: { isActive: 1, slug: 1 }, background: true, purpose: 'Active location enumeration' },
     ],
   },
-  ...['health-packages', 'nipt-panels', 'dexa-panels', 'allergy-panels'].map((collection): CollectionIndexes => {
+  ...['health-packages', 'nipt-panels', 'dexa-panels', 'allergy-panels', 'liquid-biopsy-panels'].map((collection): CollectionIndexes => {
     const prefix = collection.replace(/-/g, '_');
     return {
       collection,
@@ -97,7 +97,7 @@ const PAYLOAD_INDEXES: CollectionIndexes[] = [
       ],
     };
   }),
-  ...['health-checkup-pages', 'nipt-pages', 'dexa-pages', 'allergy-pages'].map((collection): CollectionIndexes => {
+  ...['health-checkup-pages', 'nipt-pages', 'dexa-pages', 'allergy-pages', 'liquid-biopsy-pages'].map((collection): CollectionIndexes => {
     const prefix = collection.replace(/-/g, '_');
     return {
       collection,

@@ -30,6 +30,10 @@ export const CACHE_TAGS = {
   /** Isolated tag for Specific IgE allergy panels, trust signals, and 12 authority pages */
   allergyTests: 'payload:allergy-tests',
 
+  // ── Liquid Biopsy NGS Tag ───────────────────────────────────────────
+  /** Isolated tag for Liquid Biopsy NGS ctDNA panels, trust signals, and 16 authority pages */
+  liquidBiopsy: 'payload:liquid-biopsy',
+
   // ── Blog Tags ───────────────────────────────────────────────────────
   /** Tag for a specific blog post */
   post: (slug: string) => `wp:post:${slug}`,

@@ -25,7 +25,7 @@ import {
 
 const T1_SERVICES = new Set([
   'mri-scan', 'ct-scan', 'ultrasound', 'blood-test',
-  '2d-echo', 'dexa-bone-scan', 'dexa-scan', 'allergy-test', 'full-body-check-up', 'nipt-test', 'ecg',
+  '2d-echo', 'dexa-bone-scan', 'dexa-scan', 'allergy-test', 'liquid-biopsy-ngs', 'liquid-biopsy-test', 'full-body-check-up', 'nipt-test', 'ecg',
   'tmt-test', 'holter-monitoring', 'mammography', 'pregnancy-sonography',
   'anomaly-scan', 'nt-scan', 'color-doppler', 'fibroscan', 'angiography',
   'hrct-scan', 'whole-body-pet-ct', 'cardiac-ct-scan',

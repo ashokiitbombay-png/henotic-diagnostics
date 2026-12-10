@@ -295,7 +295,7 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
           email: 'jagd@example.com',
           service: 'MRI Brain Plain',
           location: 'Henotic Kharghar Center',
-          date: '2026-12-05',
+          date: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
           time: '04:00 PM',
           price: 4500,
           channel: 'booking_system',

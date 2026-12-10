@@ -27,6 +27,9 @@ import DexaAuthorityPage, { buildDexaMetadata } from '@/components/dexa-scan/Dex
 import { isAllergyService } from '@/config/allergy-test';
 import { getAllergyPageData } from '@/lib/payload/allergy-tests';
 import AllergyAuthorityPage, { buildAllergyMetadata } from '@/components/allergy-test/AllergyAuthorityPage';
+import { isLiquidBiopsyService } from '@/config/liquid-biopsy';
+import { getLiquidBiopsyPageData } from '@/lib/payload/liquid-biopsy';
+import LiquidBiopsyAuthorityPage, { buildLiquidBiopsyMetadata } from '@/components/liquid-biopsy/LiquidBiopsyAuthorityPage';
 import { buildLocalLogistics } from '@/lib/seo/local-content-builder';
 import {
   DUPLICATE_RAIGAD_LOCATIONS,
@@ -70,6 +73,16 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
       homeCollectionTurnaround: `Free doorstep blood collection across ${regionName}`,
     });
     if (allergyData) return buildAllergyMetadata(allergyData);
+  }
+
+  if (isLiquidBiopsyService(resolvedParams.service)) {
+    const regionName = REGION_NAMES[resolvedParams.region] || formatSlug(resolvedParams.region);
+    const lbData = await getLiquidBiopsyPageData(resolvedParams.service, {
+      regionSlug: resolvedParams.region,
+      regionName,
+      homeCollectionTurnaround: `24/7 ambient cfDNA doorstep pickup across ${regionName}`,
+    });
+    if (lbData) return buildLiquidBiopsyMetadata(lbData);
   }
 
   const directive = getL2IndexingDirective(resolvedParams.service, resolvedParams.region);
@@ -353,6 +366,83 @@ export default async function ServiceRegionPage({ params }: { params: Promise<{ 
                         className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-md transition"
                       >
                         Schedule Home {allergyData.page.keyword} Pickup in {regionName} →
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center p-8 bg-amber-50 rounded-2xl text-amber-800 border border-amber-100 font-medium">
+                    Specific location pages for this region are currently being updated.
+                  </div>
+                )}
+              </div>
+            </section>
+          }
+          afterSuiteSlot={
+            <>
+              <RelatedServices currentService={resolvedParams.service} region={resolvedParams.region} />
+              <PartnerCenters
+                service={resolvedParams.service}
+                serviceName={formatSlug(resolvedParams.service)}
+                region={resolvedParams.region}
+                strictRegionOnly
+                limit={6}
+              />
+            </>
+          }
+        />
+      );
+    }
+  }
+
+  // 🧬 Liquid Biopsy NGS & ctDNA Oncology multi-tier region hub authority experience
+  if (isLiquidBiopsyService(resolvedParams.service)) {
+    const lbData = await getLiquidBiopsyPageData(resolvedParams.service, {
+      regionSlug: resolvedParams.region,
+      regionName,
+      homeCollectionTurnaround: `24/7 ambient cfDNA doorstep pickup across ${regionName}`,
+    });
+    if (lbData) {
+      return (
+        <LiquidBiopsyAuthorityPage
+          data={lbData}
+          afterHeroSlot={
+            <section className="py-12 sm:py-16 bg-white/95 backdrop-blur-md border-b border-slate-200 relative -mt-8 rounded-t-[2.5rem] z-20">
+              <div className="max-w-7xl mx-auto px-4 md:px-8">
+                <div className="text-center mb-8 sm:mb-10">
+                  <h2 className="text-2xl md:text-3xl font-black text-slate-900">
+                    Find {lbData.page.keyword} &amp; 24/7 cfDNA Pickup in {regionName}
+                  </h2>
+                  <p className="text-slate-600 mt-2 font-medium text-sm sm:text-base">
+                    {indexableLocations.length > 0
+                      ? `Select your neighbourhood in ${regionName} for pincode-level ambient Streck cfDNA pickup turnaround and instant Liquid Biopsy NGS booking.`
+                      : `24/7 doorstep ambient cfDNA blood sample pickup and dual MD oncology reporting across ${regionName}.`}
+                  </p>
+                </div>
+
+                {indexableLocations.length > 0 ? (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                    {indexableLocations.map((loc) => (
+                      <Link
+                        key={loc}
+                        href={`/services/${canonicalService}/${resolvedParams.region}/${loc}`}
+                        prefetch={false}
+                        className="l2-loc"
+                      >
+                        {formatSlug(loc)}
+                      </Link>
+                    ))}
+                  </div>
+                ) : coverageOnlyLocations.length > 0 ? (
+                  <div className="space-y-6">
+                    <p className="text-xs sm:text-sm text-slate-600 font-semibold text-center leading-relaxed max-w-4xl mx-auto">
+                      {coverageOnlyLocations.map(formatSlug).join(' · ')}
+                    </p>
+                    <div className="text-center">
+                      <Link
+                        href="/contact#booking"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-md transition"
+                      >
+                        Schedule Home {lbData.page.keyword} Pickup in {regionName} →
                       </Link>
                     </div>
                   </div>

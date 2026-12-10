@@ -217,6 +217,22 @@ export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
   'comprehensive-allergy-test': 'allergy-test',
   'allergy-screening-test': 'allergy-test',
   'allergy-diagnosis-test': 'allergy-test',
+  // Liquid Biopsy NGS & ctDNA authority keyword variants (15) → canonical L2/L3 primary 'liquid-biopsy-ngs' (L1 stays independently indexed)
+  'liquid-biopsy-test': 'liquid-biopsy-ngs',
+  'liquid-biopsy-test-cost': 'liquid-biopsy-ngs',
+  'liquid-biopsy-test-price': 'liquid-biopsy-ngs',
+  'liquid-biopsy-blood-test': 'liquid-biopsy-ngs',
+  'liquid-biopsy-for-cancer': 'liquid-biopsy-ngs',
+  'liquid-biopsy-testing-laboratory': 'liquid-biopsy-ngs',
+  'liquid-biopsy-test-near-me': 'liquid-biopsy-ngs',
+  'liquid-biopsy-diagnostic-services': 'liquid-biopsy-ngs',
+  'advanced-liquid-biopsy-test': 'liquid-biopsy-ngs',
+  'liquid-biopsy-test-booking': 'liquid-biopsy-ngs',
+  'liquid-biopsy-cancer-test-price': 'liquid-biopsy-ngs',
+  'liquid-biopsy-sample-collection': 'liquid-biopsy-ngs',
+  'liquid-biopsy-test-centre': 'liquid-biopsy-ngs',
+  'liquid-biopsy-molecular-testing': 'liquid-biopsy-ngs',
+  'liquid-biopsy-lab-near-me': 'liquid-biopsy-ngs',
 };
 
 /**

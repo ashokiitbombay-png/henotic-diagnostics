@@ -483,12 +483,104 @@ export interface PayloadAllergyTrust {
   testimonials?: Array<{ name: string; service?: string; quote: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; rating?: number }>;
 }
 
+// ── Liquid Biopsy NGS & ctDNA Authority Cluster ─────────────────────────
+
+export interface PayloadLiquidBiopsyPanel {
+  id: string;
+  code: string;
+  badgeNumber?: string;
+  topPillLabel?: string;
+  title: string;
+  subtitle?: string;
+  shortTag?: string;
+  tags?: PayloadTextRow[];
+  testsCountNumber?: string;
+  testsCountUnit?: string;
+  totalTestsLabel?: string;
+  totalTestsCount?: string;
+  tat?: string;
+  sampleType?: string;
+  recommendedFor?: string;
+  ribbonText?: string;
+  colHeaders?: PayloadTextRow[];
+  pricing?: { mrp?: number; sellingPrice?: number; currency?: string };
+  discountLabel?: string;
+  image?: PayloadMediaUpload | string | null;
+  imageUrl?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  theme?: Partial<Record<'archBg' | 'accentBorder' | 'glow' | 'lineColor' | 'gradientBelowImage' | 'cardHeaderTint' | 'badgeBg' | 'ctaGradient', string>>;
+  popular?: boolean;
+  parameters?: Array<{ param: string; detail: string }>;
+  sortOrder?: number;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PayloadLiquidBiopsyPage {
+  id: string;
+  slug: string;
+  keyword?: string;
+  secondaryKeywords?: PayloadTextRow[];
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  heroSubtitle?: string;
+  eyebrow?: string;
+  intro?: string;
+  quickAnswer?: string;
+  primaryImage?: {
+    media?: PayloadMediaUpload | string | null;
+    url?: string;
+    alt?: string;
+    caption?: string;
+    width?: number;
+    height?: number;
+  };
+  featuredPanels?: Array<string | PayloadLiquidBiopsyPanel>;
+  featuredPanelCodes?: PayloadTextRow[];
+  whoShouldBook?: PayloadTextRow[];
+  sections?: Array<{ heading: string; body: string }>;
+  faqs?: Array<{ question: string; answer: string }>;
+  relatedSlugs?: PayloadTextRow[];
+  lastReviewed?: string;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PayloadLiquidBiopsyTrust {
+  googleRating?: { rating?: number; reviewCount?: number; profileUrl?: string; mapsUrl?: string };
+  infrastructure?: Array<{ step?: string; phaseId?: string; phaseLabel?: string; title: string; subtitle?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; tag?: string }>;
+  doctors?: Array<{
+    doctorId?: string;
+    name: string;
+    roleTitle?: string;
+    degrees?: string;
+    registration?: string;
+    location?: string;
+    experienceBadge?: string;
+    quote?: string;
+    bio?: string;
+    highlights?: Array<{ label: string; value: string }>;
+    focus?: PayloadTextRow[];
+    image?: PayloadMediaUpload | string | null;
+    imageUrl?: string;
+  }>;
+  certificates?: Array<{ certId?: string; name: string; authority?: string; logo?: PayloadMediaUpload | string | null; logoUrl?: string; certImage?: PayloadMediaUpload | string | null; certImageUrl?: string; desc?: string }>;
+  awards?: Array<{ awardId?: string; title: string; category?: string; year?: string; organization?: string; description?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; badgeLabel?: string; accentGlow?: string }>;
+  testimonials?: Array<{ name: string; service?: string; quote: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; rating?: number }>;
+}
+
 /** Payload global slug → document type mapping */
 export interface PayloadGlobalMap {
   'health-checkup-trust': PayloadHealthCheckupTrust;
   'nipt-trust': PayloadNiptTrust;
   'dexa-trust': PayloadDexaTrust;
   'allergy-trust': PayloadAllergyTrust;
+  'liquid-biopsy-trust': PayloadLiquidBiopsyTrust;
 }
 
 export type PayloadGlobalSlug = keyof PayloadGlobalMap;
@@ -528,6 +620,8 @@ export interface PayloadCollectionMap {
   'dexa-pages': PayloadDexaPage;
   'allergy-panels': PayloadAllergyPanel;
   'allergy-pages': PayloadAllergyPage;
+  'liquid-biopsy-panels': PayloadLiquidBiopsyPanel;
+  'liquid-biopsy-pages': PayloadLiquidBiopsyPage;
 }
 
 export type PayloadCollectionSlug = keyof PayloadCollectionMap;
