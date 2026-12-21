@@ -20,6 +20,11 @@ import AllergyAuthorityPage, { buildAllergyMetadata } from '@/components/allergy
 import { isLiquidBiopsyService, type LiquidBiopsyLocationContext } from '@/config/liquid-biopsy';
 import { getLiquidBiopsyPageData } from '@/lib/payload/liquid-biopsy';
 import LiquidBiopsyAuthorityPage, { buildLiquidBiopsyMetadata } from '@/components/liquid-biopsy/LiquidBiopsyAuthorityPage';
+import { isWesService, type WesLocationContext } from '@/config/wes-test';
+import { getWesPageData } from '@/lib/payload/wes-tests';
+import { getPricingForService } from '@/config/pricing';
+import { computeWesHubLogistics, type WesHubLogistics } from '@/lib/pseo/haversine-hub';
+import WesAuthorityPage, { buildWesMetadata } from '@/components/wes-test/WesAuthorityPage';
 import CrossLocationLinks from '@/components/seo/CrossLocationLinks';
 import ServiceAreaTargeting from '@/components/seo/ServiceAreaTargeting';
 import PeopleAlsoSearchFor from '@/components/seo/PeopleAlsoSearchFor';
@@ -96,6 +101,46 @@ async function resolveLiquidBiopsyLocationContext(region: string, location: stri
   };
 }
 
+async function resolveWesLocationContext(
+  region: string,
+  location: string,
+): Promise<{ locCtx: WesLocationContext; logistics?: WesHubLogistics }> {
+  const [locMeta, logisticsRaw] = await Promise.all([
+    getPayloadLocation(location, region),
+    Promise.resolve(computeWesHubLogistics(location)),
+  ]);
+  const logistics = logisticsRaw ?? undefined;
+  const locCtx: WesLocationContext = {
+    regionSlug: region,
+    regionName: locMeta?.regionName || logistics?.location.regionName || REGION_NAMES[region] || formatSlug(region),
+    macroRegionSlug: logistics?.macroRegionSlug,
+    macroRegionName: logistics?.macroRegionName,
+    locationSlug: location,
+    locationName: locMeta?.name || logistics?.location.name || formatSlug(location),
+    cityName: locMeta?.city || logistics?.location.city || REGION_NAMES[region] || formatSlug(region),
+    pincode: locMeta?.pincode || logistics?.location.pincode,
+    latitude: locMeta?.latitude ?? logistics?.location.latitude,
+    longitude: locMeta?.longitude ?? logistics?.location.longitude,
+    homeCollectionTurnaround:
+      locMeta?.homeCollectionTurnaround ||
+      (logistics ? `Cold-chain EDTA pickup in ${logistics.coldChainEtaMinutes}` : undefined),
+    coldChainEta: logistics?.coldChainEtaMinutes,
+    coldChainProtocol: logistics?.coldChainProtocol,
+    nearestPartnerHub: locMeta?.nearestPartnerHub || logistics?.nearestHubName,
+    nearestHubLocality: logistics?.nearestHubLocality,
+    nearestHubPincode: logistics?.nearestHubPincode,
+    distanceToNearestHubKm: logistics?.distanceToNearestHubKm ?? null,
+    distanceToFlagshipKm: logistics?.distanceToFlagshipKm ?? null,
+    corridorSummary: logistics?.corridorSummary,
+    serviceTier: locMeta?.serviceTier,
+    microNeighborhoods: logistics?.microNeighborhoods?.length
+      ? logistics.microNeighborhoods
+      : CITY_MICRO_NEIGHBORHOODS[location.toLowerCase()] || [],
+    nearestSiblings: logistics?.nearestSiblings,
+  };
+  return { locCtx, logistics };
+}
+
 // ==========================================
 // 1. DYNAMIC SEO METADATA GENERATOR
 // ==========================================
@@ -124,6 +169,22 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
     const locCtx = await resolveLiquidBiopsyLocationContext(resolvedParams.region, resolvedParams.location);
     const lbData = await getLiquidBiopsyPageData(resolvedParams.service, locCtx);
     if (lbData) return buildLiquidBiopsyMetadata(lbData);
+  }
+
+  if (isWesService(resolvedParams.service)) {
+    const wesDirective = getL3IndexingDirective(
+      resolvedParams.service,
+      resolvedParams.region,
+      resolvedParams.location,
+    );
+    const { locCtx } = await resolveWesLocationContext(resolvedParams.region, resolvedParams.location);
+    const wesData = await getWesPageData(resolvedParams.service, locCtx);
+    if (wesData) {
+      return buildWesMetadata(wesData, {
+        canonicalUrl: wesDirective.canonicalUrl,
+        index: wesDirective.index,
+      });
+    }
   }
 
   const directive = getL3IndexingDirective(
@@ -383,6 +444,73 @@ export default async function ServiceLocationPage({ params }: { params: Promise<
                 compact
                 strictPincodeOnly
                 limit={6}
+              />
+            </div>
+          }
+        />
+      );
+    }
+  }
+
+  // 🧬 Whole Exome Sequencing (WES) hyper-local micro-city authority experience
+  if (isWesService(resolvedParams.service)) {
+    const wesDirective = getL3IndexingDirective(
+      resolvedParams.service,
+      resolvedParams.region,
+      resolvedParams.location,
+    );
+    const { locCtx, logistics } = await resolveWesLocationContext(resolvedParams.region, resolvedParams.location);
+    const wesData = await getWesPageData(resolvedParams.service, locCtx);
+    if (wesData) {
+      const regionName = locCtx.regionName || REGION_NAMES[resolvedParams.region] || formatSlug(resolvedParams.region);
+      const locationName = locCtx.locationName || formatSlug(resolvedParams.location);
+      return (
+        <WesAuthorityPage
+          data={wesData}
+          basePath="/services"
+          canonicalUrl={wesDirective.canonicalUrl}
+          logistics={logistics}
+          customBreadcrumbs={[
+            { name: 'Home', url: '/' },
+            { name: 'Services', url: '/services' },
+            { name: wesData.page.keyword, url: `/services/${resolvedParams.service}` },
+            { name: regionName, url: `/services/${resolvedParams.service}/${resolvedParams.region}` },
+            { name: locationName, url: `/services/${resolvedParams.service}/${resolvedParams.region}/${resolvedParams.location}` },
+          ]}
+          afterSuiteSlot={
+            <div className="space-y-4">
+              <CrossLocationLinks
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                currentLocation={resolvedParams.location}
+              />
+              <ServiceAreaTargeting
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                location={resolvedParams.location}
+              />
+              <PeopleAlsoSearchFor currentServiceSlug={resolvedParams.service} />
+              <RelatedServices
+                currentService={resolvedParams.service}
+                region={resolvedParams.region}
+                location={resolvedParams.location}
+              />
+              <LocalSEOMastery
+                service={resolvedParams.service}
+                region={resolvedParams.region}
+                location={resolvedParams.location}
+              />
+              <PartnerCenters
+                service={resolvedParams.service}
+                serviceName={formatSlug(resolvedParams.service)}
+                region={resolvedParams.region}
+                locationSlug={resolvedParams.location}
+                locationName={locationName}
+                pincode={locCtx.pincode}
+                pricing={getPricingForService(resolvedParams.service)}
+                compact
+                uniqueTriplet
+                limit={3}
               />
             </div>
           }

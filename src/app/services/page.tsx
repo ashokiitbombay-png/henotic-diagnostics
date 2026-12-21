@@ -133,7 +133,7 @@ function getServiceTitle(slug: string): string {
   const uppercaseWords = new Set([
     "mri", "ct", "pet", "dexa", "ecg", "tmt", "bmd", "kub", "hba1c", "nipt", 
     "nips", "nippt", "hsg", "ssg", "dtpa", "ec", "gfr", "bpp", "dvt", "hrct", 
-    "fdg", "spect", "abpm", "tavr", "usg"
+    "fdg", "spect", "abpm", "tavr", "usg", "wes", "ces", "wgs", "mtdna", "cnv", "ngs"
   ]);
   
   return slug
@@ -213,6 +213,37 @@ export default function ServicesIndexPage() {
 
       {/* 🌟 Premium Service Hero with Breadcrumbs & Accreditations */}
       <ServiceHero isServicesIndex />
+
+      {/* Featured Genetic Testing & Whole Exome Sequencing Physical Silo Callout */}
+      <section className="max-w-7xl mx-auto px-4 md:px-8 pt-8">
+        <div className="rounded-3xl bg-gradient-to-r from-purple-900 via-violet-800 to-fuchsia-800 text-white p-6 md:p-8 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-black uppercase tracking-widest text-purple-200 mb-1">
+              Molecular Genetics Physical Silo
+            </p>
+            <h2 className="text-xl md:text-2xl font-black">
+              Whole Exome Sequencing (WES) &amp; Clinical Genomics Hub
+            </h2>
+            <p className="text-sm text-purple-100/90 mt-1 max-w-2xl">
+              Explore Singleton WES, Trio WES, Clinical Exome Sequencing (CES), Prenatal WES, WES + mtDNA, and our WES vs CES vs WGS comparison guide across 350 Maharashtra localities.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <Link
+              href="/services/genetic-testing"
+              className="px-5 py-2.5 rounded-xl bg-white text-purple-900 font-extrabold text-sm hover:bg-purple-50 transition-all"
+            >
+              Open Genetic Testing Hub →
+            </Link>
+            <Link
+              href="/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs"
+              className="px-5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white font-bold text-sm hover:bg-white/25 transition-all"
+            >
+              WES vs CES vs WGS Guide
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Services search/filter (Client Component Wrapper) */}
       <ServicesSearchFilter initialServices={mappedServices} />

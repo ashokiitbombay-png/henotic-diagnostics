@@ -2572,7 +2572,7 @@
     <loc>https://www.henoticdiagnostics.com/services/whole-exome-sequencing</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.henoticdiagnostics.com/services/whole-genome-sequencing</loc>
@@ -2600,6 +2600,18 @@
   </url>
   <url>
     <loc>https://www.henoticdiagnostics.com/services/trio-whole-exome-sequencing</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.henoticdiagnostics.com/services/prenatal-whole-exome-sequencing</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.henoticdiagnostics.com/services/whole-exome-sequencing-mitochondrial-dna</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>

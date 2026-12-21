@@ -35,6 +35,7 @@ interface PartnerCentersGridProps {
   preferredDivisionId?: CertifiedDivisionId | 'all';
   depthMode?: PartnerDepthMode;
   serviceName?: string;
+  servedPincode?: string;
   rateCard?: RateCardSummary;
 }
 
@@ -43,6 +44,7 @@ export default function PartnerCentersGrid({
   preferredDivisionId = 'all',
   depthMode = 'soft',
   serviceName,
+  servedPincode,
   rateCard,
 }: PartnerCentersGridProps) {
   const [activePrepKey, setActivePrepKey] = useState<PrepKey | null>(null);
@@ -114,8 +116,8 @@ export default function PartnerCentersGrid({
             matchType === 'exact-pincode'
               ? `PIN ${partner.pincode} Exact Match`
               : distanceKm !== null
-                ? `${distanceKm.toFixed(1)} km`
-                : MATCH_LABELS[matchType];
+                ? `${distanceKm.toFixed(1)} km${servedPincode ? ` · Serves PIN ${servedPincode}` : ''}`
+                : `${MATCH_LABELS[matchType]}${servedPincode ? ` · Serves PIN ${servedPincode}` : ''}`;
 
           return (
             <SublimePartnerCard

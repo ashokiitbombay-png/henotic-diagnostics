@@ -80,7 +80,8 @@ export function formatSlug(slug: string): string {
     "mri", "ct", "pet", "nt", "usg", "ecg", "cbc", "lft", "kft", "hba1c",
     "2d", "3d", "4d", "nipt", "nips", "nippt", "npt", "dna", "dexa", "dxa", "bmd", "tmt",
     "bpp", "fnac", "dtpa", "mag3", "gfr", "vdrl", "hiv", "hpv", "std", "sti",
-    "tavr", "cbd", "hrct", "mrcp", "pns", "ec"
+    "tavr", "cbd", "hrct", "mrcp", "pns", "ec",
+    "wes", "ces", "wgs", "mtdna", "cnv", "ngs", "acmg"
   ];
 
   return slug
@@ -89,6 +90,7 @@ export function formatSlug(slug: string): string {
       const lowerWord = word.toLowerCase();
       if (acronyms.includes(lowerWord)) {
         if (lowerWord === "hba1c") return "HbA1c";
+        if (lowerWord === "mtdna") return "mtDNA";
         return word.toUpperCase();
       }
       return word.charAt(0).toUpperCase() + word.slice(1);

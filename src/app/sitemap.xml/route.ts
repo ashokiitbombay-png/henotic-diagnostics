@@ -51,6 +51,33 @@ export async function GET() {
   </sitemap>
   <sitemap>
     <loc>${BASE_URL}/sitemap-liquid-biopsy.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/genetics-core.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/wes-locations/south-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/wes-locations/central-suburbs-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/wes-locations/western-suburbs-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/wes-locations/eastern-suburbs-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/wes-locations/navi-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/wes-locations/thane.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/wes-locations/pune.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/wes-locations/raigad.xml</loc>
   </sitemap>`;
 
   xml += `

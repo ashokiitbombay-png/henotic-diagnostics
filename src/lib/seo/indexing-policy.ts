@@ -205,6 +205,9 @@ export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
   'chromosome-analysis': 'chromosomal-analysis',
   'carrier-testing': 'carrier-screening',
   'fertility-genetic-screening': 'fertility-genetic-test',
+  // Whole Exome Sequencing (WES) clinical variant pillars → canonical L2/L3 primary 'whole-exome-sequencing' (L1 & 4-level silo stay independently indexed)
+  'prenatal-whole-exome-sequencing': 'whole-exome-sequencing',
+  'whole-exome-sequencing-mitochondrial-dna': 'whole-exome-sequencing',
   // Allergy Testing & Specific IgE authority keyword variants (11) → canonical L2/L3 primary 'allergy-test' (L1 stays independently indexed)
   'allergy-testing': 'allergy-test',
   'allergy-blood-test': 'allergy-test',

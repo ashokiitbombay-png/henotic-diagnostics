@@ -84,4 +84,40 @@
     <loc>https://www.henoticdiagnostics.com/sitemap-liquid-biopsy.xml</loc>
     <lastmod>2026-12-05</lastmod>
   </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/genetics-core.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/wes-locations/south-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/wes-locations/central-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/wes-locations/western-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/wes-locations/eastern-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/wes-locations/navi-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/wes-locations/thane.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/wes-locations/pune.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/wes-locations/raigad.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
 </sitemapindex>

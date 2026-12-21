@@ -52,6 +52,8 @@ import { GET as getNiptSitemap } from '@/app/sitemap-nipt-tests.xml/route';
 import { GET as getDexaSitemap } from '@/app/sitemap-dexa-scans.xml/route';
 import { GET as getAllergySitemap } from '@/app/sitemap-allergy-tests.xml/route';
 import { GET as getLiquidBiopsySitemap } from '@/app/sitemap-liquid-biopsy.xml/route';
+import { GET as getGeneticsCoreSitemap } from '@/app/sitemaps/genetics-core.xml/route';
+import { GET as getWesLocationsSitemap } from '@/app/sitemaps/wes-locations/[region]/route';
 import { GET as getLegacyNumberedSitemap } from '@/app/sitemap/[id]/route';
 
 const ROOT = process.cwd();
@@ -313,6 +315,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/blog/pet-scan', '/services/pet-ct'],
       ['/blog/musculoskeletal-ultrasonography', '/services/musculoskeletal-ultrasound'],
       ['/blog/modern-healthcare-plans', '/services/health-checkup'],
+      ['/services/genetic-testing/whole-exome-sequencing/pune-city', '/services/genetic-testing/whole-exome-sequencing/pune'],
     ];
 
     for (const [src, expectedDest] of singleHopAssertions) {
@@ -325,9 +328,13 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       // Also verify destination resolves to a valid route (no 404 target)
       const parts = hop1!.destination.split('/').filter(Boolean);
       if (parts[0] === 'services') {
-        expect(isValidServiceSlug(parts[1]), hop1!.destination).toBe(true);
-        if (parts.length === 3) expect(isValidRegionSlug(parts[2]), hop1!.destination).toBe(true);
-        if (parts.length === 4) expect(isValidLocationForRegion(parts[2], parts[3]), hop1!.destination).toBe(true);
+        if (parts[1] === 'genetic-testing') {
+          if (parts.length >= 3) expect(isValidServiceSlug(parts[2]), hop1!.destination).toBe(true);
+        } else {
+          expect(isValidServiceSlug(parts[1]), hop1!.destination).toBe(true);
+          if (parts.length === 3) expect(isValidRegionSlug(parts[2]), hop1!.destination).toBe(true);
+          if (parts.length === 4) expect(isValidLocationForRegion(parts[2], parts[3]), hop1!.destination).toBe(true);
+        }
       }
     }
 
@@ -456,6 +463,9 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(masterXml).toContain('sitemap-dexa-scans.xml');
     expect(masterXml).toContain('sitemap-allergy-tests.xml');
     expect(masterXml).toContain('sitemap-liquid-biopsy.xml');
+    expect(masterXml).toContain('/sitemaps/genetics-core.xml');
+    expect(masterXml).toContain('/sitemaps/wes-locations/navi-mumbai.xml');
+    expect(masterXml).toContain('/sitemaps/wes-locations/pune.xml');
     expect(masterXml).toContain(`<lastmod>${SITEMAP_LASTMOD}</lastmod>`);
 
     const sitemapsDir = path.join(ROOT, 'public/sitemaps');
@@ -503,7 +513,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
         }
       }
     }
-    expect(totalLocs).toBe(114487);
+    expect(totalLocs).toBe(114489);
     expect(coreXml).toContain('/blog/mri-3t-vs-1-5t-guide');
     expect(coreXml).toContain('/booking-system');
 
@@ -531,6 +541,34 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/advanced-liquid-biopsy-test');
     expect(lbXml).not.toContain('storage.googleapis.com');
 
+    // Verify dynamic Genetics Core & WES regional sitemaps
+    const genCoreRes = await getGeneticsCoreSitemap();
+    const genCoreXml = await genCoreRes.text();
+    expect(genCoreXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing');
+    expect(genCoreXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing');
+    expect(genCoreXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing/trio-whole-exome-sequencing');
+    expect(genCoreXml).toContain('https://www.henoticdiagnostics.com/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs');
+    expect(genCoreXml).not.toContain('storage.googleapis.com');
+
+    const wesNaviRes = await getWesLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/wes-locations/navi-mumbai.xml'),
+      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
+    );
+    const wesNaviXml = await wesNaviRes.text();
+    expect(wesNaviRes.status).toBe(200);
+    expect(wesNaviXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing/kharghar');
+    expect(wesNaviXml).not.toContain('storage.googleapis.com');
+
+    const wesPuneRes = await getWesLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/wes-locations/pune.xml'),
+      { params: Promise.resolve({ region: 'pune.xml' }) },
+    );
+    const wesPuneXml = await wesPuneRes.text();
+    expect(wesPuneRes.status).toBe(200);
+    expect(wesPuneXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing/bavdhan');
+    expect(wesPuneXml).not.toContain('/whole-exome-sequencing/pune-city');
+    expect(wesPuneXml).not.toContain('storage.googleapis.com');
+
     // Verify dynamic NIPT image sitemap excludes typo redirects
     const niptRes = await getNiptSitemap();
     const niptXml = await niptRes.text();
@@ -552,7 +590,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       { params: Promise.resolve({ id: '1.xml' }) }
     );
     expect(legacyChunkRes.status).toBe(404);
-  });
+  }, 15000);
 
   it('contains zero internal links to retired ambulance, redirected service, or redirected blog URLs', () => {
     const files = [

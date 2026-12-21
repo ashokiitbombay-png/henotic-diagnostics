@@ -560,6 +560,11 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       "fertility-genetic-screening",
       "reproductive-genetics",
       "fetal-genetic-testing",
+      "whole-exome-sequencing",
+      "trio-whole-exome-sequencing",
+      "clinical-exome-sequencing",
+      "prenatal-whole-exome-sequencing",
+      "whole-exome-sequencing-mitochondrial-dna",
     ],
   },
   {

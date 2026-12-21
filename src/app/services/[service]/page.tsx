@@ -22,6 +22,9 @@ import AllergyAuthorityPage, { buildAllergyMetadata } from '@/components/allergy
 import { isLiquidBiopsyService } from '@/config/liquid-biopsy';
 import { getLiquidBiopsyPageData } from '@/lib/payload/liquid-biopsy';
 import LiquidBiopsyAuthorityPage, { buildLiquidBiopsyMetadata } from '@/components/liquid-biopsy/LiquidBiopsyAuthorityPage';
+import { isWesService } from '@/config/wes-test';
+import { getWesPageData } from '@/lib/payload/wes-tests';
+import WesAuthorityPage, { buildWesMetadata } from '@/components/wes-test/WesAuthorityPage';
 import { buildRobotsMetadata, getL1IndexingDirective } from '@/lib/seo/indexing-policy';
 
 export const revalidate = 604800; // 7 days cache revalidation
@@ -51,6 +54,18 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
   if (isLiquidBiopsyService(resolvedParams.service)) {
     const lbData = await getLiquidBiopsyPageData(resolvedParams.service);
     if (lbData) return buildLiquidBiopsyMetadata(lbData);
+  }
+
+  // 🧬 Whole Exome Sequencing (WES) & Clinical Exome authority pages (5 pillars)
+  if (isWesService(resolvedParams.service)) {
+    const wesDirective = getL1IndexingDirective(resolvedParams.service);
+    const wesData = await getWesPageData(resolvedParams.service);
+    if (wesData) {
+      return buildWesMetadata(wesData, {
+        canonicalUrl: wesDirective.canonicalUrl,
+        index: wesDirective.index,
+      });
+    }
   }
 
   const directive = getL1IndexingDirective(resolvedParams.service);
@@ -137,6 +152,27 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
   if (isLiquidBiopsyService(resolvedParams.service)) {
     const lbData = await getLiquidBiopsyPageData(resolvedParams.service);
     if (lbData) return <LiquidBiopsyAuthorityPage data={lbData} showRegionDirectory />;
+  }
+
+  // 🧬 Whole Exome Sequencing (WES) & Clinical Exome authority pages (5 pillars)
+  if (isWesService(resolvedParams.service)) {
+    const wesData = await getWesPageData(resolvedParams.service);
+    if (wesData) {
+      const wesDirective = getL1IndexingDirective(resolvedParams.service);
+      return (
+        <WesAuthorityPage
+          data={wesData}
+          basePath="/services"
+          canonicalUrl={wesDirective.canonicalUrl}
+          customBreadcrumbs={[
+            { name: 'Home', url: '/' },
+            { name: 'Services', url: '/services' },
+            { name: wesData.page.keyword, url: `/services/${resolvedParams.service}` },
+          ]}
+          showRegionDirectory
+        />
+      );
+    }
   }
 
   // 🩺 Health checkup authority pages (26 slugs) — dedicated template with

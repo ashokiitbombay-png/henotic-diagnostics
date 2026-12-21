@@ -48,6 +48,16 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
       return ['/services/nipt-test', '/services/nips-test'];
     case 'dexa-scans':
       return ['/services/dexa-bone-scan', '/services/dexa-scan'];
+    case 'wes-tests':
+      return ['/services/genetic-testing', '/services/genetic-testing/whole-exome-sequencing'];
+    case 'wes-page':
+      return cleanSlug
+        ? [`/services/genetic-testing/${cleanSlug}`, `/services/${cleanSlug}`]
+        : ['/services/genetic-testing'];
+    case 'genetic-silo':
+      return cleanSlug
+        ? [`/services/genetic-testing/whole-exome-sequencing/${cleanSlug}`, '/services/genetic-testing']
+        : ['/services/genetic-testing'];
     case 'post':
       return cleanSlug ? [`/blog/${cleanSlug}`, '/blog'] : ['/blog'];
     case 'page':

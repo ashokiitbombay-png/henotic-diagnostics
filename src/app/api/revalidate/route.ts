@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { secret, path, service, post, page, purge, tag, action, clearFailsafe } = body;
+    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, locationSlug } = body;
 
     // Security: Timing-safe secret verification
     const expectedSecret = process.env.REVALIDATION_SECRET;
@@ -184,6 +184,37 @@ export async function POST(request: NextRequest) {
       revalidatePath(path, 'page');
       const edgePurge = await purgeNginxAndEdgeCache([path]);
       return NextResponse.json({ revalidated: true, mode: 'single-path', path, edgePurge, now: Date.now() });
+    }
+
+    // ── Mode 7: Genetic Testing & WES 4-Level Silo Cascade ─────────────
+    if (geneticSilo === true || geneticTestSlug || locationSlug) {
+      const targetPaths: string[] = ['/services/genetic-testing'];
+      revalidateTag(CACHE_TAGS.wesTests, 'max');
+      revalidateTag(CACHE_TAGS.geneticSilo, 'max');
+
+      if (geneticTestSlug) {
+        revalidateTag(CACHE_TAGS.service(geneticTestSlug), 'max');
+        targetPaths.push(`/services/genetic-testing/${geneticTestSlug}`);
+        targetPaths.push(`/services/${geneticTestSlug}`);
+      }
+      if (geneticTestSlug && locationSlug) {
+        const locPath = `/services/genetic-testing/${geneticTestSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/genetic-testing', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'genetic-silo-cascade',
+        geneticTestSlug: geneticTestSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
     }
 
     // ── No Valid Target Provided ───────────────────────────────────────
