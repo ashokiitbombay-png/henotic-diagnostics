@@ -293,7 +293,10 @@ export const SERVICE_PRICING: ServicePricing[] = [
   // GENOMIC SEQUENCING (8)
   // ────────────────────────────────────
   { serviceSlug: 'clinical-exome-sequencing', serviceName: 'Clinical Exome Sequencing (CES)', henoticPrice: 14500, marketPrice: 20000, savings: 28, currency: 'INR', category: 'Genomic Sequencing' },
-  { serviceSlug: 'whole-exome-sequencing', serviceName: 'Whole Exome Sequencing (WES)', henoticPrice: 19500, marketPrice: 28000, savings: 30, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'whole-exome-sequencing', serviceName: 'Whole Exome Sequencing (Singleton WES — 20,000+ Genes)', henoticPrice: 40000, marketPrice: 50000, savings: 20, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'trio-whole-exome-sequencing', serviceName: 'Trio Whole Exome Sequencing (Proband + Parents)', henoticPrice: 85000, marketPrice: 106250, savings: 20, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'prenatal-whole-exome-sequencing', serviceName: 'Prenatal Whole Exome Sequencing (Fetal WES)', henoticPrice: 60000, marketPrice: 75000, savings: 20, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'whole-exome-sequencing-mitochondrial-dna', serviceName: 'Whole Exome Sequencing + Mitochondrial DNA (mtDNA) & CNV', henoticPrice: 60000, marketPrice: 75000, savings: 20, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'whole-genome-sequencing', serviceName: 'Whole Genome Sequencing (WGS)', henoticPrice: 45000, marketPrice: 65000, savings: 31, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'targeted-gene-panel', serviceName: 'Targeted NGS Gene Panel', henoticPrice: 12500, marketPrice: 18000, savings: 31, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'chromosomal-microarray', serviceName: 'Chromosomal Microarray (CMA)', henoticPrice: 13500, marketPrice: 19000, savings: 29, currency: 'INR', category: 'Genomic Sequencing' },

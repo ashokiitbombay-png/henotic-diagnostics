@@ -8,6 +8,12 @@ import { REGION_LOCATIONS, REGION_NAMES } from '@/config/locations';
 import { SERVICE_CATEGORIES } from '@/config/categories';
 import { GMC_PRODUCTS } from '@/config/gmc-products';
 import { formatSlug } from '@/lib/utils';
+import {
+  STATIC_GENETIC_GUIDES,
+  STATIC_WES_PAGES,
+  WES_MACRO_REGIONS,
+  isWesPillarSlug,
+} from '@/config/wes-test';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import {
   DEPRECATED_REGIONS,
@@ -99,6 +105,12 @@ export default function HTMLSitemap() {
             <a href="/sitemap-liquid-biopsy.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Liquid Biopsy NGS XML
             </a>
+            <a href="/sitemaps/genetics-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Genetic Testing &amp; WES XML
+            </a>
+            <a href="/api/schema/wes-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> WES JSON-LD Catalog
+            </a>
             <a href="/robots.txt" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Robots.txt
             </a>
@@ -120,6 +132,8 @@ export default function HTMLSitemap() {
               { name: 'About Us', href: '/about-us' },
               { name: 'Contact', href: '/contact' },
               { name: 'Services Directory', href: '/services' },
+              { name: 'Genetic Testing & WES Hub', href: '/services/genetic-testing' },
+              { name: 'WES vs CES vs WGS Guide', href: '/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs' },
               { name: 'Geographical Directory (350+ Areas)', href: '/locations' },
               { name: 'City Diagnostic Hubs', href: '/city' },
               { name: 'Doctors', href: '/doctors' },
@@ -153,6 +167,63 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
+        {/* Genetic Testing & Whole Exome Sequencing (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-fuchsia-100 flex items-center justify-center"><BookOpen size={20} className="text-fuchsia-600" /></div>
+            Genetic Testing &amp; Whole Exome Sequencing (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-purple-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-purple-800 mb-3">
+                Category Hub, Core WES Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href="/services/genetic-testing"
+                  className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
+                >
+                  Genetic Testing Category Hub
+                </Link>
+                {STATIC_WES_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`/services/genetic-testing/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-purple-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_GENETIC_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-900 hover:bg-fuchsia-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-purple-800 mb-3">
+                Whole Exome Sequencing — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {WES_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`/services/genetic-testing/whole-exome-sequencing/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all text-center"
+                  >
+                    WES in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Services by Category */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
@@ -167,7 +238,12 @@ export default function HTMLSitemap() {
                 <h3 className="text-lg font-bold text-slate-800 mb-3 pb-2 border-b border-slate-200">{category} ({slugs.length})</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
                   {slugs.map(slug => (
-                    <Link key={slug} href={`/services/${slug}`} className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate" title={formatSlug(slug)}>
+                    <Link
+                      key={slug}
+                      href={isWesPillarSlug(slug) ? `/services/genetic-testing/${slug}` : `/services/${slug}`}
+                      className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate"
+                      title={formatSlug(slug)}
+                    >
                       {formatSlug(slug)}
                     </Link>
                   ))}
@@ -231,6 +307,14 @@ export default function HTMLSitemap() {
               <a href="/sitemap-liquid-biopsy.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>🧬 Liquid Biopsy NGS</span>
                 <span className="text-[10px] text-indigo-500 font-normal">16 Slugs + Images</span>
+              </a>
+              <a href="/sitemaps/genetics-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-700 hover:bg-fuchsia-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🧬 Genetics Core</span>
+                <span className="text-[10px] text-fuchsia-500 font-normal">5 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/wes-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-violet-50 border border-violet-200 text-xs font-bold text-violet-700 hover:bg-violet-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 WES Catalog</span>
+                <span className="text-[10px] text-violet-500 font-normal">JSON-LD API</span>
               </a>
               {(() => {
                 const sitemapsDir = path.join(process.cwd(), 'public', 'sitemaps');

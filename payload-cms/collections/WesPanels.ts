@@ -1,0 +1,56 @@
+export const WesPanels = {
+  slug: 'wes-panels',
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['code', 'title', 'tat', 'popular', 'sortOrder', 'isActive'],
+    group: 'Genetic Testing (WES)',
+  },
+  access: { read: () => true },
+  defaultSort: 'sortOrder',
+  fields: [
+    { name: 'code', type: 'text', required: true, unique: true, index: true },
+    { name: 'badgeNumber', type: 'text' },
+    { name: 'topPillLabel', type: 'text' },
+    { name: 'title', type: 'text', required: true },
+    { name: 'subtitle', type: 'textarea' },
+    { name: 'shortTag', type: 'text' },
+    { name: 'tags', type: 'array', fields: [{ name: 'text', type: 'text', required: true }] },
+    { name: 'testsCountNumber', type: 'text' },
+    { name: 'testsCountUnit', type: 'text' },
+    { name: 'totalTestsLabel', type: 'text' },
+    { name: 'totalTestsCount', type: 'text' },
+    { name: 'tat', type: 'text' },
+    { name: 'sampleType', type: 'text' },
+    { name: 'indication', type: 'text' },
+    { name: 'ribbonText', type: 'text' },
+    { name: 'colHeaders', type: 'array', maxRows: 2, fields: [{ name: 'text', type: 'text', required: true }] },
+    {
+      name: 'pricing',
+      type: 'group',
+      fields: [
+        { name: 'mrp', type: 'number', required: true },
+        { name: 'sellingPrice', type: 'number', required: true },
+        { name: 'currency', type: 'text', defaultValue: 'INR' },
+      ],
+    },
+    { name: 'discountLabel', type: 'text' },
+    { name: 'image', type: 'upload', relationTo: 'media' },
+    { name: 'imageUrl', type: 'text' },
+    { name: 'imageAlt', type: 'text' },
+    { name: 'imageWidth', type: 'number' },
+    { name: 'imageHeight', type: 'number' },
+    { name: 'popular', type: 'checkbox', defaultValue: false },
+    {
+      name: 'parameters',
+      type: 'array',
+      fields: [
+        { name: 'param', type: 'text', required: true },
+        { name: 'detail', type: 'text', required: true },
+      ],
+    },
+    { name: 'sortOrder', type: 'number', defaultValue: 10 },
+    { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+  ],
+} as const;
+
+export default WesPanels;

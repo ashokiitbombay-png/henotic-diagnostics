@@ -13,9 +13,10 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: ['Bytespider', 'CCBot'],
         disallow: ['/'],
       },
-      // Allowed AI search & conversational engine crawlers
+      // Allowed search & AI conversational engine crawlers
       {
         userAgent: [
+          'Googlebot',
           'GPTBot',
           'OAI-SearchBot',
           'ChatGPT-User',

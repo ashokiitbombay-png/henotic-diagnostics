@@ -34,6 +34,12 @@ export const CACHE_TAGS = {
   /** Isolated tag for Liquid Biopsy NGS ctDNA panels, trust signals, and 16 authority pages */
   liquidBiopsy: 'payload:liquid-biopsy',
 
+  // ── Whole Exome Sequencing (WES) & Genetic Silo Tags ────────────────
+  /** Isolated tag for WES panels, trust signals, and 5 clinical pillar pages */
+  wesTests: 'payload:wes-tests',
+  /** Isolated tag for the 4-level /services/genetic-testing physical silo */
+  geneticSilo: 'payload:genetic-silo',
+
   // ── Blog Tags ───────────────────────────────────────────────────────
   /** Tag for a specific blog post */
   post: (slug: string) => `wp:post:${slug}`,

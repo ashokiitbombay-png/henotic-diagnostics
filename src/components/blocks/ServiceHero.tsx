@@ -23,6 +23,10 @@ interface ServiceHeroProps {
   hideBreadcrumbSchema?: boolean;
   /** Optional ID for the hero <h1> (e.g. for Schema.org speakable selectors) */
   h1Id?: string;
+  /** Optional custom breadcrumbs overriding the default Home › Services › [service] trail */
+  customBreadcrumbs?: Array<{ name: string; url: string }>;
+  /** Optional explicit CDN hero image URL overriding getHeroImageForService(service) */
+  heroImageOverride?: string;
 }
 
 /**
@@ -38,23 +42,29 @@ export default function ServiceHero({
   isServicesIndex = false,
   hideBreadcrumbSchema = false,
   h1Id = 'service-hero-h1',
+  customBreadcrumbs,
+  heroImageOverride,
 }: ServiceHeroProps) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.henoticdiagnostics.com';
   const canonicalService = service ? getCanonicalServiceSlug(service) : undefined;
 
-  const breadcrumbs = [
-    { name: 'Home', url: '/' },
-    { name: 'Services', url: '/services' },
-  ];
+  const breadcrumbs = customBreadcrumbs && customBreadcrumbs.length > 0
+    ? customBreadcrumbs
+    : [
+        { name: 'Home', url: '/' },
+        { name: 'Services', url: '/services' },
+      ];
 
-  if (service && canonicalService) {
-    breadcrumbs.push({ name: formatSlug(canonicalService), url: `/services/${canonicalService}` });
-  }
-  if (service && canonicalService && region) {
-    breadcrumbs.push({ name: formatSlug(region), url: `/services/${canonicalService}/${region}` });
-  }
-  if (service && canonicalService && region && location) {
-    breadcrumbs.push({ name: formatSlug(location), url: `/services/${canonicalService}/${region}/${location}` });
+  if (!customBreadcrumbs || customBreadcrumbs.length === 0) {
+    if (service && canonicalService) {
+      breadcrumbs.push({ name: formatSlug(canonicalService), url: `/services/${canonicalService}` });
+    }
+    if (service && canonicalService && region) {
+      breadcrumbs.push({ name: formatSlug(region), url: `/services/${canonicalService}/${region}` });
+    }
+    if (service && canonicalService && region && location) {
+      breadcrumbs.push({ name: formatSlug(location), url: `/services/${canonicalService}/${region}/${location}` });
+    }
   }
 
   const schemaData = {
@@ -95,7 +105,7 @@ export default function ServiceHero({
       <section className="sh-hero">
         <div className="absolute inset-0 z-0">
           <Image
-            src={getHeroImageForService(service || '')}
+            src={heroImageOverride || getHeroImageForService(service || '')}
             alt={`${heroTitle} — Advanced Diagnostics at Henotic Diagnostics`}
             fill
             className="object-cover"

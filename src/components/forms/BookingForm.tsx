@@ -147,7 +147,8 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "genetic-screening", "genetic-counselling", "genetic-counselling-service", "carrier-screening", 
     "carrier-testing", "dna-test", "dna-analysis", "paternity-test", "relationship-dna-test", 
     "molecular-diagnostics", "cytogenetics", "fertility-genetic-test", "fertility-genetic-screening", 
-    "reproductive-genetics", "fetal-genetic-testing"
+    "reproductive-genetics", "fetal-genetic-testing",
+    "prenatal-whole-exome-sequencing", "whole-exome-sequencing-mitochondrial-dna"
   ],
   "Genomic Sequencing": [
     "whole-exome-sequencing", "whole-genome-sequencing", "clinical-exome-sequencing", "targeted-gene-panel",

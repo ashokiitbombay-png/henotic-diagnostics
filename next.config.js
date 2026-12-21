@@ -131,6 +131,19 @@ const nextConfig = {
       { source: '/disclaimers', destination: '/medical-disclaimer', statusCode: 301 },
     ];
 
+    // 7. Genetic Testing -> WES 4-level physical silo location aliases -> 1-hop 301
+    const geneticSiloRedirects = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ].map(([alias, canonical]) => ({
+      source: `/services/genetic-testing/whole-exome-sequencing/${alias}`,
+      destination: `/services/genetic-testing/whole-exome-sequencing/${canonical}`,
+      statusCode: 301,
+    }));
+
     return [
       ...surgicalRedirects,
       ...combinedRedirects,
@@ -138,6 +151,7 @@ const nextConfig = {
       ...singleServiceRedirects,
       ...blogToServiceRedirects,
       ...legalRedirects,
+      ...geneticSiloRedirects,
     ];
   },
   async rewrites() {

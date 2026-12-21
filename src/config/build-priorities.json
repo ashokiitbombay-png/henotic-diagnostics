@@ -1,10 +1,10 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-12-10T12:13:31.270Z",
+  "generatedAt": "2026-12-21T10:49:26.028Z",
   "totalPreBuild": {
-    "service": 457,
-    "region": 1442,
-    "location": 3946,
+    "service": 459,
+    "region": 1447,
+    "location": 3989,
     "condition": 92
   },
   "service": [
@@ -214,6 +214,10 @@
     },
     {
       "service": "genetic-test",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
       "tier": 1
     },
     {
@@ -1641,10 +1645,6 @@
       "tier": 3
     },
     {
-      "service": "whole-exome-sequencing",
-      "tier": 3
-    },
-    {
       "service": "whole-genome-sequencing",
       "tier": 3
     },
@@ -1662,6 +1662,14 @@
     },
     {
       "service": "trio-whole-exome-sequencing",
+      "tier": 3
+    },
+    {
+      "service": "prenatal-whole-exome-sequencing",
+      "tier": 3
+    },
+    {
+      "service": "whole-exome-sequencing-mitochondrial-dna",
       "tier": 3
     },
     {
@@ -3879,6 +3887,46 @@
       "tier": 1
     },
     {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "thane",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "western-suburbs",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "pune",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "central-suburbs",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "south-mumbai",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "eastern-suburbs",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "raigad",
+      "tier": 1
+    },
+    {
       "service": "liquid-biopsy-ngs",
       "region": "navi-mumbai",
       "tier": 1
@@ -8520,21 +8568,6 @@
     },
     {
       "service": "fetal-genetic-testing",
-      "region": "western-suburbs",
-      "tier": 3
-    },
-    {
-      "service": "whole-exome-sequencing",
-      "region": "navi-mumbai",
-      "tier": 3
-    },
-    {
-      "service": "whole-exome-sequencing",
-      "region": "thane",
-      "tier": 3
-    },
-    {
-      "service": "whole-exome-sequencing",
       "region": "western-suburbs",
       "tier": 3
     },
@@ -22204,6 +22237,264 @@
     },
     {
       "service": "genetic-test",
+      "region": "pune",
+      "location": "pimpri-chinchwad",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "kharghar",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "panvel",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "vashi",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "nerul",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "cbd-belapur",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "seawoods",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "kamothe",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "kalamboli",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "taloja",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "kopar-khairane",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "navi-mumbai",
+      "location": "airoli",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "south-mumbai",
+      "location": "colaba",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "south-mumbai",
+      "location": "cuffe-parade",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "south-mumbai",
+      "location": "fort",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "south-mumbai",
+      "location": "marine-lines",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "south-mumbai",
+      "location": "worli",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "south-mumbai",
+      "location": "lower-parel",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "south-mumbai",
+      "location": "dadar",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "western-suburbs",
+      "location": "andheri",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "western-suburbs",
+      "location": "bandra",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "western-suburbs",
+      "location": "juhu",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "western-suburbs",
+      "location": "goregaon",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "western-suburbs",
+      "location": "malad",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "western-suburbs",
+      "location": "kandivali",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "western-suburbs",
+      "location": "borivali",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "central-suburbs",
+      "location": "ghatkopar",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "central-suburbs",
+      "location": "kurla",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "central-suburbs",
+      "location": "chembur",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "central-suburbs",
+      "location": "mulund",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "central-suburbs",
+      "location": "powai",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "thane",
+      "location": "thane-west",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "thane",
+      "location": "dombivli",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "thane",
+      "location": "kalyan",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "thane",
+      "location": "mira-road",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "thane",
+      "location": "bhiwandi",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "pune",
+      "location": "pune-city",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "pune",
+      "location": "kothrud",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "pune",
+      "location": "baner",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "pune",
+      "location": "hinjewadi",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "pune",
+      "location": "hadapsar",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "pune",
+      "location": "viman-nagar",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
+      "region": "pune",
+      "location": "wakad",
+      "tier": 1
+    },
+    {
+      "service": "whole-exome-sequencing",
       "region": "pune",
       "location": "pimpri-chinchwad",
       "tier": 1

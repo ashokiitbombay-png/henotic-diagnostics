@@ -69,6 +69,22 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
       'dexa-pages': 'dexa-page',
       'dexa-panels': 'dexa-scans',
       'global:dexa-trust': 'dexa-scans',
+      // Allergy & Liquid Biopsy clusters
+      'allergy-pages': 'allergy-page',
+      'allergy-panels': 'allergy-tests',
+      'global:allergy-trust': 'allergy-tests',
+      'liquid-biopsy-pages': 'liquid-biopsy-page',
+      'liquid-biopsy-panels': 'liquid-biopsy',
+      'global:liquid-biopsy-trust': 'liquid-biopsy',
+      // Whole Exome Sequencing (WES) & Genetic Testing 4-level silo collections
+      'wes-pages': 'wes-page',
+      'wes-panels': 'wes-tests',
+      'global:wes-trust': 'wes-tests',
+      'genetic-services': 'wes-page',
+      locations: 'genetic-silo',
+      regions: 'genetic-silo',
+      'diagnostic-centers': 'genetic-silo',
+      'medical-reviewers': 'wes-tests',
     };
 
     return {
@@ -285,6 +301,26 @@ export async function POST(request: NextRequest) {
     } else if (contentType === 'dexa-page') {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.dexaScans, 'max');
+    } else if (contentType === 'allergy-tests') {
+      revalidateTag(CACHE_TAGS.allergyTests, 'max');
+    } else if (contentType === 'allergy-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.allergyTests, 'max');
+    } else if (contentType === 'liquid-biopsy') {
+      revalidateTag(CACHE_TAGS.liquidBiopsy, 'max');
+    } else if (contentType === 'liquid-biopsy-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.liquidBiopsy, 'max');
+    } else if (contentType === 'wes-tests') {
+      revalidateTag(CACHE_TAGS.wesTests, 'max');
+      revalidateTag(CACHE_TAGS.geneticSilo, 'max');
+    } else if (contentType === 'wes-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.wesTests, 'max');
+      revalidateTag(CACHE_TAGS.geneticSilo, 'max');
+    } else if (contentType === 'genetic-silo') {
+      revalidateTag(CACHE_TAGS.geneticSilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'post') {
       await wpCacheInvalidate('post', slug);
       await wpCachePurgeByPrefix('posts');

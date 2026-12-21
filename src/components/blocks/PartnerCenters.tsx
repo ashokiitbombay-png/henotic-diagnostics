@@ -6,6 +6,7 @@ import {
   HENOTIC_TEL_LINK,
   mapServiceSlugToCategory,
   selectPartnersForPseo,
+  selectUniqueLocationPartners,
   type CertifiedDivisionId,
   type PartnerServiceCategory,
 } from '@/config/certified-partners';
@@ -25,6 +26,7 @@ interface PartnerCentersProps {
   limit?: number;
   strictPincodeOnly?: boolean;
   strictRegionOnly?: boolean;
+  uniqueTriplet?: boolean;
 }
 
 const CATEGORY_TO_DIVISION: Record<PartnerServiceCategory | 'default', CertifiedDivisionId | 'all'> = {
@@ -55,18 +57,28 @@ export default function PartnerCenters({
   limit,
   strictPincodeOnly = false,
   strictRegionOnly = false,
+  uniqueTriplet = false,
 }: PartnerCentersProps) {
-  const effectiveLimit = limit ?? 6;
-  const selected = selectPartnersForPseo({
-    serviceSlug: service,
-    regionSlug: region,
-    locationSlug,
-    locationName,
-    pincode,
-    limit: effectiveLimit,
-    strictPincodeOnly,
-    strictRegionOnly,
-  });
+  const effectiveLimit = limit ?? (uniqueTriplet ? 3 : 6);
+  const selected = uniqueTriplet
+    ? selectUniqueLocationPartners({
+        serviceSlug: service,
+        regionSlug: region,
+        locationSlug,
+        locationName,
+        pincode,
+        limit: effectiveLimit,
+      })
+    : selectPartnersForPseo({
+        serviceSlug: service,
+        regionSlug: region,
+        locationSlug,
+        locationName,
+        pincode,
+        limit: effectiveLimit,
+        strictPincodeOnly,
+        strictRegionOnly,
+      });
 
   if (selected.length === 0) return null;
 
@@ -96,6 +108,9 @@ export default function PartnerCenters({
       : 'Navi Mumbai, Mumbai, Thane & Pune';
 
   const uniquePins = Array.from(new Set(selected.map((s) => s.partner.pincode)));
+  const allMatchServedPin = Boolean(
+    pincode && selected.every((s) => s.partner.pincode === pincode),
+  );
 
   const partnerListSchema = {
     '@context': 'https://schema.org',
@@ -167,8 +182,18 @@ export default function PartnerCenters({
             Henotic Diagnostics Centers &amp; {resolvedServiceName} Rate Card — {headingContext}
           </h2>
           <p className="text-slate-600 max-w-3xl mx-auto font-medium text-xs sm:text-sm md:text-base">
-            Direct Henotic Diagnostics core booking for {headingContext} across exact verified PIN{' '}
-            <strong className="font-mono text-slate-900">{uniquePins.join(', ')}</strong>. Central Helpline:{' '}
+            {allMatchServedPin ? (
+              <>
+                Direct Henotic Diagnostics core booking for {headingContext} across exact verified PIN{' '}
+                <strong className="font-mono text-slate-900">{uniquePins.join(', ')}</strong>.
+              </>
+            ) : (
+              <>
+                Verified physical Henotic Diagnostics centers serving {headingContext} (PINs{' '}
+                <strong className="font-mono text-slate-900">{uniquePins.join(', ')}</strong>).
+              </>
+            )}{' '}
+            Central Helpline:{' '}
             <a href={HENOTIC_TEL_LINK} className="font-extrabold text-[#b469bc] hover:underline">
               {HENOTIC_PHONE}
             </a>
@@ -218,6 +243,7 @@ export default function PartnerCenters({
           preferredDivisionId={preferredDivisionId}
           depthMode="soft"
           serviceName={resolvedServiceName}
+          servedPincode={pincode || undefined}
           rateCard={
             pricing
               ? {

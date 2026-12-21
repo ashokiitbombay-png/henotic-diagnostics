@@ -195,6 +195,39 @@ export async function flushAndProcess(type: string): Promise<{
       return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
     }
 
+    if (type === 'wes-tests') {
+      revalidateTag(CACHE_TAGS.wesTests, 'max');
+      revalidateTag(CACHE_TAGS.geneticSilo, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(resolvePathsForContent('wes-tests', ''));
+      console.log(`✅ [Queue] Tag-invalidated WES / Genetic Testing suite`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
+    if (type === 'wes-page') {
+      for (const slug of slugs) {
+        revalidateTag(CACHE_TAGS.service(slug), 'max');
+      }
+      revalidateTag(CACHE_TAGS.wesTests, 'max');
+      revalidateTag(CACHE_TAGS.geneticSilo, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(
+        slugs.flatMap((slug) => resolvePathsForContent('wes-page', slug))
+      );
+      console.log(`✅ [Queue] Tag-invalidated ${slugs.length} WES pillar page(s)`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
+    if (type === 'genetic-silo') {
+      for (const slug of slugs) {
+        revalidateTag(CACHE_TAGS.location(slug), 'max');
+      }
+      revalidateTag(CACHE_TAGS.geneticSilo, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(
+        slugs.flatMap((slug) => resolvePathsForContent('genetic-silo', slug))
+      );
+      console.log(`✅ [Queue] Tag-invalidated ${slugs.length} genetic silo location/region node(s)`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
     if (type === 'post') {
       // Blog posts: purge list cache + invalidate each post tag
       await wpCachePurgeByPrefix('posts');

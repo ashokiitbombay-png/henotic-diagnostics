@@ -1171,6 +1171,237 @@ export function selectPartnersForPseo({
   }));
 }
 
+const MACRO_REGION_NORMALIZE: Record<string, string> = {
+  'central-suburbs-mumbai': 'central-suburbs',
+  'western-suburbs-mumbai': 'western-suburbs',
+  'eastern-suburbs-mumbai': 'eastern-suburbs',
+};
+
+function hashLocationKey(input: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+/**
+ * Deterministic multi-tier selector guaranteeing up to `limit` (default 3) distinct,
+ * real physical partner centers for every location & macro-hub page:
+ *   1. Exact PIN + service-capable (Flagship first; rotates excess deterministically by slug hash)
+ *   2. Exact PIN + any verified physical center
+ *   3. Exact locality name match in the same region group (capable first)
+ *   4. Nearest regional centers (same regionSlug -> same regionGroup, capable first),
+ *      anchoring the nearest center and rotating remaining slots across the top-8 nearby pool
+ *   5. Nearest network fallback across Maharashtra so zero location pages are ever empty
+ */
+export function selectUniqueLocationPartners({
+  serviceSlug = '',
+  regionSlug = '',
+  locationSlug = '',
+  locationName = '',
+  pincode = '',
+  limit = 3,
+}: SelectPartnersParams): SelectedPseoPartner[] {
+  const category = mapServiceSlugToCategory(serviceSlug);
+  const qPin = pincode.trim();
+  const rawRegion = regionSlug.toLowerCase();
+  const rLower = MACRO_REGION_NORMALIZE[rawRegion] ?? rawRegion;
+  const isUmbrellaMumbai = rawRegion === 'mumbai' || locationSlug.toLowerCase() === 'mumbai';
+  const targetGroup =
+    isUmbrellaMumbai
+      ? 'mumbai'
+      : rLower && rLower !== 'all'
+        ? regionSlugToPartnerGroup(rLower)
+        : null;
+
+  const isCapable = (p: CertifiedPartner): boolean => {
+    if (category === 'default') return true;
+    if (p.serviceCategories.includes(category)) return true;
+    if (p.isFlagship && category !== 'neuro' && category !== 'urology' && category !== 'fibroscan') {
+      return true;
+    }
+    return false;
+  };
+
+  const locLower = locationSlug.toLowerCase();
+  const locObj = locLower
+    ? LOCATION_DATABASE.find((l) => l.slug === locLower && (!rLower || l.region === rLower)) ??
+      LOCATION_DATABASE.find((l) => l.slug === locLower)
+    : undefined;
+
+  const effectivePin = qPin || locObj?.pincode || '';
+  const effectivePinNum = /^\d{6}$/.test(effectivePin) ? parseInt(effectivePin, 10) : null;
+
+  const locTokens = (locationName || locObj?.name || locLower.replace(/-/g, ' '))
+    .toLowerCase()
+    .split(/[\s-]+/)
+    .filter((w) => w.length >= 3 && !['east', 'west', 'north', 'south', 'sector', 'city', 'mumbai'].includes(w));
+
+  // Fallback coordinates for macro-hubs using exact-PIN partner centroids if locObj is absent
+  const pinCentroidPartner = effectivePin
+    ? MASTER_PARTNERS.find((p) => p.pincode === effectivePin)
+    : undefined;
+  const originLat = locObj?.latitude ?? pinCentroidPartner?.latitude ?? (targetGroup ? REGION_FALLBACK_COORDS[targetGroup].latitude : null);
+  const originLng = locObj?.longitude ?? pinCentroidPartner?.longitude ?? (targetGroup ? REGION_FALLBACK_COORDS[targetGroup].longitude : null);
+
+  const seed = hashLocationKey(`${locLower}|${effectivePin}|${rawRegion}`);
+
+  const distOf = (p: CertifiedPartner): number | null =>
+    originLat !== null && originLng !== null
+      ? haversineKm(originLat, originLng, p.latitude, p.longitude)
+      : null;
+
+  const pinDeltaOf = (p: CertifiedPartner): number =>
+    effectivePinNum !== null && /^\d{6}$/.test(p.pincode)
+      ? Math.abs(parseInt(p.pincode, 10) - effectivePinNum)
+      : Number.MAX_SAFE_INTEGER;
+
+  const compareProximity = (a: CertifiedPartner, b: CertifiedPartner): number => {
+    const dA = distOf(a);
+    const dB = distOf(b);
+    if (dA !== null && dB !== null && Math.abs(dA - dB) > 0.05) return dA - dB;
+    const pA = pinDeltaOf(a);
+    const pB = pinDeltaOf(b);
+    if (pA !== pB) return pA - pB;
+    if (a.isFlagship && !b.isFlagship) return -1;
+    if (!a.isFlagship && b.isFlagship) return 1;
+    return a.masterId - b.masterId;
+  };
+
+  const picked: SelectedPseoPartner[] = [];
+  const usedIds = new Set<number>();
+
+  const pushPartner = (partner: CertifiedPartner, matchType: PartnerMatchType) => {
+    if (picked.length >= limit || usedIds.has(partner.masterId)) return;
+    usedIds.add(partner.masterId);
+    picked.push({
+      partner,
+      distanceKm: distOf(partner),
+      matchType,
+    });
+  };
+
+  const pushWithDeterministicRotation = (
+    candidates: CertifiedPartner[],
+    matchType: PartnerMatchType,
+    anchorFirst: boolean,
+  ) => {
+    const available = candidates.filter((p) => !usedIds.has(p.masterId));
+    if (available.length === 0 || picked.length >= limit) return;
+
+    if (anchorFirst) {
+      pushPartner(available.shift()!, matchType);
+    }
+
+    if (available.length === 0 || picked.length >= limit) return;
+
+    const remainingSlots = limit - picked.length;
+    if (available.length <= remainingSlots) {
+      for (const p of available) pushPartner(p, matchType);
+      return;
+    }
+
+    const window = available.slice(0, Math.min(8, available.length));
+    const startIdx = seed % window.length;
+    for (let i = 0; i < window.length && picked.length < limit; i++) {
+      pushPartner(window[(startIdx + i) % window.length], matchType);
+    }
+  };
+
+  // Tier 1: Exact PIN + Service-Capable (Flagship pinned first if present)
+  if (effectivePin) {
+    const exactPinAll = MASTER_PARTNERS.filter((p) => p.pincode === effectivePin);
+    const exactPinCapable = exactPinAll.filter(isCapable).sort((a, b) => {
+      if (a.isFlagship && !b.isFlagship) return -1;
+      if (!a.isFlagship && b.isFlagship) return 1;
+      return a.masterId - b.masterId;
+    });
+    const hasFlagship = exactPinCapable.some((p) => p.isFlagship);
+    pushWithDeterministicRotation(exactPinCapable, 'exact-pincode', hasFlagship);
+
+    // Tier 2: Exact PIN + Any Verified Physical Center
+    const exactPinOther = exactPinAll
+      .filter((p) => !usedIds.has(p.masterId))
+      .sort((a, b) => a.masterId - b.masterId);
+    pushWithDeterministicRotation(exactPinOther, 'exact-pincode', picked.length === 0);
+  }
+
+  // Tier 3: Exact Locality Name Match in same region group
+  if (picked.length < limit && locTokens.length > 0) {
+    const locMatches = MASTER_PARTNERS.filter((p) => {
+      if (usedIds.has(p.masterId)) return false;
+      if (targetGroup && p.regionGroup !== targetGroup) return false;
+      const hay = `${p.locality} ${p.address}`.toLowerCase();
+      return locTokens.some((tok) => hay.includes(tok));
+    }).sort((a, b) => {
+      const cA = isCapable(a) ? 0 : 1;
+      const cB = isCapable(b) ? 0 : 1;
+      if (cA !== cB) return cA - cB;
+      return compareProximity(a, b);
+    });
+    pushWithDeterministicRotation(locMatches, 'exact-locality', picked.length === 0);
+  }
+
+  // Tier 4: Nearest Regional Centers (same regionSlug first, then same regionGroup; capable first)
+  if (picked.length < limit && targetGroup) {
+    // For the umbrella `mumbai` hub, spread remaining picks across distinct Mumbai sub-regions
+    if (isUmbrellaMumbai) {
+      const mumbaiSubRegions = ['western-suburbs', 'central-suburbs', 'eastern-suburbs', 'south-mumbai'];
+      for (const sub of mumbaiSubRegions) {
+        if (picked.length >= limit) break;
+        const candidate = MASTER_PARTNERS.filter(
+          (p) => !usedIds.has(p.masterId) && p.regionGroup === 'mumbai' && p.regionSlugs.includes(sub),
+        ).sort((a, b) => {
+          const cA = isCapable(a) ? 0 : 1;
+          const cB = isCapable(b) ? 0 : 1;
+          if (cA !== cB) return cA - cB;
+          return compareProximity(a, b);
+        })[0];
+        if (candidate) pushPartner(candidate, 'regional-nearest');
+      }
+    }
+
+    const regionalPool = MASTER_PARTNERS.filter(
+      (p) =>
+        !usedIds.has(p.masterId) &&
+        ((rLower && p.regionSlugs.includes(rLower)) || p.regionGroup === targetGroup),
+    ).sort((a, b) => {
+      const sA = rLower && a.regionSlugs.includes(rLower) ? 0 : 1;
+      const sB = rLower && b.regionSlugs.includes(rLower) ? 0 : 1;
+      if (sA !== sB) return sA - sB;
+      const cA = isCapable(a) ? 0 : 1;
+      const cB = isCapable(b) ? 0 : 1;
+      if (cA !== cB) return cA - cB;
+      return compareProximity(a, b);
+    });
+    pushWithDeterministicRotation(
+      regionalPool,
+      'regional-nearest',
+      picked.length === 0,
+    );
+  }
+
+  // Tier 5: Nearest Network Fallback across all remaining MASTER_PARTNERS
+  if (picked.length < limit) {
+    const fallbackPool = MASTER_PARTNERS.filter((p) => !usedIds.has(p.masterId)).sort(
+      (a, b) => {
+        const cA = isCapable(a) ? 0 : 1;
+        const cB = isCapable(b) ? 0 : 1;
+        if (cA !== cB) return cA - cB;
+        return compareProximity(a, b);
+      },
+    );
+    for (const p of fallbackPool) {
+      if (picked.length >= limit) break;
+      pushPartner(p, p.isFlagship ? 'flagship-hub' : 'regional-nearest');
+    }
+  }
+
+  return picked;
+}
+
 /**
  * Returns the exact Certified Partner subset and verified pincode directory for each City Hub.
  */

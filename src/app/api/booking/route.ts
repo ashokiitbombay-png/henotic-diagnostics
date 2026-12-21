@@ -10,6 +10,7 @@ const ALLOWED_CHANNELS = new Set<BookingLeadChannel>([
   'direct_modal',
   'allergy_modal',
   'liquid_biopsy_modal',
+  'wes_modal',
   'dexa_modal',
   'nipt_modal',
   'health_checkup_modal',
