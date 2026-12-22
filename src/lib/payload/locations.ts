@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { payloadFind, payloadFindBySlug } from '@/lib/payload/client';
 import { CACHE_TAGS } from '@/lib/cache/tags';
+import { containsRetiredPartnerInfo } from '@/lib/compliance/retired-partner-guard';
 import type { PayloadLocation } from '@/types/payload';
 import {
   getLocationBySlug,
@@ -23,6 +24,17 @@ export function mergeLocation(
   if (!staticLoc && !payloadLoc) return null;
   if (!payloadLoc) return staticLoc ?? null;
 
+  const rawAddress = payloadLoc.formattedAddress || payloadLoc.address || '';
+  const safeAddress =
+    rawAddress && !containsRetiredPartnerInfo(rawAddress)
+      ? rawAddress
+      : staticLoc?.formattedAddress || '';
+  const rawPartnerHub = payloadLoc.nearestPartnerHub || '';
+  const safePartnerHub =
+    rawPartnerHub && !containsRetiredPartnerInfo(rawPartnerHub)
+      ? rawPartnerHub
+      : staticLoc?.nearestPartnerHub || 'Henotic Diagnostics Flagship Hub';
+
   return {
     id: staticLoc ? staticLoc.id : 9999,
     name: payloadLoc.name || staticLoc?.name || '',
@@ -34,12 +46,12 @@ export function mergeLocation(
     latitude: payloadLoc.coordinates?.latitude ?? payloadLoc.latitude ?? staticLoc?.latitude ?? 19.033,
     longitude: payloadLoc.coordinates?.longitude ?? payloadLoc.longitude ?? staticLoc?.longitude ?? 73.067,
     section: payloadLoc.section || staticLoc?.section || '',
-    formattedAddress: payloadLoc.formattedAddress || payloadLoc.address || staticLoc?.formattedAddress || '',
+    formattedAddress: safeAddress,
     serviceTier: payloadLoc.serviceTier || staticLoc?.serviceTier || 'Tier 1 - Immediate Diagnostic Hub',
     hasHomeCollection: payloadLoc.hasHomeCollection ?? staticLoc?.hasHomeCollection ?? true,
     homeCollectionTurnaround: payloadLoc.homeCollectionTurnaround || staticLoc?.homeCollectionTurnaround || '30–60 mins',
     sameDayReportDelivery: payloadLoc.sameDayReportDelivery ?? staticLoc?.sameDayReportDelivery ?? true,
-    nearestPartnerHub: payloadLoc.nearestPartnerHub || staticLoc?.nearestPartnerHub || 'Henotic Diagnostics Flagship Hub',
+    nearestPartnerHub: safePartnerHub,
   };
 }
 

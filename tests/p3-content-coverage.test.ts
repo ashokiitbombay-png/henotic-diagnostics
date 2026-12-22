@@ -268,8 +268,10 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
   });
 
   it('keeps llms.txt and llms-full.txt synchronized on 114,489 URLs, 5 authority sitemaps, WES silo sitemaps, and DEXA/Allergy/Liquid Biopsy/WES pricing', () => {
-    const llms = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf8');
-    const llmsFull = fs.readFileSync(path.join(ROOT, 'public/llms-full.txt'), 'utf8');
+    expect(fs.existsSync(path.join(ROOT, 'public/llms.txt'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'public/llms-full.txt'))).toBe(false);
+    const llms = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms.txt'), 'utf8');
+    const llmsFull = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms-full.txt'), 'utf8');
 
     for (const [label, body] of [
       ['llms.txt', llms],

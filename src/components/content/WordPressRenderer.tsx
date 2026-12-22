@@ -3,6 +3,7 @@ import ShortcodeParser from './ShortcodeParser';
 import BlockRenderer from './BlockRenderer';
 import { isValidServiceSlug } from '@/lib/seo/slug-validator';
 import { getCanonicalServiceSlug } from '@/lib/seo/indexing-policy';
+import { sanitizeRetiredPartnerText } from '@/lib/compliance/retired-partner-guard';
 
 interface WordPressRendererProps {
   content: string | any[];
@@ -19,27 +20,29 @@ interface WordPressRendererProps {
  * 6. Rewrites root-relative service links (/<valid-service-slug>/) to canonical /services/<slug>.
  */
 export function normalizeWordPressHtml(html: string): string {
-  return html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
-    .replace(/<meta\b[^>]*\/?>/gi, '')
-    .replace(/<h1(\b[^>]*)>/gi, '<h2$1>')
-    .replace(/<\/h1>/gi, '</h2>')
-    .replace(/<main(\b[^>]*)>/gi, '<div$1>')
-    .replace(/<\/main>/gi, '</div>')
-    .replace(/>\s{2,}</g, '> <')
-    .replace(
-      /href=(["'])\/([a-z0-9-]+)\/?([?#][^"']*)?\1/gi,
-      (fullMatch: string, quote: string, slug: string, suffix?: string) => {
-        const normalizedSlug = slug.toLowerCase();
-        if (isValidServiceSlug(normalizedSlug)) {
-          const canonicalSlug = getCanonicalServiceSlug(normalizedSlug);
-          return `href=${quote}/services/${canonicalSlug}${suffix || ''}${quote}`;
+  return sanitizeRetiredPartnerText(
+    html
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
+      .replace(/<meta\b[^>]*\/?>/gi, '')
+      .replace(/<h1(\b[^>]*)>/gi, '<h2$1>')
+      .replace(/<\/h1>/gi, '</h2>')
+      .replace(/<main(\b[^>]*)>/gi, '<div$1>')
+      .replace(/<\/main>/gi, '</div>')
+      .replace(/>\s{2,}</g, '> <')
+      .replace(
+        /href=(["'])\/([a-z0-9-]+)\/?([?#][^"']*)?\1/gi,
+        (fullMatch: string, quote: string, slug: string, suffix?: string) => {
+          const normalizedSlug = slug.toLowerCase();
+          if (isValidServiceSlug(normalizedSlug)) {
+            const canonicalSlug = getCanonicalServiceSlug(normalizedSlug);
+            return `href=${quote}/services/${canonicalSlug}${suffix || ''}${quote}`;
+          }
+          return fullMatch;
         }
-        return fullMatch;
-      }
-    );
+      )
+  );
 }
 
 export default function WordPressRenderer({ content, context }: WordPressRendererProps) {

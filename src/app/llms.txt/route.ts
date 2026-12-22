@@ -5,7 +5,7 @@ import path from 'node:path';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const filePath = path.join(process.cwd(), 'public', 'llms.txt');
+  const filePath = path.join(process.cwd(), 'src', 'config', 'llms', 'llms.txt');
   const content = fs.existsSync(filePath)
     ? fs.readFileSync(filePath, 'utf8')
     : '# Henotic Diagnostics\nhttps://www.henoticdiagnostics.com/services/genetic-testing\n';
@@ -13,7 +13,7 @@ export async function GET() {
   return new NextResponse(content, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',
     },
   });
 }

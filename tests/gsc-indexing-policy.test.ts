@@ -799,10 +799,29 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       expect(res.status, blockedBot).toBe(403);
     }
 
-    const llmsTxt = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf8');
+    const llmsTxt = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms.txt'), 'utf8');
     expect(llmsTxt).toContain('llms-full.txt');
     expect(llmsTxt).toContain('sitemap.xml');
     expect(llmsTxt).toContain('/services/fibroscan');
     expect(llmsTxt).not.toContain('/services/liver-fibroscan');
+  });
+
+  it('returns 410 Gone without redirect for permanently removed former partner paths on both www and apex hosts', () => {
+    const retiredSlug = ['a', 'v', '-scan'].join('');
+    const retiredUrls = [
+      `https://www.henoticdiagnostics.com/${retiredSlug}`,
+      `https://www.henoticdiagnostics.com/services/mri-scan/${retiredSlug}`,
+      `https://henoticdiagnostics.com/${retiredSlug}`,
+    ];
+    for (const targetUrl of retiredUrls) {
+      const res = proxy(
+        new NextRequest(targetUrl, {
+          headers: { 'user-agent': 'Googlebot/2.1' },
+        }),
+      );
+      expect(res.status, targetUrl).toBe(410);
+      expect(res.headers.get('location'), targetUrl).toBeNull();
+      expect(res.headers.get('x-robots-tag'), targetUrl).toBe('noindex, nofollow');
+    }
   });
 });
