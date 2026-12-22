@@ -84,11 +84,11 @@ export default function NewsletterSignup({ variant = 'full' }: NewsletterSignupP
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-            <div className="flex gap-2">
-              <div className="relative flex-1">
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1 min-w-0">
                 <Mail
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/55 pointer-events-none"
                 />
                 <input
                   type="email"
@@ -99,13 +99,13 @@ export default function NewsletterSignup({ variant = 'full' }: NewsletterSignupP
                   }}
                   placeholder="Your email address"
                   aria-label="Email for newsletter"
-                  className="w-full rounded-xl bg-white/10 border border-white/20 pl-9 pr-4 py-2.5 text-sm font-medium text-white placeholder-white/40 outline-none backdrop-blur-md transition-all focus:border-white/40 focus:bg-white/15 focus:ring-2 focus:ring-white/10"
+                  className="w-full rounded-xl bg-white/10 border border-white/25 pl-10 pr-4 py-3 text-sm font-medium text-white placeholder-white/55 outline-none backdrop-blur-md transition-all focus:border-white/50 focus:bg-white/15 focus:ring-2 focus:ring-indigo-300/25"
                 />
               </div>
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="shrink-0 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-all hover:from-blue-400 hover:to-purple-500 hover:shadow-blue-500/25 hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                className="w-full sm:w-auto shrink-0 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 px-6 py-3 text-sm font-bold text-white shadow-lg transition-all hover:from-blue-400 hover:to-purple-500 hover:shadow-blue-500/25 hover:-translate-y-0.5 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
                 {status === 'loading' ? (
                   <Loader2 size={16} className="animate-spin" />
