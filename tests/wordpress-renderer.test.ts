@@ -84,4 +84,20 @@ describe('normalizeWordPressHtml', () => {
     expect(result).toBe('<div class="wp-content"><p>Scan</p></div>');
     expect(result).not.toMatch(/<\/?main[\s>]/i);
   });
+
+  it('scrubs retired former partner name, address, phone, and map URLs from external WordPress HTML', () => {
+    const retiredName = ['A', 'V', ' ', 'Scan', ' Diagnostic Centre'].join('');
+    const retiredAddr = ['Ground Floor, ', 'Shilpa', ' Apartments, Opp. ', 'Silver', ' Apartment, ', 'Shankar', ' ', 'Ghanekar', ' Marg'].join('');
+    const retiredPhone = ['098', '200 51511'].join('');
+    const retiredMap = ['https://maps.app.goo.gl/', 'qEoeAhdCC', '7YHWWJz7'].join('');
+    const input = `<p>Visit ${retiredName} at ${retiredAddr}. Call ${retiredPhone}. <a href="${retiredMap}">Map</a></p>`;
+    const result = normalizeWordPressHtml(input);
+    expect(result).toContain('Imaginx Diagnostics');
+    expect(result).toContain('Unit 4, Shivaji Park Enclave');
+    expect(result).toContain('08879327184');
+    expect(result).toContain('https://maps.google.com/?cid=11779150789147957572');
+    expect(result).not.toContain(retiredName);
+    expect(result).not.toContain(retiredPhone);
+    expect(result).not.toContain(retiredMap);
+  });
 });

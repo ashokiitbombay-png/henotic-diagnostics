@@ -6,7 +6,7 @@ const nextConfig = {
   // Disables per-process in-memory ISR cache so PM2 cluster workers share consistent disk ISR entries after /api/revalidate webhooks
   cacheMaxMemorySize: 0,
   outputFileTracingIncludes: {
-    '/*': ['./src/lib/wordpress/failsafe-cache.json'],
+    '/*': ['./src/lib/wordpress/failsafe-cache.json', './src/config/llms/*'],
   },
   trailingSlash: false,
   // Disable streaming metadata for all requests so crawlers & Nginx micro-cache receive blocking <head> metadata cleanly.
@@ -50,7 +50,7 @@ const nextConfig = {
   },
   turbopack: {},
   async redirects() {
-    const NON_AMBULANCE_SERVICE = ':service((?!.*ambulance)[^/]+)';
+    const NON_AMBULANCE_SERVICE = ':service((?!.*ambulance)(?!.*av[-_]?scan)[^/]+)';
 
     // 1. Inpatient hospital surgical procedures: L2 & L3 redirect in 1 hop directly to main L1 guide
     const surgicalRedirects = ['angioplasty', 'tavr', 'cardiac-catheterization'].map((slug) => ({

@@ -152,6 +152,11 @@ if [[ -f "src/lib/wordpress/failsafe-cache.json" && ! -f ".next/standalone/src/l
   cp "src/lib/wordpress/failsafe-cache.json" ".next/standalone/src/lib/wordpress/failsafe-cache.json"
 fi
 
+if [[ -d "src/config/llms" ]]; then
+  mkdir -p .next/standalone/src/config/llms
+  cp -r src/config/llms/* .next/standalone/src/config/llms/
+fi
+
 RELEASE_ID="$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD)"
 RELEASE_DIR="$RELEASES_DIR/$RELEASE_ID"
 
@@ -208,6 +213,13 @@ if [[ "$HEALTHY" != "true" ]]; then
     echo "⚠️ No valid previous release available for automatic rollback; keeping current state." >&2
   fi
   exit 1
+fi
+
+if [[ -n "${REVALIDATION_SECRET:-}" ]]; then
+  echo "🧹 Triggering full ISR/Redis/Nginx/Cloudflare revalidation purge..."
+  curl -sf --max-time 15 -X POST "http://127.0.0.1:3000/api/revalidate" \
+    -H "Content-Type: application/json" \
+    -d "{\"secret\":\"${REVALIDATION_SECRET}\",\"purge\":true}" >/dev/null || true
 fi
 
 ACTIVE_RELEASE="$(readlink -f "$CURRENT_LINK" || true)"
@@ -375,7 +387,7 @@ if [[ -n "$SAMPLE_CSS_PATH" ]]; then
 fi
 
 echo "🔥 Warming loopback Nginx cache on key core & DEXA routes (8081 + 443)..."
-for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /services/dexa-scan /services/bone-mineral-density-test /services/mri-scan /services/health-checkup /services/nipt-test /services/allergy-test /services/allergy-test-cost /services/liquid-biopsy-ngs /services/liquid-biopsy-test /services/liquid-biopsy-test-cost; do
+for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /llms.txt /llms-full.txt /city/mumbai /services/dexa-scan /services/bone-mineral-density-test /services/mri-scan /services/health-checkup /services/nipt-test /services/allergy-test /services/allergy-test-cost /services/liquid-biopsy-ngs /services/liquid-biopsy-test /services/liquid-biopsy-test-cost /services/genetic-testing/whole-exome-sequencing/mumbai /services/genetic-testing/whole-exome-sequencing/south-mumbai /services/mri-scan/south-mumbai/prabhadevi /services/mri-scan/south-mumbai/dadar /services/mri-scan/south-mumbai/colaba /services/ct-scan/south-mumbai/prabhadevi /services/ct-scan/south-mumbai/dadar /services/ultrasound/south-mumbai/prabhadevi /services/ultrasound/south-mumbai/dadar /services/dexa-bone-scan/south-mumbai/prabhadevi /services/2d-echo/south-mumbai/dadar; do
   curl -sf -o /dev/null --max-time 10 \
     -H "Host: www.henoticdiagnostics.com" \
     -H "X-Cache-Refresh: 1" \

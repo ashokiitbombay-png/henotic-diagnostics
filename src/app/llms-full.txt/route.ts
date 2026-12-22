@@ -7,7 +7,7 @@ import { computeWesHubLogistics } from '@/lib/pseo/haversine-hub';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const filePath = path.join(process.cwd(), 'public', 'llms-full.txt');
+  const filePath = path.join(process.cwd(), 'src', 'config', 'llms', 'llms-full.txt');
   const baseText = fs.existsSync(filePath)
     ? fs.readFileSync(filePath, 'utf8').trimEnd()
     : '# Henotic Diagnostics — Full LLMO Clinical Index';
@@ -37,7 +37,7 @@ export async function GET() {
   return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',
     },
   });
 }

@@ -18,7 +18,7 @@ export const WES_MACRO_REGIONS: WesMacroRegionHub[] = [
     description:
       'Complete Whole Exome Sequencing (WES) coverage across South Mumbai, Western Suburbs, Central Suburbs, and Eastern Suburbs with 24/7 cold-chain EDTA doorstep phlebotomy and priority Molecular Genetics lab dispatch.',
     dispatchHubName: 'Henotic Diagnostics South & Central Mumbai Genetics Desk',
-    dispatchHubLocality: 'Dadar / Prabhadevi, Mumbai',
+    dispatchHubLocality: 'Dadar West / Parel, Mumbai',
     dispatchHubPincode: '400025',
     coldChainEta: '45–60 mins',
     corridorSummary:
@@ -35,7 +35,7 @@ export const WES_MACRO_REGIONS: WesMacroRegionHub[] = [
     description:
       'Whole Exome Sequencing (Singleton, WES + mtDNA & CNV, Trio WES) serving Colaba, Cuffe Parade, Fort, Girgaon, Breach Candy, Worli, Lower Parel, Parel, Dadar, Matunga, and Sion.',
     dispatchHubName: 'Henotic Diagnostics South Mumbai Partner Center',
-    dispatchHubLocality: 'Dadar / Prabhadevi, South Mumbai',
+    dispatchHubLocality: 'Dadar West / Parel, South Mumbai',
     dispatchHubPincode: '400025',
     coldChainEta: '45–60 mins',
     corridorSummary:

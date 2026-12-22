@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { isRetiredPartnerPath } from '@/lib/compliance/retired-partner-guard';
 
 /**
  * 🛡️ Henotic Diagnostics Edge Security & Canonical Routing Middleware
@@ -62,6 +63,20 @@ export function proxy(request: NextRequest) {
         },
       });
     }
+  }
+
+  // 2b. Permanently removed former partner routes -> 410 Gone (never redirect, even on apex)
+  if (isRetiredPartnerPath(pathname)) {
+    return new NextResponse('Gone: This listing has been permanently removed.', {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'public, max-age=86400',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+      },
+    });
   }
 
   // 3. Canonical WWW Redirect (301)
