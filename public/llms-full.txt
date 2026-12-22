@@ -55,7 +55,7 @@ Flagship center and central booking desk operate 24 hours, Monday through Sunday
 
 ### Mumbai (35 Centers)
 - **Central & Eastern Suburbs (400070 / 400071 / 400077 / 400078 / 400080 / 400083 / 400086)**: JEEYO PET-CT & RADICARE (Ghatkopar West), Neptune Fetal Medicine (Ghatkopar East), Neuberg (Vidyavihar West), NDC Kurla (Neuro), Medcare/Sushrut/Ace Imaging/Delta/Dr. Ingle (Chembur PET-CT/MRI/CT/Gastro), Nebula MSK USG (Vikhroli East), Clinico Bhandup (24×7 MRI/CT/Echo), Clinico/NM Medical DEXA/Dr. Vasudev FibroScan (Mulund West)
-- **South & South-Central Mumbai (400002 / 400007 / 400008 / 400010 / 400014 / 400019 / 400025 / 400028)**: Clinico (Matunga East), Sujyot Heart Clinic (Dadar E), AV Scan (Prabhadevi/Dadar 3T MRI/CT/Mammography/DEXA/Echo/USG), NM Medical (Parel, Chowpatty, Marine Lines), Phoenix (Mazgaon), Paradise Imaging (Byculla), Health 360 (Marine Lines)
+- **South & South-Central Mumbai (400002 / 400007 / 400008 / 400010 / 400014 / 400019 / 400025 / 400028)**: Clinico (Matunga East), Sujyot Heart Clinic (Dadar E), Imaginx Diagnostics (Dadar West 3T MRI/CT/Mammography/DEXA/Echo/USG), NM Medical (Parel, Chowpatty, Marine Lines), Phoenix (Mazgaon), Paradise Imaging (Byculla), Health 360 (Marine Lines)
 - **Western Suburbs (400052 / 400053 / 400059 / 400064 / 400092 / 400101 / 400102 / 400104)**: NM Medical (Khar/Bandra W, Malad W DEXA, Borivali W), PC Diagnostics (Andheri E), Medcare (Andheri W PET/CT/MRI/Neuro, Malad W Neuro/MRI), Gastrohub FibroScan (Andheri W), Dr. Arvind Malik Cardiac (Goregaon W), VCare (Kandivali E), Pulse Hitech (Borivali W), Sono Hub (Dahisar E)
 
 ### Thane, Kalyan & Vasai-Virar (21 Centers)

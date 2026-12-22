@@ -729,6 +729,12 @@ html.dark .silver-shiny-card::before {
   .sf-pay:hover {
     transform: translateY(-0.25rem);
   }
+  .sf-pay-pill {
+    @apply bg-white rounded-2xl h-[48px] sm:h-[52px] lg:h-[54px] px-2 sm:px-3 flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(12,10,36,0.35)] transition-transform duration-200 select-none;
+  }
+  .sf-pay-pill:hover {
+    transform: translateY(-2px);
+  }
   .sf-pol a {
     @apply hover:text-blue-200 hover:underline transition-colors;
   }

@@ -28,9 +28,9 @@
 | Modalities | Home Sample Pickup | In-Center Hub Fulfillment |
 |---|---|---|
 | Blood Tests, Pathology, Checkups, Genetics & NIPT | 24/7 Doorstep Collection across Navi Mumbai, Mumbai, Thane, Pune & Raigad | 126 Flagship, TruDiagno, General Diagnostics, Neuberg, Clinico, NM Medical, Medivision & 19 Vijaya PH Pune hubs |
-| Ultrasound, Pregnancy Scans, Doppler & Urology | In-center only (PCPNDT / acoustic exam) | Kharghar (We Care / NDC), Seawoods, Mumbai (AV Scan / Radicare / Neptune / Bliss), Thane & Pune (Precision / Dhake Urology / S.S.) |
+| Ultrasound, Pregnancy Scans, Doppler & Urology | In-center only (PCPNDT / acoustic exam) | Kharghar (We Care / NDC), Seawoods, Mumbai (Imaginx Diagnostics / Radicare / Neptune / Bliss), Thane & Pune (Precision / Dhake Urology / S.S.) |
 | 128-Slice CT Scan & 3.0T MRI | In-center only (fixed shielded gantry) | Kharghar (Flagship / Medicover / Radpath), Old & New Panvel (Lotus / Indrayani), Roadpali (White Lotus), CBD Belapur, Sanpada, Vashi, Mumbai & Majiwada Thane |
-| 2D Echo, ECG & TMT | In-center / supervised cardiac lab | Kharghar (Flagship / NDC / Polaris / Heart Mate), CBD Belapur (Heart Fitt), Mumbai (Clinico / Sujyot / AV Scan / Dr. Malik), Thane & Pune (Wakad / Baner / Hadapsar) |
+| 2D Echo, ECG & TMT | In-center / supervised cardiac lab | Kharghar (Flagship / NDC / Polaris / Heart Mate), CBD Belapur (Heart Fitt), Mumbai (Clinico / Sujyot / Imaginx Diagnostics / Dr. Malik), Thane & Pune (Wakad / Baner / Hadapsar) |
 | Whole-Body Digital PET-CT & Nuclear Medicine | In-center only | Kharghar Flagship, CBD Belapur (Agrawal), Ghatkopar (JEEYO), Chembur (Medcare / Ace), Andheri West, Majiwada Thane & Kalyan (STAR PET CT) |
 | Neuro Labs (EEG / EMG / NCV / BERA / VEMP) | In-center / hospital lab | Aarogyam & Lifeline (Kharghar), Cranium (Nerul E), Vishwalata (Vashi / Kopar Khairane), Medcare (Sanpada / Andheri / Malad), NDC Kurla / Thane / Kalyan & Baner Pune |
 

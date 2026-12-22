@@ -33,7 +33,7 @@ export const CITIES: City[] = [
     popularServices: ['mri-scan', 'ct-scan', 'pet-ct', 'ultrasound', 'blood-test', '2d-echo', 'mammography', 'dexa-bone-scan', 'health-checkup', 'pregnancy-sonography'],
     hubHeadline: '35 Certified Partner Centres Across South Mumbai, Central & Western Suburbs',
     uniqueClinicalSummary:
-      'Henotic Diagnostics connects Mumbai patients across 26+ verified pincodes — from Marine Lines (400002) and Prabhadevi/Dadar (400028) to Ghatkopar West (400086), Chembur (400071), Andheri West (400053), Malad West (400104), and Borivali West (400092) — with high-field 3.0T MRI, Digital PET-CT, DEXA bone scans, FibroScan, Neuro EEG/EMG/NCV, and 24×7 NABL blood collection.',
+      'Henotic Diagnostics connects Mumbai patients across 26+ verified pincodes — from Marine Lines (400002) and Dadar West (400028) to Ghatkopar West (400086), Chembur (400071), Andheri West (400053), Malad West (400104), and Borivali West (400092) — with high-field 3.0T MRI, Digital PET-CT, DEXA bone scans, FibroScan, Neuro EEG/EMG/NCV, and 24×7 NABL blood collection.',
     majorCorridors: [
       'Marine Lines, Dadar & Prabhadevi (South Mumbai)',
       'Ghatkopar, Vidyavihar & Chembur (Central / Eastern Suburbs)',
@@ -42,7 +42,7 @@ export const CITIES: City[] = [
     ],
     specialtyStrengths: [
       'Digital PET-CT at JEEYO (Ghatkopar West), Medcare & Ace Imaging (Chembur)',
-      '3T MRI, CT & DEXA at AV Scan (Dadar), Medcare (Andheri/Malad) & NM Medical Hubs',
+      '3T MRI, CT & DEXA at Imaginx Diagnostics (Dadar), Medcare (Andheri/Malad) & NM Medical Hubs',
       'Liver FibroScan & Fetal Medicine at Gastrohub (Andheri W), Mulund & Ghatkopar East',
       '24×7 MRI/CT/Echo & Pathology at Clinico Bhandup West & Neuberg Vidyavihar',
     ],

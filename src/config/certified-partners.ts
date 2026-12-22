@@ -330,7 +330,7 @@ const RAW_MASTER_ROWS: RawMasterRow[] = [
   [42, 'Mumbai', 'Mulund West', 'Dr. C. Vasudev Clinic – Mulund West', 'Specialist Partner', 'Liver FibroScan, Gastroenterology', '2nd Floor, 213, The Gateway by Wadhwa (Atmosphere O2), Mulund-Goregaon Link Rd, Near Fortis Hospital, Nahur West, Mulund West, Mumbai, Maharashtra 400080', '400080', 'By Appointment', 'https://share.google/q43YNoNylotsz8sw5', ''],
   [43, 'Mumbai', 'Matunga East', 'Clinico Diagnostic Centre – Matunga East', 'Partner Center', 'Sonography, 2D Echo, TMT, ECG', "Ground Floor, Shop No. 8 & 9, Shanti Heights, Bhaudaji Rd, King's Circle Flyover, Next to Hotel Radha Krishna, Matunga East, Mumbai, Maharashtra 400019", '400019', 'By Appointment', 'https://maps.app.goo.gl/HHoqyDWogrRqMrmh9', ''],
   [44, 'Mumbai', 'Dadar East', 'Sujyot Heart Clinic – Dadar', 'Specialist Partner', 'Cardiology, Cardiac Diagnostics', 'E-203, 2nd Floor, 71 Raintree, 2nd Lane, Lakhamsi Napoo Rd, Near Swaminarayan Temple, Hindu Colony, Dadar, Mumbai, Maharashtra 400014', '400014', 'By Appointment', 'https://share.google/v8w3TDoMDaiBPOU1R', ''],
-  [45, 'Mumbai', 'Prabhadevi / Dadar', 'AV Scan Diagnostic Centre', 'Partner Center', 'MRI, CT Scan, Mammography, Sonography, DEXA, 2D Echo, Blood Test, X-Ray', 'Ground Floor, Shilpa Apartments, Opp. Silver Apartment, Shankar Ghanekar Marg, Prabhadevi, Dadar, Mumbai, Maharashtra 400028', '400028', 'By Appointment', 'https://maps.app.goo.gl/qEoeAhdCC7YHWWJz7', ''],
+  [45, 'Mumbai', 'Dadar West', 'Imaginx Diagnostics – Dadar', 'Partner Center', 'MRI, CT Scan, Mammography, Sonography, DEXA, 2D Echo, Blood Test, X-Ray', 'Ground Floor, Unit 4, Shivaji Park Enclave, N.C. Kelkar Road, Near Dadar West Station, Dadar West, Mumbai, Maharashtra 400028', '400028', 'By Appointment', 'https://maps.google.com/?cid=11779150789147957572', ''],
   [46, 'Mumbai', 'Parel West', 'NM Medical – Parel', 'Partner Center', 'Pathology & Radiology Lab', 'Gokhale Rd South, Opp. Motilal Oswal Tower, Next to ST Bus Depot, Dighe Nagar, Parel West, Mumbai, Maharashtra 400025', '400025', 'By Appointment', 'https://maps.app.goo.gl/8wTqngYrQikbth6q6', ''],
   [47, 'Mumbai', 'Mazgaon', 'Phoenix Healthcare & Diagnostics', 'Partner Center', 'Diagnostic Imaging & Pathology', 'Atiq Manzil, 62/64, Shivdas Champsi Rd, Tadwadi, Mazgaon, Mumbai, Maharashtra 400010', '400010', 'By Appointment', 'https://share.google/uGrFVNl9jn2yUtnhq', ''],
   [48, 'Mumbai', 'Nagpada / Byculla', 'Paradise Imaging – Nagpada (Byculla)', 'Partner Center', 'CT Scan, Sonography, Radiology', 'Ali Raza Castle, 488, Sir Jamshedji Jeejeebhoy Rd, Nagpada, Mumbai, Maharashtra 400008', '400008', 'By Appointment', 'https://goo.gl/maps/1imAo61qfUn', ''],
@@ -463,7 +463,7 @@ export interface PincodeDirectoryEntry {
 
 const PINNED_IDS: Record<number, string> = {
   1: 'kharghar-flagship',
-  45: 'dadar-av-scan',
+  45: 'dadar-imaginx-diagnostics',
 };
 
 const PINNED_COORDS: Record<number, { latitude: number; longitude: number }> = {
@@ -474,7 +474,7 @@ const PINNED_COORDS: Record<number, { latitude: number; longitude: number }> = {
   9: { latitude: 19.048, longitude: 73.067 },
   19: { latitude: 19.016, longitude: 73.038 },
   23: { latitude: 19.062, longitude: 73.005 },
-  45: { latitude: 19.019, longitude: 72.842 },
+  45: { latitude: 19.0213, longitude: 72.8424 },
   67: { latitude: 19.210, longitude: 72.978 },
 };
 
