@@ -3,7 +3,7 @@
  *
  * Upserts:
  *   - 3 DEXA panels       -> collection `dexa-panels` (matched by `code`)
- *   - 47 DEXA pages       -> collection `dexa-pages`  (matched by `slug`)
+ *   - 5 canonical DEXA pages -> collection `dexa-pages`  (matched by `slug`)
  *   - DEXA trust data     -> global `dexa-trust`
  *
  * SAFE BY DEFAULT: runs as a dry run and only prints the planned operations.

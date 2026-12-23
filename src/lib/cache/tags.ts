@@ -19,20 +19,28 @@ export const CACHE_TAGS = {
   healthPackages: 'payload:health-packages',
 
   // ── NIPT Tests Tag ──────────────────────────────────────────────────
-  /** Isolated tag for NIPT prenatal panels, trust signals, and 20 authority pages */
+  /** Isolated tag for NIPT prenatal panels, trust signals, and 5 canonical silo pillars */
   niptTests: 'payload:nipt-tests',
+  /** Isolated tag for the 4-level /services/prenatal-testing physical silo */
+  niptSilo: 'payload:nipt-silo',
 
   // ── DEXA Bone Scans Tag ─────────────────────────────────────────────
-  /** Isolated tag for DEXA bone density panels, trust signals, and 47 authority pages */
+  /** Isolated tag for DEXA bone density panels, trust signals, and 5 canonical silo pillars */
   dexaScans: 'payload:dexa-scans',
+  /** Isolated tag for the 4-level /services/bone-health physical silo */
+  dexaSilo: 'payload:dexa-silo',
 
   // ── Allergy Testing Tag ─────────────────────────────────────────────
-  /** Isolated tag for Specific IgE allergy panels, trust signals, and 12 authority pages */
+  /** Isolated tag for Specific IgE allergy panels, trust signals, and 5 canonical silo pillars */
   allergyTests: 'payload:allergy-tests',
+  /** Isolated tag for the 4-level /services/allergy-testing physical silo */
+  allergySilo: 'payload:allergy-silo',
 
   // ── Liquid Biopsy NGS Tag ───────────────────────────────────────────
-  /** Isolated tag for Liquid Biopsy NGS ctDNA panels, trust signals, and 16 authority pages */
+  /** Isolated tag for Liquid Biopsy NGS ctDNA panels, trust signals, and 5 canonical silo pillars */
   liquidBiopsy: 'payload:liquid-biopsy',
+  /** Isolated tag for the 4-level /services/liquid-biopsy physical silo */
+  liquidBiopsySilo: 'payload:liquid-biopsy-silo',
 
   // ── Whole Exome Sequencing (WES) & Genetic Silo Tags ────────────────
   /** Isolated tag for WES panels, trust signals, and 5 clinical pillar pages */

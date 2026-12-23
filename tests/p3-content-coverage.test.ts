@@ -267,7 +267,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(manifest.location.some((l) => l.region === 'mumbai-suburban')).toBe(false);
   });
 
-  it('keeps llms.txt and llms-full.txt synchronized on 114,489 URLs, 5 authority sitemaps, WES silo sitemaps, and DEXA/Allergy/Liquid Biopsy/WES pricing', () => {
+  it('keeps llms.txt and llms-full.txt synchronized on 112,608 URLs, 5 authority sitemaps, WES/Allergy/NIPT/DEXA/Liquid Biopsy silo sitemaps, and pricing', () => {
     expect(fs.existsSync(path.join(ROOT, 'public/llms.txt'))).toBe(false);
     expect(fs.existsSync(path.join(ROOT, 'public/llms-full.txt'))).toBe(false);
     const llms = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms.txt'), 'utf8');
@@ -277,10 +277,17 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       ['llms.txt', llms],
       ['llms-full.txt', llmsFull],
     ]) {
-      expect(body, label).toContain('114,489');
+      expect(body, label).toContain('112,608');
       expect(body, label).toContain('5 authority sitemaps');
-      expect(body, label).toContain('/services/allergy-test');
-      expect(body, label).toContain('/services/liquid-biopsy-ngs');
+      expect(body, label).toContain('/services/allergy-testing');
+      expect(body, label).toContain('/services/liquid-biopsy');
+      expect(body, label).toContain('/api/schema/allergy-catalog');
+      expect(body, label).toContain('/services/prenatal-testing');
+      expect(body, label).toContain('/api/schema/nipt-catalog');
+      expect(body, label).toContain('/services/bone-health');
+      expect(body, label).toContain('/api/schema/dexa-catalog');
+      expect(body, label).toContain('/services/liquid-biopsy/liquid-biopsy-ngs');
+      expect(body, label).toContain('/api/schema/liquid-biopsy-catalog');
       expect(body, label).toContain('/services/genetic-testing');
       expect(body, label).toContain('/api/schema/wes-catalog');
     }

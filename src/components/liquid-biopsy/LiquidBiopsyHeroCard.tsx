@@ -18,10 +18,11 @@ import type {
   LiquidBiopsyTrustContent,
 } from '@/config/liquid-biopsy';
 import {
+  LIQUID_BIOPSY_CORE_PILLAR_LINKS,
   LIQUID_BIOPSY_HERO_IMAGE,
   LIQUID_BIOPSY_PHONE_DISPLAY,
   LIQUID_BIOPSY_PHONE_HREF,
-  LIQUID_BIOPSY_SERVICE_KEYWORDS,
+  LIQUID_BIOPSY_SILO_BASE_PATH,
   LIQUID_BIOPSY_SPECTRUM_CSS,
   formatLiquidBiopsyINR,
 } from '@/config/liquid-biopsy';
@@ -233,8 +234,8 @@ export default function LiquidBiopsyHeroCard({
 
                 <div className="relative z-10 w-full flex justify-center items-end group-hover/hero:-translate-y-2 transition-transform duration-500 ease-out">
                   <img
-                    src={LIQUID_BIOPSY_HERO_IMAGE}
-                    alt={page.primaryImage?.alt || `${page.keyword} at Henotic Diagnostics`}
+                    src={page.heroImage?.url || page.primaryImage?.url || LIQUID_BIOPSY_HERO_IMAGE}
+                    alt={page.heroImage?.alt || page.primaryImage?.alt || `${page.keyword} at Henotic Diagnostics`}
                     width={900}
                     height={700}
                     loading="eager"
@@ -262,10 +263,17 @@ export default function LiquidBiopsyHeroCard({
                 <span className="text-purple-700 font-extrabold">24/7 Home Pickup</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {LIQUID_BIOPSY_SERVICE_KEYWORDS.slice(0, 6).map((item) => (
+                <Link
+                  href={LIQUID_BIOPSY_SILO_BASE_PATH}
+                  prefetch={false}
+                  className="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-purple-50 text-purple-900 border-purple-200 hover:border-purple-400 transition"
+                >
+                  All Liquid Biopsy
+                </Link>
+                {LIQUID_BIOPSY_CORE_PILLAR_LINKS.map((item) => (
                   <Link
                     key={item.slug}
-                    href={`/services/${item.slug}`}
+                    href={item.href}
                     prefetch={false}
                     className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition ${
                       item.slug === routeSlug
@@ -273,7 +281,7 @@ export default function LiquidBiopsyHeroCard({
                         : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300 hover:text-purple-800'
                     }`}
                   >
-                    {item.keyword}
+                    {item.shortLabel}
                   </Link>
                 ))}
               </div>

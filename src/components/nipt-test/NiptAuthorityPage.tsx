@@ -1,35 +1,42 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
-import type { NiptPageData } from '@/config/nipt-test';
-import { NIPT_HERO_BANNER_IMAGE } from '@/config/nipt-test';
+import {
+  NIPT_HERO_BANNER_IMAGE,
+  NIPT_SILO_BASE_PATH,
+  type NiptPageData,
+} from '@/config/nipt-test';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import NiptSchema from './NiptSchema';
 import NiptInteractiveSuite from './NiptInteractiveSuite';
 import RelatedNiptLinks from './RelatedNiptLinks';
-import {
-  buildRobotsMetadata,
-  getL1IndexingDirective,
-  getL2IndexingDirective,
-  getL3IndexingDirective,
-} from '@/lib/seo/indexing-policy';
+import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
+import type { NiptHubLogistics } from '@/lib/pseo/haversine-hub';
+import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const PAGE_BACKGROUND =
   'radial-gradient(at 10% 18%, rgba(167,139,250,0.22) 0px, transparent 50%), radial-gradient(at 88% 12%, rgba(244,114,182,0.20) 0px, transparent 48%), radial-gradient(at 52% 68%, rgba(110,231,183,0.18) 0px, transparent 52%), linear-gradient(135deg, #eef4ff 0%, #f5f0ff 36%, #fdf2f8 70%, #ecfdf5 100%)';
 
+export interface BuildNiptMetadataOptions {
+  canonicalUrl?: string;
+  index?: boolean;
+  extraOgImages?: Array<{ url: string; width: number; height: number; alt: string; type?: string }>;
+}
+
 /**
- * Builds Next.js Metadata for NIPT Test pages across Tier 1, Tier 2, and Tier 3.
- * Applies central catchment + variant deduplication directives (canonical consolidation & noindex).
+ * Builds Next.js Metadata for NIPT 4-level silo pillars, 9 macro-hubs,
+ * 349 canonical localities, and fallback callers.
  */
-export function buildNiptMetadata(data: NiptPageData): Metadata {
+export function buildNiptMetadata(
+  data: NiptPageData,
+  options?: BuildNiptMetadataOptions,
+): Metadata {
   const { routeSlug, page, locationContext } = data;
-  const directive =
-    locationContext?.regionSlug && locationContext?.locationSlug
-      ? getL3IndexingDirective(routeSlug, locationContext.regionSlug, locationContext.locationSlug)
-      : locationContext?.regionSlug
-        ? getL2IndexingDirective(routeSlug, locationContext.regionSlug)
-        : getL1IndexingDirective(routeSlug);
-  const url = directive.canonicalUrl || `${BASE_URL}/services/${routeSlug}`;
+  const canonicalUrl =
+    options?.canonicalUrl ||
+    (locationContext?.locationSlug
+      ? `${BASE_URL}${NIPT_SILO_BASE_PATH}/${routeSlug}/${locationContext.locationSlug}`
+      : `${BASE_URL}${NIPT_SILO_BASE_PATH}/${routeSlug}`);
 
   const primaryImage = {
     url: page.primaryImage.url,
@@ -43,16 +50,17 @@ export function buildNiptMetadata(data: NiptPageData): Metadata {
     title: { absolute: page.metaTitle },
     description: page.metaDescription,
     keywords: [page.keyword, ...page.secondaryKeywords],
-    alternates: { canonical: url },
-    robots: buildRobotsMetadata(directive.index),
+    alternates: { canonical: canonicalUrl },
+    robots: buildRobotsMetadata(options?.index ?? true),
     openGraph: {
       type: 'website',
       locale: 'en_IN',
       siteName: 'Henotic Diagnostics',
-      url,
+      url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
       images: [
+        ...(options?.extraOgImages ?? []),
         primaryImage,
         {
           url: NIPT_HERO_BANNER_IMAGE,
@@ -67,7 +75,11 @@ export function buildNiptMetadata(data: NiptPageData): Metadata {
       card: 'summary_large_image',
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [{ url: page.primaryImage.url, alt: page.primaryImage.alt }],
+      images: [
+        options?.extraOgImages?.[0]?.url
+          ? { url: options.extraOgImages[0].url, alt: options.extraOgImages[0].alt }
+          : { url: page.primaryImage.url, alt: page.primaryImage.alt },
+      ],
     },
     other: {
       thumbnail: page.primaryImage.url,
@@ -77,33 +89,60 @@ export function buildNiptMetadata(data: NiptPageData): Metadata {
 
 interface NiptAuthorityPageProps {
   data: NiptPageData;
-  /** Optional Tier 2 regional micro-city linking section rendered directly beneath ServiceHero. */
+  basePath?: string;
+  canonicalUrl?: string;
+  customBreadcrumbs?: Array<{ name: string; url: string }>;
+  logistics?: NiptHubLogistics;
   afterHeroSlot?: ReactNode;
-  /** Optional Tier 2 / Tier 3 internal-linking & local SEO blocks rendered below RelatedNiptLinks. */
   afterSuiteSlot?: ReactNode;
   showRegionDirectory?: boolean;
 }
 
 /**
- * Full NIPT Prenatal Screening Authority Page.
- * Reuses the exact ServiceHero breadcrumb bar, national accreditation logos, and dark NIPT banner
- * from the live design, paired with the pastel NIPT interactive authority suite.
+ * Full NIPT & Prenatal Genetic Screening Authority Page inside the 4-level physical silo.
+ * Reuses the exact ServiceHero breadcrumb bar, national accreditation logos, and full interactive suite.
+ * Intentionally renders a <div> wrapper (never <main>, reserved strictly for root layout.tsx).
  */
 export default function NiptAuthorityPage({
   data,
+  basePath = NIPT_SILO_BASE_PATH,
+  canonicalUrl,
+  customBreadcrumbs,
+  logistics,
   afterHeroSlot,
   afterSuiteSlot,
   showRegionDirectory = false,
 }: NiptAuthorityPageProps) {
   const { routeSlug, page, trust, locationContext } = data;
 
+  const resolvedCanonical =
+    canonicalUrl || `${BASE_URL}${basePath}/${routeSlug}`;
+
+  const uiBreadcrumbs = customBreadcrumbs ?? [
+    { name: 'Home', url: '/' },
+    { name: 'Services', url: '/services' },
+    { name: 'Prenatal Testing (NIPT)', url: NIPT_SILO_BASE_PATH },
+    { name: page.keyword, url: `${basePath}/${routeSlug}` },
+  ];
+
+  const schemaBreadcrumbs: BreadcrumbItem[] = uiBreadcrumbs.map((c) => ({
+    name: c.name,
+    item: c.url.startsWith('http') ? c.url : `${BASE_URL}${c.url}`,
+  }));
+
   return (
     <div
+      id="nipt-landing-content"
       className="min-h-screen text-slate-900 font-sans antialiased selection:bg-purple-200 selection:text-purple-950 mt-[80px] pb-16 overflow-x-hidden w-full"
       style={{ background: PAGE_BACKGROUND }}
       data-content-source={`page:${data.source.page};panels:${data.source.panels};trust:${data.source.trust}`}
     >
-      <NiptSchema data={data} />
+      <NiptSchema
+        data={data}
+        canonicalUrl={resolvedCanonical}
+        breadcrumbs={schemaBreadcrumbs}
+        logistics={logistics}
+      />
 
       <ServiceHero
         service={routeSlug}
@@ -111,6 +150,8 @@ export default function NiptAuthorityPage({
         location={locationContext?.locationSlug}
         title={page.h1}
         subtitle={page.heroSubtitle}
+        customBreadcrumbs={uiBreadcrumbs}
+        heroImageOverride={page.primaryImage.url}
         hideBreadcrumbSchema
         h1Id="nipt-h1"
       />
@@ -123,9 +164,9 @@ export default function NiptAuthorityPage({
         <RelatedNiptLinks
           currentSlug={routeSlug}
           relatedSlugs={page.relatedSlugs}
-          regionSlug={locationContext?.regionSlug}
-          locationSlug={locationContext?.locationSlug}
+          basePath={basePath}
           showRegionDirectory={showRegionDirectory}
+          nearestSiblings={locationContext?.nearestSiblings}
         />
       </div>
 

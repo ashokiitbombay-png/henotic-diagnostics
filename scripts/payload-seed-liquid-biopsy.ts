@@ -3,7 +3,7 @@
  *
  * Upserts:
  *   - 3 Liquid Biopsy panels  -> collection `liquid-biopsy-panels` (matched by `code`)
- *   - 16 Liquid Biopsy pages  -> collection `liquid-biopsy-pages`  (matched by `slug`)
+ *   - 5 Liquid Biopsy pillars -> collection `liquid-biopsy-pages`  (matched by `slug`)
  *   - Liquid Biopsy trust     -> global `liquid-biopsy-trust`
  *
  * SAFE BY DEFAULT: runs as a dry run and only prints the planned operations.

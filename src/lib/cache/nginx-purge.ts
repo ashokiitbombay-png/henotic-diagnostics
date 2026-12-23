@@ -35,8 +35,6 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
   switch (contentType) {
     case 'service':
     case 'health-checkup-page':
-    case 'nipt-page':
-    case 'dexa-page':
       return cleanSlug ? [`/services/${cleanSlug}`] : ['/services'];
     case 'health-packages':
       return [
@@ -45,9 +43,45 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
         '/services/master-health-checkup',
       ];
     case 'nipt-tests':
-      return ['/services/nipt-test', '/services/nips-test'];
+      return ['/services/prenatal-testing', '/services/prenatal-testing/nipt-test'];
+    case 'nipt-page':
+      return cleanSlug
+        ? [`/services/prenatal-testing/${cleanSlug}`]
+        : ['/services/prenatal-testing'];
+    case 'nipt-silo':
+      return cleanSlug
+        ? [`/services/prenatal-testing/nipt-test/${cleanSlug}`, '/services/prenatal-testing']
+        : ['/services/prenatal-testing'];
     case 'dexa-scans':
-      return ['/services/dexa-bone-scan', '/services/dexa-scan'];
+      return ['/services/bone-health', '/services/bone-health/dexa-bone-scan'];
+    case 'dexa-page':
+      return cleanSlug
+        ? [`/services/bone-health/${cleanSlug}`]
+        : ['/services/bone-health'];
+    case 'dexa-silo':
+      return cleanSlug
+        ? [`/services/bone-health/dexa-bone-scan/${cleanSlug}`, '/services/bone-health']
+        : ['/services/bone-health'];
+    case 'liquid-biopsy':
+      return ['/services/liquid-biopsy', '/services/liquid-biopsy/liquid-biopsy-ngs'];
+    case 'liquid-biopsy-page':
+      return cleanSlug
+        ? [`/services/liquid-biopsy/${cleanSlug}`]
+        : ['/services/liquid-biopsy'];
+    case 'liquid-biopsy-silo':
+      return cleanSlug
+        ? [`/services/liquid-biopsy/liquid-biopsy-ngs/${cleanSlug}`, '/services/liquid-biopsy']
+        : ['/services/liquid-biopsy'];
+    case 'allergy-tests':
+      return ['/services/allergy-testing', '/services/allergy-testing/allergy-blood-test'];
+    case 'allergy-page':
+      return cleanSlug
+        ? [`/services/allergy-testing/${cleanSlug}`]
+        : ['/services/allergy-testing'];
+    case 'allergy-silo':
+      return cleanSlug
+        ? [`/services/allergy-testing/allergy-blood-test/${cleanSlug}`, '/services/allergy-testing']
+        : ['/services/allergy-testing'];
     case 'wes-tests':
       return ['/services/genetic-testing', '/services/genetic-testing/whole-exome-sequencing'];
     case 'wes-page':

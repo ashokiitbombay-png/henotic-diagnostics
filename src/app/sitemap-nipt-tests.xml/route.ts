@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server';
 import {
   NIPT_HERO_BANNER_IMAGE,
+  NIPT_SILO_BASE_PATH,
   STATIC_NIPT_PAGES,
   STATIC_NIPT_PANELS,
   orderPanelsForPage,
 } from '@/config/nipt-test';
-import { TYPO_REDIRECT_SLUGS } from '@/lib/seo/indexing-policy';
 
 /**
- * Image & Authority Sitemap for canonical non-redirected NIPT Prenatal Screening L1 pages.
- * Excludes 301-redirected typo slugs (e.g. nip-t-test, npt-test-pregnancy).
+ * Image & Authority Sitemap for the canonical NIPT & Prenatal Testing 4-level silo
+ * (`/services/prenatal-testing` Category Hub + 5 Core Clinical Pillars).
+ * Zero legacy 301-redirected flat URLs. All images serve from https://cdn.henoticdiagnostics.com/.
  */
 export const revalidate = 86400;
 
@@ -25,13 +26,23 @@ function xmlEscape(value: string): string {
 }
 
 export async function GET() {
+  const latestLastMod =
+    STATIC_NIPT_PAGES.map((p) => p.lastReviewed).sort().at(-1) || '2026-12-22';
+
   const parts: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
   ];
 
+  // Category Hub
+  parts.push('<url>');
+  parts.push(`<loc>${BASE_URL}${NIPT_SILO_BASE_PATH}</loc>`);
+  parts.push(`<lastmod>${latestLastMod}</lastmod>`);
+  parts.push(`<image:image><image:loc>${xmlEscape(NIPT_HERO_BANNER_IMAGE)}</image:loc></image:image>`);
+  parts.push('</url>');
+
+  // 5 Core Silo Pillars
   for (const page of STATIC_NIPT_PAGES) {
-    if (page.slug in TYPO_REDIRECT_SLUGS) continue;
     const orderedPanels = orderPanelsForPage(STATIC_NIPT_PANELS, page.featuredPanelCodes);
     const images = Array.from(
       new Set([
@@ -42,7 +53,7 @@ export async function GET() {
     );
 
     parts.push('<url>');
-    parts.push(`<loc>${BASE_URL}/services/${page.slug}</loc>`);
+    parts.push(`<loc>${BASE_URL}${NIPT_SILO_BASE_PATH}/${page.slug}</loc>`);
     parts.push(`<lastmod>${page.lastReviewed}</lastmod>`);
     for (const src of images) {
       parts.push(`<image:image><image:loc>${xmlEscape(src)}</image:loc></image:image>`);

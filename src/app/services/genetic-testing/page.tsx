@@ -44,13 +44,13 @@ const HUB_FAQS = [
 ];
 
 const RELATED_GENETIC_TESTS = [
-  { name: 'NIPT Prenatal Test', href: '/services/nipt-test', tag: 'Prenatal cfDNA' },
+  { name: 'NIPT Prenatal Test', href: '/services/prenatal-testing/nipt-test', tag: 'Prenatal cfDNA' },
   { name: 'Whole Genome Sequencing (WGS)', href: '/services/whole-genome-sequencing', tag: '100% Genome' },
   { name: 'Chromosomal Microarray (CMA)', href: '/services/chromosomal-microarray', tag: 'CNV Analysis' },
   { name: 'Karyotype Analysis', href: '/services/karyotype-test', tag: 'Cytogenetics' },
   { name: 'Carrier Screening Panel', href: '/services/carrier-screening', tag: 'Reproductive' },
   { name: 'Genetic Counselling', href: '/services/genetic-counselling', tag: 'MD Advisory' },
-  { name: 'Liquid Biopsy NGS', href: '/services/liquid-biopsy-ngs', tag: 'Oncology ctDNA' },
+  { name: 'Liquid Biopsy NGS', href: '/services/liquid-biopsy', tag: 'Oncology ctDNA' },
   { name: 'Targeted Gene Panel', href: '/services/targeted-gene-panel', tag: 'NGS Panel' },
 ];
 

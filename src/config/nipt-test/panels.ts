@@ -202,6 +202,14 @@ export const STATIC_NIPT_PANELS: NiptPanel[] = [
 
 export const MIN_NIPT_PANEL_PRICE = Math.min(...STATIC_NIPT_PANELS.map((p) => p.offerPrice));
 
+export const NIPT_CORE_PILLAR_LINKS: Array<{ priority: number; keyword: string; slug: string }> = [
+  { priority: 1, keyword: 'NIPT Test', slug: 'nipt-test' },
+  { priority: 2, keyword: 'NIPT Basic Trisomy Screening', slug: 'nipt-basic-trisomy-screening' },
+  { priority: 3, keyword: 'Comprehensive Genome-Wide NIPT', slug: 'comprehensive-nipt-genome-wide' },
+  { priority: 4, keyword: 'Advanced NIPT Microdeletion Panel', slug: 'advanced-nipt-microdeletion-panel' },
+  { priority: 5, keyword: 'Twin & IVF Pregnancy NIPT Screening', slug: 'nipt-twin-ivf-screening' },
+];
+
 export const NIPT_COMPARISON_ROWS: NiptComparisonRow[] = [
   { parameter: 'Trisomy 21 (Down Syndrome)', basic: 'included', advanced: 'included', comprehensive: 'included' },
   { parameter: 'Trisomy 18 (Edwards Syndrome)', basic: 'included', advanced: 'included', comprehensive: 'included' },

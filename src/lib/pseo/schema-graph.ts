@@ -15,6 +15,57 @@ import {
   type WesPageData,
 } from '@/config/wes-test';
 import type { WesHubLogistics } from './haversine-hub';
+import {
+  ALLERGY_HERO_SERP_IMAGE,
+  ALLERGY_MACRO_REGIONS,
+  PRIMARY_ALLERGY_SLUG,
+  STATIC_ALLERGY_GUIDES,
+  STATIC_ALLERGY_PAGES,
+  STATIC_ALLERGY_PANELS,
+  STATIC_ALLERGY_TRUST_CONTENT,
+  buildAllergyTokenResolver,
+  resolveAllergyPageTokens,
+  type AllergyGuideContent,
+} from '@/config/allergy-test';
+import {
+  NIPT_HERO_BANNER_IMAGE,
+  NIPT_MACRO_REGIONS,
+  NIPT_SILO_BASE_PATH,
+  PRIMARY_NIPT_SLUG,
+  STATIC_NIPT_GUIDES,
+  STATIC_NIPT_PAGES,
+  STATIC_NIPT_PANELS,
+  STATIC_NIPT_TRUST_CONTENT,
+  buildNiptTokenResolver,
+  resolveNiptPageTokens,
+  type NiptGuideContent,
+} from '@/config/nipt-test';
+import {
+  DEXA_HERO_SERP_IMAGE,
+  DEXA_MACRO_REGIONS,
+  DEXA_SILO_BASE_PATH,
+  PRIMARY_DEXA_SLUG,
+  STATIC_DEXA_GUIDES,
+  STATIC_DEXA_PAGES,
+  STATIC_DEXA_PANELS,
+  STATIC_DEXA_TRUST_CONTENT,
+  buildDexaTokenResolver,
+  resolveDexaPageTokens,
+  type DexaGuideContent,
+} from '@/config/dexa-scan';
+import {
+  LIQUID_BIOPSY_HERO_SERP_IMAGE,
+  LIQUID_BIOPSY_MACRO_REGIONS,
+  LIQUID_BIOPSY_SILO_BASE_PATH,
+  PRIMARY_LIQUID_BIOPSY_SLUG,
+  STATIC_LIQUID_BIOPSY_GUIDES,
+  STATIC_LIQUID_BIOPSY_PAGES,
+  STATIC_LIQUID_BIOPSY_PANELS,
+  STATIC_LIQUID_BIOPSY_TRUST_CONTENT,
+  buildLiquidBiopsyTokenResolver,
+  resolveLiquidBiopsyPageTokens,
+  type LiquidBiopsyGuideContent,
+} from '@/config/liquid-biopsy';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const ORG_ID = `${BASE_URL}/#organization`;
@@ -489,6 +540,845 @@ export function buildWesCatalogSchemaJsonLd(): Record<string, unknown> {
         name: 'Clinical Genomics Comparison Guides',
         numberOfItems: STATIC_GENETIC_GUIDES.length,
         itemListElement: STATIC_GENETIC_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org nested `@graph` JSON-LD for the Allergy Testing Category Hub
+ * (`/services/allergy-testing`).
+ */
+export function buildAllergyCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/services/allergy-testing`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: 'Allergy Testing & Specific IgE Blood Panels Hub | Henotic Diagnostics',
+        headline: 'Allergy Testing & Specific IgE Blood Panel Services',
+        description:
+          'NABL-aligned Allergy Testing hub offering Specific IgE Allergy Blood Tests, 200+ Comprehensive Allergy Panel, Food Allergy Tests (Veg & Non-Veg), Drug Allergy Tests, and Respiratory/Inhalant Allergy panels.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        mainEntity: { '@id': `${pageUrl}#pillars` },
+        specialty: 'https://schema.org/Pathology',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: ALLERGY_HERO_SERP_IMAGE,
+        contentUrl: ALLERGY_HERO_SERP_IMAGE,
+        width: 1200,
+        height: 630,
+        caption: 'Henotic Diagnostics Allergy Testing & Specific IgE Blood Panel Hub',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Allergy Testing', item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${pageUrl}#pillars`,
+        name: 'Core Allergy Testing & Specific IgE Pillars',
+        numberOfItems: STATIC_ALLERGY_PAGES.length,
+        itemListElement: STATIC_ALLERGY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}/services/allergy-testing/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for Allergy comparison guides (`/guides/[guideSlug]`).
+ */
+export function buildAllergyGuideSchema(guide: AllergyGuideContent): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Pathology',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: guide.heroImage,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_ALLERGY_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: guide.heroImage,
+        contentUrl: guide.heroImage,
+        width: 1200,
+        height: 630,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates machine-readable JSON-LD catalog served at `/api/schema/allergy-catalog`.
+ */
+export function buildAllergyCatalogSchemaJsonLd(): Record<string, unknown> {
+  const pillars = STATIC_ALLERGY_PAGES.map((raw) =>
+    resolveAllergyPageTokens(raw, buildAllergyTokenResolver(STATIC_ALLERGY_PANELS, raw.featuredPanelCodes)),
+  );
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/allergy-catalog`,
+    name: 'Henotic Diagnostics — Allergy Testing & Specific IgE Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 5 Allergy Testing clinical pillars, 4 Specific IgE panel packages, 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+    url: `${BASE_URL}/services/allergy-testing`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Specific IgE Allergy Test Panels',
+        itemListElement: STATIC_ALLERGY_PANELS.map((panel) => ({
+          '@type': 'Offer',
+          sku: panel.code,
+          name: panel.title,
+          description: panel.subtitle,
+          price: panel.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}/services/allergy-testing/${PRIMARY_ALLERGY_SLUG}#panel-${panel.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Allergy Testing & Specific IgE Clinical Pillars',
+        numberOfItems: pillars.length,
+        itemListElement: pillars.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}/services/allergy-testing/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Allergy Blood Test Macro-Hubs (9)',
+        numberOfItems: ALLERGY_MACRO_REGIONS.length,
+        itemListElement: ALLERGY_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Allergy Blood Test in ${r.name}`,
+          url: `${BASE_URL}/services/allergy-testing/${PRIMARY_ALLERGY_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Allergy Diagnostics Comparison Guides',
+        numberOfItems: STATIC_ALLERGY_GUIDES.length,
+        itemListElement: STATIC_ALLERGY_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for the `/services/prenatal-testing` Category Silo Hub.
+ */
+export function buildNiptCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${NIPT_SILO_BASE_PATH}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'NIPT & Prenatal Genetic Screening Hub | Henotic Diagnostics',
+        description:
+          'NABL & CAP-aligned Non-Invasive Prenatal Testing (NIPT) hub featuring 5 clinical pillars, 3 cfDNA panels (₹10,000–₹15,000), Double Marker comparison guide, and 9 regional Maharashtra macro-hubs.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: NIPT_HERO_BANNER_IMAGE,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Prenatal Testing (NIPT)', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core NIPT & Prenatal Genetic Screening Pillars',
+        numberOfItems: STATIC_NIPT_PAGES.length,
+        itemListElement: STATIC_NIPT_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for NIPT comparison guides (`/guides/[guideSlug]`).
+ */
+export function buildNiptGuideSchema(guide: NiptGuideContent): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Genetic',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: guide.heroImage,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_NIPT_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: guide.heroImage,
+        contentUrl: guide.heroImage,
+        width: 1200,
+        height: 630,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates machine-readable JSON-LD catalog served at `/api/schema/nipt-catalog`.
+ */
+export function buildNiptCatalogSchemaJsonLd(): Record<string, unknown> {
+  const pillars = STATIC_NIPT_PAGES.map((raw) =>
+    resolveNiptPageTokens(raw, buildNiptTokenResolver(STATIC_NIPT_PANELS, raw.featuredPanelCodes)),
+  );
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/nipt-catalog`,
+    name: 'Henotic Diagnostics — NIPT & Prenatal Genetic Screening Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 5 NIPT clinical pillars, 3 cfDNA screening panels (₹10,000–₹15,000), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+    url: `${BASE_URL}${NIPT_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'NIPT Maternal cfDNA Screening Panels',
+        itemListElement: STATIC_NIPT_PANELS.map((panel) => ({
+          '@type': 'Offer',
+          sku: panel.code,
+          name: panel.title,
+          description: panel.subtitle,
+          price: panel.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}#panel-${panel.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core NIPT & Prenatal Genetic Screening Pillars',
+        numberOfItems: pillars.length,
+        itemListElement: pillars.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${NIPT_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional NIPT Macro-Hubs (9)',
+        numberOfItems: NIPT_MACRO_REGIONS.length,
+        itemListElement: NIPT_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `NIPT Test in ${r.name}`,
+          url: `${BASE_URL}${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Prenatal Screening Comparison Guides',
+        numberOfItems: STATIC_NIPT_GUIDES.length,
+        itemListElement: STATIC_NIPT_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for the `/services/bone-health` Category Silo Hub.
+ */
+export function buildDexaCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${DEXA_SILO_BASE_PATH}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Bone Health & DEXA Scan Hub | Henotic Diagnostics',
+        description:
+          'NABL & AERB-aligned Bone Health & DEXA Densitometry hub featuring 5 clinical pillars, 3 transparent in-center DXA packages (₹4,500–₹6,000), Nuclear Bone Scan & QCT comparison guide, and 9 regional Maharashtra macro-hubs.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: DEXA_HERO_SERP_IMAGE,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Bone Health & DEXA', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core Bone Health & DEXA Scan Pillars',
+        numberOfItems: STATIC_DEXA_PAGES.length,
+        itemListElement: STATIC_DEXA_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for DEXA comparison guides (`/guides/[guideSlug]`).
+ */
+export function buildDexaGuideSchema(guide: DexaGuideContent): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Musculoskeletal',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: guide.heroImage,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_DEXA_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: guide.heroImage,
+        contentUrl: guide.heroImage,
+        width: 1200,
+        height: 630,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates machine-readable JSON-LD catalog served at `/api/schema/dexa-catalog`.
+ */
+export function buildDexaCatalogSchemaJsonLd(): Record<string, unknown> {
+  const pillars = STATIC_DEXA_PAGES.map((raw) =>
+    resolveDexaPageTokens(raw, buildDexaTokenResolver(STATIC_DEXA_PANELS, raw.featuredPanelCodes)),
+  );
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/dexa-catalog`,
+    name: 'Henotic Diagnostics — Bone Health & DEXA Scan Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 5 Bone Health & DEXA clinical pillars, 3 in-center open-table DXA packages (₹4,500–₹6,000), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+    url: `${BASE_URL}${DEXA_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'In-Center Open-Table DEXA Bone Density Panels',
+        itemListElement: STATIC_DEXA_PANELS.map((panel) => ({
+          '@type': 'Offer',
+          sku: panel.code,
+          name: panel.title,
+          description: panel.subtitle,
+          price: panel.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}#panel-${panel.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Bone Health & DEXA Scan Clinical Pillars',
+        numberOfItems: pillars.length,
+        itemListElement: pillars.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${DEXA_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional DEXA Bone Scan Macro-Hubs (9)',
+        numberOfItems: DEXA_MACRO_REGIONS.length,
+        itemListElement: DEXA_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `DEXA Bone Scan in ${r.name}`,
+          url: `${BASE_URL}${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Bone Densitometry Comparison Guides',
+        numberOfItems: STATIC_DEXA_GUIDES.length,
+        itemListElement: STATIC_DEXA_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for the `/services/liquid-biopsy` Category Silo Hub.
+ */
+export function buildLiquidBiopsyCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${LIQUID_BIOPSY_SILO_BASE_PATH}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Liquid Biopsy NGS & ctDNA Oncology Hub | Henotic Diagnostics',
+        description:
+          'CAP & NABL-aligned Liquid Biopsy NGS & ctDNA Oncology hub featuring 5 clinical pillars, 3 transparent assays (₹45,000–₹90,000), Liquid Biopsy vs Tissue Biopsy vs PCR guide, and 9 regional Maharashtra macro-hubs.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: LIQUID_BIOPSY_HERO_SERP_IMAGE,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Liquid Biopsy NGS', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core Liquid Biopsy NGS Clinical Pillars',
+        numberOfItems: STATIC_LIQUID_BIOPSY_PAGES.length,
+        itemListElement: STATIC_LIQUID_BIOPSY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for Liquid Biopsy comparison guides (`/guides/[guideSlug]`).
+ */
+export function buildLiquidBiopsyGuideSchema(
+  guide: LiquidBiopsyGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Oncologic',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: guide.heroImage,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_LIQUID_BIOPSY_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: guide.heroImage,
+        contentUrl: guide.heroImage,
+        width: 1200,
+        height: 630,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates machine-readable JSON-LD catalog served at `/api/schema/liquid-biopsy-catalog`.
+ */
+export function buildLiquidBiopsyCatalogSchemaJsonLd(): Record<string, unknown> {
+  const pillars = STATIC_LIQUID_BIOPSY_PAGES.map((raw) =>
+    resolveLiquidBiopsyPageTokens(
+      raw,
+      buildLiquidBiopsyTokenResolver(STATIC_LIQUID_BIOPSY_PANELS, raw.featuredPanelCodes),
+    ),
+  );
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/liquid-biopsy-catalog`,
+    name: 'Henotic Diagnostics — Liquid Biopsy NGS & ctDNA Oncology Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 5 Liquid Biopsy NGS clinical pillars, 3 ctDNA assays (₹45,000–₹90,000), 9 Maharashtra regional macro-hubs, and clinical oncology comparison guides.',
+    url: `${BASE_URL}${LIQUID_BIOPSY_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'CAP/NABL-Aligned Liquid Biopsy NGS Panels',
+        itemListElement: STATIC_LIQUID_BIOPSY_PANELS.map((panel) => ({
+          '@type': 'Offer',
+          sku: panel.code,
+          name: panel.title,
+          description: panel.subtitle,
+          price: panel.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}#panel-${panel.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Liquid Biopsy NGS Clinical Pillars',
+        numberOfItems: pillars.length,
+        itemListElement: pillars.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${LIQUID_BIOPSY_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Liquid Biopsy NGS Macro-Hubs (9)',
+        numberOfItems: LIQUID_BIOPSY_MACRO_REGIONS.length,
+        itemListElement: LIQUID_BIOPSY_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Liquid Biopsy NGS in ${r.name}`,
+          url: `${BASE_URL}${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Liquid Biopsy Oncology Comparison Guides',
+        numberOfItems: STATIC_LIQUID_BIOPSY_GUIDES.length,
+        itemListElement: STATIC_LIQUID_BIOPSY_GUIDES.map((g, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
           name: g.keyword,

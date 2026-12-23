@@ -52,6 +52,424 @@ const nextConfig = {
   async redirects() {
     const NON_AMBULANCE_SERVICE = ':service((?!.*ambulance)(?!.*av[-_]?scan)[^/]+)';
 
+    // 0. Allergy Testing 4-level physical silo consolidation -> 1-hop 301 (MUST precede regionLocationRedirects)
+    const OLD_ALLERGY_SLUGS =
+      ':oldAllergy(allergy-test|allergy-testing|allergy-blood-test|allergy-test-cost|allergy-test-price|allergy-test-near-me|allergy-testing-lab|allergy-profile-test|allergy-panel-test|comprehensive-allergy-test|allergy-screening-test|allergy-diagnosis-test)';
+
+    const allergySiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const allergyLegacyCombinedL3Redirects = [
+      ['pune/pune-city', 'pune'],
+      ['mumbai-suburban/mumbra', 'mumbra'],
+      ['mumbai-suburban/diva', 'diva'],
+      ['mumbai-suburban/shahapur', 'shahapur'],
+      ['mumbai-suburban/wada', 'wada'],
+      ['mumbai-suburban/mira-bhayandar', 'mira-road'],
+      ['western-suburbs/mira-bhayandar', 'mira-road'],
+      ['mumbai-suburban/bhiwandi-town', 'bhiwandi'],
+      ['mumbai-suburban/thane-city', 'thane-west'],
+      ['mumbai-suburban/navi-mumbai-east', 'vashi'],
+      ['raigad/old-panvel', 'old-panvel'],
+      ['raigad/khandeshwar', 'khandeshwar'],
+      ['raigad/karanjade', 'karanjade'],
+    ].map(([oldRL, destLoc]) => ({
+      source: `/services/${OLD_ALLERGY_SLUGS}/${oldRL}`,
+      destination: `/services/allergy-testing/allergy-blood-test/${destLoc}`,
+      statusCode: 301,
+    }));
+
+    const allergyLegacyRegionMap = [
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const allergyLegacyL3Redirects = allergyLegacyRegionMap.map(([oldRegion]) => ({
+      source: `/services/${OLD_ALLERGY_SLUGS}/${oldRegion}/:location`,
+      destination: '/services/allergy-testing/allergy-blood-test/:location',
+      statusCode: 301,
+    }));
+
+    const allergyLegacyL2Redirects = allergyLegacyRegionMap.map(([oldRegion, macroHub]) => ({
+      source: `/services/${OLD_ALLERGY_SLUGS}/${oldRegion}`,
+      destination: `/services/allergy-testing/allergy-blood-test/${macroHub}`,
+      statusCode: 301,
+    }));
+
+    const allergySiloAliasRedirects = allergySiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/allergy-testing/allergy-blood-test/${alias}`,
+      destination: `/services/allergy-testing/allergy-blood-test/${canonical}`,
+      statusCode: 301,
+    }));
+
+    const allergyLegacyL1Redirects = [
+      ['allergy-test', '/services/allergy-testing/allergy-blood-test'],
+      ['allergy-blood-test', '/services/allergy-testing/allergy-blood-test'],
+      ['allergy-test-cost', '/services/allergy-testing/allergy-blood-test'],
+      ['allergy-test-price', '/services/allergy-testing/allergy-blood-test'],
+      ['allergy-test-near-me', '/services/allergy-testing/allergy-blood-test'],
+      ['allergy-screening-test', '/services/allergy-testing/allergy-blood-test'],
+      ['allergy-diagnosis-test', '/services/allergy-testing/allergy-blood-test'],
+      ['comprehensive-allergy-test', '/services/allergy-testing/comprehensive-allergy-panel'],
+      ['allergy-panel-test', '/services/allergy-testing/comprehensive-allergy-panel'],
+      ['allergy-profile-test', '/services/allergy-testing/comprehensive-allergy-panel'],
+      ['allergy-testing-lab', '/services/allergy-testing'],
+      ['comprehensive-allergy-panel', '/services/allergy-testing/comprehensive-allergy-panel'],
+      ['food-allergy-test', '/services/allergy-testing/food-allergy-test'],
+      ['drug-allergy-test', '/services/allergy-testing/drug-allergy-test'],
+      ['respiratory-inhalant-allergy-test', '/services/allergy-testing/respiratory-inhalant-allergy-test'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const allergySiloRedirects = [
+      ...allergyLegacyCombinedL3Redirects,
+      ...allergyLegacyL3Redirects,
+      ...allergyLegacyL2Redirects,
+      ...allergySiloAliasRedirects,
+      ...allergyLegacyL1Redirects,
+    ];
+
+    // 0b. NIPT & Prenatal Genetic Screening 4-level physical silo consolidation -> 1-hop 301
+    // (MUST precede regionLocationRedirects and serviceRewrites; prenatal-testing matches ONLY 9 legacy region keys)
+    const OLD_NIPT_SLUGS =
+      ':oldNipt(nipt-test|nips-test|nips|nipt-non-invasive-prenatal-testing|blood-test-nipt|non-invasive-prenatal-diagnosis|price-of-nipt-test|nipt-lab-test|down-syndrome-prenatal-diagnosis|nipt-test-in-pregnancy-cost|non-invasive-prenatal-screening-nipt|non-invasive-prenatal-test-nipt|prenatal-down-syndrome|nipt-testing-cost|nipt-test-pregnancy|nipt-test-for-pregnancy|non-invasive-prenatal-screening-test|cost-for-nipt-test|pregnancy-test-nipt|nippt|nip-t-test|npt-test-pregnancy|prenatal-testing)';
+
+    const niptSiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const niptLegacyCombinedL3Redirects = [
+      ['pune/pune-city', 'pune'],
+      ['mumbai-suburban/mumbra', 'mumbra'],
+      ['mumbai-suburban/diva', 'diva'],
+      ['mumbai-suburban/shahapur', 'shahapur'],
+      ['mumbai-suburban/wada', 'wada'],
+      ['mumbai-suburban/mira-bhayandar', 'mira-road'],
+      ['western-suburbs/mira-bhayandar', 'mira-road'],
+      ['mumbai-suburban/bhiwandi-town', 'bhiwandi'],
+      ['mumbai-suburban/thane-city', 'thane-west'],
+      ['mumbai-suburban/navi-mumbai-east', 'vashi'],
+      ['raigad/old-panvel', 'old-panvel'],
+      ['raigad/khandeshwar', 'khandeshwar'],
+      ['raigad/karanjade', 'karanjade'],
+    ].map(([oldRL, destLoc]) => ({
+      source: `/services/${OLD_NIPT_SLUGS}/${oldRL}`,
+      destination: `/services/prenatal-testing/nipt-test/${destLoc}`,
+      statusCode: 301,
+    }));
+
+    const niptLegacyRegionMap = [
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const niptLegacyL3Redirects = niptLegacyRegionMap.map(([oldRegion]) => ({
+      source: `/services/${OLD_NIPT_SLUGS}/${oldRegion}/:location`,
+      destination: '/services/prenatal-testing/nipt-test/:location',
+      statusCode: 301,
+    }));
+
+    const niptLegacyL2Redirects = niptLegacyRegionMap.map(([oldRegion, macroHub]) => ({
+      source: `/services/${OLD_NIPT_SLUGS}/${oldRegion}`,
+      destination: `/services/prenatal-testing/nipt-test/${macroHub}`,
+      statusCode: 301,
+    }));
+
+    const niptSiloAliasRedirects = niptSiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/prenatal-testing/nipt-test/${alias}`,
+      destination: `/services/prenatal-testing/nipt-test/${canonical}`,
+      statusCode: 301,
+    }));
+
+    const niptLegacyL1Redirects = [
+      ['nipt-test', '/services/prenatal-testing/nipt-test'],
+      ['nips-test', '/services/prenatal-testing/nipt-test'],
+      ['nips', '/services/prenatal-testing/nipt-test'],
+      ['nipt-non-invasive-prenatal-testing', '/services/prenatal-testing/nipt-test'],
+      ['blood-test-nipt', '/services/prenatal-testing/nipt-test'],
+      ['non-invasive-prenatal-diagnosis', '/services/prenatal-testing/nipt-test'],
+      ['price-of-nipt-test', '/services/prenatal-testing/nipt-test'],
+      ['nipt-lab-test', '/services/prenatal-testing/nipt-test'],
+      ['down-syndrome-prenatal-diagnosis', '/services/prenatal-testing/nipt-basic-trisomy-screening'],
+      ['nipt-test-in-pregnancy-cost', '/services/prenatal-testing/nipt-test'],
+      ['non-invasive-prenatal-screening-nipt', '/services/prenatal-testing/nipt-test'],
+      ['non-invasive-prenatal-test-nipt', '/services/prenatal-testing/nipt-test'],
+      ['prenatal-down-syndrome', '/services/prenatal-testing/nipt-basic-trisomy-screening'],
+      ['nipt-testing-cost', '/services/prenatal-testing/nipt-test'],
+      ['nipt-test-pregnancy', '/services/prenatal-testing/nipt-test'],
+      ['nipt-test-for-pregnancy', '/services/prenatal-testing/nipt-test'],
+      ['non-invasive-prenatal-screening-test', '/services/prenatal-testing/nipt-test'],
+      ['cost-for-nipt-test', '/services/prenatal-testing/nipt-test'],
+      ['pregnancy-test-nipt', '/services/prenatal-testing/nipt-test'],
+      ['nippt', '/services/prenatal-testing/nipt-test'],
+      ['nip-t-test', '/services/prenatal-testing/nipt-test'],
+      ['npt-test-pregnancy', '/services/prenatal-testing/nipt-test'],
+      ['nipt-basic-trisomy-screening', '/services/prenatal-testing/nipt-basic-trisomy-screening'],
+      ['comprehensive-nipt-genome-wide', '/services/prenatal-testing/comprehensive-nipt-genome-wide'],
+      ['advanced-nipt-microdeletion-panel', '/services/prenatal-testing/advanced-nipt-microdeletion-panel'],
+      ['nipt-twin-ivf-screening', '/services/prenatal-testing/nipt-twin-ivf-screening'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const niptSiloRedirects = [
+      ...niptLegacyCombinedL3Redirects,
+      ...niptLegacyL3Redirects,
+      ...niptLegacyL2Redirects,
+      ...niptSiloAliasRedirects,
+      ...niptLegacyL1Redirects,
+    ];
+
+    // 0c. Bone Health & DEXA Scan 4-level physical silo consolidation -> 1-hop 301
+    // (MUST precede regionLocationRedirects and serviceRewrites; bone-health matches ONLY 9 legacy region keys)
+    const OLD_DEXA_SLUGS =
+      ':oldDexa(dexa-bone-scan|bone-density-test|bmd-test|osteoporosis-screening|dexa-scan|bone-mineral-density-test|bone-density-scan|dexa-scan-near-me|dexa-near-me|dxa-near-me|dexa-scan-cost|dexa-scan-price|bone-density-test-cost|bone-density-test-price|bmd-test-price|bmd-test-cost|bone-mineral-density-test-price|bone-mineral-density-test-cost|dexa-test-cost|dexa-test-price|cost-of-dexa|cost-of-dxa-scan|dxa-cost|bone-densitometry-test-cost|dexa-scan-body-fat|dexa-body-fat|dexa-scan-for-visceral-fat|dexa-test-for-body-fat|dexa-scan-and-body-fat|dxa-body-fat|dexa-test|dexa-scan-test|bone-densitometry-test|dexa-bone-density|dxa-bone-density|bmd-dexa-scan|bmd-dexa|bmd-dxa|dexa-bone-densitometry|bone-density-exam|bone-scan-test|dexa-scan-osteoporosis|dexa-for-osteoporosis|dexa-test-for-osteoporosis|osteoporosis-on-dexa-scan|osteoporosis-dxa-scan|dxa-scan-osteoporosis|bone-health)';
+
+    const dexaSiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const dexaLegacyCombinedL3Redirects = [
+      ['pune/pune-city', 'pune'],
+      ['mumbai-suburban/mumbra', 'mumbra'],
+      ['mumbai-suburban/diva', 'diva'],
+      ['mumbai-suburban/shahapur', 'shahapur'],
+      ['mumbai-suburban/wada', 'wada'],
+      ['mumbai-suburban/mira-bhayandar', 'mira-road'],
+      ['western-suburbs/mira-bhayandar', 'mira-road'],
+      ['mumbai-suburban/bhiwandi-town', 'bhiwandi'],
+      ['mumbai-suburban/thane-city', 'thane-west'],
+      ['mumbai-suburban/navi-mumbai-east', 'vashi'],
+      ['raigad/old-panvel', 'old-panvel'],
+      ['raigad/khandeshwar', 'khandeshwar'],
+      ['raigad/karanjade', 'karanjade'],
+    ].map(([oldRL, destLoc]) => ({
+      source: `/services/${OLD_DEXA_SLUGS}/${oldRL}`,
+      destination: `/services/bone-health/dexa-bone-scan/${destLoc}`,
+      statusCode: 301,
+    }));
+
+    const dexaLegacyRegionMap = [
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const dexaLegacyL3Redirects = dexaLegacyRegionMap.map(([oldRegion]) => ({
+      source: `/services/${OLD_DEXA_SLUGS}/${oldRegion}/:location`,
+      destination: '/services/bone-health/dexa-bone-scan/:location',
+      statusCode: 301,
+    }));
+
+    const dexaLegacyL2Redirects = dexaLegacyRegionMap.map(([oldRegion, macroHub]) => ({
+      source: `/services/${OLD_DEXA_SLUGS}/${oldRegion}`,
+      destination: `/services/bone-health/dexa-bone-scan/${macroHub}`,
+      statusCode: 301,
+    }));
+
+    const dexaSiloAliasRedirects = dexaSiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/bone-health/dexa-bone-scan/${alias}`,
+      destination: `/services/bone-health/dexa-bone-scan/${canonical}`,
+      statusCode: 301,
+    }));
+
+    const dexaLegacyL1Redirects = [
+      ['dexa-bone-scan', '/services/bone-health/dexa-bone-scan'],
+      ['bone-density-test', '/services/bone-health/dexa-bone-scan'],
+      ['bmd-test', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-scan', '/services/bone-health/dexa-bone-scan'],
+      ['bone-mineral-density-test', '/services/bone-health/dexa-bone-scan'],
+      ['bone-density-scan', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-scan-near-me', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-near-me', '/services/bone-health/dexa-bone-scan'],
+      ['dxa-near-me', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-scan-cost', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-scan-price', '/services/bone-health/dexa-bone-scan'],
+      ['bone-density-test-cost', '/services/bone-health/dexa-bone-scan'],
+      ['bone-density-test-price', '/services/bone-health/dexa-bone-scan'],
+      ['bmd-test-price', '/services/bone-health/dexa-bone-scan'],
+      ['bmd-test-cost', '/services/bone-health/dexa-bone-scan'],
+      ['bone-mineral-density-test-price', '/services/bone-health/dexa-bone-scan'],
+      ['bone-mineral-density-test-cost', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-test-cost', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-test-price', '/services/bone-health/dexa-bone-scan'],
+      ['cost-of-dexa', '/services/bone-health/dexa-bone-scan'],
+      ['cost-of-dxa-scan', '/services/bone-health/dexa-bone-scan'],
+      ['dxa-cost', '/services/bone-health/dexa-bone-scan'],
+      ['bone-densitometry-test-cost', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-test', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-scan-test', '/services/bone-health/dexa-bone-scan'],
+      ['bone-densitometry-test', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-bone-density', '/services/bone-health/dexa-bone-scan'],
+      ['dxa-bone-density', '/services/bone-health/dexa-bone-scan'],
+      ['bmd-dexa-scan', '/services/bone-health/dexa-bone-scan'],
+      ['bmd-dexa', '/services/bone-health/dexa-bone-scan'],
+      ['bmd-dxa', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-bone-densitometry', '/services/bone-health/dexa-bone-scan'],
+      ['bone-density-exam', '/services/bone-health/dexa-bone-scan'],
+      ['bone-scan-test', '/services/bone-health/dexa-bone-scan'],
+      ['dexa-scan-body-fat', '/services/bone-health/dexa-scan-body-fat'],
+      ['dexa-body-fat', '/services/bone-health/dexa-scan-body-fat'],
+      ['dexa-scan-for-visceral-fat', '/services/bone-health/dexa-scan-body-fat'],
+      ['dexa-test-for-body-fat', '/services/bone-health/dexa-scan-body-fat'],
+      ['dexa-scan-and-body-fat', '/services/bone-health/dexa-scan-body-fat'],
+      ['dxa-body-fat', '/services/bone-health/dexa-scan-body-fat'],
+      ['osteoporosis-screening', '/services/bone-health/osteoporosis-screening'],
+      ['dexa-scan-osteoporosis', '/services/bone-health/osteoporosis-screening'],
+      ['dexa-for-osteoporosis', '/services/bone-health/osteoporosis-screening'],
+      ['dexa-test-for-osteoporosis', '/services/bone-health/osteoporosis-screening'],
+      ['osteoporosis-on-dexa-scan', '/services/bone-health/osteoporosis-screening'],
+      ['osteoporosis-dxa-scan', '/services/bone-health/osteoporosis-screening'],
+      ['dxa-scan-osteoporosis', '/services/bone-health/osteoporosis-screening'],
+      ['lumbar-spine-hip-dexa-scan', '/services/bone-health/lumbar-spine-hip-dexa-scan'],
+      ['single-site-bmd-dexa-scan', '/services/bone-health/single-site-bmd-dexa-scan'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const dexaSiloRedirects = [
+      ...dexaLegacyCombinedL3Redirects,
+      ...dexaLegacyL3Redirects,
+      ...dexaLegacyL2Redirects,
+      ...dexaSiloAliasRedirects,
+      ...dexaLegacyL1Redirects,
+    ];
+
+    // Liquid Biopsy NGS & ctDNA 4-Level Physical Silo Redirects (1-hop 301s)
+    // (MUST precede regionLocationRedirects and serviceRewrites; liquid-biopsy matches ONLY 9 legacy region keys)
+    const oldLiquidBiopsyServicePattern =
+      ':oldLiquidBiopsy(liquid-biopsy-ngs|liquid-biopsy-test|liquid-biopsy-test-cost|liquid-biopsy-test-price|liquid-biopsy-blood-test|liquid-biopsy-for-cancer|liquid-biopsy-testing-laboratory|liquid-biopsy-test-near-me|liquid-biopsy-diagnostic-services|advanced-liquid-biopsy-test|liquid-biopsy-test-booking|liquid-biopsy-cancer-test-price|liquid-biopsy-sample-collection|liquid-biopsy-test-centre|liquid-biopsy-molecular-testing|liquid-biopsy-lab-near-me)';
+
+    const liquidBiopsySiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const liquidBiopsyLegacyRegionKeys =
+      'mumbai|south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+
+    const liquidBiopsyLegacyRegionToMacroPairs = [
+      ['mumbai', 'mumbai'],
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const liquidBiopsyLegacyCombinedL3Redirects = liquidBiopsySiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/${oldLiquidBiopsyServicePattern}/:region(${liquidBiopsyLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/liquid-biopsy/liquid-biopsy-ngs/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+
+    const liquidBiopsyLegacyL3Redirects = [
+      {
+        source: `/services/${oldLiquidBiopsyServicePattern}/:region(${liquidBiopsyLegacyRegionKeys})/:location`,
+        destination: '/services/liquid-biopsy/liquid-biopsy-ngs/:location',
+        statusCode: 301,
+      },
+    ];
+
+    const liquidBiopsyLegacyL2Redirects = liquidBiopsyLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${oldLiquidBiopsyServicePattern}/${legacyRegion}`,
+        destination: `/services/liquid-biopsy/liquid-biopsy-ngs/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+
+    const liquidBiopsySiloAliasRedirects = liquidBiopsySiloAliasPairs.map(
+      ([alias, canonical]) => ({
+        source: `/services/liquid-biopsy/liquid-biopsy-ngs/${alias}`,
+        destination: `/services/liquid-biopsy/liquid-biopsy-ngs/${canonical}`,
+        statusCode: 301,
+      }),
+    );
+
+    const liquidBiopsyLegacyL1Redirects = [
+      ['liquid-biopsy-ngs', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['liquid-biopsy-test', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['liquid-biopsy-test-cost', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['liquid-biopsy-test-price', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['liquid-biopsy-blood-test', '/services/liquid-biopsy/targeted-liquid-biopsy-panel'],
+      ['liquid-biopsy-for-cancer', '/services/liquid-biopsy/liquid-biopsy-for-cancer'],
+      ['liquid-biopsy-testing-laboratory', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['liquid-biopsy-test-near-me', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['liquid-biopsy-diagnostic-services', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['advanced-liquid-biopsy-test', '/services/liquid-biopsy/comprehensive-liquid-biopsy-cgp'],
+      ['liquid-biopsy-test-booking', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['liquid-biopsy-cancer-test-price', '/services/liquid-biopsy/liquid-biopsy-for-cancer'],
+      ['liquid-biopsy-sample-collection', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['liquid-biopsy-test-centre', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['liquid-biopsy-molecular-testing', '/services/liquid-biopsy/comprehensive-liquid-biopsy-cgp'],
+      ['liquid-biopsy-lab-near-me', '/services/liquid-biopsy/liquid-biopsy-ngs'],
+      ['targeted-liquid-biopsy-panel', '/services/liquid-biopsy/targeted-liquid-biopsy-panel'],
+      ['comprehensive-liquid-biopsy-cgp', '/services/liquid-biopsy/comprehensive-liquid-biopsy-cgp'],
+      ['ctdna-mrd-liquid-biopsy', '/services/liquid-biopsy/ctdna-mrd-liquid-biopsy'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const liquidBiopsySiloRedirects = [
+      ...liquidBiopsyLegacyCombinedL3Redirects,
+      ...liquidBiopsyLegacyL3Redirects,
+      ...liquidBiopsyLegacyL2Redirects,
+      ...liquidBiopsySiloAliasRedirects,
+      ...liquidBiopsyLegacyL1Redirects,
+    ];
+
     // 1. Inpatient hospital surgical procedures: L2 & L3 redirect in 1 hop directly to main L1 guide
     const surgicalRedirects = ['angioplasty', 'tavr', 'cardiac-catheterization'].map((slug) => ({
       source: `/services/${slug}/:path+`,
@@ -69,9 +487,6 @@ const nextConfig = {
       ['fetal-echo', 'fetal-echocardiography'],
       ['whole-body-pet-scan', 'whole-body-pet-ct'],
       ['pet-scan', 'pet-ct'],
-      ['nippt', 'nipt-test'],
-      ['nip-t-test', 'nipt-test'],
-      ['npt-test-pregnancy', 'nipt-test'],
     ];
 
     // Legacy region & location rewrites (specific sub-paths must precede bare region rule)
@@ -145,6 +560,10 @@ const nextConfig = {
     }));
 
     return [
+      ...allergySiloRedirects,
+      ...niptSiloRedirects,
+      ...liquidBiopsySiloRedirects,
+      ...dexaSiloRedirects,
       ...surgicalRedirects,
       ...combinedRedirects,
       ...regionLocationRedirects,

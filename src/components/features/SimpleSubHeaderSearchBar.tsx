@@ -14,10 +14,40 @@ import { DOCTORS } from "@/config/doctors";
 import { GMC_PRODUCTS } from "@/config/gmc-products";
 import { formatSlug } from "@/lib/utils";
 import {
+  ALLERGY_SILO_REDIRECTED_SLUGS,
+  DEXA_SILO_REDIRECTED_SLUGS,
+  LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS,
+  NIPT_SILO_REDIRECTED_SLUGS,
   getCanonicalServiceSlug,
   getL3IndexingDirective,
   isRedirectedServiceSlug,
 } from "@/lib/seo/indexing-policy";
+import {
+  ALLERGY_SILO_BASE_PATH,
+  PRIMARY_ALLERGY_SLUG,
+  isAllergyPillarSlug,
+} from "@/config/allergy-test";
+import {
+  DEXA_SILO_BASE_PATH,
+  PRIMARY_DEXA_SLUG,
+  isDexaPillarSlug,
+} from "@/config/dexa-scan";
+import {
+  LIQUID_BIOPSY_SILO_BASE_PATH,
+  PRIMARY_LIQUID_BIOPSY_SLUG,
+  isLiquidBiopsyPillarSlug,
+} from "@/config/liquid-biopsy";
+import {
+  NIPT_SILO_BASE_PATH,
+  PRIMARY_NIPT_SLUG,
+  isNiptPillarSlug,
+} from "@/config/nipt-test";
+import {
+  getCanonicalAllergyLocationSlug,
+  getCanonicalDexaLocationSlug,
+  getCanonicalLiquidBiopsyLocationSlug,
+  getCanonicalNiptLocationSlug,
+} from "@/lib/pseo/canonical-redirects";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -289,15 +319,50 @@ export default function SimpleSubHeaderSearchBar() {
     // 1. Core Services Search (Ranked High — canonical non-redirected URLs only)
     services.forEach((slug) => {
       if (isRedirectedServiceSlug(slug)) return;
+      if (slug in ALLERGY_SILO_REDIRECTED_SLUGS && !isAllergyPillarSlug(slug)) return;
+      if (slug in NIPT_SILO_REDIRECTED_SLUGS && !isNiptPillarSlug(slug)) return;
+      if (slug in DEXA_SILO_REDIRECTED_SLUGS && !isDexaPillarSlug(slug)) return;
+      if (slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(slug)) return;
       const canonical = getCanonicalServiceSlug(slug);
       const formatted = formatSlug(slug);
       const category = SERVICE_CATEGORY_MAP[slug] || "Diagnostic Service";
       const score = computeScore(formatted, [category, slug.replace(/-/g, " ")]);
       if (score > 0) {
-        const l3 = getL3IndexingDirective(canonical, selectedLocation.region, selectedLocation.city);
-        const url = l3.includeInSitemap
-          ? `/services/${canonical}/${selectedLocation.region}/${selectedLocation.city}`
-          : `/services/${canonical}`;
+        let url: string;
+        if (slug === 'allergy-testing') {
+          url = ALLERGY_SILO_BASE_PATH;
+        } else if (slug === 'prenatal-testing') {
+          url = NIPT_SILO_BASE_PATH;
+        } else if (slug === 'bone-health') {
+          url = DEXA_SILO_BASE_PATH;
+        } else if (slug === 'liquid-biopsy') {
+          url = LIQUID_BIOPSY_SILO_BASE_PATH;
+        } else if (isAllergyPillarSlug(slug)) {
+          url =
+            slug === PRIMARY_ALLERGY_SLUG && selectedLocation.city
+              ? `${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${getCanonicalAllergyLocationSlug(selectedLocation.city)}`
+              : `${ALLERGY_SILO_BASE_PATH}/${slug}`;
+        } else if (isNiptPillarSlug(slug)) {
+          url =
+            slug === PRIMARY_NIPT_SLUG && selectedLocation.city
+              ? `${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${getCanonicalNiptLocationSlug(selectedLocation.city)}`
+              : `${NIPT_SILO_BASE_PATH}/${slug}`;
+        } else if (isDexaPillarSlug(slug)) {
+          url =
+            slug === PRIMARY_DEXA_SLUG && selectedLocation.city
+              ? `${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${getCanonicalDexaLocationSlug(selectedLocation.city)}`
+              : `${DEXA_SILO_BASE_PATH}/${slug}`;
+        } else if (isLiquidBiopsyPillarSlug(slug)) {
+          url =
+            slug === PRIMARY_LIQUID_BIOPSY_SLUG && selectedLocation.city
+              ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${getCanonicalLiquidBiopsyLocationSlug(selectedLocation.city)}`
+              : `${LIQUID_BIOPSY_SILO_BASE_PATH}/${slug}`;
+        } else {
+          const l3 = getL3IndexingDirective(canonical, selectedLocation.region, selectedLocation.city);
+          url = l3.includeInSitemap
+            ? `/services/${canonical}/${selectedLocation.region}/${selectedLocation.city}`
+            : `/services/${canonical}`;
+        }
         results.push({
           type: "service",
           title: formatted,

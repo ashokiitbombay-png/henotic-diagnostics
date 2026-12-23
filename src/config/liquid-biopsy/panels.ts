@@ -742,8 +742,8 @@ export const INTERNAL_SERVICE_CLUSTERS: LiquidBiopsyInternalCluster[] = [
       { name: 'Targeted Gene Panel', href: '/services/targeted-gene-panel' },
       { name: 'Next-Generation Sequencing', href: '/services/next-generation-sequencing' },
       { name: 'Germline Sequencing', href: '/services/germline-sequencing' },
-      { name: 'Whole Exome Sequencing', href: '/services/whole-exome-sequencing' },
-      { name: 'Clinical Exome Sequencing', href: '/services/clinical-exome-sequencing' },
+      { name: 'Whole Exome Sequencing', href: '/services/genetic-testing/whole-exome-sequencing' },
+      { name: 'Clinical Exome Sequencing', href: '/services/genetic-testing/clinical-exome-sequencing' },
       { name: 'Whole Genome Sequencing', href: '/services/whole-genome-sequencing' },
       { name: 'RNA Sequencing / Transcriptome', href: '/services/rna-sequencing' },
       { name: 'Copy Number Variation Analysis', href: '/services/copy-number-variation-analysis' },
@@ -793,11 +793,61 @@ export const INTERNAL_SERVICE_CLUSTERS: LiquidBiopsyInternalCluster[] = [
   },
 ];
 
+export const LIQUID_BIOPSY_CORE_PILLAR_LINKS: Array<{
+  slug: string;
+  label: string;
+  shortLabel: string;
+  priceLabel: string;
+  tag: string;
+  href: string;
+}> = [
+  {
+    slug: 'liquid-biopsy-ngs',
+    label: 'Liquid Biopsy NGS',
+    shortLabel: 'Liquid Biopsy NGS',
+    priceLabel: 'From ₹45,000',
+    tag: 'Primary Pillar',
+    href: '/services/liquid-biopsy/liquid-biopsy-ngs',
+  },
+  {
+    slug: 'targeted-liquid-biopsy-panel',
+    label: 'Targeted 50+ Gene Panel',
+    shortLabel: 'Targeted 50+ Genes',
+    priceLabel: '₹45,000',
+    tag: '0.1% VAF · 7–10 Days',
+    href: '/services/liquid-biopsy/targeted-liquid-biopsy-panel',
+  },
+  {
+    slug: 'comprehensive-liquid-biopsy-cgp',
+    label: 'Comprehensive CGP (500+ Genes)',
+    shortLabel: '500+ Gene CGP',
+    priceLabel: '₹90,000',
+    tag: 'bTMB & MSI · 10–12 Days',
+    href: '/services/liquid-biopsy/comprehensive-liquid-biopsy-cgp',
+  },
+  {
+    slug: 'ctdna-mrd-liquid-biopsy',
+    label: 'ctDNA MRD Surveillance',
+    shortLabel: 'ctDNA MRD Assay',
+    priceLabel: '₹75,000',
+    tag: '<0.01% VAF · 10–14 Days',
+    href: '/services/liquid-biopsy/ctdna-mrd-liquid-biopsy',
+  },
+  {
+    slug: 'liquid-biopsy-for-cancer',
+    label: 'Liquid Biopsy for Cancer',
+    shortLabel: 'Cancer-Type Guide',
+    priceLabel: '₹45,000–₹90,000',
+    tag: 'NSCLC · Breast · CRC',
+    href: '/services/liquid-biopsy/liquid-biopsy-for-cancer',
+  },
+];
+
 export const REGIONAL_LIQUID_BIOPSY_LINKS: LiquidBiopsyRegionalHub[] = [
   {
     code: '01',
-    label: 'Liquid Biopsy NGS Hub',
-    sub: 'Central Precision Oncology Portal',
+    label: 'Liquid Biopsy Category Hub',
+    sub: 'All 5 Core Oncology Pillars & Guide',
     badge: 'Main Hub',
     feature: 'Pan-Cancer CGP & MRD',
     iconKey: 'hub',
@@ -805,7 +855,7 @@ export const REGIONAL_LIQUID_BIOPSY_LINKS: LiquidBiopsyRegionalHub[] = [
     badgeClass: 'bg-purple-50 text-purple-900 border-purple-200/80',
     iconWrap: 'bg-purple-100/90 text-purple-800 border-purple-200',
     hoverBorder: 'hover:border-purple-400',
-    href: '/services/liquid-biopsy-ngs',
+    href: '/services/liquid-biopsy',
   },
   {
     code: '02',
@@ -818,7 +868,7 @@ export const REGIONAL_LIQUID_BIOPSY_LINKS: LiquidBiopsyRegionalHub[] = [
     badgeClass: 'bg-emerald-50 text-emerald-900 border-emerald-200/80',
     iconWrap: 'bg-emerald-100/90 text-emerald-800 border-emerald-200',
     hoverBorder: 'hover:border-emerald-400',
-    href: '/services/liquid-biopsy-ngs/navi-mumbai/kharghar',
+    href: '/services/liquid-biopsy/liquid-biopsy-ngs/kharghar',
   },
   {
     code: '03',
@@ -831,7 +881,7 @@ export const REGIONAL_LIQUID_BIOPSY_LINKS: LiquidBiopsyRegionalHub[] = [
     badgeClass: 'bg-sky-50 text-sky-900 border-sky-200/80',
     iconWrap: 'bg-sky-100/90 text-sky-800 border-sky-200',
     hoverBorder: 'hover:border-sky-400',
-    href: '/services/liquid-biopsy-ngs/navi-mumbai/vashi',
+    href: '/services/liquid-biopsy/liquid-biopsy-ngs/vashi',
   },
   {
     code: '04',
@@ -844,7 +894,7 @@ export const REGIONAL_LIQUID_BIOPSY_LINKS: LiquidBiopsyRegionalHub[] = [
     badgeClass: 'bg-rose-50 text-rose-900 border-rose-200/80',
     iconWrap: 'bg-rose-100/90 text-rose-800 border-rose-200',
     hoverBorder: 'hover:border-rose-400',
-    href: '/services/liquid-biopsy-ngs/south-mumbai/dadar',
+    href: '/services/liquid-biopsy/liquid-biopsy-ngs/dadar',
   },
 ];
 

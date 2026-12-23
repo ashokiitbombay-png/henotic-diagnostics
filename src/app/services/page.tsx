@@ -3,7 +3,12 @@ import Link from "next/link";
 import { services } from "@/config/services";
 import ServicesSearchFilter from "@/components/features/ServicesSearchFilter";
 import ServiceHero from '@/components/blocks/ServiceHero';
-import { isRedirectedServiceSlug } from "@/lib/seo/indexing-policy";
+import { ALLERGY_SILO_REDIRECTED_SLUGS, DEXA_SILO_REDIRECTED_SLUGS, LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, NIPT_SILO_REDIRECTED_SLUGS, isRedirectedServiceSlug } from "@/lib/seo/indexing-policy";
+import { isAllergyPillarSlug, ALLERGY_SILO_BASE_PATH } from "@/config/allergy-test";
+import { isDexaPillarSlug, DEXA_SILO_BASE_PATH } from "@/config/dexa-scan";
+import { isLiquidBiopsyPillarSlug, LIQUID_BIOPSY_SILO_BASE_PATH } from "@/config/liquid-biopsy";
+import { isNiptPillarSlug, NIPT_SILO_BASE_PATH } from "@/config/nipt-test";
+import { isWesPillarSlug } from "@/config/wes-test";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -37,6 +42,7 @@ interface ServiceItem {
   title: string;
   category: string;
   desc: string;
+  href?: string;
 }
 
 // Helper to determine category based on slug
@@ -165,17 +171,40 @@ function getServiceDesc(slug: string, title: string, category: string): string {
 export default function ServicesIndexPage() {
   // Map canonical/non-redirected slugs from database to full service items
   const mappedServices: ServiceItem[] = services
-    .filter((slug) => !isRedirectedServiceSlug(slug))
+    .filter(
+      (slug) =>
+        !isRedirectedServiceSlug(slug) &&
+        slug !== 'allergy-testing' &&
+        slug !== 'prenatal-testing' &&
+        slug !== 'bone-health' &&
+        slug !== 'liquid-biopsy' &&
+        !(slug in ALLERGY_SILO_REDIRECTED_SLUGS && !isAllergyPillarSlug(slug)) &&
+        !(slug in NIPT_SILO_REDIRECTED_SLUGS && !isNiptPillarSlug(slug)) &&
+        !(slug in DEXA_SILO_REDIRECTED_SLUGS && !isDexaPillarSlug(slug)) &&
+        !(slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(slug)),
+    )
     .map(slug => {
       const title = getServiceTitle(slug);
       const category = getServiceCategory(slug);
       const desc = getServiceDesc(slug, title, category);
+      const href = isWesPillarSlug(slug)
+        ? `/services/genetic-testing/${slug}`
+        : isAllergyPillarSlug(slug)
+          ? `${ALLERGY_SILO_BASE_PATH}/${slug}`
+          : isNiptPillarSlug(slug)
+            ? `${NIPT_SILO_BASE_PATH}/${slug}`
+            : isDexaPillarSlug(slug)
+              ? `${DEXA_SILO_BASE_PATH}/${slug}`
+              : isLiquidBiopsyPillarSlug(slug)
+                ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${slug}`
+                : `/services/${slug}`;
 
       return {
         id: slug,
         title,
         category,
-        desc
+        desc,
+        href,
       };
     });
 
@@ -195,7 +224,7 @@ export default function ServicesIndexPage() {
             "@type": "ListItem",
             "position": index + 1,
             "name": service.title,
-            "url": `https://www.henoticdiagnostics.com/services/${service.id}`,
+            "url": `https://www.henoticdiagnostics.com${service.href ?? `/services/${service.id}`}`,
           })),
         }) }}
       />
@@ -241,6 +270,30 @@ export default function ServicesIndexPage() {
             >
               WES vs CES vs WGS Guide
             </Link>
+            <Link
+              href="/services/allergy-testing"
+              className="px-5 py-2.5 rounded-xl bg-emerald-400/20 border border-emerald-200/40 text-white font-bold text-sm hover:bg-emerald-400/30 transition-all"
+            >
+              Allergy Testing Hub →
+            </Link>
+            <Link
+              href="/services/prenatal-testing"
+              className="px-5 py-2.5 rounded-xl bg-pink-400/20 border border-pink-200/40 text-white font-bold text-sm hover:bg-pink-400/30 transition-all"
+            >
+              NIPT &amp; Prenatal Hub →
+            </Link>
+            <Link
+              href="/services/bone-health"
+              className="px-5 py-2.5 rounded-xl bg-amber-400/20 border border-amber-200/40 text-white font-bold text-sm hover:bg-amber-400/30 transition-all"
+            >
+              Bone Health &amp; DEXA Hub →
+            </Link>
+            <Link
+              href="/services/liquid-biopsy"
+              className="px-5 py-2.5 rounded-xl bg-indigo-400/20 border border-indigo-200/40 text-white font-bold text-sm hover:bg-indigo-400/30 transition-all"
+            >
+              Liquid Biopsy Hub →
+            </Link>
           </div>
         </div>
       </section>
@@ -256,7 +309,7 @@ export default function ServicesIndexPage() {
             {mappedServices.map((service) => (
               <Link 
                 key={service.id}
-                href={`/services/${service.id}`}
+                href={service.href ?? `/services/${service.id}`}
                 className="hover:text-blue-600 transition-colors p-2 bg-slate-50 hover:bg-blue-50 rounded-xl border border-slate-100 truncate block"
                 title={`View ${service.title}`}
               >

@@ -40,20 +40,35 @@ describe('Nginx & Edge Cache Purge Helper', () => {
     expect(resolvePathsForContent('health-checkup-page', 'full-body-check-up')).toEqual([
       '/services/full-body-check-up',
     ]);
-    expect(resolvePathsForContent('nipt-page', 'nipt-test')).toEqual(['/services/nipt-test']);
-    expect(resolvePathsForContent('dexa-page', 'dexa-scan')).toEqual(['/services/dexa-scan']);
+    expect(resolvePathsForContent('nipt-page', 'nipt-test')).toEqual(['/services/prenatal-testing/nipt-test']);
+    expect(resolvePathsForContent('dexa-page', 'dexa-bone-scan')).toEqual(['/services/bone-health/dexa-bone-scan']);
+    expect(resolvePathsForContent('dexa-silo', 'kharghar')).toEqual([
+      '/services/bone-health/dexa-bone-scan/kharghar',
+      '/services/bone-health',
+    ]);
     expect(resolvePathsForContent('health-packages', '')).toEqual([
       '/services/health-checkup',
       '/services/full-body-check-up',
       '/services/master-health-checkup',
     ]);
     expect(resolvePathsForContent('nipt-tests', '')).toEqual([
-      '/services/nipt-test',
-      '/services/nips-test',
+      '/services/prenatal-testing',
+      '/services/prenatal-testing/nipt-test',
     ]);
     expect(resolvePathsForContent('dexa-scans', '')).toEqual([
-      '/services/dexa-bone-scan',
-      '/services/dexa-scan',
+      '/services/bone-health',
+      '/services/bone-health/dexa-bone-scan',
+    ]);
+    expect(resolvePathsForContent('liquid-biopsy', '')).toEqual([
+      '/services/liquid-biopsy',
+      '/services/liquid-biopsy/liquid-biopsy-ngs',
+    ]);
+    expect(resolvePathsForContent('liquid-biopsy-page', 'targeted-liquid-biopsy-panel')).toEqual([
+      '/services/liquid-biopsy/targeted-liquid-biopsy-panel',
+    ]);
+    expect(resolvePathsForContent('liquid-biopsy-silo', 'kharghar')).toEqual([
+      '/services/liquid-biopsy/liquid-biopsy-ngs/kharghar',
+      '/services/liquid-biopsy',
     ]);
     expect(resolvePathsForContent('post', 'mri-guide')).toEqual(['/blog/mri-guide', '/blog']);
     expect(resolvePathsForContent('page', '/about-us')).toEqual(['/about-us']);

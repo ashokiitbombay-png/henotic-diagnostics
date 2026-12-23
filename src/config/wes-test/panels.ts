@@ -678,7 +678,7 @@ export const WES_INTERNAL_SERVICE_CLUSTERS: WesInternalCluster[] = [
       { name: 'Copy Number Variation Analysis', href: '/services/copy-number-variation-analysis' },
       { name: 'Targeted Gene Panel', href: '/services/targeted-gene-panel' },
       { name: 'RNA Sequencing / Transcriptome', href: '/services/rna-sequencing' },
-      { name: 'Liquid Biopsy NGS', href: '/services/liquid-biopsy-ngs' },
+      { name: 'Liquid Biopsy NGS', href: '/services/liquid-biopsy' },
       { name: 'Genetic Counselling', href: '/services/genetic-counselling' },
     ],
   },

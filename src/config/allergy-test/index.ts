@@ -9,45 +9,104 @@ import { STATIC_ALLERGY_PAGES } from './pages';
 
 export * from './types';
 export * from './panels';
+export * from './regions';
+export * from './guides';
 export { STATIC_ALLERGY_TRUST_CONTENT } from './trust';
 export { STATIC_ALLERGY_PAGES } from './pages';
 
 const PAGE_MAP = new Map(STATIC_ALLERGY_PAGES.map((p) => [p.slug, p]));
 
-/** Primary canonical service slug in Pathology & Lab Tests for Allergy cluster. */
+/** Base URL path of the 4-level Allergy Testing physical silo. */
+export const ALLERGY_SILO_BASE_PATH = '/services/allergy-testing';
+
+/** Primary Allergy pillar slug that owns the 9 macro-hubs & 349 canonical locality nodes. */
+export const PRIMARY_ALLERGY_SLUG = 'allergy-blood-test';
+
+/** All 5 canonical non-cannibalizing Allergy Testing clinical pillar slugs. */
+export const ALLERGY_PILLAR_SLUGS: string[] = STATIC_ALLERGY_PAGES.map((p) => p.slug);
+
+export const ALLERGY_PILLAR_SET = new Set<string>(ALLERGY_PILLAR_SLUGS);
+
+/**
+ * Legacy flat `/services/[slug]` redirect map enforcing zero keyword cannibalization.
+ * All 11 old flat keyword URLs 301-redirect in 1 single hop to their canonical silo destination.
+ * (`/services/allergy-testing` itself is the live 200 OK Level-2 Category Silo Hub.)
+ */
+export const ALLERGY_LEGACY_REDIRECT_MAP: Record<string, string> = {
+  'allergy-test': '/services/allergy-testing/allergy-blood-test',
+  'allergy-blood-test': '/services/allergy-testing/allergy-blood-test',
+  'allergy-test-cost': '/services/allergy-testing/allergy-blood-test',
+  'allergy-test-price': '/services/allergy-testing/allergy-blood-test',
+  'allergy-test-near-me': '/services/allergy-testing/allergy-blood-test',
+  'allergy-screening-test': '/services/allergy-testing/allergy-blood-test',
+  'allergy-diagnosis-test': '/services/allergy-testing/allergy-blood-test',
+  'comprehensive-allergy-test': '/services/allergy-testing/comprehensive-allergy-panel',
+  'allergy-panel-test': '/services/allergy-testing/comprehensive-allergy-panel',
+  'allergy-profile-test': '/services/allergy-testing/comprehensive-allergy-panel',
+  'allergy-testing-lab': '/services/allergy-testing',
+};
+
+/** Legacy slug list retained for helper compatibility. */
 export const ALLERGY_LEGACY_SLUGS: string[] = ['allergy-test'];
 
-const LEGACY_SET = new Set(ALLERGY_LEGACY_SLUGS);
+/** Union of canonical 5 pillar slugs + legacy alias slugs (for data/service helpers). */
+export const ALLERGY_AUTHORITY_SLUGS: string[] = [...ALLERGY_PILLAR_SLUGS];
 
-/** All 12 Allergy Testing & Specific IgE authority keyword slugs. */
-export const ALLERGY_MULTI_TIER_SLUGS = new Set(STATIC_ALLERGY_PAGES.map((p) => p.slug));
+export const ALLERGY_MULTI_TIER_SLUGS = new Set<string>([
+  ...ALLERGY_PILLAR_SLUGS,
+  ...Object.keys(ALLERGY_LEGACY_REDIRECT_MAP),
+  'allergy-testing',
+]);
 
-/** Exact 11 newly added Allergy Testing authority keyword slugs. */
-export const ALLERGY_NEW_AUTHORITY_SLUGS: string[] = STATIC_ALLERGY_PAGES
-  .map((p) => p.slug)
-  .filter((slug) => !LEGACY_SET.has(slug));
+export const ALLERGY_NEW_AUTHORITY_SLUGS: string[] = ALLERGY_PILLAR_SLUGS.filter(
+  (slug) => slug !== PRIMARY_ALLERGY_SLUG,
+);
 
-/** All 12 Allergy slugs sorted by priority order. */
-export const ALLERGY_AUTHORITY_SLUGS: string[] = STATIC_ALLERGY_PAGES.map((p) => p.slug);
+const LEGACY_PILLAR_FALLBACK: Record<string, string> = {
+  'allergy-test': 'allergy-blood-test',
+  'allergy-testing': 'allergy-blood-test',
+  'allergy-testing-lab': 'allergy-blood-test',
+  'allergy-test-cost': 'allergy-blood-test',
+  'allergy-test-price': 'allergy-blood-test',
+  'allergy-test-near-me': 'allergy-blood-test',
+  'allergy-screening-test': 'allergy-blood-test',
+  'allergy-diagnosis-test': 'allergy-blood-test',
+  'comprehensive-allergy-test': 'comprehensive-allergy-panel',
+  'allergy-panel-test': 'comprehensive-allergy-panel',
+  'allergy-profile-test': 'comprehensive-allergy-panel',
+};
 
-/** O(1) check for the 11 newly added Allergy Testing slugs. */
-export function isNewAllergyAuthoritySlug(slug: string): boolean {
-  return ALLERGY_MULTI_TIER_SLUGS.has(slug) && !LEGACY_SET.has(slug);
+/** O(1) check for the 5 canonical Allergy silo pillar slugs. */
+export function isAllergyPillarSlug(slug: string): boolean {
+  return ALLERGY_PILLAR_SET.has(slug.toLowerCase());
 }
 
-/** O(1) check used across Tier 1, Tier 2, and Tier 3 service routes (covers all 12 slugs). */
+/** O(1) check across canonical Allergy silo pillars and legacy redirected aliases. */
 export function isAllergyService(slug: string): boolean {
-  return ALLERGY_MULTI_TIER_SLUGS.has(slug);
+  return ALLERGY_MULTI_TIER_SLUGS.has(slug.toLowerCase());
 }
 
-/** Alias helper mirroring isDexaAuthoritySlug for consistency. */
+/** Alias helper mirroring isWesPillarSlug / isDexaAuthoritySlug. */
 export function isAllergyAuthoritySlug(slug: string): boolean {
-  return ALLERGY_MULTI_TIER_SLUGS.has(slug);
+  return ALLERGY_MULTI_TIER_SLUGS.has(slug.toLowerCase());
 }
 
-/** Look up static Allergy page content for any of the 12 Allergy slugs. */
+/** Resolves a canonical or legacy allergy slug to its canonical clinical pillar slug. */
+export function resolveCanonicalAllergyPillarSlug(slug: string): string | undefined {
+  const s = slug.toLowerCase();
+  if (ALLERGY_PILLAR_SET.has(s)) return s;
+  return LEGACY_PILLAR_FALLBACK[s];
+}
+
+export function isNewAllergyAuthoritySlug(slug: string): boolean {
+  const s = slug.toLowerCase();
+  return ALLERGY_PILLAR_SET.has(s) && s !== PRIMARY_ALLERGY_SLUG;
+}
+
+/** Look up static Allergy page content for any canonical pillar or legacy alias. */
 export function getStaticAllergyPage(slug: string): AllergyPageContent | undefined {
-  return PAGE_MAP.get(slug);
+  const canonical = resolveCanonicalAllergyPillarSlug(slug);
+  return canonical ? PAGE_MAP.get(canonical) : undefined;
 }
 
 /** Format rupee amount with Indian digit grouping (e.g. 7500 -> "7,500"). */
@@ -128,14 +187,14 @@ export function resolveAllergyPageTokens(
 }
 
 /**
- * Adapt page metadata, H1, quick answer, sections, and local FAQs dynamically
- * for Tier 2 Region Hubs (8 regions) and all Tier 3 micro-city pages (350+ locations).
+ * Dynamically localize Allergy metadata, H1, quick answer, clinical logistics section,
+ * and FAQs for the 9 Regional Macro-Hubs and all 349 canonical Maharashtra localities.
  */
 export function localizeAllergyPageData(
   data: AllergyPageData,
   locationContext?: AllergyLocationContext,
 ): AllergyPageData {
-  if (!locationContext?.regionName && !locationContext?.locationName) {
+  if (!locationContext?.regionName && !locationContext?.locationName && !locationContext?.macroRegionName) {
     return data;
   }
 
@@ -145,85 +204,115 @@ export function localizeAllergyPageData(
     panels.find((p) => p.code === 'ALLERGY-COMP200')?.offerPrice ?? 12500,
   );
 
-  const regionName = locationContext.regionName;
   const locationName = locationContext.locationName;
+  const regionName = locationContext.macroRegionName || locationContext.regionName;
   const pincode = locationContext.pincode;
-  const turnaround = locationContext.homeCollectionTurnaround || '60–90 min doorstep pickup';
+  const eta =
+    locationContext.coldChainEta ||
+    locationContext.homeCollectionTurnaround ||
+    '45–90 min doorstep pickup';
   const nearestHub =
     locationContext.nearestPartnerHub || 'Henotic Diagnostics Flagship (Sector 15, Kharghar)';
-  const neighborhoods = locationContext.microNeighborhoods?.slice(0, 4).join(', ');
+  const distanceNote =
+    typeof locationContext.distanceToNearestHubKm === 'number'
+      ? ` (~${locationContext.distanceToNearestHubKm.toFixed(1)} km from nearest verified hub)`
+      : '';
+  const neighborhoods = locationContext.microNeighborhoods?.slice(0, 5).join(', ');
+  const corridorNote = locationContext.corridorSummary ? ` ${locationContext.corridorSummary}` : '';
 
   if (locationName && regionName) {
     const pinClause = pincode ? ` (PIN ${pincode})` : '';
     const areaNote = neighborhoods ? ` including ${neighborhoods}` : '';
-    const locTitle = `Best ${page.keyword} in ${locationName}, ${regionName} | From ₹${minPrice}`;
-    const shortTitle = `${page.keyword} in ${locationName} | From ₹${minPrice}`;
-    const locDesc = `Book ${page.keyword} in ${locationName}, ${regionName}${pinClause} from ₹${minPrice} (200+ Panel ₹${compPrice}). Quantitative Specific IgE blood test with free home pickup via ${nearestHub}.`;
+    const candidateTitle = `${page.keyword} in ${locationName} | From ₹${minPrice}`;
+    const shortTitle = `${page.keyword} – ${locationName} | ₹${minPrice}`;
+    const metaTitle =
+      candidateTitle.length <= 65
+        ? candidateTitle
+        : shortTitle.length <= 65
+        ? shortTitle
+        : `Allergy Test in ${locationName}${pinClause} | ₹${minPrice}`;
+    const metaDescription = `Book ${page.keyword} in ${locationName}, ${regionName}${pinClause} from ₹${minPrice} (200+ Panel ₹${compPrice}). Free home serum pickup (${eta}) via ${nearestHub}.`;
 
     const localSection = {
-      heading: `${page.keyword} Home Sample Collection & Lab Access in ${locationName}${pinClause}`,
-      body: `Residents across ${locationName}${areaNote} in ${regionName} can book free doorstep ${page.keyword} blood sample pickup (${turnaround}) or walk into our network coordinated by ${nearestHub}. Fasting and antihistamine pause are unnecessary—barcoded serum samples are processed for Veg Foods (₹${minPrice}), Non-Veg Foods (₹${minPrice}), Drug IgE (₹${minPrice}), and 200+ Comprehensive Allergens (₹${compPrice}) with MD Pathologist PDFs in 24–72 hours.`,
+      heading: `${page.keyword} Home Sample Collection & Hub Access in ${locationName}${pinClause}`,
+      body: `Residents across ${locationName}${areaNote} in ${regionName} can schedule free doorstep SST serum blood draws (${eta}) routed via ${nearestHub}${distanceNote}.${corridorNote} Fasting and antihistamine pause are unnecessary—barcoded samples cover Veg Foods (₹${minPrice}), Non-Veg Foods (₹${minPrice}), Drug IgE (₹${minPrice}), and 200+ Comprehensive Allergens (₹${compPrice}) with MD Pathologist PDFs in 24–72 hours.`,
     };
 
-    const localFaq = {
-      question: `Is free home blood collection available for ${page.keyword} in ${locationName}${pinClause}?`,
-      answer: `Yes. ${locationName}, ${regionName}${pinClause} residents enjoy free home phlebotomy collection (${turnaround}) coordinated via ${nearestHub}. Food, Drug & 200+ Specific IgE Allergy Panels start at ₹${minPrice} with no fasting required and digital MD reports in 24–72 hours.`,
-    };
+    const localFaqs = [
+      {
+        question: `What is the ${page.keyword} cost in ${locationName}, ${regionName}${pinClause}?`,
+        answer: `In ${locationName}${pinClause}, Henotic Diagnostics offers Vegetarian Food (60+ allergens), Non-Vegetarian Food (65+ allergens), and Drug Allergy (40+ medicines) panels at ₹${minPrice} each, and the 200+ Comprehensive Allergy Panel at ₹${compPrice}—including free doorstep sample pickup and Total IgE + AEC.`,
+      },
+      {
+        question: `Is free home blood collection available for ${page.keyword} in ${locationName}${pinClause}?`,
+        answer: `Yes. ${locationName}, ${regionName}${pinClause} residents enjoy free doorstep phlebotomy collection (${eta}) coordinated via ${nearestHub}${distanceNote}. No fasting or antihistamine break is needed, zero skin pricks are performed, and MD-signed Class 0–6 PDF reports arrive in 24–72 hours.`,
+      },
+    ];
 
     return {
       ...data,
       locationContext,
       page: {
         ...page,
-        metaTitle: locTitle.length <= 68 ? locTitle : shortTitle.length <= 68 ? shortTitle : `${page.keyword} in ${locationName} – Henotic`,
-        metaDescription: locDesc,
-        h1: `Best ${page.keyword} in ${locationName}, ${regionName}`,
-        heroSubtitle: `Quantitative Specific IgE blood testing (40+ to 200+ allergens) with free doorstep collection in ${locationName}, ${regionName}${pinClause}. No skin pricks, no fasting & MD Pathologist PDFs.`,
-        intro: `${page.intro} Patients in ${locationName}${areaNote}${pinClause} receive free doorstep phlebotomy via ${nearestHub} with transparent ₹${minPrice}–₹${compPrice} tariffs.`,
-        quickAnswer: `${page.keyword} in ${locationName}, ${regionName}${pinClause} starts at ₹${minPrice} (200+ Comprehensive Panel ₹${compPrice}) with free home blood sample pickup (${turnaround}) via ${nearestHub}. No fasting or antihistamine break is needed, zero skin pricks are performed, and MD-signed Class 0–6 reports arrive in 24–72 hours.`,
+        metaTitle,
+        metaDescription,
+        h1: `${page.keyword} in ${locationName}, ${regionName}`,
+        heroSubtitle: `Quantitative Specific IgE blood testing (40+ to 200+ allergens) with ${eta} free doorstep collection in ${locationName}${pinClause}. No skin pricks, no fasting & MD Pathologist PDFs.`,
+        intro: `${page.intro} Patients across ${locationName}${areaNote}${pinClause} receive free doorstep phlebotomy via ${nearestHub}${distanceNote} with transparent ₹${minPrice}–₹${compPrice} tariffs.`,
+        quickAnswer: `${page.keyword} in ${locationName}, ${regionName}${pinClause} starts at ₹${minPrice} (200+ Comprehensive Panel ₹${compPrice}) with free home blood sample pickup (${eta}) via ${nearestHub}${distanceNote}. No fasting or antihistamine break is needed, zero skin pricks are performed, and MD-signed Class 0–6 reports arrive in 24–72 hours.`,
         primaryImage: {
           ...page.primaryImage,
-          alt: `${page.keyword} in ${locationName}, ${regionName} at Henotic Diagnostics`,
+          alt: `${page.keyword} in ${locationName}, ${regionName} — Henotic Diagnostics`,
           caption: `Quantitative Specific IgE ${page.keyword} with free home collection in ${locationName}, ${regionName}${pinClause}.`,
         },
         sections: [...page.sections, localSection],
-        faqs: [localFaq, ...page.faqs],
+        faqs: [...localFaqs, ...page.faqs],
       },
     };
   }
 
   if (regionName) {
-    const regTitle = `Best ${page.keyword} in ${regionName} | From ₹${minPrice}`;
-    const regDesc = `Book NABL-aligned ${page.keyword} across ${regionName} from ₹${minPrice} (200+ Panel ₹${compPrice}). Veg, Non-Veg, Drug & 200+ Specific IgE blood tests with free home sample pickup.`;
+    const regTitleCandidate = `${page.keyword} in ${regionName} | From ₹${minPrice}`;
+    const metaTitle =
+      regTitleCandidate.length <= 65
+        ? regTitleCandidate
+        : `Allergy Test in ${regionName} | From ₹${minPrice}`;
+    const metaDescription = `Book NABL-aligned ${page.keyword} across ${regionName} from ₹${minPrice} (200+ Panel ₹${compPrice}). Veg, Non-Veg, Drug & 200+ Specific IgE panels with free home pickup.`;
 
     const regionSection = {
       heading: `${page.keyword} Coverage & Doorstep Phlebotomy Across ${regionName}`,
-      body: `Across all neighbourhoods in ${regionName}, Henotic Diagnostics provides barcoded doorstep sample pickup and center support via ${nearestHub}. Choose Vegetarian Food (₹${minPrice}), Non-Veg Food (₹${minPrice}), Drug Safety (₹${minPrice}), or Advanced 200+ Comprehensive (₹${compPrice}) Specific IgE testing with Class 0–6 grading.`,
+      body: `Across all neighbourhoods in ${regionName}, Henotic Diagnostics provides barcoded SST serum doorstep sample pickup (${eta}) and center support via ${nearestHub}.${corridorNote} Select your locality below for PIN-matched certified partner hubs, Haversine distance estimates, and instant appointment booking.`,
     };
 
-    const regionFaq = {
-      question: `What is the ${page.keyword} cost & home pickup availability in ${regionName}?`,
-      answer: `Across ${regionName}, Henotic Diagnostics offers Veg Food, Non-Veg Food, and Drug Allergy Panels at ₹${minPrice}, and the 200+ Comprehensive Allergy Panel at ₹${compPrice}—all including free doorstep sample collection and MD Pathologist verified PDF reports.`,
-    };
+    const regionFaqs = [
+      {
+        question: `What is the ${page.keyword} cost & home pickup availability in ${regionName}?`,
+        answer: `Across ${regionName}, Henotic Diagnostics offers Veg Food, Non-Veg Food, and Drug Allergy Panels at ₹${minPrice}, and the 200+ Comprehensive Allergy Panel at ₹${compPrice}—all including free doorstep sample collection (${eta}) and MD Pathologist verified PDF reports.`,
+      },
+      {
+        question: `Which neighbourhoods in ${regionName} have doorstep blood pickup for ${page.keyword}?`,
+        answer: `Henotic Diagnostics offers free doorstep phlebotomy (${eta}) across every locality in ${regionName}, dispatched via ${nearestHub} with barcoded SST gel serum transit, no fasting required, and Class 0–6 reporting in 24–72 hours.`,
+      },
+    ];
 
     return {
       ...data,
       locationContext,
       page: {
         ...page,
-        metaTitle: regTitle.length <= 68 ? regTitle : `${page.keyword} in ${regionName} – Henotic`,
-        metaDescription: regDesc,
-        h1: `Best ${page.keyword} Labs & Home Visit in ${regionName}`,
-        heroSubtitle: `Access NABL-aligned Specific IgE ${page.keyword} across every neighbourhood in ${regionName}. Select your area below for free doorstep blood collection & ₹${minPrice}–₹${compPrice} panels.`,
-        intro: `${page.intro} Patients across ${regionName} receive free home phlebotomy coordinated via ${nearestHub} with 24–72 hr MD Pathologist sign-off.`,
-        quickAnswer: `${page.keyword} across ${regionName} starts at ₹${minPrice} (200+ Comprehensive Panel ₹${compPrice}) at Henotic Diagnostics. Free doorstep sample pickup is available across all ${regionName} localities with zero fasting, no antihistamine stop, and quantitative Class 0–6 PDF reporting in 24–72 hours.`,
+        metaTitle,
+        metaDescription,
+        h1: `${page.keyword} in ${regionName}`,
+        heroSubtitle: `Access NABL-aligned Specific IgE ${page.keyword} across every locality in ${regionName}. Select your neighbourhood below for PIN-matched partner hubs & ₹${minPrice}–₹${compPrice} panels.`,
+        intro: `${page.intro} Every locality across ${regionName} receives free doorstep phlebotomy (${eta}) coordinated via ${nearestHub}.`,
+        quickAnswer: `${page.keyword} across ${regionName} starts at ₹${minPrice} (200+ Comprehensive Panel ₹${compPrice}) at Henotic Diagnostics. Free doorstep sample pickup (${eta}) serves all localities in ${regionName} via ${nearestHub}, with zero fasting, no antihistamine stop, and quantitative Class 0–6 PDF reports in 24–72 hours.`,
         primaryImage: {
           ...page.primaryImage,
-          alt: `${page.keyword} across ${regionName} – Henotic Diagnostics`,
-          caption: `NABL-aligned Specific IgE ${page.keyword} serving all neighbourhoods in ${regionName}.`,
+          alt: `${page.keyword} across ${regionName} — Henotic Diagnostics`,
+          caption: `NABL-aligned Specific IgE ${page.keyword} serving all localities across ${regionName}.`,
         },
         sections: [...page.sections, regionSection],
-        faqs: [regionFaq, ...page.faqs],
+        faqs: [...regionFaqs, ...page.faqs],
       },
     };
   }

@@ -135,7 +135,7 @@ export interface DexaFaqItem {
 
 export interface DexaPageContent {
   slug: string;
-  /** Primary target keyword (e.g. "DEXA Scan"). */
+  /** Primary target keyword (e.g. "DEXA Bone Scan"). */
   keyword: string;
   secondaryKeywords: string[];
   metaTitle: string;
@@ -147,6 +147,10 @@ export interface DexaPageContent {
   /** Concise 35-70 word direct answer for AEO / AI Overview / featured snippet. */
   quickAnswer: string;
   primaryImage: DexaPrimaryImage;
+  /** Optional transparent cutout/secondary visual override. */
+  cutoutImage?: string;
+  /** Optional human-readable starting price pill (e.g. "₹4,500"). */
+  startingPriceLabel?: string;
   /** Panel codes ordered for this keyword intent (e.g. ['DEXA-3SITE', 'DEXA-SINGLE', 'DEXA-WHOLE']). */
   featuredPanelCodes: string[];
   whoShouldBook: string[];
@@ -154,6 +158,67 @@ export interface DexaPageContent {
   faqs: DexaFaqItem[];
   relatedSlugs: string[];
   /** ISO date (YYYY-MM-DD) of last clinical review. */
+  lastReviewed: string;
+}
+
+export interface DexaSiblingLink {
+  slug: string;
+  name: string;
+  pincode: string;
+  regionSlug: string;
+  distanceKm: number;
+  href: string;
+}
+
+export interface DexaMacroRegionHub {
+  slug: string;
+  name: string;
+  shortName: string;
+  legacyRegionKeys: string[];
+  primaryLegacyRegion: string;
+  description: string;
+  dispatchHubName: string;
+  dispatchHubLocality: string;
+  dispatchHubPincode: string;
+  coldChainEta: string;
+  corridorSummary: string;
+  isComposite: boolean;
+  isSitemapShard: boolean;
+}
+
+export interface DexaGuideComparisonRow {
+  dimension: string;
+  dexa: string;
+  nuclearBoneScan: string;
+  qctOrHeelQus: string;
+}
+
+export interface DexaGuideDecisionCard {
+  id: string;
+  badge: string;
+  title: string;
+  priceTag: string;
+  bestFor: string[];
+  href: string;
+  ctaLabel: string;
+  accentClass: string;
+}
+
+export interface DexaGuideContent {
+  slug: string;
+  keyword: string;
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  heroSubtitle: string;
+  eyebrow: string;
+  quickAnswer: string;
+  heroImage: string;
+  heroImageAlt: string;
+  comparisonRows: DexaGuideComparisonRow[];
+  decisionCards: DexaGuideDecisionCard[];
+  sections: DexaPageSection[];
+  faqs: DexaFaqItem[];
   lastReviewed: string;
 }
 
@@ -245,14 +310,26 @@ export interface DexaTrustContent {
 export interface DexaLocationContext {
   regionSlug?: string;
   regionName?: string;
+  macroRegionSlug?: string;
+  macroRegionName?: string;
+  isMacroHub?: boolean;
   locationSlug?: string;
   locationName?: string;
   pincode?: string;
   latitude?: number;
   longitude?: number;
   homeCollectionTurnaround?: string;
+  coldChainEta?: string;
+  corridorSummary?: string;
+  canonicalPath?: string;
+  distanceToNearestHubKm?: number;
+  distanceToFlagshipKm?: number;
   nearestPartnerHub?: string;
+  nearestHubLocality?: string;
+  nearestHubPincode?: string;
   microNeighborhoods?: string[];
+  nearestSiblings?: DexaSiblingLink[];
+  siblingLocations?: DexaSiblingLink[];
 }
 
 export interface DexaPageData {

@@ -12,7 +12,7 @@ describe('Bone Health Pricing Configuration', () => {
     'dxa-body-fat',
   ]);
 
-  it('contains all 47 bone health & DEXA slugs in SERVICE_PRICING', () => {
+  it('contains all bone health & DEXA slugs (silo hub, 5 pillars & 47 legacy aliases) in SERVICE_PRICING', () => {
     for (const slug of DEXA_MULTI_TIER_SLUGS) {
       const pricing = getPricingForService(slug);
       expect(pricing, slug).toBeDefined();
@@ -22,7 +22,7 @@ describe('Bone Health Pricing Configuration', () => {
     }
   });
 
-  it('matches transparent ₹4,500 (Single-Site) & ₹6,000 (Whole Body Fat) pricing with exact math', () => {
+  it('matches transparent ₹4,500 (Single-Site), ₹4,950 (3-Site) & ₹6,000 (Whole Body Fat) pricing with exact math', () => {
     for (const slug of DEXA_MULTI_TIER_SLUGS) {
       const pricing = getPricingForService(slug)!;
       if (wholeBodyFatSlugs.has(slug)) {
@@ -30,6 +30,11 @@ describe('Bone Health Pricing Configuration', () => {
         expect(pricing.marketPrice).toBe(7800);
         expect(pricing.savings).toBe(23);
         expect(getSavingsAmount(pricing)).toBe(1800);
+      } else if (slug === 'lumbar-spine-hip-dexa-scan') {
+        expect(pricing.henoticPrice).toBe(4950);
+        expect(pricing.marketPrice).toBe(6400);
+        expect(pricing.savings).toBe(23);
+        expect(getSavingsAmount(pricing)).toBe(1450);
       } else {
         expect(pricing.henoticPrice).toBe(4500);
         expect(pricing.marketPrice).toBe(5800);

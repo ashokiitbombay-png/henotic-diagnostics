@@ -67,19 +67,14 @@ export const ALLERGY_ARCH_THEMES: Record<'purple' | 'emerald' | 'pink', AllergyP
 };
 
 export const ALLERGY_SERVICE_KEYWORDS: Array<{ priority: number; keyword: string; slug: string }> = [
-  { priority: 1, keyword: 'Allergy Test', slug: 'allergy-test' },
-  { priority: 2, keyword: 'Allergy Testing', slug: 'allergy-testing' },
-  { priority: 3, keyword: 'Allergy Blood Test', slug: 'allergy-blood-test' },
-  { priority: 4, keyword: 'Allergy Test Cost', slug: 'allergy-test-cost' },
-  { priority: 5, keyword: 'Allergy Test Price', slug: 'allergy-test-price' },
-  { priority: 6, keyword: 'Allergy Test Near Me', slug: 'allergy-test-near-me' },
-  { priority: 7, keyword: 'Allergy Testing Lab', slug: 'allergy-testing-lab' },
-  { priority: 8, keyword: 'Allergy Profile Test', slug: 'allergy-profile-test' },
-  { priority: 9, keyword: 'Allergy Panel Test', slug: 'allergy-panel-test' },
-  { priority: 10, keyword: 'Comprehensive Allergy Test', slug: 'comprehensive-allergy-test' },
-  { priority: 11, keyword: 'Allergy Screening Test', slug: 'allergy-screening-test' },
-  { priority: 12, keyword: 'Allergy Diagnosis Test', slug: 'allergy-diagnosis-test' },
+  { priority: 1, keyword: 'Allergy Blood Test', slug: 'allergy-blood-test' },
+  { priority: 2, keyword: 'Comprehensive Allergy Panel', slug: 'comprehensive-allergy-panel' },
+  { priority: 3, keyword: 'Food Allergy Test', slug: 'food-allergy-test' },
+  { priority: 4, keyword: 'Drug Allergy Test', slug: 'drug-allergy-test' },
+  { priority: 5, keyword: 'Respiratory & Inhalant Allergy Test', slug: 'respiratory-inhalant-allergy-test' },
 ];
+
+export const ALLERGY_CORE_PILLAR_LINKS = ALLERGY_SERVICE_KEYWORDS;
 
 export const STATIC_ALLERGY_PANELS: AllergyPanel[] = [
   {

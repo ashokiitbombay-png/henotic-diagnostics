@@ -57,6 +57,182 @@ export const ALL_REDIRECTED_SERVICE_SLUGS: Record<string, string> = {
 };
 
 /**
+ * Legacy flat `/services/[slug]` Allergy URLs 301-redirected into the 4-level
+ * `/services/allergy-testing` physical silo in `next.config.js`.
+ */
+export const ALLERGY_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'allergy-test': '/services/allergy-testing/allergy-blood-test',
+  'allergy-blood-test': '/services/allergy-testing/allergy-blood-test',
+  'allergy-test-cost': '/services/allergy-testing/allergy-blood-test',
+  'allergy-test-price': '/services/allergy-testing/allergy-blood-test',
+  'allergy-test-near-me': '/services/allergy-testing/allergy-blood-test',
+  'allergy-screening-test': '/services/allergy-testing/allergy-blood-test',
+  'allergy-diagnosis-test': '/services/allergy-testing/allergy-blood-test',
+  'comprehensive-allergy-test': '/services/allergy-testing/comprehensive-allergy-panel',
+  'allergy-panel-test': '/services/allergy-testing/comprehensive-allergy-panel',
+  'allergy-profile-test': '/services/allergy-testing/comprehensive-allergy-panel',
+  'allergy-testing-lab': '/services/allergy-testing',
+};
+
+/**
+ * Allergy Testing hub & canonical pillar slugs owned exclusively by the 4-level
+ * `/services/allergy-testing` physical silo (excluded from legacy flat sitemaps).
+ */
+export const ALLERGY_SILO_ONLY_SLUGS = new Set<string>([
+  'allergy-testing',
+  'allergy-blood-test',
+  'comprehensive-allergy-panel',
+  'food-allergy-test',
+  'drug-allergy-test',
+  'respiratory-inhalant-allergy-test',
+]);
+
+/**
+ * Legacy flat `/services/[slug]` NIPT/NIPS/typo URLs 301-redirected into the 4-level
+ * `/services/prenatal-testing` physical silo in `next.config.js`.
+ */
+export const NIPT_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'nipt-test': '/services/prenatal-testing/nipt-test',
+  'nips-test': '/services/prenatal-testing/nipt-test',
+  nips: '/services/prenatal-testing/nipt-test',
+  'nipt-non-invasive-prenatal-testing': '/services/prenatal-testing/nipt-test',
+  'blood-test-nipt': '/services/prenatal-testing/nipt-test',
+  'non-invasive-prenatal-diagnosis': '/services/prenatal-testing/nipt-test',
+  'price-of-nipt-test': '/services/prenatal-testing/nipt-test',
+  'nipt-lab-test': '/services/prenatal-testing/nipt-test',
+  'down-syndrome-prenatal-diagnosis': '/services/prenatal-testing/nipt-basic-trisomy-screening',
+  'nipt-test-in-pregnancy-cost': '/services/prenatal-testing/nipt-test',
+  'non-invasive-prenatal-screening-nipt': '/services/prenatal-testing/nipt-test',
+  'non-invasive-prenatal-test-nipt': '/services/prenatal-testing/nipt-test',
+  'prenatal-down-syndrome': '/services/prenatal-testing/nipt-basic-trisomy-screening',
+  'nipt-testing-cost': '/services/prenatal-testing/nipt-test',
+  'nipt-test-pregnancy': '/services/prenatal-testing/nipt-test',
+  'nipt-test-for-pregnancy': '/services/prenatal-testing/nipt-test',
+  'non-invasive-prenatal-screening-test': '/services/prenatal-testing/nipt-test',
+  'cost-for-nipt-test': '/services/prenatal-testing/nipt-test',
+  'pregnancy-test-nipt': '/services/prenatal-testing/nipt-test',
+  nippt: '/services/prenatal-testing/nipt-test',
+  'nip-t-test': '/services/prenatal-testing/nipt-test',
+  'npt-test-pregnancy': '/services/prenatal-testing/nipt-test',
+};
+
+/**
+ * NIPT hub & canonical pillar slugs owned exclusively by the 4-level
+ * `/services/prenatal-testing` physical silo (excluded from legacy flat sitemaps).
+ */
+export const NIPT_SILO_ONLY_SLUGS = new Set<string>([
+  'prenatal-testing',
+  'nipt-test',
+  'nipt-basic-trisomy-screening',
+  'comprehensive-nipt-genome-wide',
+  'advanced-nipt-microdeletion-panel',
+  'nipt-twin-ivf-screening',
+]);
+
+/**
+ * Legacy flat `/services/[slug]` DEXA/BMD/DXA/Osteoporosis URLs 301-redirected
+ * into the 4-level `/services/bone-health` physical silo in `next.config.js`.
+ */
+export const DEXA_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'dexa-bone-scan': '/services/bone-health/dexa-bone-scan',
+  'bone-density-test': '/services/bone-health/dexa-bone-scan',
+  'bmd-test': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan': '/services/bone-health/dexa-bone-scan',
+  'bone-mineral-density-test': '/services/bone-health/dexa-bone-scan',
+  'bone-density-scan': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan-near-me': '/services/bone-health/dexa-bone-scan',
+  'dexa-near-me': '/services/bone-health/dexa-bone-scan',
+  'dxa-near-me': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan-cost': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan-price': '/services/bone-health/dexa-bone-scan',
+  'bone-density-test-cost': '/services/bone-health/dexa-bone-scan',
+  'bone-density-test-price': '/services/bone-health/dexa-bone-scan',
+  'bmd-test-price': '/services/bone-health/dexa-bone-scan',
+  'bmd-test-cost': '/services/bone-health/dexa-bone-scan',
+  'bone-mineral-density-test-price': '/services/bone-health/dexa-bone-scan',
+  'bone-mineral-density-test-cost': '/services/bone-health/dexa-bone-scan',
+  'dexa-test-cost': '/services/bone-health/dexa-bone-scan',
+  'dexa-test-price': '/services/bone-health/dexa-bone-scan',
+  'cost-of-dexa': '/services/bone-health/dexa-bone-scan',
+  'cost-of-dxa-scan': '/services/bone-health/dexa-bone-scan',
+  'dxa-cost': '/services/bone-health/dexa-bone-scan',
+  'bone-densitometry-test-cost': '/services/bone-health/dexa-bone-scan',
+  'dexa-test': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan-test': '/services/bone-health/dexa-bone-scan',
+  'bone-densitometry-test': '/services/bone-health/dexa-bone-scan',
+  'dexa-bone-density': '/services/bone-health/dexa-bone-scan',
+  'dxa-bone-density': '/services/bone-health/dexa-bone-scan',
+  'bmd-dexa-scan': '/services/bone-health/dexa-bone-scan',
+  'bmd-dexa': '/services/bone-health/dexa-bone-scan',
+  'bmd-dxa': '/services/bone-health/dexa-bone-scan',
+  'dexa-bone-densitometry': '/services/bone-health/dexa-bone-scan',
+  'bone-density-exam': '/services/bone-health/dexa-bone-scan',
+  'bone-scan-test': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dexa-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dexa-scan-for-visceral-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dexa-test-for-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dexa-scan-and-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dxa-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  'osteoporosis-screening': '/services/bone-health/osteoporosis-screening',
+  'dexa-scan-osteoporosis': '/services/bone-health/osteoporosis-screening',
+  'dexa-for-osteoporosis': '/services/bone-health/osteoporosis-screening',
+  'dexa-test-for-osteoporosis': '/services/bone-health/osteoporosis-screening',
+  'osteoporosis-on-dexa-scan': '/services/bone-health/osteoporosis-screening',
+  'osteoporosis-dxa-scan': '/services/bone-health/osteoporosis-screening',
+  'dxa-scan-osteoporosis': '/services/bone-health/osteoporosis-screening',
+};
+
+/**
+ * Bone Health & DEXA hub & canonical pillar slugs owned exclusively by the 4-level
+ * `/services/bone-health` physical silo (excluded from legacy flat sitemaps).
+ */
+export const DEXA_SILO_ONLY_SLUGS = new Set<string>([
+  'bone-health',
+  'dexa-bone-scan',
+  'lumbar-spine-hip-dexa-scan',
+  'osteoporosis-screening',
+  'dexa-scan-body-fat',
+  'single-site-bmd-dexa-scan',
+]);
+
+/**
+ * All 16 legacy flat Liquid Biopsy `/services/*` slugs permanently 301-redirected
+ * into the 4-level `/services/liquid-biopsy` physical silo.
+ */
+export const LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'liquid-biopsy-ngs': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'liquid-biopsy-test': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'liquid-biopsy-test-cost': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'liquid-biopsy-test-price': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'liquid-biopsy-blood-test': '/services/liquid-biopsy/targeted-liquid-biopsy-panel',
+  'liquid-biopsy-for-cancer': '/services/liquid-biopsy/liquid-biopsy-for-cancer',
+  'liquid-biopsy-testing-laboratory': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'liquid-biopsy-test-near-me': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'liquid-biopsy-diagnostic-services': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'advanced-liquid-biopsy-test': '/services/liquid-biopsy/comprehensive-liquid-biopsy-cgp',
+  'liquid-biopsy-test-booking': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'liquid-biopsy-cancer-test-price': '/services/liquid-biopsy/liquid-biopsy-for-cancer',
+  'liquid-biopsy-sample-collection': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'liquid-biopsy-test-centre': '/services/liquid-biopsy/liquid-biopsy-ngs',
+  'liquid-biopsy-molecular-testing': '/services/liquid-biopsy/comprehensive-liquid-biopsy-cgp',
+  'liquid-biopsy-lab-near-me': '/services/liquid-biopsy/liquid-biopsy-ngs',
+};
+
+/**
+ * Liquid Biopsy NGS hub & canonical pillar slugs owned exclusively by the 4-level
+ * `/services/liquid-biopsy` physical silo (excluded from legacy flat sitemaps).
+ */
+export const LIQUID_BIOPSY_SILO_ONLY_SLUGS = new Set<string>([
+  'liquid-biopsy',
+  'liquid-biopsy-ngs',
+  'targeted-liquid-biopsy-panel',
+  'comprehensive-liquid-biopsy-cgp',
+  'ctdna-mrd-liquid-biopsy',
+  'liquid-biopsy-for-cancer',
+]);
+
+/**
  * Inpatient hospital surgical procedures that do not have L2/L3 neighborhood pages.
  */
 export const HOSPITAL_SURGICAL_SERVICES = new Set<string>([
@@ -85,25 +261,6 @@ export const DEPRECATED_REGIONS = new Set<string>(['mumbai-suburban']);
  * and are excluded from XML sitemaps and internal links.
  */
 export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
-  // 18 intentional NIPT keyword/pricing variants -> nipt-test
-  'nips-test': 'nipt-test',
-  'nips': 'nipt-test',
-  'nipt-non-invasive-prenatal-testing': 'nipt-test',
-  'blood-test-nipt': 'nipt-test',
-  'non-invasive-prenatal-diagnosis': 'nipt-test',
-  'price-of-nipt-test': 'nipt-test',
-  'nipt-lab-test': 'nipt-test',
-  'down-syndrome-prenatal-diagnosis': 'nipt-test',
-  'nipt-test-in-pregnancy-cost': 'nipt-test',
-  'non-invasive-prenatal-screening-nipt': 'nipt-test',
-  'non-invasive-prenatal-test-nipt': 'nipt-test',
-  'prenatal-down-syndrome': 'nipt-test',
-  'nipt-testing-cost': 'nipt-test',
-  'nipt-test-pregnancy': 'nipt-test',
-  'nipt-test-for-pregnancy': 'nipt-test',
-  'non-invasive-prenatal-screening-test': 'nipt-test',
-  'cost-for-nipt-test': 'nipt-test',
-  'pregnancy-test-nipt': 'nipt-test',
   // MRI exact permutations & suffix duplicates (6)
   'brain-mri': 'mri-brain',
   'spine-mri': 'mri-spine',
@@ -139,52 +296,6 @@ export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
   'carotid-artery-doppler': 'carotid-doppler',
   'uterine-doppler': 'uterine-artery-doppler',
   'dvt-doppler': 'deep-vein-thrombosis-scan',
-  // Bone / DEXA variants & authority keywords (45) → canonical L2/L3 primary 'dexa-bone-scan' (L1 stays independently indexed)
-  'bmd-test': 'dexa-bone-scan',
-  'bone-density-test': 'dexa-bone-scan',
-  'dexa-scan': 'dexa-bone-scan',
-  'bone-mineral-density-test': 'dexa-bone-scan',
-  'bone-density-scan': 'dexa-bone-scan',
-  'dexa-scan-near-me': 'dexa-bone-scan',
-  'dexa-near-me': 'dexa-bone-scan',
-  'dxa-near-me': 'dexa-bone-scan',
-  'dexa-scan-cost': 'dexa-bone-scan',
-  'dexa-scan-price': 'dexa-bone-scan',
-  'bone-density-test-cost': 'dexa-bone-scan',
-  'bone-density-test-price': 'dexa-bone-scan',
-  'bmd-test-price': 'dexa-bone-scan',
-  'bmd-test-cost': 'dexa-bone-scan',
-  'bone-mineral-density-test-price': 'dexa-bone-scan',
-  'bone-mineral-density-test-cost': 'dexa-bone-scan',
-  'dexa-test-cost': 'dexa-bone-scan',
-  'dexa-test-price': 'dexa-bone-scan',
-  'cost-of-dexa': 'dexa-bone-scan',
-  'cost-of-dxa-scan': 'dexa-bone-scan',
-  'dxa-cost': 'dexa-bone-scan',
-  'bone-densitometry-test-cost': 'dexa-bone-scan',
-  'dexa-scan-body-fat': 'dexa-bone-scan',
-  'dexa-body-fat': 'dexa-bone-scan',
-  'dexa-scan-for-visceral-fat': 'dexa-bone-scan',
-  'dexa-test-for-body-fat': 'dexa-bone-scan',
-  'dexa-scan-and-body-fat': 'dexa-bone-scan',
-  'dxa-body-fat': 'dexa-bone-scan',
-  'dexa-test': 'dexa-bone-scan',
-  'dexa-scan-test': 'dexa-bone-scan',
-  'bone-densitometry-test': 'dexa-bone-scan',
-  'dexa-bone-density': 'dexa-bone-scan',
-  'dxa-bone-density': 'dexa-bone-scan',
-  'bmd-dexa-scan': 'dexa-bone-scan',
-  'bmd-dexa': 'dexa-bone-scan',
-  'bmd-dxa': 'dexa-bone-scan',
-  'dexa-bone-densitometry': 'dexa-bone-scan',
-  'bone-density-exam': 'dexa-bone-scan',
-  'bone-scan-test': 'dexa-bone-scan',
-  'dexa-scan-osteoporosis': 'dexa-bone-scan',
-  'dexa-for-osteoporosis': 'dexa-bone-scan',
-  'dexa-test-for-osteoporosis': 'dexa-bone-scan',
-  'osteoporosis-on-dexa-scan': 'dexa-bone-scan',
-  'osteoporosis-dxa-scan': 'dexa-bone-scan',
-  'dxa-scan-osteoporosis': 'dexa-bone-scan',
   // Liver / FibroScan duplicates (3)
   'fibroscan-test': 'fibroscan',
   'liver-fibroscan': 'fibroscan',
@@ -208,34 +319,6 @@ export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
   // Whole Exome Sequencing (WES) clinical variant pillars → canonical L2/L3 primary 'whole-exome-sequencing' (L1 & 4-level silo stay independently indexed)
   'prenatal-whole-exome-sequencing': 'whole-exome-sequencing',
   'whole-exome-sequencing-mitochondrial-dna': 'whole-exome-sequencing',
-  // Allergy Testing & Specific IgE authority keyword variants (11) → canonical L2/L3 primary 'allergy-test' (L1 stays independently indexed)
-  'allergy-testing': 'allergy-test',
-  'allergy-blood-test': 'allergy-test',
-  'allergy-test-cost': 'allergy-test',
-  'allergy-test-price': 'allergy-test',
-  'allergy-test-near-me': 'allergy-test',
-  'allergy-testing-lab': 'allergy-test',
-  'allergy-profile-test': 'allergy-test',
-  'allergy-panel-test': 'allergy-test',
-  'comprehensive-allergy-test': 'allergy-test',
-  'allergy-screening-test': 'allergy-test',
-  'allergy-diagnosis-test': 'allergy-test',
-  // Liquid Biopsy NGS & ctDNA authority keyword variants (15) → canonical L2/L3 primary 'liquid-biopsy-ngs' (L1 stays independently indexed)
-  'liquid-biopsy-test': 'liquid-biopsy-ngs',
-  'liquid-biopsy-test-cost': 'liquid-biopsy-ngs',
-  'liquid-biopsy-test-price': 'liquid-biopsy-ngs',
-  'liquid-biopsy-blood-test': 'liquid-biopsy-ngs',
-  'liquid-biopsy-for-cancer': 'liquid-biopsy-ngs',
-  'liquid-biopsy-testing-laboratory': 'liquid-biopsy-ngs',
-  'liquid-biopsy-test-near-me': 'liquid-biopsy-ngs',
-  'liquid-biopsy-diagnostic-services': 'liquid-biopsy-ngs',
-  'advanced-liquid-biopsy-test': 'liquid-biopsy-ngs',
-  'liquid-biopsy-test-booking': 'liquid-biopsy-ngs',
-  'liquid-biopsy-cancer-test-price': 'liquid-biopsy-ngs',
-  'liquid-biopsy-sample-collection': 'liquid-biopsy-ngs',
-  'liquid-biopsy-test-centre': 'liquid-biopsy-ngs',
-  'liquid-biopsy-molecular-testing': 'liquid-biopsy-ngs',
-  'liquid-biopsy-lab-near-me': 'liquid-biopsy-ngs',
 };
 
 /**
@@ -315,7 +398,7 @@ export const TIER2_VALUE_SERVICES = new Set<string>([
   'diabetes-test',
   'iron-profile',
   'hormone-test',
-  'allergy-test',
+  'allergy-blood-test',
   'tumor-marker-test',
   'dengue-test',
   'preventive-health-checkup',
@@ -421,7 +504,6 @@ export const TIER1B_CLINICAL_SERVICES = new Set<string>([
   'liver-elastography',
   'whole-genome-sequencing',
   'clinical-exome-sequencing',
-  'liquid-biopsy-ngs',
   'carrier-screening',
   'chromosomal-microarray',
   'urodynamic-study',
@@ -494,7 +576,7 @@ export const PUNE_FULFILLABLE_SERVICES = new Set<string>([
   'diabetes-test',
   'iron-profile',
   'hormone-test',
-  'allergy-test',
+  'allergy-blood-test',
   'tumor-marker-test',
   'dengue-test',
   'urine-test',
@@ -631,6 +713,14 @@ const ALL_SERVICE_SET = new Set<string>(services);
 export const CANONICAL_PRIMARY_SERVICES: string[] = services.filter(
   (slug) =>
     !(slug in ALL_REDIRECTED_SERVICE_SLUGS) &&
+    !(slug in ALLERGY_SILO_REDIRECTED_SLUGS) &&
+    !ALLERGY_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in NIPT_SILO_REDIRECTED_SLUGS) &&
+    !NIPT_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in DEXA_SILO_REDIRECTED_SLUGS) &&
+    !DEXA_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS) &&
+    !LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(slug) &&
     !HOSPITAL_SURGICAL_SERVICES.has(slug) &&
     !(slug in CANONICAL_VARIANT_TO_PRIMARY)
 );
@@ -728,6 +818,78 @@ export function getL1IndexingDirective(serviceSlug: string): IndexingDirective {
       reason: 'redirected-301-synonym-or-typo',
     };
   }
+  if (s === 'allergy-testing') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/allergy-testing`,
+      includeInSitemap: false,
+      reason: 'allergy-silo-category-hub',
+    };
+  }
+  if (s in ALLERGY_SILO_REDIRECTED_SLUGS || ALLERGY_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-allergy-silo',
+    };
+  }
+  if (s === 'prenatal-testing') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/prenatal-testing`,
+      includeInSitemap: false,
+      reason: 'nipt-silo-category-hub',
+    };
+  }
+  if (s in NIPT_SILO_REDIRECTED_SLUGS || NIPT_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-nipt-silo',
+    };
+  }
+  if (s === 'bone-health') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/bone-health`,
+      includeInSitemap: false,
+      reason: 'dexa-silo-category-hub',
+    };
+  }
+  if (s in DEXA_SILO_REDIRECTED_SLUGS || DEXA_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-dexa-silo',
+    };
+  }
+  if (s === 'liquid-biopsy') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/liquid-biopsy`,
+      includeInSitemap: false,
+      reason: 'liquid-biopsy-silo-category-hub',
+    };
+  }
+  if (s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS || LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-liquid-biopsy-silo',
+    };
+  }
   const exists = ALL_SERVICE_SET.has(s);
   if (!exists) {
     return {
@@ -761,7 +923,19 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
   const primary = getCanonicalServiceSlug(s);
   const selfUrl = `${BASE_URL}/services/${s}/${r}`;
 
-  if (DEPRECATED_REGIONS.has(r) || s in ALL_REDIRECTED_SERVICE_SLUGS || HOSPITAL_SURGICAL_SERVICES.has(s)) {
+  if (
+    DEPRECATED_REGIONS.has(r) ||
+    s in ALL_REDIRECTED_SERVICE_SLUGS ||
+    s in ALLERGY_SILO_REDIRECTED_SLUGS ||
+    ALLERGY_SILO_ONLY_SLUGS.has(s) ||
+    s in NIPT_SILO_REDIRECTED_SLUGS ||
+    NIPT_SILO_ONLY_SLUGS.has(s) ||
+    s in DEXA_SILO_REDIRECTED_SLUGS ||
+    DEXA_SILO_ONLY_SLUGS.has(s) ||
+    s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS ||
+    LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(s) ||
+    HOSPITAL_SURGICAL_SERVICES.has(s)
+  ) {
     return {
       index: false,
       follow: true,
@@ -830,6 +1004,14 @@ export function getL3IndexingDirective(
     DEPRECATED_REGIONS.has(r) ||
     (r === 'raigad' && DUPLICATE_RAIGAD_LOCATIONS.has(l)) ||
     s in ALL_REDIRECTED_SERVICE_SLUGS ||
+    s in ALLERGY_SILO_REDIRECTED_SLUGS ||
+    ALLERGY_SILO_ONLY_SLUGS.has(s) ||
+    s in NIPT_SILO_REDIRECTED_SLUGS ||
+    NIPT_SILO_ONLY_SLUGS.has(s) ||
+    s in DEXA_SILO_REDIRECTED_SLUGS ||
+    DEXA_SILO_ONLY_SLUGS.has(s) ||
+    s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS ||
+    LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(s) ||
     HOSPITAL_SURGICAL_SERVICES.has(s)
   ) {
     return {

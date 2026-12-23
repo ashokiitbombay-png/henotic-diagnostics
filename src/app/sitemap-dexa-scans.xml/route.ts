@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
 import {
   DEXA_HERO_SERP_IMAGE,
+  DEXA_SILO_BASE_PATH,
+  PRIMARY_DEXA_SLUG,
   STATIC_DEXA_PAGES,
   STATIC_DEXA_PANELS,
   orderDexaPanelsForPage,
 } from '@/config/dexa-scan';
-import { TYPO_REDIRECT_SLUGS } from '@/lib/seo/indexing-policy';
 
 /**
- * Image & Authority Sitemap for all 47 canonical DEXA Bone Scan & Osteoporosis L1 pages.
+ * Canonical Image & Authority Sitemap for the Bone Health & DEXA 4-level silo
+ * (/services/bone-health + 5 canonical non-cannibalizing pillars).
  * All image URLs serve strictly from https://cdn.henoticdiagnostics.com/.
  */
 export const revalidate = 86400;
@@ -25,13 +27,25 @@ function xmlEscape(value: string): string {
 }
 
 export async function GET() {
+  const latestLastMod =
+    STATIC_DEXA_PAGES.map((p) => p.lastReviewed).sort().at(-1) || '2026-12-22';
+
   const parts: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
   ];
 
+  // Category Silo Hub
+  parts.push('<url>');
+  parts.push(`<loc>${BASE_URL}${DEXA_SILO_BASE_PATH}</loc>`);
+  parts.push(`<lastmod>${latestLastMod}</lastmod>`);
+  parts.push('<changefreq>weekly</changefreq>');
+  parts.push('<priority>0.95</priority>');
+  parts.push(`<image:image><image:loc>${xmlEscape(DEXA_HERO_SERP_IMAGE)}</image:loc></image:image>`);
+  parts.push('</url>');
+
+  // 5 Canonical Pillars
   for (const page of STATIC_DEXA_PAGES) {
-    if (page.slug in TYPO_REDIRECT_SLUGS) continue;
     const orderedPanels = orderDexaPanelsForPage(STATIC_DEXA_PANELS, page.featuredPanelCodes);
     const images = Array.from(
       new Set([
@@ -42,8 +56,10 @@ export async function GET() {
     );
 
     parts.push('<url>');
-    parts.push(`<loc>${BASE_URL}/services/${page.slug}</loc>`);
+    parts.push(`<loc>${BASE_URL}${DEXA_SILO_BASE_PATH}/${page.slug}</loc>`);
     parts.push(`<lastmod>${page.lastReviewed}</lastmod>`);
+    parts.push('<changefreq>weekly</changefreq>');
+    parts.push(`<priority>${page.slug === PRIMARY_DEXA_SLUG ? '0.95' : '0.90'}</priority>`);
     for (const src of images) {
       parts.push(`<image:image><image:loc>${xmlEscape(src)}</image:loc></image:image>`);
     }

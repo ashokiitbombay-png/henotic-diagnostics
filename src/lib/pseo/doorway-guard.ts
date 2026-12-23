@@ -1,5 +1,15 @@
 import { PRIMARY_WES_SLUG } from '@/config/wes-test';
-import { isWesLocationAlias } from './canonical-redirects';
+import { PRIMARY_ALLERGY_SLUG } from '@/config/allergy-test';
+import { PRIMARY_NIPT_SLUG } from '@/config/nipt-test';
+import { PRIMARY_DEXA_SLUG } from '@/config/dexa-scan';
+import { PRIMARY_LIQUID_BIOPSY_SLUG } from '@/config/liquid-biopsy';
+import {
+  isAllergyLocationAlias,
+  isDexaLocationAlias,
+  isLiquidBiopsyLocationAlias,
+  isNiptLocationAlias,
+  isWesLocationAlias,
+} from './canonical-redirects';
 
 export interface WesDoorwayCheck {
   id: string;
@@ -139,4 +149,387 @@ export function computeTokenJaccardSimilarity(textA: string, textB: string): num
   }
   const union = setA.size + setB.size - intersection;
   return union === 0 ? 0 : intersection / union;
+}
+
+export interface AllergyDoorwayInput {
+  allergyTestSlug: string;
+  locationSlug?: string;
+  isMacroHub?: boolean;
+  latitude?: number;
+  longitude?: number;
+  pincode?: string;
+  coveredPincodeCount?: number;
+  distanceToNearestHubKm?: number | null;
+  coldChainEta?: string;
+  corridorSummary?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  quickAnswer?: string;
+  faqCount?: number;
+  nearestSiblingCount?: number;
+  microNeighborhoodCount?: number;
+  exactPincodePartnersCount?: number;
+  macroLocalityCount?: number;
+}
+
+/**
+ * Uniqueness & completeness gate (`isIndexable` calculator) preventing thin/doorway pages
+ * across the 4-level Allergy Testing -> Allergy Blood Test physical silo.
+ */
+export function evaluateAllergyDoorwayGuard(input: AllergyDoorwayInput): WesDoorwayResult {
+  const testSlug = input.allergyTestSlug.toLowerCase();
+  const locSlug = input.locationSlug?.toLowerCase() ?? '';
+  const reasons: string[] = [];
+
+  const isAlias = Boolean(locSlug && isAllergyLocationAlias(locSlug));
+  const isDisallowedVariantLocation = Boolean(locSlug && testSlug !== PRIMARY_ALLERGY_SLUG);
+
+  if (isAlias) reasons.push(`alias-redirect-slug:${locSlug}`);
+  if (isDisallowedVariantLocation) {
+    reasons.push(`variant-location-multiplication-blocked:${testSlug}/${locSlug}`);
+  }
+
+  const hasValidGeo = input.isMacroHub
+    ? (input.coveredPincodeCount ?? 0) >= 5
+    : typeof input.latitude === 'number' &&
+      typeof input.longitude === 'number' &&
+      !Number.isNaN(input.latitude) &&
+      !Number.isNaN(input.longitude) &&
+      Boolean(input.pincode && VALID_PIN_RE.test(input.pincode));
+
+  const isCanonicalSlug = !isAlias && !isDisallowedVariantLocation;
+
+  const hasVerifiedLogistics =
+    Boolean(input.coldChainEta?.trim()) &&
+    Boolean(input.corridorSummary?.trim()) &&
+    (input.isMacroHub || typeof input.distanceToNearestHubKm === 'number');
+
+  const quickAnswerWords = (input.quickAnswer || '').trim().split(/\s+/).filter(Boolean).length;
+  const hasCompleteMetadata =
+    Boolean(input.h1?.trim()) &&
+    Boolean(input.metaTitle && input.metaTitle.length > 10 && input.metaTitle.length <= 70) &&
+    Boolean(input.metaDescription && input.metaDescription.length >= 90) &&
+    quickAnswerWords >= 25 &&
+    (input.faqCount ?? 0) >= 7;
+
+  const hasLocalGraphRichness = input.isMacroHub
+    ? (input.macroLocalityCount ?? 0) >= 5
+    : (input.nearestSiblingCount ?? 0) >= 3 &&
+      ((input.microNeighborhoodCount ?? 0) >= 1 ||
+        (input.exactPincodePartnersCount ?? 0) >= 1 ||
+        (input.nearestSiblingCount ?? 0) >= 5);
+
+  const checks: WesDoorwayCheck[] = [
+    { id: 'geo-pin', label: 'Valid Geo & PIN Coverage', passed: hasValidGeo, points: hasValidGeo ? 20 : 0, maxPoints: 20 },
+    { id: 'canonical', label: 'Canonical Non-Alias Slug', passed: isCanonicalSlug, points: isCanonicalSlug ? 20 : 0, maxPoints: 20 },
+    { id: 'logistics', label: 'Verified Home Pickup Logistics', passed: hasVerifiedLogistics, points: hasVerifiedLogistics ? 20 : 0, maxPoints: 20 },
+    { id: 'metadata', label: 'Complete SEO & AEO Content', passed: hasCompleteMetadata, points: hasCompleteMetadata ? 20 : 0, maxPoints: 20 },
+    { id: 'graph', label: 'Internal Sibling / Local Graph', passed: hasLocalGraphRichness, points: hasLocalGraphRichness ? 20 : 0, maxPoints: 20 },
+  ];
+
+  const score = checks.reduce((sum, c) => sum + c.points, 0);
+  const isIndexable = score >= 80 && !isAlias && !isDisallowedVariantLocation;
+
+  if (!hasValidGeo) reasons.push('missing-valid-geo-or-pin');
+  if (!hasVerifiedLogistics) reasons.push('missing-home-pickup-logistics');
+  if (!hasCompleteMetadata) reasons.push('incomplete-seo-aeo-metadata');
+  if (!hasLocalGraphRichness) reasons.push('thin-local-graph');
+
+  return {
+    score,
+    maxScore: 100,
+    isIndexable,
+    robots: isIndexable ? 'index, follow' : 'noindex, follow',
+    reasons,
+    checks,
+  };
+}
+
+export interface NiptDoorwayInput {
+  niptTestSlug: string;
+  locationSlug?: string;
+  isMacroHub?: boolean;
+  latitude?: number;
+  longitude?: number;
+  pincode?: string;
+  coveredPincodeCount?: number;
+  distanceToNearestHubKm?: number | null;
+  coldChainEta?: string;
+  corridorSummary?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  quickAnswer?: string;
+  faqCount?: number;
+  nearestSiblingCount?: number;
+  microNeighborhoodCount?: number;
+  exactPincodePartnersCount?: number;
+  macroLocalityCount?: number;
+}
+
+/**
+ * Uniqueness & completeness gate (`isIndexable` calculator) preventing thin/doorway pages
+ * across the 4-level Prenatal Testing -> NIPT Test physical silo.
+ */
+export function evaluateNiptDoorwayGuard(input: NiptDoorwayInput): WesDoorwayResult {
+  const testSlug = input.niptTestSlug.toLowerCase();
+  const locSlug = input.locationSlug?.toLowerCase() ?? '';
+  const reasons: string[] = [];
+
+  const isAlias = Boolean(locSlug && isNiptLocationAlias(locSlug));
+  const isDisallowedVariantLocation = Boolean(locSlug && testSlug !== PRIMARY_NIPT_SLUG);
+
+  if (isAlias) reasons.push(`alias-redirect-slug:${locSlug}`);
+  if (isDisallowedVariantLocation) {
+    reasons.push(`variant-location-multiplication-blocked:${testSlug}/${locSlug}`);
+  }
+
+  const hasValidGeo = input.isMacroHub
+    ? (input.coveredPincodeCount ?? 0) >= 5
+    : typeof input.latitude === 'number' &&
+      typeof input.longitude === 'number' &&
+      !Number.isNaN(input.latitude) &&
+      !Number.isNaN(input.longitude) &&
+      Boolean(input.pincode && VALID_PIN_RE.test(input.pincode));
+
+  const isCanonicalSlug = !isAlias && !isDisallowedVariantLocation;
+
+  const hasVerifiedLogistics =
+    Boolean(input.coldChainEta?.trim()) &&
+    Boolean(input.corridorSummary?.trim()) &&
+    (input.isMacroHub || typeof input.distanceToNearestHubKm === 'number');
+
+  const quickAnswerWords = (input.quickAnswer || '').trim().split(/\s+/).filter(Boolean).length;
+  const hasCompleteMetadata =
+    Boolean(input.h1?.trim()) &&
+    Boolean(input.metaTitle && input.metaTitle.length > 10 && input.metaTitle.length <= 70) &&
+    Boolean(input.metaDescription && input.metaDescription.length >= 90) &&
+    quickAnswerWords >= 25 &&
+    (input.faqCount ?? 0) >= 7;
+
+  const hasLocalGraphRichness = input.isMacroHub
+    ? (input.macroLocalityCount ?? 0) >= 5
+    : (input.nearestSiblingCount ?? 0) >= 3 &&
+      ((input.microNeighborhoodCount ?? 0) >= 1 ||
+        (input.exactPincodePartnersCount ?? 0) >= 1 ||
+        (input.nearestSiblingCount ?? 0) >= 5);
+
+  const checks: WesDoorwayCheck[] = [
+    { id: 'geo-pin', label: 'Valid Geo & PIN Coverage', passed: hasValidGeo, points: hasValidGeo ? 20 : 0, maxPoints: 20 },
+    { id: 'canonical', label: 'Canonical Non-Alias Slug', passed: isCanonicalSlug, points: isCanonicalSlug ? 20 : 0, maxPoints: 20 },
+    { id: 'logistics', label: 'Verified cfDNA Pickup Logistics', passed: hasVerifiedLogistics, points: hasVerifiedLogistics ? 20 : 0, maxPoints: 20 },
+    { id: 'metadata', label: 'Complete SEO & AEO Content', passed: hasCompleteMetadata, points: hasCompleteMetadata ? 20 : 0, maxPoints: 20 },
+    { id: 'graph', label: 'Internal Sibling / Local Graph', passed: hasLocalGraphRichness, points: hasLocalGraphRichness ? 20 : 0, maxPoints: 20 },
+  ];
+
+  const score = checks.reduce((sum, c) => sum + c.points, 0);
+  const isIndexable = score >= 80 && !isAlias && !isDisallowedVariantLocation;
+
+  if (!hasValidGeo) reasons.push('missing-valid-geo-or-pin');
+  if (!hasVerifiedLogistics) reasons.push('missing-cfdna-pickup-logistics');
+  if (!hasCompleteMetadata) reasons.push('incomplete-seo-aeo-metadata');
+  if (!hasLocalGraphRichness) reasons.push('thin-local-graph');
+
+  return {
+    score,
+    maxScore: 100,
+    isIndexable,
+    robots: isIndexable ? 'index, follow' : 'noindex, follow',
+    reasons,
+    checks,
+  };
+}
+
+export interface DexaDoorwayInput {
+  dexaScanSlug: string;
+  locationSlug?: string;
+  isMacroHub?: boolean;
+  latitude?: number;
+  longitude?: number;
+  pincode?: string;
+  coveredPincodeCount?: number;
+  distanceToNearestHubKm?: number | null;
+  coldChainEta?: string;
+  corridorSummary?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  quickAnswer?: string;
+  faqCount?: number;
+  nearestSiblingCount?: number;
+  microNeighborhoodCount?: number;
+  exactPincodePartnersCount?: number;
+  macroLocalityCount?: number;
+}
+
+/**
+ * Uniqueness & completeness gate (`isIndexable` calculator) preventing thin/doorway pages
+ * across the 4-level Bone Health & DEXA Scan physical silo.
+ */
+export function evaluateDexaDoorwayGuard(input: DexaDoorwayInput): WesDoorwayResult {
+  const testSlug = input.dexaScanSlug.toLowerCase();
+  const locSlug = input.locationSlug?.toLowerCase() ?? '';
+  const reasons: string[] = [];
+
+  const isAlias = Boolean(locSlug && isDexaLocationAlias(locSlug));
+  const isDisallowedVariantLocation = Boolean(locSlug && testSlug !== PRIMARY_DEXA_SLUG);
+
+  if (isAlias) reasons.push(`alias-redirect-slug:${locSlug}`);
+  if (isDisallowedVariantLocation) {
+    reasons.push(`variant-location-multiplication-blocked:${testSlug}/${locSlug}`);
+  }
+
+  const hasValidGeo = input.isMacroHub
+    ? (input.coveredPincodeCount ?? 0) >= 5
+    : typeof input.latitude === 'number' &&
+      typeof input.longitude === 'number' &&
+      !Number.isNaN(input.latitude) &&
+      !Number.isNaN(input.longitude) &&
+      Boolean(input.pincode && VALID_PIN_RE.test(input.pincode));
+
+  const isCanonicalSlug = !isAlias && !isDisallowedVariantLocation;
+
+  const hasVerifiedLogistics =
+    Boolean(input.coldChainEta?.trim()) &&
+    Boolean(input.corridorSummary?.trim()) &&
+    (input.isMacroHub || typeof input.distanceToNearestHubKm === 'number');
+
+  const quickAnswerWords = (input.quickAnswer || '').trim().split(/\s+/).filter(Boolean).length;
+  const hasCompleteMetadata =
+    Boolean(input.h1?.trim()) &&
+    Boolean(input.metaTitle && input.metaTitle.length > 10 && input.metaTitle.length <= 70) &&
+    Boolean(input.metaDescription && input.metaDescription.length >= 90) &&
+    quickAnswerWords >= 25 &&
+    (input.faqCount ?? 0) >= 7;
+
+  const hasLocalGraphRichness = input.isMacroHub
+    ? (input.macroLocalityCount ?? 0) >= 5
+    : (input.nearestSiblingCount ?? 0) >= 3 &&
+      ((input.microNeighborhoodCount ?? 0) >= 1 ||
+        (input.exactPincodePartnersCount ?? 0) >= 1 ||
+        (input.nearestSiblingCount ?? 0) >= 5);
+
+  const checks: WesDoorwayCheck[] = [
+    { id: 'geo-pin', label: 'Valid Geo & PIN Coverage', passed: hasValidGeo, points: hasValidGeo ? 20 : 0, maxPoints: 20 },
+    { id: 'canonical', label: 'Canonical Non-Alias Slug', passed: isCanonicalSlug, points: isCanonicalSlug ? 20 : 0, maxPoints: 20 },
+    { id: 'logistics', label: 'Verified In-Center DEXA Logistics', passed: hasVerifiedLogistics, points: hasVerifiedLogistics ? 20 : 0, maxPoints: 20 },
+    { id: 'metadata', label: 'Complete SEO & AEO Content', passed: hasCompleteMetadata, points: hasCompleteMetadata ? 20 : 0, maxPoints: 20 },
+    { id: 'graph', label: 'Internal Sibling / Local Graph', passed: hasLocalGraphRichness, points: hasLocalGraphRichness ? 20 : 0, maxPoints: 20 },
+  ];
+
+  const score = checks.reduce((sum, c) => sum + c.points, 0);
+  const isIndexable = score >= 80 && !isAlias && !isDisallowedVariantLocation;
+
+  if (!hasValidGeo) reasons.push('missing-valid-geo-or-pin');
+  if (!hasVerifiedLogistics) reasons.push('missing-dexa-scanner-logistics');
+  if (!hasCompleteMetadata) reasons.push('incomplete-seo-aeo-metadata');
+  if (!hasLocalGraphRichness) reasons.push('thin-local-graph');
+
+  return {
+    score,
+    maxScore: 100,
+    isIndexable,
+    robots: isIndexable ? 'index, follow' : 'noindex, follow',
+    reasons,
+    checks,
+  };
+}
+
+export interface LiquidBiopsyDoorwayInput {
+  liquidBiopsySlug: string;
+  locationSlug?: string;
+  isMacroHub?: boolean;
+  latitude?: number;
+  longitude?: number;
+  pincode?: string;
+  coveredPincodeCount?: number;
+  distanceToNearestHubKm?: number | null;
+  coldChainEta?: string;
+  corridorSummary?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  quickAnswer?: string;
+  faqCount?: number;
+  nearestSiblingCount?: number;
+  microNeighborhoodCount?: number;
+  exactPincodePartnersCount?: number;
+  macroLocalityCount?: number;
+}
+
+/**
+ * Evaluates doorway/thin-content risk for Liquid Biopsy NGS 4-level silo location nodes.
+ * Gates indexing strictly to canonical non-alias primary-pillar (`liquid-biopsy-ngs`) pages
+ * with verified ambient cfDNA logistics and complete SEO/AEO metadata.
+ */
+export function evaluateLiquidBiopsyDoorwayGuard(
+  input: LiquidBiopsyDoorwayInput,
+): WesDoorwayResult {
+  const testSlug = (input.liquidBiopsySlug || '').toLowerCase();
+  const locSlug = (input.locationSlug || '').toLowerCase();
+  const reasons: string[] = [];
+
+  const isAlias = Boolean(locSlug && isLiquidBiopsyLocationAlias(locSlug));
+  const isDisallowedVariantLocation = Boolean(locSlug && testSlug !== PRIMARY_LIQUID_BIOPSY_SLUG);
+
+  if (isAlias) reasons.push(`alias-redirect-slug:${locSlug}`);
+  if (isDisallowedVariantLocation) {
+    reasons.push(`variant-location-multiplication-blocked:${testSlug}/${locSlug}`);
+  }
+
+  const hasValidGeo = input.isMacroHub
+    ? (input.coveredPincodeCount ?? 0) >= 5
+    : typeof input.latitude === 'number' &&
+      typeof input.longitude === 'number' &&
+      !Number.isNaN(input.latitude) &&
+      !Number.isNaN(input.longitude) &&
+      Boolean(input.pincode && VALID_PIN_RE.test(input.pincode));
+
+  const isCanonicalSlug = !isAlias && !isDisallowedVariantLocation;
+
+  const hasVerifiedLogistics =
+    Boolean(input.coldChainEta?.trim()) &&
+    Boolean(input.corridorSummary?.trim()) &&
+    (input.isMacroHub || typeof input.distanceToNearestHubKm === 'number');
+
+  const quickAnswerWords = (input.quickAnswer || '').trim().split(/\s+/).filter(Boolean).length;
+  const hasCompleteMetadata =
+    Boolean(input.h1?.trim()) &&
+    Boolean(input.metaTitle && input.metaTitle.length > 10 && input.metaTitle.length <= 70) &&
+    Boolean(input.metaDescription && input.metaDescription.length >= 90) &&
+    quickAnswerWords >= 25 &&
+    (input.faqCount ?? 0) >= 7;
+
+  const hasLocalGraphRichness = input.isMacroHub
+    ? (input.macroLocalityCount ?? 0) >= 5
+    : (input.nearestSiblingCount ?? 0) >= 3 &&
+      ((input.microNeighborhoodCount ?? 0) >= 1 ||
+        (input.exactPincodePartnersCount ?? 0) >= 1 ||
+        (input.nearestSiblingCount ?? 0) >= 5);
+
+  const checks: WesDoorwayCheck[] = [
+    { id: 'geo-pin', label: 'Valid Geo & PIN Coverage', passed: hasValidGeo, points: hasValidGeo ? 20 : 0, maxPoints: 20 },
+    { id: 'canonical', label: 'Canonical Non-Alias Slug', passed: isCanonicalSlug, points: isCanonicalSlug ? 20 : 0, maxPoints: 20 },
+    { id: 'logistics', label: 'Verified Ambient cfDNA Logistics', passed: hasVerifiedLogistics, points: hasVerifiedLogistics ? 20 : 0, maxPoints: 20 },
+    { id: 'metadata', label: 'Complete SEO & AEO Content', passed: hasCompleteMetadata, points: hasCompleteMetadata ? 20 : 0, maxPoints: 20 },
+    { id: 'graph', label: 'Internal Sibling / Local Graph', passed: hasLocalGraphRichness, points: hasLocalGraphRichness ? 20 : 0, maxPoints: 20 },
+  ];
+
+  const score = checks.reduce((sum, c) => sum + c.points, 0);
+  const isIndexable = score >= 80 && !isAlias && !isDisallowedVariantLocation;
+
+  if (!hasValidGeo) reasons.push('missing-valid-geo-or-pin');
+  if (!hasVerifiedLogistics) reasons.push('missing-cfdna-logistics');
+  if (!hasCompleteMetadata) reasons.push('incomplete-seo-aeo-metadata');
+  if (!hasLocalGraphRichness) reasons.push('thin-local-graph');
+
+  return {
+    score,
+    maxScore: 100,
+    isIndexable,
+    robots: isIndexable ? 'index, follow' : 'noindex, follow',
+    reasons,
+    checks,
+  };
 }

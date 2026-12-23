@@ -16,6 +16,58 @@ import {
   type WesSiblingLink,
 } from '@/config/wes-test';
 import { CITY_MICRO_NEIGHBORHOODS, type LocationItem } from '@/config/locations';
+import {
+  PRIMARY_ALLERGY_SLUG,
+  getAllCanonicalAllergyLocalities,
+  getAllergyMacroRegion,
+  getCanonicalAllergyLocality,
+  getLocalitiesForAllergyMacroRegion,
+  getMacroSlugForAllergyLegacyRegion,
+  type AllergyMacroRegionHub,
+  type AllergySiblingLink,
+} from '@/config/allergy-test';
+import {
+  NIPT_SILO_BASE_PATH,
+  PRIMARY_NIPT_SLUG,
+  getAllCanonicalNiptLocalities,
+  getCanonicalNiptLocality,
+  getLocalitiesForNiptMacroRegion,
+  getMacroSlugForNiptLegacyRegion,
+  getNiptMacroRegion,
+  type NiptMacroRegionHub,
+  type NiptSiblingLink,
+} from '@/config/nipt-test';
+import {
+  DEXA_SILO_BASE_PATH,
+  PRIMARY_DEXA_SLUG,
+  getAllCanonicalDexaLocalities,
+  getCanonicalDexaLocality,
+  getDexaMacroRegion,
+  getLocalitiesForDexaMacroRegion,
+  getMacroSlugForDexaLegacyRegion,
+  type DexaMacroRegionHub,
+  type DexaSiblingLink,
+} from '@/config/dexa-scan';
+import {
+  LIQUID_BIOPSY_SILO_BASE_PATH,
+  PRIMARY_LIQUID_BIOPSY_SLUG,
+  getAllCanonicalLiquidBiopsyLocalities,
+  getCanonicalLiquidBiopsyLocality,
+  getLiquidBiopsyMacroRegion,
+  getLocalitiesForLiquidBiopsyMacroRegion,
+  getMacroSlugForLiquidBiopsyLegacyRegion,
+  type LiquidBiopsyMacroRegionHub,
+  type LiquidBiopsySiblingLink,
+} from '@/config/liquid-biopsy';
+
+export const DEXA_SCAN_PROTOCOL =
+  'In-Center Open-Table Dual-Energy X-Ray Absorptiometry (10–15 Min Scan, Ultra-Low Dose, Zero Fasting, Pause Calcium 24h, Same-Day MD Report)';
+
+export const NIPT_SAMPLE_PROTOCOL =
+  '10 mL Maternal Peripheral Blood in Streck cfDNA BCT Ambient Stabilization Tube (10+ Weeks, Zero Fasting, Zero Fetal Risk)';
+
+export const ALLERGY_SAMPLE_PROTOCOL =
+  'Barcoded SST Gel / Serum Vacutainer Transit (No Fasting, No Antihistamine Stop)';
 
 export const WES_COLD_CHAIN_PROTOCOL =
   '2–8°C Temperature-Logged K2-EDTA Vacutainer Transit (48h Stability)';
@@ -171,6 +223,602 @@ export function computeMacroHubLogistics(macroRegionSlug: string): WesMacroHubLo
     uniquePincodes,
     localities,
     coldChainProtocol: WES_COLD_CHAIN_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+export interface AllergyHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  sampleProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: AllergySiblingLink[];
+}
+
+export interface AllergyMacroHubLogistics {
+  macroHub: AllergyMacroRegionHub;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  sampleProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+/**
+ * Computes nearest verified Henotic lab, serum home-pickup ETA, Haversine distance,
+ * region-accurate transit corridor, PIN-code partner count, and 5 nearest sibling cities
+ * for any canonical Maharashtra locality under the Allergy Testing 4-level silo.
+ */
+export function computeAllergyHubLogistics(locationSlug: string): AllergyHubLogistics | null {
+  const loc = getCanonicalAllergyLocality(locationSlug);
+  if (!loc) return null;
+
+  const macroRegionSlug = getMacroSlugForAllergyLegacyRegion(loc.region);
+  const macroHub = getAllergyMacroRegion(macroRegionSlug);
+
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_ALLERGY_SLUG);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(loc.latitude, loc.longitude, KHARGHAR_HUB.latitude, KHARGHAR_HUB.longitude),
+  );
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? distanceToFlagshipKm);
+
+  const coldChainEtaMinutes = resolveColdChainEta(
+    loc.region,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+  );
+
+  const corridorSummary = getEstimatedTravelSummary(
+    distanceToNearestHubKm,
+    loc.region,
+    resolved.hub,
+  );
+
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_ALLERGY_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+
+  const allLocalities = getAllCanonicalAllergyLocalities();
+  const candidates: AllergySiblingLink[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      regionSlug: other.region,
+      distanceKm: dist,
+      href: `/services/allergy-testing/${PRIMARY_ALLERGY_SLUG}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+
+  return {
+    location: loc,
+    macroRegionSlug,
+    macroRegionName: macroHub?.name || loc.regionName,
+    nearestHubName: resolved.hub.name,
+    nearestHubLocality: resolved.hub.locality,
+    nearestHubPincode: resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    sampleProtocol: ALLERGY_SAMPLE_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+/**
+ * Computes logistics summary for any of the 9 Allergy Regional Macro-Hubs.
+ */
+export function computeAllergyMacroHubLogistics(
+  macroRegionSlug: string,
+): AllergyMacroHubLogistics | null {
+  const macroHub = getAllergyMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+
+  const localities = getLocalitiesForAllergyMacroRegion(macroHub.slug);
+  const uniquePincodes = Array.from(new Set(localities.map((l) => l.pincode).filter(Boolean))).sort();
+
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    sampleProtocol: ALLERGY_SAMPLE_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+export interface NiptHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  sampleProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: NiptSiblingLink[];
+}
+
+export interface NiptMacroHubLogistics {
+  macroHub: NiptMacroRegionHub;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  sampleProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+/**
+ * Computes exact Haversine distance, nearest accredited hub, Streck cfDNA BCT ETA,
+ * corridor summary, micro-neighborhoods, and 5 nearest sibling localities for any
+ * canonical NIPT location node.
+ */
+export function computeNiptHubLogistics(locationSlug: string): NiptHubLogistics | null {
+  const loc = getCanonicalNiptLocality(locationSlug);
+  if (!loc) return null;
+
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_NIPT_SLUG);
+  const macroRegionSlug = getMacroSlugForNiptLegacyRegion(loc.region);
+  const macroHub = getNiptMacroRegion(macroRegionSlug);
+
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(
+      loc.latitude,
+      loc.longitude,
+      KHARGHAR_HUB.latitude,
+      KHARGHAR_HUB.longitude,
+    ),
+  );
+
+  const coldChainEtaMinutes = resolveColdChainEta(
+    loc.region,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+  );
+
+  const corridorSummary = getEstimatedTravelSummary(
+    distanceToNearestHubKm,
+    loc.region,
+    resolved.hub,
+  );
+
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_NIPT_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+
+  const allLocalities = getAllCanonicalNiptLocalities();
+  const candidates: NiptSiblingLink[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      regionSlug: other.region,
+      distanceKm: dist,
+      href: `${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+
+  return {
+    location: loc,
+    macroRegionSlug,
+    macroRegionName: macroHub?.name || loc.regionName,
+    nearestHubName: resolved.hub.name,
+    nearestHubLocality: resolved.hub.locality,
+    nearestHubPincode: resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    sampleProtocol: NIPT_SAMPLE_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+/**
+ * Computes logistics summary for any of the 9 NIPT Regional Macro-Hubs.
+ */
+export function computeNiptMacroHubLogistics(
+  macroRegionSlug: string,
+): NiptMacroHubLogistics | null {
+  const macroHub = getNiptMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+
+  const localities = getLocalitiesForNiptMacroRegion(macroHub.slug);
+  const uniquePincodes = Array.from(new Set(localities.map((l) => l.pincode).filter(Boolean))).sort();
+
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    sampleProtocol: NIPT_SAMPLE_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+export interface DexaHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  scanProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: DexaSiblingLink[];
+}
+
+export interface DexaMacroHubLogistics {
+  macroHub: DexaMacroRegionHub;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  scanProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+/**
+ * Computes exact Haversine distance, nearest verified in-center DEXA scanner hub,
+ * slot availability summary, corridor summary, micro-neighborhoods, and 5 nearest
+ * sibling localities for any canonical Bone Health & DEXA location node.
+ */
+export function computeDexaHubLogistics(locationSlug: string): DexaHubLogistics | null {
+  const loc = getCanonicalDexaLocality(locationSlug);
+  if (!loc) return null;
+
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_DEXA_SLUG);
+  const macroRegionSlug = getMacroSlugForDexaLegacyRegion(loc.region);
+  const macroHub = getDexaMacroRegion(macroRegionSlug);
+
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(
+      loc.latitude,
+      loc.longitude,
+      KHARGHAR_HUB.latitude,
+      KHARGHAR_HUB.longitude,
+    ),
+  );
+
+  // In-center scan slot label tailored by proximity (no home collection for DEXA).
+  const rawTransitEta = resolveColdChainEta(
+    loc.region,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+  );
+  const coldChainEtaMinutes =
+    loc.region === 'navi-mumbai' && distanceToFlagshipKm <= 10
+      ? 'Walk-in / 15-min slot'
+      : loc.region === 'raigad' && distanceToNearestHubKm > 30
+      ? 'Priority scheduled slot'
+      : `Same-day 15-min slot (${rawTransitEta} transit)`;
+
+  const corridorSummary = getEstimatedTravelSummary(
+    distanceToNearestHubKm,
+    loc.region,
+    resolved.hub,
+  );
+
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_DEXA_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+
+  const allLocalities = getAllCanonicalDexaLocalities();
+  const candidates: DexaSiblingLink[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      regionSlug: other.region,
+      distanceKm: dist,
+      href: `${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+
+  return {
+    location: loc,
+    macroRegionSlug,
+    macroRegionName: macroHub?.name || loc.regionName,
+    nearestHubName: resolved.hub.name,
+    nearestHubLocality: resolved.hub.locality,
+    nearestHubPincode: resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    scanProtocol: DEXA_SCAN_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+/**
+ * Computes logistics summary for any of the 9 Bone Health & DEXA Regional Macro-Hubs.
+ */
+export function computeDexaMacroHubLogistics(
+  macroRegionSlug: string,
+): DexaMacroHubLogistics | null {
+  const macroHub = getDexaMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+
+  const localities = getLocalitiesForDexaMacroRegion(macroHub.slug);
+  const uniquePincodes = Array.from(new Set(localities.map((l) => l.pincode).filter(Boolean))).sort();
+
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    scanProtocol: DEXA_SCAN_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+export const LIQUID_BIOPSY_SAMPLE_PROTOCOL =
+  '24/7 Ambient Streck Cell-Free DNA BCT® / PAXgene® draw (2 × 10 mL, 18–25°C, never frozen · zero fasting)';
+
+export interface LiquidBiopsyHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  sampleProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: LiquidBiopsySiblingLink[];
+}
+
+export interface LiquidBiopsyMacroHubLogistics {
+  macroHub: LiquidBiopsyMacroRegionHub;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  sampleProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+/**
+ * Computes exact Haversine distance, nearest molecular dispatch hub, ambient cfDNA
+ * pickup ETA, corridor summary, micro-neighborhoods, and 5 nearest sibling localities
+ * for any canonical Liquid Biopsy NGS location node.
+ */
+export function computeLiquidBiopsyHubLogistics(
+  locationSlug: string,
+): LiquidBiopsyHubLogistics | null {
+  const loc = getCanonicalLiquidBiopsyLocality(locationSlug);
+  if (!loc) return null;
+
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_LIQUID_BIOPSY_SLUG);
+  const macroRegionSlug = getMacroSlugForLiquidBiopsyLegacyRegion(loc.region);
+  const macroHub = getLiquidBiopsyMacroRegion(macroRegionSlug);
+
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(
+      loc.latitude,
+      loc.longitude,
+      KHARGHAR_HUB.latitude,
+      KHARGHAR_HUB.longitude,
+    ),
+  );
+
+  const coldChainEtaMinutes = resolveColdChainEta(
+    loc.region,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+  );
+
+  const corridorSummary =
+    loc.region.toLowerCase() === 'pune' && macroHub?.corridorSummary
+      ? macroHub.corridorSummary
+      : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_LIQUID_BIOPSY_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+
+  const allLocalities = getAllCanonicalLiquidBiopsyLocalities();
+  const candidates: LiquidBiopsySiblingLink[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      distanceKm: dist,
+      href: `${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+
+  return {
+    location: loc,
+    macroRegionSlug,
+    macroRegionName: macroHub?.name || loc.regionName,
+    nearestHubName:
+      loc.region.toLowerCase() === 'pune' && macroHub?.dispatchHubName
+        ? macroHub.dispatchHubName
+        : resolved.hub.name,
+    nearestHubLocality:
+      loc.region.toLowerCase() === 'pune' && macroHub?.dispatchHubLocality
+        ? macroHub.dispatchHubLocality
+        : resolved.hub.locality,
+    nearestHubPincode:
+      loc.region.toLowerCase() === 'pune' && macroHub?.dispatchHubPincode
+        ? macroHub.dispatchHubPincode
+        : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    sampleProtocol: LIQUID_BIOPSY_SAMPLE_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+/**
+ * Computes logistics summary for any of the 9 Liquid Biopsy NGS Regional Macro-Hubs.
+ */
+export function computeLiquidBiopsyMacroHubLogistics(
+  macroRegionSlug: string,
+): LiquidBiopsyMacroHubLogistics | null {
+  const macroHub = getLiquidBiopsyMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+
+  const localities = getLocalitiesForLiquidBiopsyMacroRegion(macroHub.slug);
+  const uniquePincodes = Array.from(
+    new Set(localities.map((l) => l.pincode).filter(Boolean)),
+  ).sort();
+
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    sampleProtocol: LIQUID_BIOPSY_SAMPLE_PROTOCOL,
     nearestHubName: macroHub.dispatchHubName,
     nearestHubLocality: macroHub.dispatchHubLocality,
     nearestHubPincode: macroHub.dispatchHubPincode,

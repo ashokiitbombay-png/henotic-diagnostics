@@ -4,7 +4,10 @@ import {
   NIPT_HERO_BANNER_IMAGE,
   NIPT_PHONE_DISPLAY,
   NIPT_SAMPLE_REPORT_PDF_URL,
+  NIPT_SILO_BASE_PATH,
 } from '@/config/nipt-test';
+import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
+import type { NiptHubLogistics } from '@/lib/pseo/haversine-hub';
 import { formatSlug } from '@/lib/utils';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
@@ -21,30 +24,36 @@ function toJsonLd(data: unknown): string {
  * ItemList (3 NIPT Panels with Product + Offer + ListPrice), DigitalDocument (Sample PDF),
  * FAQPage, and localized areaServed / geo metadata when rendered for regions or micro-cities.
  */
-export default function NiptSchema({ data }: { data: NiptPageData }) {
+export default function NiptSchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: NiptPageData;
+  canonicalUrl?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  logistics?: NiptHubLogistics;
+}) {
   const { routeSlug, page, panels, trust, locationContext } = data;
   const regionSlug = locationContext?.regionSlug;
   const locationSlug = locationContext?.locationSlug;
-  const regionName = locationContext?.regionName || (regionSlug ? formatSlug(regionSlug) : undefined);
+  const regionName = locationContext?.macroRegionName || locationContext?.regionName || (regionSlug ? formatSlug(regionSlug) : undefined);
   const locationName = locationContext?.locationName || (locationSlug ? formatSlug(locationSlug) : undefined);
 
-  const pageUrl = locationSlug && regionSlug
-    ? `${BASE_URL}/services/${routeSlug}/${regionSlug}/${locationSlug}`
-    : regionSlug
-    ? `${BASE_URL}/services/${routeSlug}/${regionSlug}`
-    : `${BASE_URL}/services/${routeSlug}`;
+  const pageUrl =
+    canonicalUrl ||
+    (locationSlug
+      ? `${BASE_URL}${NIPT_SILO_BASE_PATH}/${routeSlug}/${locationSlug}`
+      : `${BASE_URL}${NIPT_SILO_BASE_PATH}/${routeSlug}`);
 
-  const crumbs = [
+  const crumbs = breadcrumbs ?? [
     { name: 'Home', item: `${BASE_URL}/` },
     { name: 'Services', item: `${BASE_URL}/services` },
-    { name: formatSlug(routeSlug), item: `${BASE_URL}/services/${routeSlug}` },
+    { name: 'Prenatal Testing (NIPT)', item: `${BASE_URL}${NIPT_SILO_BASE_PATH}` },
+    { name: page.keyword, item: `${BASE_URL}${NIPT_SILO_BASE_PATH}/${routeSlug}` },
+    ...(locationSlug && locationName ? [{ name: locationName, item: pageUrl }] : []),
   ];
-  if (regionSlug && regionName) {
-    crumbs.push({ name: regionName, item: `${BASE_URL}/services/${routeSlug}/${regionSlug}` });
-  }
-  if (regionSlug && locationSlug && locationName) {
-    crumbs.push({ name: locationName, item: pageUrl });
-  }
 
   const areaLabel = locationName && regionName
     ? `${locationName}, ${regionName}, Maharashtra, India`
@@ -218,6 +227,7 @@ export default function NiptSchema({ data }: { data: NiptPageData }) {
       hasMap: NIPT_GOOGLE_MAPS_URL,
       telephone: NIPT_PHONE_DISPLAY,
       priceRange: `₹${minPrice.toLocaleString('en-IN')} - ₹${maxPrice.toLocaleString('en-IN')}`,
+      ...(logistics?.nearestHubAddress ? { description: `Doorstep Streck cfDNA BCT pickup (${logistics.coldChainEtaMinutes}) routed via ${logistics.nearestHubName} (${logistics.distanceToNearestHubKm.toFixed(1)} km).` } : {}),
       areaServed: {
         '@type': 'Place',
         name: `${locationName}, ${regionName}`,
