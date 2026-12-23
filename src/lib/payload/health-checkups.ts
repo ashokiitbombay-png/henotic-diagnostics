@@ -14,9 +14,12 @@ import {
   STATIC_HEALTH_PACKAGES,
   STATIC_TRUST_CONTENT,
   buildTokenResolver,
-  getStaticHealthCheckupPage,
+  getHealthCheckupPageBySlug,
+  localizeHealthCheckupPageData,
   orderPackagesForPage,
+  resolveCanonicalHealthCheckupPillarSlug,
   resolvePageTokens,
+  type HealthCheckupLocationContext,
   type HealthCheckupPageContent,
   type HealthCheckupPageData,
   type HealthCheckupTrustContent,
@@ -276,27 +279,32 @@ async function fetchPageDoc(slug: string): Promise<PayloadHealthCheckupPage | nu
 // ── Public API ───────────────────────────────────────────────────────────
 
 /**
- * Returns fully-resolved data for a health checkup authority page, or `null`
- * when the slug is not one of the 26 authority slugs. Deduplicated per
- * request via React `cache` (shared by `generateMetadata` and the page).
+ * Returns fully-resolved data for a health checkup pillar page (canonical or legacy alias),
+ * optionally localized for a macro-hub or 349 Maharashtra localities, or `null` when unknown.
  */
-export const getHealthCheckupPageData = cache(async (slug: string): Promise<HealthCheckupPageData | null> => {
-  const base = getStaticHealthCheckupPage(slug);
+export async function getHealthCheckupPageData(
+  slug: string,
+  locationContext?: HealthCheckupLocationContext,
+): Promise<HealthCheckupPageData | null> {
+  const canonicalSlug = resolveCanonicalHealthCheckupPillarSlug(slug);
+  if (!canonicalSlug) return null;
+
+  const base = getHealthCheckupPageBySlug(canonicalSlug);
   if (!base) return null;
 
-  const [{ packages, source: packagesSource }, { trust, source: trustSource }, pageDoc] = await Promise.all([
-    fetchPackages(),
-    fetchTrust(),
-    fetchPageDoc(slug),
-  ]);
+  const [{ packages, source: packagesSource }, { trust, source: trustSource }, pageDoc] =
+    await Promise.all([fetchPackages(), fetchTrust(), fetchPageDoc(canonicalSlug)]);
 
   const merged = mergePage(pageDoc, base);
   const resolve = buildTokenResolver(packages, merged.featuredPackageCodes);
 
-  return {
+  const data: HealthCheckupPageData = {
+    routeSlug: canonicalSlug,
     page: resolvePageTokens(merged, resolve),
     packages: orderPackagesForPage(packages, merged.featuredPackageCodes),
     trust,
     source: { page: pageDoc ? 'payload' : 'static', packages: packagesSource, trust: trustSource },
   };
-});
+
+  return locationContext ? localizeHealthCheckupPageData(data, locationContext) : data;
+}

@@ -1,7 +1,11 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
+import { publishLeadEvent } from './lead-events';
+import type { LeadStaffRole, LeadWorkflowStatus } from './lead-validation';
 
 export type BookingLeadChannel =
+  | 'patient_booking_form'
   | 'booking_form'
   | 'floating_bar'
   | 'direct_modal'
@@ -19,27 +23,47 @@ export type BookingLeadChannel =
   | 'cost_estimator'
   | 'razorpay_checkout';
 
+export interface PrescriptionMetadata {
+  filename: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
 export interface BookingLead {
   id: string;
   createdAt: string;
+  updatedAt?: string;
   appointmentId?: string;
   name: string;
   phone: string;
   service: string;
+  serviceSlug?: string;
   email?: string;
+  city?: string;
   location?: string;
+  pincode?: string;
   date?: string;
   time?: string;
   slotId?: string;
   price?: number;
   collectionType?: string;
+  pageUrl?: string;
   source?: string;
+  referrer?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
   utmTerm?: string;
   utmContent?: string;
+  gclid?: string;
+  fbclid?: string;
   status: 'new' | 'whatsapp_sent' | 'email_sent' | 'pending_contact';
+  workflowStatus?: LeadWorkflowStatus;
+  assignedTo?: string;
+  assignedRole?: LeadStaffRole;
+  internalNotes?: string;
+  prescription?: PrescriptionMetadata;
   channel?: BookingLeadChannel;
   notes?: string;
   alertStatus?: {
@@ -48,6 +72,13 @@ export interface BookingLead {
     patientWhatsApp: string;
     patientEmail: string;
   };
+}
+
+/**
+ * Derives the unified CRM workflow status for both new and legacy lead rows.
+ */
+export function resolveWorkflowStatus(lead: Pick<BookingLead, 'workflowStatus'>): LeadWorkflowStatus {
+  return lead.workflowStatus ?? 'new';
 }
 
 export interface PaymentRecord {
@@ -70,13 +101,15 @@ export interface NewsletterInquiry {
   source: string;
 }
 
-function getLeadDataPaths() {
+export function getLeadDataPaths() {
   const dataDir = process.env.LEAD_DATA_DIR
     ? path.resolve(process.env.LEAD_DATA_DIR)
     : path.join(process.cwd(), 'data');
   return {
     dataDir,
     leadsFile: path.join(dataDir, 'leads.jsonl'),
+    leadUpdatesFile: path.join(dataDir, 'lead-updates.jsonl'),
+    prescriptionsDir: path.join(dataDir, 'prescriptions'),
     paymentsFile: path.join(dataDir, 'payments.jsonl'),
     inquiriesFile: path.join(dataDir, 'inquiries.jsonl'),
   };
@@ -129,6 +162,7 @@ export async function recordLead(lead: Omit<BookingLead, 'id' | 'createdAt'>): P
   const fullLead: BookingLead = {
     id: `lead_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
     createdAt: new Date().toISOString(),
+    workflowStatus: lead.workflowStatus ?? 'new',
     ...lead,
   };
 
@@ -141,7 +175,10 @@ export async function recordLead(lead: Omit<BookingLead, 'id' | 'createdAt'>): P
     console.error('[LeadService] Critical error writing to local log:', fsErr);
   }
 
-  // 2. Cloud Persistence to MongoDB (asynchronous, non-blocking)
+  // 2. Publish real-time event for live SSE dashboard notifications
+  publishLeadEvent({ type: 'lead.created', lead: fullLead });
+
+  // 3. Cloud Persistence to MongoDB (asynchronous, non-blocking)
   getMongoCollection('leads')
     .then(async (mongo) => {
       if (mongo) {
@@ -152,7 +189,31 @@ export async function recordLead(lead: Omit<BookingLead, 'id' | 'createdAt'>): P
       console.warn('[LeadService] MongoDB remote sync deferred:', mongoErr.message);
     });
 
+  // 4. Optional Payload CMS v3 + PostgreSQL sync (asynchronous, non-blocking)
+  syncLeadToPayloadCms(fullLead).catch((err) => {
+    console.warn('[LeadService] Payload CMS lead sync deferred:', err instanceof Error ? err.message : String(err));
+  });
+
   return fullLead;
+}
+
+async function syncLeadToPayloadCms(lead: BookingLead): Promise<void> {
+  const baseUrl = process.env.PAYLOAD_CMS_URL?.replace(/\/+$/, '');
+  const apiKey = process.env.PAYLOAD_API_KEY;
+  if (!baseUrl || !apiKey) return;
+
+  await fetch(`${baseUrl}/api/booking-leads`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `users API-Key ${apiKey}`,
+    },
+    body: JSON.stringify({
+      ...lead,
+      alertsDispatched: true,
+    }),
+    signal: AbortSignal.timeout(4000),
+  });
 }
 
 /**
@@ -268,4 +329,225 @@ export function getStoredInquiries(limit: number = 100): NewsletterInquiry[] {
   } catch {
     return [];
   }
+}
+
+interface LeadPatchRecord {
+  leadId: string;
+  updatedAt: string;
+  workflowStatus?: LeadWorkflowStatus;
+  assignedTo?: string;
+  assignedRole?: LeadStaffRole;
+  internalNotes?: string;
+}
+
+/**
+ * Reads every lead from `leads.jsonl` and overlays the latest workflow status,
+ * coordinator assignment, and internal notes from `lead-updates.jsonl`.
+ * Returns deduplicated rows ordered newest-first.
+ */
+export function getAllMergedLeads(): BookingLead[] {
+  const { leadsFile, leadUpdatesFile } = getLeadDataPaths();
+  const byId = new Map<string, BookingLead>();
+
+  try {
+    if (fs.existsSync(/*turbopackIgnore: true*/ leadsFile)) {
+      const lines = fs.readFileSync(/*turbopackIgnore: true*/ leadsFile, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        try {
+          const parsed = JSON.parse(trimmed) as BookingLead;
+          if (parsed && parsed.id) {
+            byId.set(parsed.id, {
+              ...parsed,
+              workflowStatus: resolveWorkflowStatus(parsed),
+            });
+          }
+        } catch {
+          // Skip malformed log lines safely
+        }
+      }
+    }
+  } catch {
+    return [];
+  }
+
+  try {
+    if (fs.existsSync(/*turbopackIgnore: true*/ leadUpdatesFile)) {
+      const lines = fs.readFileSync(/*turbopackIgnore: true*/ leadUpdatesFile, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        try {
+          const patch = JSON.parse(trimmed) as LeadPatchRecord;
+          const existing = patch?.leadId ? byId.get(patch.leadId) : undefined;
+          if (!existing) continue;
+          byId.set(patch.leadId, {
+            ...existing,
+            ...(patch.workflowStatus !== undefined ? { workflowStatus: patch.workflowStatus } : {}),
+            ...(patch.assignedTo !== undefined ? { assignedTo: patch.assignedTo } : {}),
+            ...(patch.assignedRole !== undefined ? { assignedRole: patch.assignedRole } : {}),
+            ...(patch.internalNotes !== undefined ? { internalNotes: patch.internalNotes } : {}),
+            updatedAt: patch.updatedAt,
+          });
+        } catch {
+          // Skip malformed update lines
+        }
+      }
+    }
+  } catch {
+    // Non-fatal
+  }
+
+  return Array.from(byId.values()).sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+}
+
+export function getLeadById(id: string): BookingLead | null {
+  if (!id) return null;
+  return getAllMergedLeads().find((l) => l.id === id) ?? null;
+}
+
+/**
+ * Appends a workflow update patch for an existing lead, syncs MongoDB if configured,
+ * and broadcasts a `lead.updated` SSE event to connected dashboard clients.
+ */
+export async function updateLeadRecord(
+  leadId: string,
+  patch: {
+    workflowStatus?: LeadWorkflowStatus;
+    assignedTo?: string;
+    assignedRole?: LeadStaffRole;
+    internalNotes?: string;
+  },
+): Promise<BookingLead | null> {
+  const existing = getLeadById(leadId);
+  if (!existing) return null;
+
+  const updatedAt = new Date().toISOString();
+  const patchRecord: LeadPatchRecord = {
+    leadId,
+    updatedAt,
+    ...(patch.workflowStatus !== undefined ? { workflowStatus: patch.workflowStatus } : {}),
+    ...(patch.assignedTo !== undefined ? { assignedTo: patch.assignedTo } : {}),
+    ...(patch.assignedRole !== undefined ? { assignedRole: patch.assignedRole } : {}),
+    ...(patch.internalNotes !== undefined ? { internalNotes: patch.internalNotes } : {}),
+  };
+
+  const { dataDir, leadUpdatesFile } = getLeadDataPaths();
+  ensureDataDirectory(dataDir);
+  fs.appendFileSync(/*turbopackIgnore: true*/ leadUpdatesFile, JSON.stringify(patchRecord) + '\n', 'utf8');
+
+  const updatedLead: BookingLead = {
+    ...existing,
+    ...(patch.workflowStatus !== undefined ? { workflowStatus: patch.workflowStatus } : {}),
+    ...(patch.assignedTo !== undefined ? { assignedTo: patch.assignedTo } : {}),
+    ...(patch.assignedRole !== undefined ? { assignedRole: patch.assignedRole } : {}),
+    ...(patch.internalNotes !== undefined ? { internalNotes: patch.internalNotes } : {}),
+    updatedAt,
+  };
+
+  publishLeadEvent({ type: 'lead.updated', lead: updatedLead });
+
+  getMongoCollection('leads')
+    .then(async (mongo) => {
+      if (mongo) {
+        const setFields: Record<string, unknown> = { updatedAt };
+        if (patch.workflowStatus !== undefined) setFields.workflowStatus = patch.workflowStatus;
+        if (patch.assignedTo !== undefined) setFields.assignedTo = patch.assignedTo;
+        if (patch.assignedRole !== undefined) setFields.assignedRole = patch.assignedRole;
+        if (patch.internalNotes !== undefined) setFields.internalNotes = patch.internalNotes;
+        await mongo.collection.updateOne({ _id: leadId as any }, { $set: setFields });
+      }
+    })
+    .catch((err) => {
+      console.warn('[LeadService] MongoDB lead update sync deferred:', err instanceof Error ? err.message : String(err));
+    });
+
+  return updatedLead;
+}
+
+const SAFE_PRESCRIPTION_NAME_RE = /^[a-f0-9-]{16,64}\.(jpg|png|webp|pdf)$/i;
+
+/**
+ * Stores an uploaded prescription privately inside `${LEAD_DATA_DIR}/prescriptions/`
+ * (NEVER under `public/`).
+ */
+export function savePrescriptionFile(
+  buffer: Buffer,
+  originalName: string,
+  mimeType: string,
+  extension: string,
+): PrescriptionMetadata {
+  const { prescriptionsDir } = getLeadDataPaths();
+  ensureDataDirectory(prescriptionsDir);
+
+  const safeExt = extension.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'bin';
+  const filename = `${crypto.randomUUID()}.${safeExt}`;
+  const targetPath = path.join(prescriptionsDir, filename);
+
+  fs.writeFileSync(/*turbopackIgnore: true*/ targetPath, buffer, { mode: 0o600 });
+
+  return {
+    filename,
+    originalName: path.basename(originalName || filename).slice(0, 160),
+    mimeType,
+    sizeBytes: buffer.length,
+  };
+}
+
+/**
+ * Reads a privately stored prescription file with strict filename and path-traversal validation.
+ */
+export function readPrescriptionFile(
+  filename: string,
+): { buffer: Buffer; mimeType: string; filename: string } | null {
+  if (!filename || !SAFE_PRESCRIPTION_NAME_RE.test(filename)) return null;
+
+  const { prescriptionsDir } = getLeadDataPaths();
+  const resolvedDir = path.resolve(prescriptionsDir);
+  const resolvedPath = path.resolve(prescriptionsDir, filename);
+
+  if (!resolvedPath.startsWith(resolvedDir + path.sep)) return null;
+  if (!fs.existsSync(/*turbopackIgnore: true*/ resolvedPath)) return null;
+
+  const ext = path.extname(filename).toLowerCase();
+  const mimeType =
+    ext === '.jpg'
+      ? 'image/jpeg'
+      : ext === '.png'
+        ? 'image/png'
+        : ext === '.webp'
+          ? 'image/webp'
+          : ext === '.pdf'
+            ? 'application/pdf'
+            : 'application/octet-stream';
+
+  return {
+    buffer: fs.readFileSync(/*turbopackIgnore: true*/ resolvedPath),
+    mimeType,
+    filename,
+  };
+}
+
+/**
+ * Returns lightweight file stats for cross-worker PM2 SSE change detection.
+ */
+export function getLeadsFileSignature(): string {
+  const { leadsFile, leadUpdatesFile } = getLeadDataPaths();
+  let sig = '';
+  for (const file of [leadsFile, leadUpdatesFile]) {
+    try {
+      if (fs.existsSync(/*turbopackIgnore: true*/ file)) {
+        const st = fs.statSync(/*turbopackIgnore: true*/ file);
+        sig += `${st.size}:${st.mtimeMs}|`;
+      } else {
+        sig += '0:0|';
+      }
+    } catch {
+      sig += '0:0|';
+    }
+  }
+  return sig;
 }

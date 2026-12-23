@@ -46,12 +46,21 @@ import {
   STATIC_LIQUID_BIOPSY_PAGES,
   isLiquidBiopsyPillarSlug,
 } from '@/config/liquid-biopsy';
+import {
+  HEALTH_CHECKUP_MACRO_REGIONS,
+  HEALTH_CHECKUP_SILO_BASE_PATH,
+  PRIMARY_HEALTH_CHECKUP_SLUG,
+  STATIC_HEALTH_CHECKUP_GUIDES,
+  STATIC_HEALTH_CHECKUP_PAGES,
+  isHealthCheckupPillarSlug,
+} from '@/config/health-checkup';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import {
   ALLERGY_SILO_REDIRECTED_SLUGS,
   DEPRECATED_REGIONS,
   DEXA_SILO_REDIRECTED_SLUGS,
   DUPLICATE_RAIGAD_LOCATIONS,
+  HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS,
   LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS,
   NIPT_SILO_REDIRECTED_SLUGS,
   getL2IndexingDirective,
@@ -105,10 +114,12 @@ export default function HTMLSitemap() {
       s !== 'prenatal-testing' &&
       s !== 'bone-health' &&
       s !== 'liquid-biopsy' &&
+      s !== 'health-checkups' &&
       !(s in ALLERGY_SILO_REDIRECTED_SLUGS && !isAllergyPillarSlug(s)) &&
       !(s in NIPT_SILO_REDIRECTED_SLUGS && !isNiptPillarSlug(s)) &&
       !(s in DEXA_SILO_REDIRECTED_SLUGS && !isDexaPillarSlug(s)) &&
-      !(s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(s)),
+      !(s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(s)) &&
+      !(s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(s)),
   );
   const regions = Object.entries(REGION_LOCATIONS)
     .filter(([region]) => !DEPRECATED_REGIONS.has(region))
@@ -157,6 +168,15 @@ export default function HTMLSitemap() {
             </a>
             <a href="/sitemap-liquid-biopsy.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Liquid Biopsy XML
+            </a>
+            <a href="/sitemap-health-checkups.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Health Checkups XML
+            </a>
+            <a href="/sitemaps/health-checkups-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Health Checkups Core XML
+            </a>
+            <a href="/api/schema/health-checkups-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Health Checkups JSON-LD Catalog
             </a>
             <a href="/sitemaps/liquid-biopsy-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Liquid Biopsy Silo Core XML
@@ -219,6 +239,8 @@ export default function HTMLSitemap() {
               { name: 'DEXA vs Bone Scan vs QCT Guide', href: '/guides/dexa-scan-vs-bone-scan-vs-quantitative-ct' },
               { name: 'Liquid Biopsy NGS Hub', href: '/services/liquid-biopsy' },
               { name: 'Liquid Biopsy vs Tissue Biopsy vs PCR Guide', href: '/guides/liquid-biopsy-vs-tissue-biopsy-vs-pcr' },
+              { name: 'Health Checkups & Screening Hub', href: '/services/health-checkups' },
+              { name: 'Full Body vs Master vs Executive Checkup Guide', href: '/guides/full-body-checkup-vs-master-health-checkup-vs-executive-screening' },
               { name: 'Geographical Directory (350+ Areas)', href: '/locations' },
               { name: 'City Diagnostic Hubs', href: '/city' },
               { name: 'Doctors', href: '/doctors' },
@@ -537,6 +559,63 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
+        {/* Health Checkups & Preventive Screening (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center"><BookOpen size={20} className="text-rose-700" /></div>
+            Health Checkups &amp; Preventive Screening (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-rose-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-rose-800 mb-3">
+                Category Hub, Core Health Checkup Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={HEALTH_CHECKUP_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900 hover:bg-rose-100 transition-all"
+                >
+                  Health Checkups Category Hub
+                </Link>
+                {STATIC_HEALTH_CHECKUP_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${HEALTH_CHECKUP_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_HEALTH_CHECKUP_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-900 hover:bg-pink-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-rose-800 mb-3">
+                Full Body Checkup — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {HEALTH_CHECKUP_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 transition-all text-center"
+                  >
+                    Checkup in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Services by Category */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
@@ -547,7 +626,8 @@ export default function HTMLSitemap() {
             const slugs = rawSlugs.filter(
               (s) =>
                 !isRedirectedServiceSlug(s) &&
-                !(s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(s)),
+                !(s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(s)) &&
+                !(s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(s)),
             );
             if (slugs.length === 0) return null;
             return (
@@ -568,7 +648,9 @@ export default function HTMLSitemap() {
                                 ? `${DEXA_SILO_BASE_PATH}/${slug}`
                                 : isLiquidBiopsyPillarSlug(slug)
                                   ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${slug}`
-                                  : `/services/${slug}`
+                                  : isHealthCheckupPillarSlug(slug)
+                                    ? `${HEALTH_CHECKUP_SILO_BASE_PATH}/${slug}`
+                                    : `/services/${slug}`
                       }
                       className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate"
                       title={formatSlug(slug)}
@@ -659,7 +741,15 @@ export default function HTMLSitemap() {
               </a>
               <a href="/sitemap-health-checkups.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>❤️ Health Checkups</span>
-                <span className="text-[10px] text-emerald-500 font-normal">26 Slugs + Images</span>
+                <span className="text-[10px] text-emerald-500 font-normal">Hub + 9 Pillars</span>
+              </a>
+              <a href="/sitemaps/health-checkups-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>❤️ Checkups Core</span>
+                <span className="text-[10px] text-rose-500 font-normal">9 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/health-checkups-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-700 hover:bg-pink-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 Checkups Catalog</span>
+                <span className="text-[10px] text-pink-500 font-normal">JSON-LD API</span>
               </a>
               <a href="/sitemap-allergy-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>🧪 Allergy Authority</span>

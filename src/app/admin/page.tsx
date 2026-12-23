@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import Link from 'next/link';
+import LeadKpiSummaryBanner from '@/components/admin/LeadKpiSummaryBanner';
 import {
+  BarChart3,
   ShieldCheck,
   Activity,
   Users,
@@ -115,7 +118,7 @@ export default function AdminOperationsPage() {
     }
   }, [authenticated, activeTab, adminToken, remindersToken, loadTabData]);
 
-  const handleSignIn = (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedAdmin = adminToken.trim();
     const trimmedRem = remindersToken.trim();
@@ -123,20 +126,50 @@ export default function AdminOperationsPage() {
       setError('Please enter your operations token (ADMIN_EXPORT_TOKEN).');
       return;
     }
-    try {
-      sessionStorage.setItem(SESSION_ADMIN_KEY, trimmedAdmin);
-      if (trimmedRem) sessionStorage.setItem(SESSION_REM_KEY, trimmedRem);
-      else sessionStorage.removeItem(SESSION_REM_KEY);
-    } catch {
-      // ignore storage errors
-    }
-    setAdminToken(trimmedAdmin);
-    setRemindersToken(trimmedRem);
-    setAuthenticated(true);
+    setLoading(true);
     setError('');
+    try {
+      const sessionRes = await fetch('/api/leads/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: trimmedAdmin }),
+      });
+      const sessionData = await sessionRes.json().catch(() => null);
+      if (!sessionRes.ok || !sessionData?.authenticated) {
+        setError(sessionData?.error || 'Invalid operations token.');
+        return;
+      }
+      if (sessionData.role !== 'admin') {
+        setError(
+          'This token belongs to a Coordinator or Phlebotomy role. Sign in at /admin/leads-dashboard instead.',
+        );
+        return;
+      }
+
+      try {
+        sessionStorage.setItem(SESSION_ADMIN_KEY, trimmedAdmin);
+        if (trimmedRem) sessionStorage.setItem(SESSION_REM_KEY, trimmedRem);
+        else sessionStorage.removeItem(SESSION_REM_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      setAdminToken(trimmedAdmin);
+      setRemindersToken(trimmedRem);
+      setAuthenticated(true);
+      setError('');
+    } catch {
+      setError('Unable to verify token right now. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    try {
+      await fetch('/api/leads/session', { method: 'DELETE' });
+    } catch {
+      // ignore network error
+    }
     try {
       sessionStorage.removeItem(SESSION_ADMIN_KEY);
       sessionStorage.removeItem(SESSION_REM_KEY);
@@ -204,7 +237,14 @@ export default function AdminOperationsPage() {
           </div>
 
           {authenticated && (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/admin/leads-dashboard"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs shadow-sm transition"
+              >
+                <BarChart3 size={14} />
+                Leads Analytics
+              </Link>
               <button
                 type="button"
                 onClick={() => loadTabData(activeTab, adminToken, remindersToken)}
@@ -284,6 +324,7 @@ export default function AdminOperationsPage() {
           </form>
         ) : (
           <div className="space-y-6">
+            <LeadKpiSummaryBanner adminToken={adminToken} />
             {/* Navigation Tabs */}
             <div className="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
               {[

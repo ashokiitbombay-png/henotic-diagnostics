@@ -57,6 +57,14 @@ export async function POST(req: Request) {
       utmSource,
       utmMedium,
       utmCampaign,
+      utmTerm,
+      utmContent,
+      gclid,
+      fbclid,
+      city,
+      pincode,
+      serviceSlug,
+      pageUrl,
     } = body ?? {};
 
     if (typeof name !== 'string' || typeof phone !== 'string' || typeof service !== 'string') {
@@ -143,7 +151,16 @@ export async function POST(req: Request) {
       utmSource: typeof utmSource === 'string' ? utmSource.trim().slice(0, 120) : undefined,
       utmMedium: typeof utmMedium === 'string' ? utmMedium.trim().slice(0, 120) : undefined,
       utmCampaign: typeof utmCampaign === 'string' ? utmCampaign.trim().slice(0, 120) : undefined,
+      utmTerm: typeof utmTerm === 'string' ? utmTerm.trim().slice(0, 160) : undefined,
+      utmContent: typeof utmContent === 'string' ? utmContent.trim().slice(0, 160) : undefined,
+      gclid: typeof gclid === 'string' ? gclid.trim().slice(0, 200) : undefined,
+      fbclid: typeof fbclid === 'string' ? fbclid.trim().slice(0, 200) : undefined,
+      city: typeof city === 'string' ? city.trim().slice(0, 120) : undefined,
+      pincode: typeof pincode === 'string' ? pincode.trim().slice(0, 10) : undefined,
+      serviceSlug: typeof serviceSlug === 'string' ? serviceSlug.trim().slice(0, 160) : undefined,
+      pageUrl: typeof pageUrl === 'string' ? pageUrl.trim().slice(0, 600) : undefined,
       status: leadStatus,
+      workflowStatus: 'new',
       channel: cleanChannel,
       alertStatus: {
         adminEmail: alerts.adminEmail.status,

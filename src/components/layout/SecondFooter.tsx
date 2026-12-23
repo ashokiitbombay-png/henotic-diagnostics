@@ -111,8 +111,8 @@ const FLAGSHIP_TESTS = [
   { name: "NIPT Prenatal Test", href: "/services/prenatal-testing/nipt-test" },
   { name: "Allergy Testing Hub", href: "/services/allergy-testing" },
   { name: "Allergy Blood Test (IgE)", href: "/services/allergy-testing/allergy-blood-test" },
-  { name: "Full Body Checkup", href: "/services/full-body-check-up" },
-  { name: "Health Checkup Packages", href: "/services/health-checkup" },
+  { name: "Full Body Checkup", href: "/services/health-checkups/full-body-checkup" },
+  { name: "Health Checkup Packages", href: "/services/health-checkups" },
   { name: "Pathology Blood Tests", href: "/services/blood-test" },
   { name: "Thyroid Profile", href: "/services/thyroid-test" },
 ];

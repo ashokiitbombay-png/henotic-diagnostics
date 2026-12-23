@@ -233,6 +233,56 @@ export const LIQUID_BIOPSY_SILO_ONLY_SLUGS = new Set<string>([
 ]);
 
 /**
+ * All 26 legacy flat Health Checkup `/services/*` slugs permanently 301-redirected
+ * into the 4-level `/services/health-checkups` physical silo.
+ */
+export const HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'health-checkup': '/services/health-checkups/full-body-checkup',
+  'full-body-check-up': '/services/health-checkups/full-body-checkup',
+  'preventive-health-checkup': '/services/health-checkups/full-body-checkup',
+  'preventive-health-screening': '/services/health-checkups/full-body-checkup',
+  'annual-health-checkup': '/services/health-checkups/full-body-checkup',
+  'wellness-screening': '/services/health-checkups/full-body-checkup',
+  'health-screening': '/services/health-checkups/full-body-checkup',
+  'family-health-checkup': '/services/health-checkups/full-body-checkup',
+  'master-health-checkup': '/services/health-checkups/master-health-checkup',
+  'executive-health-checkup': '/services/health-checkups/master-health-checkup',
+  'executive-health-screening': '/services/health-checkups/master-health-checkup',
+  'women-health-checkup': '/services/health-checkups/women-health-checkup',
+  'women-health-screening': '/services/health-checkups/women-health-checkup',
+  'men-health-checkup': '/services/health-checkups/men-health-checkup',
+  'men-health-screening': '/services/health-checkups/men-health-checkup',
+  'senior-citizen-health-checkup': '/services/health-checkups/senior-citizen-health-checkup',
+  'senior-health-checkup': '/services/health-checkups/senior-citizen-health-checkup',
+  'corporate-health-checkup': '/services/health-checkups/corporate-health-checkup',
+  'employee-health-checkup': '/services/health-checkups/corporate-health-checkup',
+  'pre-employment-health-checkup': '/services/health-checkups/corporate-health-checkup',
+  'heart-health-checkup': '/services/health-checkups/heart-health-checkup',
+  'cardiac-health-checkup': '/services/health-checkups/heart-health-checkup',
+  'diabetes-health-checkup': '/services/health-checkups/diabetes-health-checkup',
+  'diabetes-health-screening': '/services/health-checkups/diabetes-health-checkup',
+  'cancer-screening': '/services/health-checkups/cancer-screening',
+  'cancer-screening-package': '/services/health-checkups/cancer-screening',
+};
+
+/**
+ * Health Checkups hub & canonical pillar slugs owned exclusively by the 4-level
+ * `/services/health-checkups` physical silo (excluded from legacy flat sitemaps).
+ */
+export const HEALTH_CHECKUP_SILO_ONLY_SLUGS = new Set<string>([
+  'health-checkups',
+  'full-body-checkup',
+  'master-health-checkup',
+  'women-health-checkup',
+  'men-health-checkup',
+  'senior-citizen-health-checkup',
+  'corporate-health-checkup',
+  'heart-health-checkup',
+  'diabetes-health-checkup',
+  'cancer-screening',
+]);
+
+/**
  * Inpatient hospital surgical procedures that do not have L2/L3 neighborhood pages.
  */
 export const HOSPITAL_SURGICAL_SERVICES = new Set<string>([
@@ -300,16 +350,8 @@ export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
   'fibroscan-test': 'fibroscan',
   'liver-fibroscan': 'fibroscan',
   'hepatic-elastography': 'liver-elastography',
-  // Health Checkups & Pathology duplicates (9)
-  'cancer-screening-package': 'cancer-screening',
-  'senior-health-checkup': 'senior-citizen-health-checkup',
-  'cardiac-health-checkup': 'heart-health-checkup',
+  // Pathology duplicate (health checkup duplicates moved into 4-level /services/health-checkups silo)
   'thyroid-profile': 'thyroid-test',
-  'executive-health-screening': 'executive-health-checkup',
-  'preventive-health-screening': 'preventive-health-checkup',
-  'women-health-screening': 'women-health-checkup',
-  'men-health-screening': 'men-health-checkup',
-  'diabetes-health-screening': 'diabetes-health-checkup',
   // Genetics duplicates (5)
   'genetic-counselling-service': 'genetic-counselling',
   'chromosomal-testing': 'chromosomal-analysis',
@@ -721,6 +763,8 @@ export const CANONICAL_PRIMARY_SERVICES: string[] = services.filter(
     !DEXA_SILO_ONLY_SLUGS.has(slug) &&
     !(slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS) &&
     !LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS) &&
+    !HEALTH_CHECKUP_SILO_ONLY_SLUGS.has(slug) &&
     !HOSPITAL_SURGICAL_SERVICES.has(slug) &&
     !(slug in CANONICAL_VARIANT_TO_PRIMARY)
 );
@@ -890,6 +934,24 @@ export function getL1IndexingDirective(serviceSlug: string): IndexingDirective {
       reason: 'redirected-301-liquid-biopsy-silo',
     };
   }
+  if (s === 'health-checkups') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/health-checkups`,
+      includeInSitemap: false,
+      reason: 'health-checkup-silo-category-hub',
+    };
+  }
+  if (s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS || HEALTH_CHECKUP_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-health-checkup-silo',
+    };
+  }
   const exists = ALL_SERVICE_SET.has(s);
   if (!exists) {
     return {
@@ -934,6 +996,8 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
     DEXA_SILO_ONLY_SLUGS.has(s) ||
     s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS ||
     LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(s) ||
+    s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS ||
+    HEALTH_CHECKUP_SILO_ONLY_SLUGS.has(s) ||
     HOSPITAL_SURGICAL_SERVICES.has(s)
   ) {
     return {
@@ -1012,6 +1076,8 @@ export function getL3IndexingDirective(
     DEXA_SILO_ONLY_SLUGS.has(s) ||
     s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS ||
     LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(s) ||
+    s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS ||
+    HEALTH_CHECKUP_SILO_ONLY_SLUGS.has(s) ||
     HOSPITAL_SURGICAL_SERVICES.has(s)
   ) {
     return {

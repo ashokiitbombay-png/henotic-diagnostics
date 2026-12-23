@@ -212,6 +212,24 @@ async function writeSitemapIndex(
       );
     }
 
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/health-checkups-core.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    for (const hcRegion of [
+      'south-mumbai',
+      'central-suburbs-mumbai',
+      'western-suburbs-mumbai',
+      'eastern-suburbs-mumbai',
+      'navi-mumbai',
+      'thane',
+      'pune',
+      'raigad',
+    ]) {
+      stream.write(
+        `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/health-checkups-locations/${hcRegion}.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+      );
+    }
+
     stream.write('</sitemapindex>\n', () => resolve());
   });
 }
@@ -459,7 +477,7 @@ async function main() {
     puneUrls.length +
     regionalUrls.length;
   const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-  console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 5 authority sitemaps + 9 genetic silo sitemaps + 9 allergy silo sitemaps + 9 prenatal silo sitemaps).`);
+  console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 5 authority sitemaps + 9 genetic silo sitemaps + 9 allergy silo sitemaps + 9 prenatal silo sitemaps + 9 bone-health silo sitemaps + 9 liquid-biopsy silo sitemaps + 9 health-checkups silo sitemaps).`);
   console.log(
     `Totals: core=${coreUrls.length}, hubs=${hubUrls.length}, tier1a=${tier1aUrls.length}, tier1b=${tier1bUrls.length}, tier2=${tier2Urls.length}, pune=${puneUrls.length}, regional=${regionalUrls.length}, TOTAL=${totalUrls.toLocaleString()} in ${duration}s`
   );

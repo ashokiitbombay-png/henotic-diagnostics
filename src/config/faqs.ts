@@ -501,7 +501,7 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
 
   // ─── PREVENTIVE HEALTH CHECKUPS & SCREENING PACKAGES (4 FAQs) ──
   {
-    servicePattern: 'health-checkup|full-body-check-up|health-screening|wellness-screening|cancer-screening',
+    servicePattern: 'health-checkup|full-body-check-up|full-body-checkup|health-screening|wellness-screening|cancer-screening',
     faqs: [
       {
         question: 'How much does a {service} cost at Henotic Diagnostics {location}?',

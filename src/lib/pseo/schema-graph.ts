@@ -66,6 +66,19 @@ import {
   resolveLiquidBiopsyPageTokens,
   type LiquidBiopsyGuideContent,
 } from '@/config/liquid-biopsy';
+import {
+  HEALTH_CHECKUP_HERO_SERP_IMAGE,
+  HEALTH_CHECKUP_MACRO_REGIONS,
+  HEALTH_CHECKUP_SILO_BASE_PATH,
+  PRIMARY_HEALTH_CHECKUP_SLUG,
+  STATIC_HEALTH_CHECKUP_GUIDES,
+  STATIC_HEALTH_CHECKUP_PAGES,
+  STATIC_HEALTH_PACKAGES,
+  STATIC_TRUST_CONTENT,
+  buildTokenResolver,
+  resolvePageTokens,
+  type HealthCheckupGuideContent,
+} from '@/config/health-checkup';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const ORG_ID = `${BASE_URL}/#organization`;
@@ -1379,6 +1392,216 @@ export function buildLiquidBiopsyCatalogSchemaJsonLd(): Record<string, unknown> 
         name: 'Liquid Biopsy Oncology Comparison Guides',
         numberOfItems: STATIC_LIQUID_BIOPSY_GUIDES.length,
         itemListElement: STATIC_LIQUID_BIOPSY_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for the `/services/health-checkups` Category Silo Hub.
+ */
+export function buildHealthCheckupCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${HEALTH_CHECKUP_SILO_BASE_PATH}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Health Checkups & Preventive Screening Hub | Henotic Diagnostics',
+        description:
+          'NABL-aligned Health Checkups hub featuring 9 non-cannibalizing clinical pillars, 17 transparent packages (₹1,650–₹9,999), Full Body vs Master vs Executive guide, and 9 regional Maharashtra macro-hubs.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: HEALTH_CHECKUP_HERO_SERP_IMAGE,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Health Checkups', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core Health Checkup & Preventive Screening Pillars',
+        numberOfItems: STATIC_HEALTH_CHECKUP_PAGES.length,
+        itemListElement: STATIC_HEALTH_CHECKUP_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for Health Checkup comparison guides (`/guides/[guideSlug]`).
+ */
+export function buildHealthCheckupGuideSchema(
+  guide: HealthCheckupGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Pathology',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: guide.heroImage,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: guide.heroImage,
+        contentUrl: guide.heroImage,
+        width: 1200,
+        height: 630,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates machine-readable JSON-LD catalog served at `/api/schema/health-checkups-catalog`.
+ */
+export function buildHealthCheckupCatalogSchemaJsonLd(): Record<string, unknown> {
+  const pillars = STATIC_HEALTH_CHECKUP_PAGES.map((raw) =>
+    resolvePageTokens(
+      raw,
+      buildTokenResolver(STATIC_HEALTH_PACKAGES, raw.featuredPackageCodes),
+    ),
+  );
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/health-checkups-catalog`,
+    name: 'Henotic Diagnostics — Health Checkups & Preventive Screening Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 9 Health Checkup clinical pillars, 17 transparent preventive packages (₹1,650–₹9,999), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+    url: `${BASE_URL}${HEALTH_CHECKUP_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'NABL-Aligned Health Checkup Packages',
+        itemListElement: STATIC_HEALTH_PACKAGES.map((pkg) => ({
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: `${pkg.title} – ${pkg.totalTests} Tests`,
+          description: pkg.subtitle,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}#package-${pkg.code.toLowerCase()}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Health Checkup Clinical Pillars',
+        numberOfItems: pillars.length,
+        itemListElement: pillars.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${HEALTH_CHECKUP_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Full Body Checkup Macro-Hubs (9)',
+        numberOfItems: HEALTH_CHECKUP_MACRO_REGIONS.length,
+        itemListElement: HEALTH_CHECKUP_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Full Body Checkup in ${r.name}`,
+          url: `${BASE_URL}${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Health Checkup Comparison Guides',
+        numberOfItems: STATIC_HEALTH_CHECKUP_GUIDES.length,
+        itemListElement: STATIC_HEALTH_CHECKUP_GUIDES.map((g, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
           name: g.keyword,

@@ -59,6 +59,20 @@ import {
   type LiquidBiopsyMacroRegionHub,
   type LiquidBiopsySiblingLink,
 } from '@/config/liquid-biopsy';
+import {
+  HEALTH_CHECKUP_SILO_BASE_PATH,
+  PRIMARY_HEALTH_CHECKUP_SLUG,
+  getAllCanonicalHealthCheckupLocalities,
+  getCanonicalHealthCheckupLocality,
+  getHealthCheckupMacroRegion,
+  getLocalitiesForHealthCheckupMacroRegion,
+  getMacroSlugForHealthCheckupLegacyRegion,
+  type HealthCheckupMacroRegionHub,
+  type HealthCheckupSiblingLink,
+} from '@/config/health-checkup';
+
+export const HEALTH_CHECKUP_SAMPLE_PROTOCOL =
+  '24/7 Fasting Home Blood & Urine Collection (8–12h Overnight Fast, Plain Water Allowed, 8–12h Digital MD Report)';
 
 export const DEXA_SCAN_PROTOCOL =
   'In-Center Open-Table Dual-Energy X-Ray Absorptiometry (10–15 Min Scan, Ultra-Low Dose, Zero Fasting, Pause Calcium 24h, Same-Day MD Report)';
@@ -819,6 +833,163 @@ export function computeLiquidBiopsyMacroHubLogistics(
     uniquePincodes,
     localities,
     sampleProtocol: LIQUID_BIOPSY_SAMPLE_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+export interface HealthCheckupHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  sampleProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: HealthCheckupSiblingLink[];
+}
+
+export interface HealthCheckupMacroHubLogistics {
+  macroHub: HealthCheckupMacroRegionHub;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  sampleProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+/**
+ * Computes exact Haversine distance, nearest verified hub, 24/7 fasting home pickup ETA,
+ * corridor summary, micro-neighborhoods, and 5 nearest sibling localities for any canonical
+ * Health Checkup location node. Ensures Pune routes through Pune & PCMC hub (zero Sion–Panvel).
+ */
+export function computeHealthCheckupHubLogistics(
+  locationSlug: string,
+): HealthCheckupHubLogistics | null {
+  const loc = getCanonicalHealthCheckupLocality(locationSlug);
+  if (!loc) return null;
+
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_HEALTH_CHECKUP_SLUG);
+  const macroRegionSlug = getMacroSlugForHealthCheckupLegacyRegion(loc.region);
+  const macroHub = getHealthCheckupMacroRegion(macroRegionSlug);
+
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(
+      loc.latitude,
+      loc.longitude,
+      KHARGHAR_HUB.latitude,
+      KHARGHAR_HUB.longitude,
+    ),
+  );
+
+  const coldChainEtaMinutes = resolveColdChainEta(
+    loc.region,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+  );
+
+  const corridorSummary =
+    loc.region.toLowerCase() === 'pune' && macroHub?.corridorSummary
+      ? macroHub.corridorSummary
+      : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_HEALTH_CHECKUP_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+
+  const allLocalities = getAllCanonicalHealthCheckupLocalities();
+  const candidates: HealthCheckupSiblingLink[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      regionSlug: other.region,
+      distanceKm: dist,
+      href: `${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+
+  return {
+    location: loc,
+    macroRegionSlug,
+    macroRegionName: macroHub?.name || loc.regionName,
+    nearestHubName:
+      loc.region.toLowerCase() === 'pune' && macroHub?.dispatchHubName
+        ? macroHub.dispatchHubName
+        : resolved.hub.name,
+    nearestHubLocality:
+      loc.region.toLowerCase() === 'pune' && macroHub?.dispatchHubLocality
+        ? macroHub.dispatchHubLocality
+        : resolved.hub.locality,
+    nearestHubPincode:
+      loc.region.toLowerCase() === 'pune' && macroHub?.dispatchHubPincode
+        ? macroHub.dispatchHubPincode
+        : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    sampleProtocol: HEALTH_CHECKUP_SAMPLE_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+/**
+ * Computes logistics summary for any of the 9 Health Checkup Regional Macro-Hubs.
+ */
+export function computeHealthCheckupMacroHubLogistics(
+  macroRegionSlug: string,
+): HealthCheckupMacroHubLogistics | null {
+  const macroHub = getHealthCheckupMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+
+  const localities = getLocalitiesForHealthCheckupMacroRegion(macroHub.slug);
+  const uniquePincodes = Array.from(
+    new Set(localities.map((l) => l.pincode).filter(Boolean)),
+  ).sort();
+
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    sampleProtocol: HEALTH_CHECKUP_SAMPLE_PROTOCOL,
     nearestHubName: macroHub.dispatchHubName,
     nearestHubLocality: macroHub.dispatchHubLocality,
     nearestHubPincode: macroHub.dispatchHubPincode,

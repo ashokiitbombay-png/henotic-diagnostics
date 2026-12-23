@@ -62,6 +62,9 @@ import { GET as getBoneHealthCoreSitemap } from '@/app/sitemaps/bone-health-core
 import { GET as getBoneHealthLocationsSitemap } from '@/app/sitemaps/bone-health-locations/[region]/route';
 import { GET as getLiquidBiopsyCoreSitemap } from '@/app/sitemaps/liquid-biopsy-core.xml/route';
 import { GET as getLiquidBiopsyLocationsSitemap } from '@/app/sitemaps/liquid-biopsy-locations/[region]/route';
+import { GET as getHealthCheckupsSitemap } from '@/app/sitemap-health-checkups.xml/route';
+import { GET as getHealthCheckupsCoreSitemap } from '@/app/sitemaps/health-checkups-core.xml/route';
+import { GET as getHealthCheckupsLocationsSitemap } from '@/app/sitemaps/health-checkups-locations/[region]/route';
 import { GET as getLegacyNumberedSitemap } from '@/app/sitemap/[id]/route';
 
 const ROOT = process.cwd();
@@ -211,7 +214,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       });
     }
 
-    // Full L2 regional hub coverage: 313 canonical primary services x 8 active regions = 2,504 hubs
+    // Full L2 regional hub coverage: 295 canonical primary services x 8 active regions = 2,360 hubs
     let l2HubCount = 0;
     for (const region of Object.keys(REGION_LOCATIONS)) {
       if (DEPRECATED_REGIONS.has(region)) continue;
@@ -219,7 +222,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
         if (getL2IndexingDirective(service, region).includeInSitemap) l2HubCount++;
       }
     }
-    expect(l2HubCount).toBe(2504);
+    expect(l2HubCount).toBe(2360);
 
     // Every non-redirected L1, L2, and L3 route across the 388 x 8 x 350 matrix is indexed
     expect(getL2IndexingDirective('16s-rrna-sequencing', 'south-mumbai')).toMatchObject({
@@ -322,7 +325,17 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/echo-test/mumbai-suburban/navi-mumbai-east', '/services/2d-echo/navi-mumbai/vashi'],
       ['/blog/pet-scan', '/services/pet-ct'],
       ['/blog/musculoskeletal-ultrasonography', '/services/musculoskeletal-ultrasound'],
-      ['/blog/modern-healthcare-plans', '/services/health-checkup'],
+      ['/blog/modern-healthcare-plans', '/services/health-checkups/full-body-checkup'],
+      ['/services/health-checkup', '/services/health-checkups/full-body-checkup'],
+      ['/services/full-body-check-up', '/services/health-checkups/full-body-checkup'],
+      ['/services/executive-health-checkup', '/services/health-checkups/master-health-checkup'],
+      ['/services/women-health-screening', '/services/health-checkups/women-health-checkup'],
+      ['/services/pre-employment-health-checkup', '/services/health-checkups/corporate-health-checkup'],
+      ['/services/cancer-screening-package', '/services/health-checkups/cancer-screening'],
+      ['/services/full-body-check-up/navi-mumbai/kharghar', '/services/health-checkups/full-body-checkup/kharghar'],
+      ['/services/health-checkups/navi-mumbai/kharghar', '/services/health-checkups/full-body-checkup/kharghar'],
+      ['/services/health-checkups/full-body-checkup/pune-city', '/services/health-checkups/full-body-checkup/pune'],
+      ['/services/health-checkup/mumbai-suburban/mumbra', '/services/health-checkups/full-body-checkup/mumbra'],
       ['/services/genetic-testing/whole-exome-sequencing/pune-city', '/services/genetic-testing/whole-exome-sequencing/pune'],
       ['/services/allergy-test', '/services/allergy-testing/allergy-blood-test'],
       ['/services/allergy-test-cost', '/services/allergy-testing/allergy-blood-test'],
@@ -368,7 +381,9 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
           parts[1] === 'genetic-testing' ||
           parts[1] === 'allergy-testing' ||
           parts[1] === 'prenatal-testing' ||
-          parts[1] === 'bone-health'
+          parts[1] === 'bone-health' ||
+          parts[1] === 'liquid-biopsy' ||
+          parts[1] === 'health-checkups'
         ) {
           if (parts.length >= 3) expect(isValidServiceSlug(parts[2]), hop1!.destination).toBe(true);
         } else {
@@ -488,7 +503,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(faqsA).toHaveLength(6);
   });
 
-  it('emits clean tiered XML sitemaps covering all 112,608 indexed URLs (2,504 L2 hubs, 109,550 L3 pages, and 554 core pages)', async () => {
+  it('emits clean tiered XML sitemaps covering all 106,138 indexed URLs (2,360 L2 hubs, 103,250 L3 pages, and 528 core pages)', async () => {
     const masterXml = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
     expect(masterXml).toContain('sitemap-core.xml');
     expect(masterXml).toContain('sitemap-hubs.xml');
@@ -519,6 +534,9 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(masterXml).toContain('/sitemaps/liquid-biopsy-core.xml');
     expect(masterXml).toContain('/sitemaps/liquid-biopsy-locations/navi-mumbai.xml');
     expect(masterXml).toContain('/sitemaps/liquid-biopsy-locations/pune.xml');
+    expect(masterXml).toContain('/sitemaps/health-checkups-core.xml');
+    expect(masterXml).toContain('/sitemaps/health-checkups-locations/navi-mumbai.xml');
+    expect(masterXml).toContain('/sitemaps/health-checkups-locations/pune.xml');
     expect(masterXml).toContain(`<lastmod>${SITEMAP_LASTMOD}</lastmod>`);
 
     const sitemapsDir = path.join(ROOT, 'public/sitemaps');
@@ -528,14 +546,14 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
 
     const hubsXml = fs.readFileSync(path.join(sitemapsDir, 'sitemap-hubs.xml'), 'utf8');
     const hubLocs = [...hubsXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-    expect(hubLocs).toHaveLength(2504);
+    expect(hubLocs).toHaveLength(2360);
 
     let puneCount = 0;
     for (const puneChunk of ['sitemap-pune-1.xml', 'sitemap-pune-2.xml', 'sitemap-pune-3.xml']) {
       const xml = fs.readFileSync(path.join(sitemapsDir, puneChunk), 'utf8');
       puneCount += [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].length;
     }
-    expect(puneCount).toBe(23475);
+    expect(puneCount).toBe(22125);
 
     const coreXml = fs.readFileSync(path.join(sitemapsDir, 'sitemap-core.xml'), 'utf8');
     const blogRedirectSlugs = new Set(Object.keys(blogRedirects));
@@ -566,7 +584,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
         }
       }
     }
-    expect(totalLocs).toBe(112608);
+    expect(totalLocs).toBe(106138);
     expect(coreXml).toContain('/blog/mri-3t-vs-1-5t-guide');
     expect(coreXml).toContain('/booking-system');
 
@@ -755,6 +773,42 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(prenatalPuneXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test/bavdhan');
     expect(prenatalPuneXml).not.toContain('/nipt-test/pune-city');
     expect(prenatalPuneXml).not.toContain('storage.googleapis.com');
+
+    // Verify dynamic Health Checkups image sitemap, core sitemap & regional shards
+    const hcRes = await getHealthCheckupsSitemap();
+    const hcXml = await hcRes.text();
+    expect(hcXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups');
+    expect(hcXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup');
+    expect(hcXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/master-health-checkup');
+    expect(hcXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/cancer-screening');
+    expect(hcXml).toContain('https://www.henoticdiagnostics.com/guides/full-body-checkup-vs-master-health-checkup-vs-executive-screening');
+    expect(hcXml).not.toContain('https://www.henoticdiagnostics.com/services/health-checkup<');
+    expect(hcXml).not.toContain('storage.googleapis.com');
+
+    const hcCoreRes = await getHealthCheckupsCoreSitemap();
+    const hcCoreXml = await hcCoreRes.text();
+    expect(hcCoreXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup/navi-mumbai');
+    expect(hcCoreXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup/pune');
+    expect(hcCoreXml).not.toContain('storage.googleapis.com');
+
+    const hcNaviRes = await getHealthCheckupsLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/health-checkups-locations/navi-mumbai.xml'),
+      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
+    );
+    const hcNaviXml = await hcNaviRes.text();
+    expect(hcNaviRes.status).toBe(200);
+    expect(hcNaviXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup/kharghar');
+    expect(hcNaviXml).not.toContain('storage.googleapis.com');
+
+    const hcPuneRes = await getHealthCheckupsLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/health-checkups-locations/pune.xml'),
+      { params: Promise.resolve({ region: 'pune.xml' }) },
+    );
+    const hcPuneXml = await hcPuneRes.text();
+    expect(hcPuneRes.status).toBe(200);
+    expect(hcPuneXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup/bavdhan');
+    expect(hcPuneXml).not.toContain('/full-body-checkup/pune-city');
+    expect(hcPuneXml).not.toContain('storage.googleapis.com');
 
     // Verify deprecated numbered sitemap rewrites & chunks return 404
     const nextConfigModule = await import('../next.config.js');

@@ -49,9 +49,9 @@ const RELATED_BONE_TESTS = [
   { name: 'Calcium Serum Test', href: '/services/blood-test', tag: 'Mineral Panel' },
   { name: 'MRI Spine Scan', href: '/services/mri-spine', tag: '3T Imaging' },
   { name: 'Lumbar Spine MRI', href: '/services/lumbar-spine-mri', tag: 'Vertebral Eval' },
-  { name: 'Senior Citizen Health Checkup', href: '/services/senior-citizen-health-checkup', tag: 'Preventive Care' },
-  { name: 'Women Health Checkup', href: '/services/women-health-checkup', tag: 'Post-Menopause' },
-  { name: 'Full Body Health Checkup', href: '/services/full-body-check-up', tag: 'Comprehensive' },
+  { name: 'Senior Citizen Health Checkup', href: '/services/health-checkups/senior-citizen-health-checkup', tag: 'Preventive Care' },
+  { name: 'Women Health Checkup', href: '/services/health-checkups/women-health-checkup', tag: 'Post-Menopause' },
+  { name: 'Full Body Health Checkup', href: '/services/health-checkups/full-body-checkup', tag: 'Comprehensive' },
   { name: 'Nuclear Bone Scan (Tc-99m)', href: '/services/bone-scan', tag: 'Nuclear Medicine' },
 ];
 

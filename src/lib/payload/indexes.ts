@@ -308,6 +308,37 @@ export const PAYLOAD_INDEXES: CollectionIndexes[] = [
   pageClusterIndexes('liquid-biopsy-pages', 'Liquid Biopsy'),
   panelClusterIndexes('wes-panels', 'WES'),
   pageClusterIndexes('wes-pages', 'WES'),
+  {
+    collection: 'booking_leads',
+    payloadSlug: 'booking-leads',
+    indexes: [
+      {
+        name: 'idx_booking_leads_appointment_id',
+        key: { appointmentId: 1 },
+        unique: true,
+        background: true,
+        purpose: 'O(1) lookup and idempotency check by Appointment ID',
+      },
+      {
+        name: 'idx_booking_leads_status_created',
+        key: { workflowStatus: 1, createdAt: -1 },
+        background: true,
+        purpose: 'Fast status funnel counts and unread queue sorting',
+      },
+      {
+        name: 'idx_booking_leads_city_service',
+        key: { city: 1, service: 1 },
+        background: true,
+        purpose: 'Top-converting tests and cities dashboard analytics',
+      },
+      {
+        name: 'idx_booking_leads_phone',
+        key: { phone: 1 },
+        background: true,
+        purpose: 'Rapid patient phone deduplication and lookup',
+      },
+    ],
+  },
 ];
 
 /**

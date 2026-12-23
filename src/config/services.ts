@@ -1,6 +1,6 @@
 export const services = [
   // DIAGNOSTIC CENTER & HEALTH SCREENING
-  "diagnostic-center", "medical-imaging-center", "radiology-center", "pathology-lab", "diagnostic-lab", "diagnostic-services", "medical-diagnostics", "diagnostic-imaging", "medical-imaging", "radiology-services", "health-checkup", "full-body-check-up", "master-health-checkup", "executive-health-checkup", "executive-health-screening", "preventive-health-checkup", "preventive-health-screening", "annual-health-checkup", "corporate-health-checkup", "employee-health-checkup", "pre-employment-health-checkup", "wellness-screening", "health-screening", "women-health-checkup", "women-health-screening", "men-health-checkup", "men-health-screening", "senior-citizen-health-checkup", "senior-health-checkup", "family-health-checkup", "heart-health-checkup", "cardiac-health-checkup", "diabetes-health-checkup", "diabetes-health-screening", "cancer-screening", "cancer-screening-package",
+  "diagnostic-center", "medical-imaging-center", "radiology-center", "pathology-lab", "diagnostic-lab", "diagnostic-services", "medical-diagnostics", "diagnostic-imaging", "medical-imaging", "radiology-services", "health-checkups", "full-body-checkup", "health-checkup", "full-body-check-up", "master-health-checkup", "executive-health-checkup", "executive-health-screening", "preventive-health-checkup", "preventive-health-screening", "annual-health-checkup", "corporate-health-checkup", "employee-health-checkup", "pre-employment-health-checkup", "wellness-screening", "health-screening", "women-health-checkup", "women-health-screening", "men-health-checkup", "men-health-screening", "senior-citizen-health-checkup", "senior-health-checkup", "family-health-checkup", "heart-health-checkup", "cardiac-health-checkup", "diabetes-health-checkup", "diabetes-health-screening", "cancer-screening", "cancer-screening-package",
   // PATHOLOGY & LAB TESTS
   "blood-test", "lab-test", "pathology-test", "home-blood-collection", "cbc-test", "lipid-profile", "thyroid-test", "thyroid-profile", "liver-function-test", "kidney-function-test", "diabetes-test", "hba1c-test", "vitamin-d-test", "vitamin-b12-test", "iron-profile", "urine-test", "stool-test", "hormone-test", "allergy-test", "allergy-testing", "allergy-blood-test", "allergy-test-cost", "allergy-test-price", "allergy-test-near-me", "allergy-testing-lab", "allergy-profile-test", "allergy-panel-test", "comprehensive-allergy-test", "allergy-screening-test", "allergy-diagnosis-test", "comprehensive-allergy-panel", "food-allergy-test", "drug-allergy-test", "respiratory-inhalant-allergy-test", "tumor-marker-test", "infection-test", "covid-test", "dengue-test", "malaria-test", "typhoid-test",
   // ULTRASOUND & SONOGRAPHY
@@ -65,8 +65,17 @@ const WES_MTDNA_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%
 /** Direct slug → image mapping (highest priority) */
 const DIRECT_HERO_MAP: Record<string, string> = {
   // 🩺 HEALTH CHECKUPS & PREVENTIVE SCREENING
+  "health-checkups": "https://cdn.henoticdiagnostics.com/health-checkup/comprehensive-health-checkup-kharghar-henotic-diagnostics.webp",
+  "full-body-checkup": "https://cdn.henoticdiagnostics.com/health-checkup/hero-images/Full%20Body%20Check%20Up-henotic-diagnostics.webp",
   "health-checkup": "https://cdn.henoticdiagnostics.com/health-checkup/hero-images/Executive%20Health%20Checkup-henotic-diagnostics.webp",
   "full-body-check-up": "https://cdn.henoticdiagnostics.com/health-checkup/hero-images/Full%20Body%20Check%20Up-henotic-diagnostics.webp",
+  "master-health-checkup": "https://cdn.henoticdiagnostics.com/health-checkup/comprehensive-health-checkup-kharghar-henotic-diagnostics.webp",
+  "women-health-checkup": "https://cdn.henoticdiagnostics.com/health-checkup/women-health-checkup-packages-in-pune-henotic-diagnostics.webp",
+  "men-health-checkup": "https://cdn.henoticdiagnostics.com/health-checkup/fit-man-whole-body-health-checkup-mumbai-henotic-diagnostics.webp",
+  "senior-citizen-health-checkup": "https://cdn.henoticdiagnostics.com/health-checkup/seniors-whole-body-health-profile-henotic-diagnostics.webp",
+  "corporate-health-checkup": "https://cdn.henoticdiagnostics.com/Trust%20Signal/reception-desk-henotic-diagnostics_hero.webp",
+  "diabetes-health-checkup": "https://cdn.henoticdiagnostics.com/health-checkup/full-body-health-checkup-package-henotic-diagnostics.webp",
+  "cancer-screening": "https://cdn.henoticdiagnostics.com/health-checkup/women-tumour-panel-henotic-diagnostics.webp",
 
   // 🫀 CARDIOLOGY — 2D Echo
   "2d-echo": `${HERO}/2d-echo-test-henotic-diagnostics_cta.webp`,

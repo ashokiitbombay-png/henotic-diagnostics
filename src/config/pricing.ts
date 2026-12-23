@@ -333,6 +333,8 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'targeted-liquid-biopsy-panel', serviceName: 'Targeted Liquid Biopsy NGS Panel (50+ Genes)', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'comprehensive-liquid-biopsy-cgp', serviceName: 'Comprehensive Liquid Biopsy CGP (500+ Genes)', henoticPrice: 90000, marketPrice: 112500, savings: 20, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'ctdna-mrd-liquid-biopsy', serviceName: 'ctDNA MRD Liquid Biopsy Assay', henoticPrice: 75000, marketPrice: 90000, savings: 17, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'full-body-checkup', serviceName: 'Full Body Checkup (85+ Vital Parameters)', henoticPrice: 2500, marketPrice: 6495, savings: 62, currency: 'INR', category: 'Health Checkups' },
+  { serviceSlug: 'health-checkups', serviceName: 'Health Checkups & Preventive Screening Hub', henoticPrice: 2500, marketPrice: 6495, savings: 62, currency: 'INR', category: 'Health Checkups' },
 
   // ────────────────────────────────────
   // GUT MICROBIOME (4)

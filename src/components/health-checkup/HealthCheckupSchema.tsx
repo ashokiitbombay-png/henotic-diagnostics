@@ -1,4 +1,7 @@
-import type { HealthCheckupPageData } from '@/config/health-checkup';
+import {
+  HEALTH_CHECKUP_SILO_BASE_PATH,
+  type HealthCheckupPageData,
+} from '@/config/health-checkup';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const ORG_ID = `${BASE_URL}/#organization`;
@@ -9,28 +12,44 @@ function toJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
+interface HealthCheckupSchemaProps {
+  data: HealthCheckupPageData;
+  basePath?: string;
+  canonicalUrl?: string;
+  customBreadcrumbs?: Array<{ name: string; url: string }>;
+}
+
 /**
- * Single consolidated JSON-LD @graph for a health checkup authority page.
- *
- * Replaces (for these 26 slugs only) the generic MedicalPseoSchema +
- * ServiceHero breadcrumb, which previously produced two BreadcrumbList
- * blocks. Entities reference the global Organization / DiagnosticLab
- * emitted by the root layout via @id instead of redefining them.
- *
- * Every value here mirrors visible on-page content (title, H1 image, FAQs,
- * prices) — structured data must never describe content users can't see.
+ * Single consolidated JSON-LD @graph for a Health Checkup pillar, macro-hub, or locality page.
  */
-export default function HealthCheckupSchema({ data }: { data: HealthCheckupPageData }) {
-  const { page, packages, trust } = data;
-  const url = `${BASE_URL}/services/${page.slug}`;
+export default function HealthCheckupSchema({
+  data,
+  basePath = HEALTH_CHECKUP_SILO_BASE_PATH,
+  canonicalUrl,
+  customBreadcrumbs,
+}: HealthCheckupSchemaProps) {
+  const { page, packages, trust, locationContext } = data;
+  const url = canonicalUrl ?? `${BASE_URL}${basePath}/${page.slug}`;
   const reviewer = trust.doctors[0];
 
-  const crumbs = [
-    { name: 'Home', item: `${BASE_URL}/` },
-    { name: 'Services', item: `${BASE_URL}/services` },
-    { name: 'Health Checkups', item: `${BASE_URL}/services/health-checkup` },
-    ...(page.slug !== 'health-checkup' ? [{ name: page.keyword, item: url }] : []),
-  ];
+  const crumbs =
+    customBreadcrumbs && customBreadcrumbs.length > 0
+      ? customBreadcrumbs.map((c) => ({
+          name: c.name,
+          item: c.url.startsWith('http') ? c.url : `${BASE_URL}${c.url}`,
+        }))
+      : [
+          { name: 'Home', item: `${BASE_URL}/` },
+          { name: 'Services', item: `${BASE_URL}/services` },
+          { name: 'Health Checkups', item: `${BASE_URL}${basePath}` },
+          { name: page.keyword, item: url },
+        ];
+
+  const areaName = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}, Maharashtra, India`
+    : locationContext?.regionName
+      ? `${locationContext.regionName}, Maharashtra, India`
+      : 'Navi Mumbai, Mumbai, Thane, Pune & Raigad, Maharashtra, India';
 
   const graph = [
     {
@@ -48,7 +67,36 @@ export default function HealthCheckupSchema({ data }: { data: HealthCheckupPageD
       breadcrumb: { '@id': `${url}#breadcrumb` },
       about: { '@type': 'MedicalTest', name: page.keyword },
       keywords: [page.keyword, ...page.secondaryKeywords].join(', '),
-      audience: { '@type': 'MedicalAudience', audienceType: 'Patient', geographicArea: { '@type': 'AdministrativeArea', name: 'Navi Mumbai, Maharashtra, India' } },
+      audience: {
+        '@type': 'MedicalAudience',
+        audienceType: 'Patient',
+        geographicArea: { '@type': 'AdministrativeArea', name: areaName },
+      },
+      ...(locationContext?.locationName && locationContext.pincode
+        ? {
+            spatialCoverage: {
+              '@type': 'Place',
+              name: `${locationContext.locationName}, ${locationContext.regionName}`,
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: locationContext.locationName,
+                addressRegion: 'Maharashtra',
+                postalCode: locationContext.pincode,
+                addressCountry: 'IN',
+              },
+              ...(typeof locationContext.latitude === 'number' &&
+              typeof locationContext.longitude === 'number'
+                ? {
+                    geo: {
+                      '@type': 'GeoCoordinates',
+                      latitude: locationContext.latitude,
+                      longitude: locationContext.longitude,
+                    },
+                  }
+                : {}),
+            },
+          }
+        : {}),
       specialty: 'https://schema.org/Pathology',
       lastReviewed: page.lastReviewed,
       ...(reviewer
@@ -97,6 +145,7 @@ export default function HealthCheckupSchema({ data }: { data: HealthCheckupPageD
             priceCurrency: 'INR',
             availability: 'https://schema.org/InStock',
             seller: { '@id': CLINIC_ID },
+            areaServed: { '@type': 'AdministrativeArea', name: areaName },
             priceSpecification: [
               { '@type': 'UnitPriceSpecification', price: p.offerPrice, priceCurrency: 'INR' },
               { '@type': 'UnitPriceSpecification', priceType: 'https://schema.org/ListPrice', price: p.mrp, priceCurrency: 'INR' },
