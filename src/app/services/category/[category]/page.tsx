@@ -6,7 +6,12 @@ import { ArrowRight, ChevronDown, HelpCircle } from 'lucide-react';
 import { SERVICE_CATEGORIES, getCategoryById } from '@/config/categories';
 import { getHeroImageForService } from '@/config/services';
 import { buildCategoryFAQs, truncateMeta } from '@/lib/seo/aeo-helpers';
-import { getCanonicalServiceSlug, isRedirectedServiceSlug } from '@/lib/seo/indexing-policy';
+import { LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, getCanonicalServiceSlug, isRedirectedServiceSlug } from '@/lib/seo/indexing-policy';
+import { ALLERGY_SILO_BASE_PATH, isAllergyPillarSlug } from '@/config/allergy-test';
+import { DEXA_SILO_BASE_PATH, isDexaPillarSlug } from '@/config/dexa-scan';
+import { LIQUID_BIOPSY_SILO_BASE_PATH, isLiquidBiopsyPillarSlug } from '@/config/liquid-biopsy';
+import { NIPT_SILO_BASE_PATH, isNiptPillarSlug } from '@/config/nipt-test';
+import { isWesPillarSlug } from '@/config/wes-test';
 
 const formatText = (t: string) => t.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
@@ -138,13 +143,28 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {cat.services
-              .filter((slug) => !isRedirectedServiceSlug(slug))
+              .filter(
+                (slug) =>
+                  !isRedirectedServiceSlug(slug) &&
+                  !(slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(slug)),
+              )
               .map((slug) => {
                 const canonical = getCanonicalServiceSlug(slug);
+                const href = isWesPillarSlug(slug)
+                  ? `/services/genetic-testing/${slug}`
+                  : isAllergyPillarSlug(slug)
+                    ? `${ALLERGY_SILO_BASE_PATH}/${slug}`
+                    : isNiptPillarSlug(slug)
+                      ? `${NIPT_SILO_BASE_PATH}/${slug}`
+                      : isDexaPillarSlug(slug)
+                        ? `${DEXA_SILO_BASE_PATH}/${slug}`
+                        : isLiquidBiopsyPillarSlug(slug)
+                          ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${slug}`
+                          : `/services/${canonical}`;
                 return (
                   <Link
                     key={slug}
-                    href={`/services/${canonical}`}
+                    href={href}
                     className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-xl hover:border-blue-200 hover:-translate-y-1 transition-all duration-300 group flex items-center justify-between gap-4"
                   >
                     <div>

@@ -132,6 +132,10 @@ export interface NiptPageContent {
   relatedSlugs: string[];
   /** ISO date (YYYY-MM-DD) of last clinical review. */
   lastReviewed: string;
+  /** Optional cutout / card thumbnail image URL for the Category Hub. */
+  cutoutImage?: string;
+  /** Optional formatted starting tariff label (e.g. "From ₹10,000"). */
+  startingPriceLabel?: string;
 }
 
 export interface NiptInfrastructureItem {
@@ -189,19 +193,90 @@ export interface NiptTrustContent {
   googleRating: { rating: number; reviewCount: number; profileUrl: string; mapsUrl: string };
 }
 
+export interface NiptSiblingLink {
+  slug: string;
+  name: string;
+  pincode: string;
+  regionSlug: string;
+  distanceKm: number;
+  href: string;
+}
+
+export interface NiptMacroRegionHub {
+  slug: string;
+  name: string;
+  shortName: string;
+  legacyRegionKeys: string[];
+  primaryLegacyRegion: string;
+  description: string;
+  dispatchHubName: string;
+  dispatchHubLocality: string;
+  dispatchHubPincode: string;
+  coldChainEta: string;
+  corridorSummary: string;
+  isComposite: boolean;
+  isSitemapShard: boolean;
+}
+
+export interface NiptGuideComparisonRow {
+  dimension: string;
+  nipt: string;
+  doubleMarker: string;
+  amniocentesis: string;
+}
+
+export interface NiptGuideDecisionCard {
+  id: string;
+  badge: string;
+  title: string;
+  priceTag: string;
+  bestFor: string[];
+  href: string;
+  ctaLabel: string;
+  accentClass: string;
+}
+
+export interface NiptGuideContent {
+  slug: string;
+  keyword: string;
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  heroSubtitle: string;
+  eyebrow: string;
+  quickAnswer: string;
+  heroImage: string;
+  heroImageAlt: string;
+  comparisonRows: NiptGuideComparisonRow[];
+  decisionCards: NiptGuideDecisionCard[];
+  sections: NiptContentSection[];
+  faqs: NiptFaqItem[];
+  lastReviewed: string;
+}
+
 export interface NiptLocationContext {
   regionSlug?: string;
   regionName?: string;
+  macroRegionSlug?: string;
+  macroRegionName?: string;
   locationSlug?: string;
   locationName?: string;
   cityName?: string;
   pincode?: string;
   homeCollectionTurnaround?: string;
+  coldChainEta?: string;
+  sampleProtocol?: string;
   nearestPartnerHub?: string;
+  nearestHubLocality?: string;
+  nearestHubPincode?: string;
+  distanceToNearestHubKm?: number;
+  distanceToFlagshipKm?: number;
+  corridorSummary?: string;
   serviceTier?: string;
   latitude?: number;
   longitude?: number;
   microNeighborhoods?: string[];
+  nearestSiblings?: NiptSiblingLink[];
 }
 
 export interface NiptPageData {

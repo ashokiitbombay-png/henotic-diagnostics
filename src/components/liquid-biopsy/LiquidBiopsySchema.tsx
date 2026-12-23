@@ -5,7 +5,11 @@ import {
   LIQUID_BIOPSY_HERO_SERP_IMAGE,
   LIQUID_BIOPSY_PHONE_DISPLAY,
   LIQUID_BIOPSY_SAMPLE_REPORT_PDF_URL,
+  LIQUID_BIOPSY_SILO_BASE_PATH,
+  PRIMARY_LIQUID_BIOPSY_SLUG,
 } from '@/config/liquid-biopsy';
+import type { LiquidBiopsyHubLogistics } from '@/lib/pseo/haversine-hub';
+import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import { formatSlug } from '@/lib/utils';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
@@ -16,43 +20,59 @@ function toJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
+interface LiquidBiopsySchemaProps {
+  data: LiquidBiopsyPageData;
+  canonicalUrl?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  logistics?: LiquidBiopsyHubLogistics;
+}
+
 /**
- * Consolidated Schema.org JSON-LD @graph for Liquid Biopsy NGS Tier 1, Tier 2, and Tier 3 pages.
- * Emits: MedicalWebPage (Speakable), ImageObject, BreadcrumbList, MedicalTest, ItemList (3 Oncology Panels),
- * DigitalDocuments (Sample Report PDF & Clinical Brochure PDF), FAQPage, and localized MedicalClinic on Tier 3.
+ * Consolidated Schema.org JSON-LD @graph for Liquid Biopsy NGS 4-level silo pages.
+ * Emits: MedicalWebPage (Speakable), ImageObject, 4-level BreadcrumbList, MedicalTest,
+ * ItemList / OfferCatalog (3 Oncology Panels), DigitalDocuments (Sample Report & Brochure PDFs),
+ * FAQPage, and localized MedicalClinic on Macro-Hub / Locality pages.
  */
-export default function LiquidBiopsySchema({ data }: { data: LiquidBiopsyPageData }) {
+export default function LiquidBiopsySchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: LiquidBiopsySchemaProps) {
   const { routeSlug, page, panels, trust, locationContext } = data;
-  const regionSlug = locationContext?.regionSlug;
   const locationSlug = locationContext?.locationSlug;
-  const regionName = locationContext?.regionName || (regionSlug ? formatSlug(regionSlug) : undefined);
-  const locationName = locationContext?.locationName || (locationSlug ? formatSlug(locationSlug) : undefined);
+  const regionName = locationContext?.regionName;
+  const locationName = locationContext?.locationName;
 
   const pageUrl =
-    locationSlug && regionSlug
-      ? `${BASE_URL}/services/${routeSlug}/${regionSlug}/${locationSlug}`
-      : regionSlug
-      ? `${BASE_URL}/services/${routeSlug}/${regionSlug}`
-      : `${BASE_URL}/services/${routeSlug}`;
+    canonicalUrl ||
+    (locationContext?.canonicalPath
+      ? `${BASE_URL}${locationContext.canonicalPath}`
+      : locationSlug
+        ? `${BASE_URL}${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${locationSlug}`
+        : `${BASE_URL}${LIQUID_BIOPSY_SILO_BASE_PATH}/${routeSlug}`);
 
-  const crumbs = [
+  const crumbs: BreadcrumbItem[] = breadcrumbs ?? [
     { name: 'Home', item: `${BASE_URL}/` },
     { name: 'Services', item: `${BASE_URL}/services` },
-    { name: formatSlug(routeSlug), item: `${BASE_URL}/services/${routeSlug}` },
+    { name: 'Liquid Biopsy', item: `${BASE_URL}${LIQUID_BIOPSY_SILO_BASE_PATH}` },
+    {
+      name: page.keyword || formatSlug(routeSlug),
+      item: `${BASE_URL}${LIQUID_BIOPSY_SILO_BASE_PATH}/${routeSlug}`,
+    },
+    ...(locationName && locationSlug
+      ? [{ name: locationName, item: pageUrl }]
+      : regionName && locationContext?.isMacroHub
+        ? [{ name: regionName, item: pageUrl }]
+        : []),
   ];
-  if (regionSlug && regionName) {
-    crumbs.push({ name: regionName, item: `${BASE_URL}/services/${routeSlug}/${regionSlug}` });
-  }
-  if (regionSlug && locationSlug && locationName) {
-    crumbs.push({ name: locationName, item: pageUrl });
-  }
 
   const areaLabel =
-    locationName && regionName
+    locationName && regionName && !locationContext?.isMacroHub
       ? `${locationName}, ${regionName}, Maharashtra, India`
       : regionName
-      ? `${regionName}, Maharashtra, India`
-      : 'Kharghar, Panvel, Navi Mumbai, Thane, Mumbai & Pune, Maharashtra, India';
+        ? `${regionName}, Maharashtra, India`
+        : 'Kharghar, Panvel, Navi Mumbai, Thane, Mumbai & Pune, Maharashtra, India';
 
   const doctors = trust.doctors;
   const minPrice = panels.length ? Math.min(...panels.map((p) => p.offerPrice)) : 45000;
@@ -124,11 +144,12 @@ export default function LiquidBiopsySchema({ data }: { data: LiquidBiopsyPageDat
     {
       '@type': 'MedicalTest',
       '@id': `${pageUrl}#medicaltest`,
-      name: locationName
-        ? `${page.keyword} in ${locationName}`
-        : regionName
-        ? `${page.keyword} in ${regionName}`
-        : page.keyword,
+      name:
+        locationName && !locationContext?.isMacroHub
+          ? `${page.keyword} in ${locationName}`
+          : regionName
+            ? `${page.keyword} in ${regionName}`
+            : page.keyword,
       alternateName: [
         'ctDNA Next-Generation Sequencing (NGS)',
         'Circulating Tumor DNA Cancer Blood Test',
@@ -160,7 +181,7 @@ export default function LiquidBiopsySchema({ data }: { data: LiquidBiopsyPageDat
       provider: { '@id': CLINIC_ID },
     },
     {
-      '@type': 'ItemList',
+      '@type': 'OfferCatalog',
       '@id': `${pageUrl}#liquid-biopsy-panels`,
       name: `${page.keyword} Panels at Henotic Diagnostics`,
       numberOfItems: panels.length,
@@ -234,11 +255,13 @@ export default function LiquidBiopsySchema({ data }: { data: LiquidBiopsyPageDat
     },
   ];
 
-  if (locationName && regionName) {
+  if (regionName) {
+    const placeName =
+      locationName && !locationContext?.isMacroHub ? `${locationName}, ${regionName}` : regionName;
     graph.push({
       '@type': 'MedicalClinic',
       '@id': `${pageUrl}#local-service-clinic`,
-      name: `Henotic Diagnostics – ${page.keyword} in ${locationName}`,
+      name: `Henotic Diagnostics – ${page.keyword} in ${placeName}`,
       parentOrganization: { '@id': CLINIC_ID },
       url: pageUrl,
       hasMap: LIQUID_BIOPSY_GOOGLE_MAPS_URL,
@@ -246,12 +269,13 @@ export default function LiquidBiopsySchema({ data }: { data: LiquidBiopsyPageDat
       priceRange: `₹${minPrice.toLocaleString('en-IN')} - ₹${maxPrice.toLocaleString('en-IN')}`,
       areaServed: {
         '@type': 'Place',
-        name: `${locationName}, ${regionName}`,
+        name: placeName,
         address: {
           '@type': 'PostalAddress',
-          addressLocality: locationName,
+          addressLocality: locationName || regionName,
           addressRegion: regionName,
-          postalCode: locationContext?.pincode || '410210',
+          postalCode:
+            locationContext?.pincode || logistics?.nearestHubPincode || '410210',
           addressCountry: 'IN',
         },
         ...(locationContext?.latitude && locationContext?.longitude

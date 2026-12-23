@@ -2,14 +2,45 @@ import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowRight, CheckCircle2, Dna, Sparkles } from 'lucide-react';
+import { ArrowRight, Baby, Bone, CheckCircle2, Dna, FlaskConical, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import {
   STATIC_GENETIC_GUIDES,
   WES_CORE_PILLAR_LINKS,
   getStaticGeneticGuide,
 } from '@/config/wes-test';
-import { buildGeneticGuideSchema, safeJsonLd } from '@/lib/pseo/schema-graph';
+import {
+  ALLERGY_CORE_PILLAR_LINKS,
+  ALLERGY_SILO_BASE_PATH,
+  STATIC_ALLERGY_GUIDES,
+  getStaticAllergyGuide,
+} from '@/config/allergy-test';
+import {
+  NIPT_CORE_PILLAR_LINKS,
+  NIPT_SILO_BASE_PATH,
+  STATIC_NIPT_GUIDES,
+  getStaticNiptGuide,
+} from '@/config/nipt-test';
+import {
+  DEXA_CORE_PILLAR_LINKS,
+  DEXA_SILO_BASE_PATH,
+  STATIC_DEXA_GUIDES,
+  getDexaGuide,
+} from '@/config/dexa-scan';
+import {
+  LIQUID_BIOPSY_CORE_PILLAR_LINKS,
+  LIQUID_BIOPSY_SILO_BASE_PATH,
+  STATIC_LIQUID_BIOPSY_GUIDES,
+  getLiquidBiopsyGuideBySlug,
+} from '@/config/liquid-biopsy';
+import {
+  buildAllergyGuideSchema,
+  buildDexaGuideSchema,
+  buildGeneticGuideSchema,
+  buildLiquidBiopsyGuideSchema,
+  buildNiptGuideSchema,
+  safeJsonLd,
+} from '@/lib/pseo/schema-graph';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 
 export const revalidate = 604800;
@@ -18,7 +49,13 @@ export const dynamicParams = false;
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 
 export async function generateStaticParams() {
-  return STATIC_GENETIC_GUIDES.map((g) => ({ guideSlug: g.slug }));
+  return [
+    ...STATIC_GENETIC_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_ALLERGY_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_NIPT_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_DEXA_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_LIQUID_BIOPSY_GUIDES.map((g) => ({ guideSlug: g.slug })),
+  ];
 }
 
 export async function generateMetadata({
@@ -27,7 +64,12 @@ export async function generateMetadata({
   params: Promise<{ guideSlug: string }>;
 }): Promise<Metadata> {
   const { guideSlug } = await params;
-  const guide = getStaticGeneticGuide(guideSlug);
+  const guide =
+    getStaticGeneticGuide(guideSlug) ??
+    getStaticAllergyGuide(guideSlug) ??
+    getStaticNiptGuide(guideSlug) ??
+    getDexaGuide(guideSlug) ??
+    getLiquidBiopsyGuideBySlug(guideSlug);
   if (!guide) notFound();
 
   const url = `${BASE_URL}/guides/${guide.slug}`;
@@ -60,8 +102,71 @@ export default async function ComparisonGuidePage({
   params: Promise<{ guideSlug: string }>;
 }) {
   const { guideSlug } = await params;
-  const guide = getStaticGeneticGuide(guideSlug);
+  const geneticGuide = getStaticGeneticGuide(guideSlug);
+  const allergyGuide = geneticGuide ? undefined : getStaticAllergyGuide(guideSlug);
+  const niptGuide = geneticGuide || allergyGuide ? undefined : getStaticNiptGuide(guideSlug);
+  const dexaGuide =
+    geneticGuide || allergyGuide || niptGuide ? undefined : getDexaGuide(guideSlug);
+  const liquidBiopsyGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide
+      ? undefined
+      : getLiquidBiopsyGuideBySlug(guideSlug);
+  const guide = geneticGuide ?? allergyGuide ?? niptGuide ?? dexaGuide ?? liquidBiopsyGuide;
   if (!guide) notFound();
+
+  const isAllergy = Boolean(allergyGuide);
+  const isNipt = Boolean(niptGuide);
+  const isDexa = Boolean(dexaGuide);
+  const isLiquidBiopsy = Boolean(liquidBiopsyGuide);
+  const schemaJson = geneticGuide
+    ? buildGeneticGuideSchema(geneticGuide)
+    : allergyGuide
+      ? buildAllergyGuideSchema(allergyGuide)
+      : niptGuide
+        ? buildNiptGuideSchema(niptGuide)
+        : dexaGuide
+          ? buildDexaGuideSchema(dexaGuide)
+          : buildLiquidBiopsyGuideSchema(liquidBiopsyGuide!);
+
+  const tableHeaders: [string, string, string, string] = isAllergy
+    ? ['Clinical Dimension', 'Specific IgE Blood Test', 'Skin Prick Test (SPT)', 'Total Serum IgE']
+    : isNipt
+      ? ['Clinical Dimension', 'NIPT (cfDNA Blood)', 'Double Marker + NT', 'Amniocentesis / CVS']
+      : isDexa
+        ? ['Clinical Dimension', 'DEXA Bone Scan (DXA)', 'Nuclear Tc-99m Bone Scan', 'QCT / Heel QUS']
+        : isLiquidBiopsy
+          ? ['Clinical Dimension', 'Liquid Biopsy NGS (ctDNA)', 'Tissue Biopsy NGS', 'Single-Gene PCR']
+          : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
+
+  const tableRows: Array<{ label: string; col1: string; col2: string; col3: string }> = geneticGuide
+    ? geneticGuide.comparisonRows.map((r) => ({ label: r.dimension, col1: r.ces, col2: r.wes, col3: r.wgs }))
+    : allergyGuide
+      ? allergyGuide.comparisonRows.map((r) => ({
+          label: r.dimension,
+          col1: r.specificIge,
+          col2: r.skinPrick,
+          col3: r.totalIge,
+        }))
+      : niptGuide
+        ? niptGuide.comparisonRows.map((r) => ({
+            label: r.dimension,
+            col1: r.nipt,
+            col2: r.doubleMarker,
+            col3: r.amniocentesis,
+          }))
+        : dexaGuide
+          ? dexaGuide.comparisonRows.map((r) => ({
+              label: r.dimension,
+              col1: r.dexa,
+              col2: r.nuclearBoneScan,
+              col3: r.qctOrHeelQus,
+            }))
+          : liquidBiopsyGuide!.comparisonRows.map((r) => ({
+              label: r.dimension,
+              col1: r.liquidBiopsy,
+              col2: r.tissueBiopsy,
+              col3: r.singleGenePcr,
+            }));
 
   return (
     <div
@@ -73,7 +178,7 @@ export default async function ComparisonGuidePage({
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(buildGeneticGuideSchema(guide)) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(schemaJson) }}
       />
 
       <ServiceHero
@@ -82,7 +187,18 @@ export default async function ComparisonGuidePage({
         customBreadcrumbs={[
           { name: 'Home', url: '/' },
           { name: 'Guides', url: '/guides' },
-          { name: 'WES vs CES vs WGS', url: `/guides/${guide.slug}` },
+          {
+            name: isAllergy
+              ? 'Specific IgE vs Skin Prick vs Total IgE'
+              : isNipt
+                ? 'NIPT vs Double Marker vs Amniocentesis'
+                : isDexa
+                  ? 'DEXA Scan vs Bone Scan vs QCT'
+                  : isLiquidBiopsy
+                    ? 'Liquid Biopsy vs Tissue Biopsy vs PCR'
+                    : 'WES vs CES vs WGS',
+            url: `/guides/${guide.slug}`,
+          },
         ]}
         heroImageOverride={guide.heroImage}
         hideBreadcrumbSchema
@@ -106,25 +222,37 @@ export default async function ComparisonGuidePage({
         {/* 14-Row Side-by-Side Comparison Matrix */}
         <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-5 sm:p-8 shadow-sm space-y-5">
           <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
-            Side-by-Side Matrix: CES vs WES vs WGS
+            {isAllergy
+              ? 'Side-by-Side Matrix: Specific IgE Blood vs Skin Prick vs Total IgE'
+              : isNipt
+                ? 'Side-by-Side Matrix: NIPT vs Double Marker vs Amniocentesis'
+                : isDexa
+                  ? 'Side-by-Side Matrix: DEXA Bone Scan vs Nuclear Bone Scan vs QCT / Heel QUS'
+                  : isLiquidBiopsy
+                    ? 'Side-by-Side Matrix: Liquid Biopsy NGS vs Tissue Biopsy NGS vs Single-Gene PCR'
+                    : 'Side-by-Side Matrix: CES vs WES vs WGS'}
           </h2>
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
                 <tr className="bg-slate-900 text-white text-xs font-black uppercase tracking-wider">
-                  <th className="p-4">Clinical Dimension</th>
-                  <th className="p-4">Clinical Exome (CES)</th>
-                  <th className="p-4 bg-purple-800">Whole Exome (WES)</th>
-                  <th className="p-4">Whole Genome (WGS)</th>
+                  <th className="p-4">{tableHeaders[0]}</th>
+                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy ? 'p-4 bg-purple-800' : 'p-4'}>{tableHeaders[1]}</th>
+                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy ? 'p-4' : 'p-4 bg-purple-800'}>{tableHeaders[2]}</th>
+                  <th className="p-4">{tableHeaders[3]}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
-                {guide.comparisonRows.map((row, idx) => (
+                {tableRows.map((row, idx) => (
                   <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}>
-                    <td className="p-4 font-extrabold text-slate-900">{row.dimension}</td>
-                    <td className="p-4 text-slate-700">{row.ces}</td>
-                    <td className="p-4 font-semibold text-purple-950 bg-purple-50/60">{row.wes}</td>
-                    <td className="p-4 text-slate-700">{row.wgs}</td>
+                    <td className="p-4 font-extrabold text-slate-900">{row.label}</td>
+                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy ? 'p-4 font-semibold text-purple-950 bg-purple-50/60' : 'p-4 text-slate-700'}>
+                      {row.col1}
+                    </td>
+                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy ? 'p-4 text-slate-700' : 'p-4 font-semibold text-purple-950 bg-purple-50/60'}>
+                      {row.col2}
+                    </td>
+                    <td className="p-4 text-slate-700">{row.col3}</td>
                   </tr>
                 ))}
               </tbody>
@@ -135,30 +263,62 @@ export default async function ComparisonGuidePage({
         {/* 4 Clinical Decision Cards */}
         <section className="space-y-5">
           <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
-            Which Sequencing Test Should You Choose?
+            {isAllergy
+              ? 'Which Allergy Test Should You Choose?'
+              : isNipt
+                ? 'Which NIPT Panel Should You Choose?'
+                : isDexa
+                  ? 'Which DEXA Scan Package Should You Choose?'
+                  : isLiquidBiopsy
+                    ? 'Which Liquid Biopsy NGS Test Should You Choose?'
+                    : 'Which Sequencing Test Should You Choose?'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {guide.decisionCards.map((card) => (
-              <div key={card.id} className={`rounded-[2rem] border p-5 sm:p-6 flex flex-col gap-3 shadow-sm ${card.accentClass}`}>
-                <span className="text-[10px] font-black uppercase tracking-wider text-purple-800">{card.badge}</span>
-                <h3 className="text-lg font-black text-slate-950 leading-snug">{card.title}</h3>
-                <p className="text-xl font-black text-slate-900">{card.priceTag}</p>
-                <ul className="space-y-2 text-xs text-slate-700 font-medium flex-1">
-                  {card.bestFor.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={card.href}
-                  className="inline-flex items-center justify-center gap-1.5 mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition"
-                >
-                  {card.ctaLabel} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            ))}
+            {liquidBiopsyGuide
+              ? liquidBiopsyGuide.decisionCards.map((card, i) => (
+                  <div
+                    key={card.id}
+                    className={`rounded-[2rem] border p-5 sm:p-6 flex flex-col gap-3 shadow-sm ${
+                      i % 2 === 0
+                        ? 'bg-purple-50/60 border-purple-200'
+                        : 'bg-white border-slate-200'
+                    }`}
+                  >
+                    <span className="text-[10px] font-black uppercase tracking-wider text-purple-800">
+                      {card.badge}
+                    </span>
+                    <h3 className="text-lg font-black text-slate-950 leading-snug">{card.title}</h3>
+                    <p className="text-xs font-extrabold text-purple-900">{card.recommended}</p>
+                    <p className="text-xs text-slate-700 leading-relaxed flex-1">{card.reason}</p>
+                    <Link
+                      href={card.href}
+                      className="inline-flex items-center justify-center gap-1.5 mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition"
+                    >
+                      {card.ctaLabel} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                ))
+              : (geneticGuide ?? allergyGuide ?? niptGuide ?? dexaGuide!).decisionCards.map((card) => (
+                  <div key={card.id} className={`rounded-[2rem] border p-5 sm:p-6 flex flex-col gap-3 shadow-sm ${card.accentClass}`}>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-purple-800">{card.badge}</span>
+                    <h3 className="text-lg font-black text-slate-950 leading-snug">{card.title}</h3>
+                    <p className="text-xl font-black text-slate-900">{card.priceTag}</p>
+                    <ul className="space-y-2 text-xs text-slate-700 font-medium flex-1">
+                      {card.bestFor.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      href={card.href}
+                      className="inline-flex items-center justify-center gap-1.5 mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition"
+                    >
+                      {card.ctaLabel} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                ))}
           </div>
         </section>
 
@@ -188,25 +348,125 @@ export default async function ComparisonGuidePage({
         {/* Core Pillars Strip */}
         <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-8 shadow-sm space-y-4">
           <h2 className="text-lg font-black text-slate-950 flex items-center gap-2">
-            <Dna className="w-5 h-5 text-purple-700" aria-hidden="true" />
-            Explore All 5 WES &amp; Clinical Exome Pillars
+            {isAllergy ? (
+              <>
+                <FlaskConical className="w-5 h-5 text-purple-700" aria-hidden="true" />
+                Explore All 5 Allergy Testing &amp; Specific IgE Pillars
+              </>
+            ) : isNipt ? (
+              <>
+                <Baby className="w-5 h-5 text-purple-700" aria-hidden="true" />
+                Explore All 5 NIPT &amp; Prenatal Testing Pillars
+              </>
+            ) : isDexa ? (
+              <>
+                <Bone className="w-5 h-5 text-purple-700" aria-hidden="true" />
+                Explore All 5 Bone Health &amp; DEXA Scan Pillars
+              </>
+            ) : isLiquidBiopsy ? (
+              <>
+                <Dna className="w-5 h-5 text-purple-700" aria-hidden="true" />
+                Explore All 5 Liquid Biopsy NGS Pillars
+              </>
+            ) : (
+              <>
+                <Dna className="w-5 h-5 text-purple-700" aria-hidden="true" />
+                Explore All 5 WES &amp; Clinical Exome Pillars
+              </>
+            )}
           </h2>
           <div className="flex flex-wrap gap-2.5">
-            <Link
-              href="/services/genetic-testing"
-              className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
-            >
-              Genetic Testing Hub
-            </Link>
-            {WES_CORE_PILLAR_LINKS.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/services/genetic-testing/${p.slug}`}
-                className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
-              >
-                {p.keyword}
-              </Link>
-            ))}
+            {isAllergy ? (
+              <>
+                <Link
+                  href={ALLERGY_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
+                >
+                  Allergy Testing Hub
+                </Link>
+                {ALLERGY_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${ALLERGY_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+              </>
+            ) : isNipt ? (
+              <>
+                <Link
+                  href={NIPT_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
+                >
+                  Prenatal Testing (NIPT) Hub
+                </Link>
+                {NIPT_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${NIPT_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+              </>
+            ) : isDexa ? (
+              <>
+                <Link
+                  href={DEXA_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
+                >
+                  Bone Health &amp; DEXA Hub
+                </Link>
+                {DEXA_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
+                  >
+                    {p.title}
+                  </Link>
+                ))}
+              </>
+            ) : isLiquidBiopsy ? (
+              <>
+                <Link
+                  href={LIQUID_BIOPSY_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
+                >
+                  Liquid Biopsy Hub
+                </Link>
+                {LIQUID_BIOPSY_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/services/genetic-testing"
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
+                >
+                  Genetic Testing Hub
+                </Link>
+                {WES_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`/services/genetic-testing/${p.slug}`}
+                    className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+              </>
+            )}
           </div>
         </section>
       </div>

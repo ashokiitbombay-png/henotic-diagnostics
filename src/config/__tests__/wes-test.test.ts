@@ -44,7 +44,7 @@ describe('Whole Exome Sequencing (WES) 4-Level Physical Silo & Config Integrity'
     expect(geneticsCategory).toBeDefined();
 
     const genomicCategory = getCategoryById('genomic-sequencing');
-    expect(genomicCategory?.services).toHaveLength(35);
+    expect(genomicCategory?.services).toHaveLength(19);
 
     for (const slug of WES_PILLAR_SLUGS) {
       expect(services, `${slug} in services`).toContain(slug);

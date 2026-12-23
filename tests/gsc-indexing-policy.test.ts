@@ -54,6 +54,14 @@ import { GET as getAllergySitemap } from '@/app/sitemap-allergy-tests.xml/route'
 import { GET as getLiquidBiopsySitemap } from '@/app/sitemap-liquid-biopsy.xml/route';
 import { GET as getGeneticsCoreSitemap } from '@/app/sitemaps/genetics-core.xml/route';
 import { GET as getWesLocationsSitemap } from '@/app/sitemaps/wes-locations/[region]/route';
+import { GET as getAllergyCoreSitemap } from '@/app/sitemaps/allergy-core.xml/route';
+import { GET as getAllergyLocationsSitemap } from '@/app/sitemaps/allergy-locations/[region]/route';
+import { GET as getPrenatalCoreSitemap } from '@/app/sitemaps/prenatal-core.xml/route';
+import { GET as getPrenatalLocationsSitemap } from '@/app/sitemaps/prenatal-locations/[region]/route';
+import { GET as getBoneHealthCoreSitemap } from '@/app/sitemaps/bone-health-core.xml/route';
+import { GET as getBoneHealthLocationsSitemap } from '@/app/sitemaps/bone-health-locations/[region]/route';
+import { GET as getLiquidBiopsyCoreSitemap } from '@/app/sitemaps/liquid-biopsy-core.xml/route';
+import { GET as getLiquidBiopsyLocationsSitemap } from '@/app/sitemaps/liquid-biopsy-locations/[region]/route';
 import { GET as getLegacyNumberedSitemap } from '@/app/sitemap/[id]/route';
 
 const ROOT = process.cwd();
@@ -93,7 +101,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(microSectorCount).toBe(32);
     expect(TIER2_CORE_SERVICES.size).toBe(49);
     expect(TIER2_VALUE_SERVICES.size).toBe(107);
-    expect(TIER1B_CLINICAL_SERVICES.size).toBe(148);
+    expect(TIER1B_CLINICAL_SERVICES.size).toBe(147);
     expect(PUNE_TIER2P_LOCATIONS.size).toBe(40);
     expect(PUNE_FULFILLABLE_SERVICES.size).toBe(42);
     expect(CENTER_ANCHORED_SECTORS.size).toBe(6);
@@ -203,7 +211,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       });
     }
 
-    // Full L2 regional hub coverage: 318 canonical primary services x 8 active regions = 2,544 hubs
+    // Full L2 regional hub coverage: 313 canonical primary services x 8 active regions = 2,504 hubs
     let l2HubCount = 0;
     for (const region of Object.keys(REGION_LOCATIONS)) {
       if (DEPRECATED_REGIONS.has(region)) continue;
@@ -211,7 +219,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
         if (getL2IndexingDirective(service, region).includeInSitemap) l2HubCount++;
       }
     }
-    expect(l2HubCount).toBe(2544);
+    expect(l2HubCount).toBe(2504);
 
     // Every non-redirected L1, L2, and L3 route across the 388 x 8 x 350 matrix is indexed
     expect(getL2IndexingDirective('16s-rrna-sequencing', 'south-mumbai')).toMatchObject({
@@ -259,10 +267,10 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     }
 
     // Valid Tier 1A variant pages stay indexable and cross-canonicalized
-    expect(getL3IndexingDirective('price-of-nipt-test', 'navi-mumbai', 'kharghar')).toMatchObject({
+    expect(getL3IndexingDirective('brain-mri', 'navi-mumbai', 'kharghar')).toMatchObject({
       index: true,
       follow: true,
-      canonicalUrl: `${BASE_URL}/services/nipt-test/navi-mumbai/kharghar`,
+      canonicalUrl: `${BASE_URL}/services/mri-brain/navi-mumbai/kharghar`,
       includeInSitemap: false,
     });
     expect(getCanonicalServiceSlug('nippt')).toBe('nipt-test');
@@ -309,13 +317,41 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/tavr/mumbai-suburban/mira-bhayandar', '/services/tavr'],
       ['/services/cardiac-catheterization/south-mumbai', '/services/cardiac-catheterization'],
       ['/services/angioplasty/pune', '/services/angioplasty'],
-      ['/services/nippt/mumbai-suburban/mumbra', '/services/nipt-test/thane/mumbra'],
+      ['/services/nippt/mumbai-suburban/mumbra', '/services/prenatal-testing/nipt-test/mumbra'],
       ['/services/pet-scan/western-suburbs/mira-bhayandar', '/services/pet-ct/thane/mira-road'],
       ['/services/echo-test/mumbai-suburban/navi-mumbai-east', '/services/2d-echo/navi-mumbai/vashi'],
       ['/blog/pet-scan', '/services/pet-ct'],
       ['/blog/musculoskeletal-ultrasonography', '/services/musculoskeletal-ultrasound'],
       ['/blog/modern-healthcare-plans', '/services/health-checkup'],
       ['/services/genetic-testing/whole-exome-sequencing/pune-city', '/services/genetic-testing/whole-exome-sequencing/pune'],
+      ['/services/allergy-test', '/services/allergy-testing/allergy-blood-test'],
+      ['/services/allergy-test-cost', '/services/allergy-testing/allergy-blood-test'],
+      ['/services/comprehensive-allergy-test', '/services/allergy-testing/comprehensive-allergy-panel'],
+      ['/services/allergy-testing-lab', '/services/allergy-testing'],
+      ['/services/allergy-test/navi-mumbai/kharghar', '/services/allergy-testing/allergy-blood-test/kharghar'],
+      ['/services/allergy-testing/navi-mumbai/kharghar', '/services/allergy-testing/allergy-blood-test/kharghar'],
+      ['/services/allergy-testing/allergy-blood-test/pune-city', '/services/allergy-testing/allergy-blood-test/pune'],
+      ['/services/nipt-test', '/services/prenatal-testing/nipt-test'],
+      ['/services/nips-test', '/services/prenatal-testing/nipt-test'],
+      ['/services/price-of-nipt-test', '/services/prenatal-testing/nipt-test'],
+      ['/services/down-syndrome-prenatal-diagnosis', '/services/prenatal-testing/nipt-basic-trisomy-screening'],
+      ['/services/prenatal-down-syndrome', '/services/prenatal-testing/nipt-basic-trisomy-screening'],
+      ['/services/nippt', '/services/prenatal-testing/nipt-test'],
+      ['/services/nipt-test/navi-mumbai/kharghar', '/services/prenatal-testing/nipt-test/kharghar'],
+      ['/services/prenatal-testing/navi-mumbai/kharghar', '/services/prenatal-testing/nipt-test/kharghar'],
+      ['/services/prenatal-testing/nipt-test/pune-city', '/services/prenatal-testing/nipt-test/pune'],
+      ['/services/dexa-scan', '/services/bone-health/dexa-bone-scan'],
+      ['/services/dexa-bone-scan', '/services/bone-health/dexa-bone-scan'],
+      ['/services/bmd-test-cost', '/services/bone-health/dexa-bone-scan'],
+      ['/services/dexa-scan-body-fat', '/services/bone-health/dexa-scan-body-fat'],
+      ['/services/dxa-body-fat', '/services/bone-health/dexa-scan-body-fat'],
+      ['/services/osteoporosis-screening', '/services/bone-health/osteoporosis-screening'],
+      ['/services/dxa-scan-osteoporosis', '/services/bone-health/osteoporosis-screening'],
+      ['/services/bone-scan-test', '/services/bone-health/dexa-bone-scan'],
+      ['/services/dexa-bone-scan/navi-mumbai/kharghar', '/services/bone-health/dexa-bone-scan/kharghar'],
+      ['/services/bone-health/navi-mumbai/kharghar', '/services/bone-health/dexa-bone-scan/kharghar'],
+      ['/services/dexa-scan/mumbai-suburban/mumbra', '/services/bone-health/dexa-bone-scan/mumbra'],
+      ['/services/bone-health/dexa-bone-scan/pune-city', '/services/bone-health/dexa-bone-scan/pune'],
     ];
 
     for (const [src, expectedDest] of singleHopAssertions) {
@@ -328,7 +364,12 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       // Also verify destination resolves to a valid route (no 404 target)
       const parts = hop1!.destination.split('/').filter(Boolean);
       if (parts[0] === 'services') {
-        if (parts[1] === 'genetic-testing') {
+        if (
+          parts[1] === 'genetic-testing' ||
+          parts[1] === 'allergy-testing' ||
+          parts[1] === 'prenatal-testing' ||
+          parts[1] === 'bone-health'
+        ) {
           if (parts.length >= 3) expect(isValidServiceSlug(parts[2]), hop1!.destination).toBe(true);
         } else {
           expect(isValidServiceSlug(parts[1]), hop1!.destination).toBe(true);
@@ -447,7 +488,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(faqsA).toHaveLength(6);
   });
 
-  it('emits clean tiered XML sitemaps covering all 114,461 indexed URLs (2,544 L2 hubs, 111,300 L3 pages, and 617 core pages)', async () => {
+  it('emits clean tiered XML sitemaps covering all 112,608 indexed URLs (2,504 L2 hubs, 109,550 L3 pages, and 554 core pages)', async () => {
     const masterXml = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
     expect(masterXml).toContain('sitemap-core.xml');
     expect(masterXml).toContain('sitemap-hubs.xml');
@@ -466,6 +507,18 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(masterXml).toContain('/sitemaps/genetics-core.xml');
     expect(masterXml).toContain('/sitemaps/wes-locations/navi-mumbai.xml');
     expect(masterXml).toContain('/sitemaps/wes-locations/pune.xml');
+    expect(masterXml).toContain('/sitemaps/allergy-core.xml');
+    expect(masterXml).toContain('/sitemaps/allergy-locations/navi-mumbai.xml');
+    expect(masterXml).toContain('/sitemaps/allergy-locations/pune.xml');
+    expect(masterXml).toContain('/sitemaps/prenatal-core.xml');
+    expect(masterXml).toContain('/sitemaps/prenatal-locations/navi-mumbai.xml');
+    expect(masterXml).toContain('/sitemaps/prenatal-locations/pune.xml');
+    expect(masterXml).toContain('/sitemaps/bone-health-core.xml');
+    expect(masterXml).toContain('/sitemaps/bone-health-locations/navi-mumbai.xml');
+    expect(masterXml).toContain('/sitemaps/bone-health-locations/pune.xml');
+    expect(masterXml).toContain('/sitemaps/liquid-biopsy-core.xml');
+    expect(masterXml).toContain('/sitemaps/liquid-biopsy-locations/navi-mumbai.xml');
+    expect(masterXml).toContain('/sitemaps/liquid-biopsy-locations/pune.xml');
     expect(masterXml).toContain(`<lastmod>${SITEMAP_LASTMOD}</lastmod>`);
 
     const sitemapsDir = path.join(ROOT, 'public/sitemaps');
@@ -475,14 +528,14 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
 
     const hubsXml = fs.readFileSync(path.join(sitemapsDir, 'sitemap-hubs.xml'), 'utf8');
     const hubLocs = [...hubsXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-    expect(hubLocs).toHaveLength(2544);
+    expect(hubLocs).toHaveLength(2504);
 
     let puneCount = 0;
     for (const puneChunk of ['sitemap-pune-1.xml', 'sitemap-pune-2.xml', 'sitemap-pune-3.xml']) {
       const xml = fs.readFileSync(path.join(sitemapsDir, puneChunk), 'utf8');
       puneCount += [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].length;
     }
-    expect(puneCount).toBe(23850);
+    expect(puneCount).toBe(23475);
 
     const coreXml = fs.readFileSync(path.join(sitemapsDir, 'sitemap-core.xml'), 'utf8');
     const blogRedirectSlugs = new Set(Object.keys(blogRedirects));
@@ -513,33 +566,125 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
         }
       }
     }
-    expect(totalLocs).toBe(114489);
+    expect(totalLocs).toBe(112608);
     expect(coreXml).toContain('/blog/mri-3t-vs-1-5t-guide');
     expect(coreXml).toContain('/booking-system');
 
-    // Verify dynamic DEXA image sitemap includes all 47 canonical DEXA URLs & CDN images
+    // Verify dynamic DEXA image sitemap emits canonical silo Hub + 5 pillars (zero 301 flat URLs)
     const dexaRes = await getDexaSitemap();
     const dexaXml = await dexaRes.text();
-    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/dexa-scan');
-    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/dexa-scan-body-fat');
-    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/dxa-scan-osteoporosis');
+    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health');
+    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-bone-scan');
+    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/lumbar-spine-hip-dexa-scan');
+    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/osteoporosis-screening');
+    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-scan-body-fat');
+    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/single-site-bmd-dexa-scan');
+    expect(dexaXml).not.toContain('https://www.henoticdiagnostics.com/services/dexa-scan<');
     expect(dexaXml).not.toContain('storage.googleapis.com');
 
-    // Verify dynamic Allergy image sitemap includes all 12 Allergy URLs & CDN images
+    // Verify dynamic Bone Health Core & regional shards
+    const boneCoreRes = await getBoneHealthCoreSitemap();
+    const boneCoreXml = await boneCoreRes.text();
+    expect(boneCoreXml).toContain('https://www.henoticdiagnostics.com/services/bone-health');
+    expect(boneCoreXml).toContain('https://www.henoticdiagnostics.com/guides/dexa-scan-vs-bone-scan-vs-quantitative-ct');
+    expect(boneCoreXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-bone-scan/navi-mumbai');
+    expect(boneCoreXml).not.toContain('storage.googleapis.com');
+
+    const boneNaviRes = await getBoneHealthLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/bone-health-locations/navi-mumbai.xml'),
+      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
+    );
+    const boneNaviXml = await boneNaviRes.text();
+    expect(boneNaviRes.status).toBe(200);
+    expect(boneNaviXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-bone-scan/kharghar');
+    expect(boneNaviXml).not.toContain('storage.googleapis.com');
+
+    const bonePuneRes = await getBoneHealthLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/bone-health-locations/pune.xml'),
+      { params: Promise.resolve({ region: 'pune.xml' }) },
+    );
+    const bonePuneXml = await bonePuneRes.text();
+    expect(bonePuneRes.status).toBe(200);
+    expect(bonePuneXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-bone-scan/bavdhan');
+    expect(bonePuneXml).not.toContain('/dexa-bone-scan/pune-city');
+    expect(bonePuneXml).not.toContain('storage.googleapis.com');
+
+    // Verify dynamic Allergy image sitemap emits canonical silo Hub + 5 pillars (zero 301 flat URLs)
     const allergyRes = await getAllergySitemap();
     const allergyXml = await allergyRes.text();
-    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-test');
-    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/comprehensive-allergy-test');
-    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-test-cost');
+    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing');
+    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test');
+    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/comprehensive-allergy-panel');
+    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/food-allergy-test');
+    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/drug-allergy-test');
+    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/respiratory-inhalant-allergy-test');
+    expect(allergyXml).not.toContain('https://www.henoticdiagnostics.com/services/allergy-test<');
     expect(allergyXml).not.toContain('storage.googleapis.com');
 
-    // Verify dynamic Liquid Biopsy image sitemap includes all 16 Liquid Biopsy URLs & CDN images
+    // Verify dynamic Allergy Core & regional shards
+    const allergyCoreRes = await getAllergyCoreSitemap();
+    const allergyCoreXml = await allergyCoreRes.text();
+    expect(allergyCoreXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing');
+    expect(allergyCoreXml).toContain('https://www.henoticdiagnostics.com/guides/allergy-blood-test-vs-skin-prick-test-vs-total-ige');
+    expect(allergyCoreXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test/navi-mumbai');
+    expect(allergyCoreXml).not.toContain('storage.googleapis.com');
+
+    const allergyNaviRes = await getAllergyLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/allergy-locations/navi-mumbai.xml'),
+      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
+    );
+    const allergyNaviXml = await allergyNaviRes.text();
+    expect(allergyNaviRes.status).toBe(200);
+    expect(allergyNaviXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test/kharghar');
+    expect(allergyNaviXml).not.toContain('storage.googleapis.com');
+
+    const allergyPuneRes = await getAllergyLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/allergy-locations/pune.xml'),
+      { params: Promise.resolve({ region: 'pune.xml' }) },
+    );
+    const allergyPuneXml = await allergyPuneRes.text();
+    expect(allergyPuneRes.status).toBe(200);
+    expect(allergyPuneXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test/bavdhan');
+    expect(allergyPuneXml).not.toContain('/allergy-blood-test/pune-city');
+    expect(allergyPuneXml).not.toContain('storage.googleapis.com');
+
+    // Verify dynamic Liquid Biopsy image sitemap emits canonical silo Hub + 5 pillars + guide (zero 301 flat URLs)
     const lbRes = await getLiquidBiopsySitemap();
     const lbXml = await lbRes.text();
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy-ngs');
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy-test');
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/advanced-liquid-biopsy-test');
+    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy');
+    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs');
+    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/targeted-liquid-biopsy-panel');
+    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/comprehensive-liquid-biopsy-cgp');
+    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/ctdna-mrd-liquid-biopsy');
+    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-for-cancer');
+    expect(lbXml).toContain('https://www.henoticdiagnostics.com/guides/liquid-biopsy-vs-tissue-biopsy-vs-pcr');
+    expect(lbXml).not.toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy-test<');
     expect(lbXml).not.toContain('storage.googleapis.com');
+
+    const lbCoreRes = await getLiquidBiopsyCoreSitemap();
+    const lbCoreXml = await lbCoreRes.text();
+    expect(lbCoreXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy');
+    expect(lbCoreXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs/navi-mumbai');
+    expect(lbCoreXml).not.toContain('storage.googleapis.com');
+
+    const lbNaviRes = await getLiquidBiopsyLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/liquid-biopsy-locations/navi-mumbai.xml'),
+      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
+    );
+    const lbNaviXml = await lbNaviRes.text();
+    expect(lbNaviRes.status).toBe(200);
+    expect(lbNaviXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs/kharghar');
+    expect(lbNaviXml).not.toContain('storage.googleapis.com');
+
+    const lbPuneRes = await getLiquidBiopsyLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/liquid-biopsy-locations/pune.xml'),
+      { params: Promise.resolve({ region: 'pune.xml' }) },
+    );
+    const lbPuneXml = await lbPuneRes.text();
+    expect(lbPuneRes.status).toBe(200);
+    expect(lbPuneXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs/bavdhan');
+    expect(lbPuneXml).not.toContain('/liquid-biopsy-ngs/pune-city');
+    expect(lbPuneXml).not.toContain('storage.googleapis.com');
 
     // Verify dynamic Genetics Core & WES regional sitemaps
     const genCoreRes = await getGeneticsCoreSitemap();
@@ -569,13 +714,47 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(wesPuneXml).not.toContain('/whole-exome-sequencing/pune-city');
     expect(wesPuneXml).not.toContain('storage.googleapis.com');
 
-    // Verify dynamic NIPT image sitemap excludes typo redirects
+    // Verify dynamic NIPT image sitemap emits canonical silo Hub + 5 pillars (zero 301 flat URLs)
     const niptRes = await getNiptSitemap();
     const niptXml = await niptRes.text();
-    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/nipt-test');
+    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing');
+    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test');
+    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-basic-trisomy-screening');
+    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/comprehensive-nipt-genome-wide');
+    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/advanced-nipt-microdeletion-panel');
+    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-twin-ivf-screening');
+    expect(niptXml).not.toContain('https://www.henoticdiagnostics.com/services/nipt-test<');
     expect(niptXml).not.toContain('/services/nip-t-test');
     expect(niptXml).not.toContain('/services/npt-test-pregnancy');
     expect(niptXml).not.toContain('/services/nippt');
+    expect(niptXml).not.toContain('storage.googleapis.com');
+
+    // Verify dynamic NIPT Core & regional shards
+    const prenatalCoreRes = await getPrenatalCoreSitemap();
+    const prenatalCoreXml = await prenatalCoreRes.text();
+    expect(prenatalCoreXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing');
+    expect(prenatalCoreXml).toContain('https://www.henoticdiagnostics.com/guides/nipt-vs-double-marker-vs-amniocentesis');
+    expect(prenatalCoreXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test/navi-mumbai');
+    expect(prenatalCoreXml).not.toContain('storage.googleapis.com');
+
+    const prenatalNaviRes = await getPrenatalLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/prenatal-locations/navi-mumbai.xml'),
+      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
+    );
+    const prenatalNaviXml = await prenatalNaviRes.text();
+    expect(prenatalNaviRes.status).toBe(200);
+    expect(prenatalNaviXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test/kharghar');
+    expect(prenatalNaviXml).not.toContain('storage.googleapis.com');
+
+    const prenatalPuneRes = await getPrenatalLocationsSitemap(
+      new Request('https://www.henoticdiagnostics.com/sitemaps/prenatal-locations/pune.xml'),
+      { params: Promise.resolve({ region: 'pune.xml' }) },
+    );
+    const prenatalPuneXml = await prenatalPuneRes.text();
+    expect(prenatalPuneRes.status).toBe(200);
+    expect(prenatalPuneXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test/bavdhan');
+    expect(prenatalPuneXml).not.toContain('/nipt-test/pune-city');
+    expect(prenatalPuneXml).not.toContain('storage.googleapis.com');
 
     // Verify deprecated numbered sitemap rewrites & chunks return 404
     const nextConfigModule = await import('../next.config.js');

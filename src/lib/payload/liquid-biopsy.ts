@@ -14,9 +14,10 @@ import {
   STATIC_LIQUID_BIOPSY_PANELS,
   STATIC_LIQUID_BIOPSY_TRUST_CONTENT,
   buildLiquidBiopsyTokenResolver,
-  getStaticLiquidBiopsyPage,
+  getLiquidBiopsyPageBySlug,
   localizeLiquidBiopsyPageData,
   orderLiquidBiopsyPanelsForPage,
+  resolveCanonicalLiquidBiopsyPillarSlug,
   resolveLiquidBiopsyPageTokens,
   type LiquidBiopsyLocationContext,
   type LiquidBiopsyPageContent,
@@ -268,7 +269,7 @@ const fetchPanels = unstable_cache(
     }
   },
   ['liquid-biopsy-panels'],
-  { tags: [CACHE_TAGS.liquidBiopsy], revalidate: REVALIDATE_SECONDS },
+  { tags: [CACHE_TAGS.liquidBiopsy, CACHE_TAGS.liquidBiopsySilo], revalidate: REVALIDATE_SECONDS },
 );
 
 const fetchTrust = unstable_cache(
@@ -299,12 +300,16 @@ async function fetchPageDoc(slug: string): Promise<PayloadLiquidBiopsyPage | nul
       }
     },
     ['liquid-biopsy-page', slug],
-    { tags: [CACHE_TAGS.service(slug), CACHE_TAGS.liquidBiopsy], revalidate: REVALIDATE_SECONDS },
+    {
+      tags: [CACHE_TAGS.service(slug), CACHE_TAGS.liquidBiopsy, CACHE_TAGS.liquidBiopsySilo],
+      revalidate: REVALIDATE_SECONDS,
+    },
   )();
 }
 
 const fetchBaseLiquidBiopsyData = cache(async (slug: string): Promise<LiquidBiopsyPageData | null> => {
-  const base = getStaticLiquidBiopsyPage(slug);
+  const canonicalSlug = resolveCanonicalLiquidBiopsyPillarSlug(slug);
+  const base = canonicalSlug ? getLiquidBiopsyPageBySlug(canonicalSlug) : undefined;
   if (!base) return null;
 
   const [{ panels, source: panelsSource }, { trust, source: trustSource }, pageDoc] = await Promise.all([
@@ -317,7 +322,7 @@ const fetchBaseLiquidBiopsyData = cache(async (slug: string): Promise<LiquidBiop
   const resolve = buildLiquidBiopsyTokenResolver(panels, merged.featuredPanelCodes);
 
   return {
-    routeSlug: slug,
+    routeSlug: base.slug,
     page: resolveLiquidBiopsyPageTokens(merged, resolve),
     panels: orderLiquidBiopsyPanelsForPage(panels, merged.featuredPanelCodes),
     trust,

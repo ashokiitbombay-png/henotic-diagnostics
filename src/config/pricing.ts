@@ -165,6 +165,9 @@ export const SERVICE_PRICING: ServicePricing[] = [
   // DEXA & BONE HEALTH (47)
   // ────────────────────────────────────
   { serviceSlug: 'dexa-bone-scan', serviceName: 'DEXA Bone Scan', henoticPrice: 4500, marketPrice: 5800, savings: 22, currency: 'INR', category: 'Bone Health' },
+  { serviceSlug: 'bone-health', serviceName: 'Bone Health & DEXA Scan Hub', henoticPrice: 4500, marketPrice: 5800, savings: 22, currency: 'INR', category: 'Bone Health' },
+  { serviceSlug: 'lumbar-spine-hip-dexa-scan', serviceName: 'Lumbar Spine & Hip DEXA Scan (3-Site)', henoticPrice: 4950, marketPrice: 6400, savings: 23, currency: 'INR', category: 'Bone Health' },
+  { serviceSlug: 'single-site-bmd-dexa-scan', serviceName: 'Single-Site BMD DEXA Scan', henoticPrice: 4500, marketPrice: 5800, savings: 22, currency: 'INR', category: 'Bone Health' },
   { serviceSlug: 'bone-density-test', serviceName: 'Bone Density Test', henoticPrice: 4500, marketPrice: 5800, savings: 22, currency: 'INR', category: 'Bone Health' },
   { serviceSlug: 'bmd-test', serviceName: 'BMD Test', henoticPrice: 4500, marketPrice: 5800, savings: 22, currency: 'INR', category: 'Bone Health' },
   { serviceSlug: 'osteoporosis-screening', serviceName: 'Osteoporosis Screening', henoticPrice: 4500, marketPrice: 5800, savings: 22, currency: 'INR', category: 'Bone Health' },
@@ -253,6 +256,10 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'nip-t-test', serviceName: 'NIP-T Test (Prenatal cfDNA)', henoticPrice: 10000, marketPrice: 12500, savings: 20, currency: 'INR', category: 'Genetic Testing' },
   { serviceSlug: 'npt-test-pregnancy', serviceName: 'NPT Test Pregnancy Screening', henoticPrice: 10000, marketPrice: 12500, savings: 20, currency: 'INR', category: 'Genetic Testing' },
   { serviceSlug: 'pregnancy-test-nipt', serviceName: 'Pregnancy Test NIPT', henoticPrice: 10000, marketPrice: 12500, savings: 20, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'nipt-basic-trisomy-screening', serviceName: 'NIPT Basic Trisomy Screening (T21/T18/T13)', henoticPrice: 10000, marketPrice: 12500, savings: 20, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'comprehensive-nipt-genome-wide', serviceName: 'Comprehensive Genome-Wide NIPT (9 Categories)', henoticPrice: 12500, marketPrice: 15500, savings: 19, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'advanced-nipt-microdeletion-panel', serviceName: 'Advanced NIPT Microdeletion Panel (8 Syndromes)', henoticPrice: 15000, marketPrice: 18500, savings: 19, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'nipt-twin-ivf-screening', serviceName: 'Twin & IVF Pregnancy NIPT Screening', henoticPrice: 10000, marketPrice: 12500, savings: 20, currency: 'INR', category: 'Genetic Testing' },
   { serviceSlug: 'karyotype-test', serviceName: 'Karyotype Analysis', henoticPrice: 3500, marketPrice: 6000, savings: 42, currency: 'INR', category: 'Genetic Testing' },
 
   // ────────────────────────────────────
@@ -322,6 +329,10 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'liquid-biopsy-test-centre', serviceName: 'Liquid Biopsy Test Centre (Kharghar & Hubs)', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'liquid-biopsy-molecular-testing', serviceName: 'Liquid Biopsy Molecular Testing & MRD Assay', henoticPrice: 75000, marketPrice: 90000, savings: 17, currency: 'INR', category: 'Genomic Sequencing' },
   { serviceSlug: 'liquid-biopsy-lab-near-me', serviceName: 'Liquid Biopsy Lab Near Me', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'liquid-biopsy', serviceName: 'Liquid Biopsy NGS & ctDNA Hub', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'targeted-liquid-biopsy-panel', serviceName: 'Targeted Liquid Biopsy NGS Panel (50+ Genes)', henoticPrice: 45000, marketPrice: 55000, savings: 18, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'comprehensive-liquid-biopsy-cgp', serviceName: 'Comprehensive Liquid Biopsy CGP (500+ Genes)', henoticPrice: 90000, marketPrice: 112500, savings: 20, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'ctdna-mrd-liquid-biopsy', serviceName: 'ctDNA MRD Liquid Biopsy Assay', henoticPrice: 75000, marketPrice: 90000, savings: 17, currency: 'INR', category: 'Genomic Sequencing' },
 
   // ────────────────────────────────────
   // GUT MICROBIOME (4)
@@ -346,6 +357,10 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'comprehensive-allergy-test', serviceName: 'Comprehensive Allergy Test (200+ Allergens)', henoticPrice: 12500, marketPrice: 17500, savings: 29, currency: 'INR', category: 'Pathology & Allergy Testing' },
   { serviceSlug: 'allergy-screening-test', serviceName: 'Allergy Screening Test', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
   { serviceSlug: 'allergy-diagnosis-test', serviceName: 'Allergy Diagnosis Test', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'comprehensive-allergy-panel', serviceName: 'Comprehensive Allergy Panel (200+ Allergens)', henoticPrice: 12500, marketPrice: 17500, savings: 29, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'food-allergy-test', serviceName: 'Food Allergy Test (60+ Veg / 65+ Non-Veg IgE)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'drug-allergy-test', serviceName: 'Drug Allergy Test (40+ Medicines & Antibiotics IgE)', henoticPrice: 7500, marketPrice: 9800, savings: 23, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'respiratory-inhalant-allergy-test', serviceName: 'Respiratory & Inhalant Allergy Test (Specific IgE)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
 ];
 
 // ────────────────────────────────────

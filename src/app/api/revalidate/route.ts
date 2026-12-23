@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, locationSlug } = body;
+    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, locationSlug } = body;
 
     // Security: Timing-safe secret verification
     const expectedSecret = process.env.REVALIDATION_SECRET;
@@ -187,7 +187,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Mode 7: Genetic Testing & WES 4-Level Silo Cascade ─────────────
-    if (geneticSilo === true || geneticTestSlug || locationSlug) {
+    if (geneticSilo === true || geneticTestSlug || (locationSlug && !allergySilo && !allergyTestSlug && !niptSilo && !niptTestSlug && !dexaSilo && !dexaScanSlug && !liquidBiopsySilo && !liquidBiopsySlug)) {
       const targetPaths: string[] = ['/services/genetic-testing'];
       revalidateTag(CACHE_TAGS.wesTests, 'max');
       revalidateTag(CACHE_TAGS.geneticSilo, 'max');
@@ -210,6 +210,126 @@ export async function POST(request: NextRequest) {
         revalidated: true,
         mode: 'genetic-silo-cascade',
         geneticTestSlug: geneticTestSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 8: Allergy Testing & Specific IgE 4-Level Silo Cascade ────
+    if (allergySilo === true || allergyTestSlug) {
+      const targetPaths: string[] = ['/services/allergy-testing'];
+      revalidateTag(CACHE_TAGS.allergyTests, 'max');
+      revalidateTag(CACHE_TAGS.allergySilo, 'max');
+
+      if (allergyTestSlug) {
+        revalidateTag(CACHE_TAGS.service(allergyTestSlug), 'max');
+        targetPaths.push(`/services/allergy-testing/${allergyTestSlug}`);
+      }
+      if (allergyTestSlug && locationSlug) {
+        const locPath = `/services/allergy-testing/${allergyTestSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/allergy-testing', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'allergy-silo-cascade',
+        allergyTestSlug: allergyTestSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 9: NIPT & Prenatal Genetic Screening 4-Level Silo Cascade ─
+    if (niptSilo === true || niptTestSlug) {
+      const targetPaths: string[] = ['/services/prenatal-testing'];
+      revalidateTag(CACHE_TAGS.niptTests, 'max');
+      revalidateTag(CACHE_TAGS.niptSilo, 'max');
+
+      if (niptTestSlug) {
+        revalidateTag(CACHE_TAGS.service(niptTestSlug), 'max');
+        targetPaths.push(`/services/prenatal-testing/${niptTestSlug}`);
+      }
+      if (niptTestSlug && locationSlug) {
+        const locPath = `/services/prenatal-testing/${niptTestSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/prenatal-testing', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'nipt-silo-cascade',
+        niptTestSlug: niptTestSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 10: Bone Health & DEXA Scan 4-Level Silo Cascade ──────────
+    if (dexaSilo === true || dexaScanSlug) {
+      const targetPaths: string[] = ['/services/bone-health'];
+      revalidateTag(CACHE_TAGS.dexaScans, 'max');
+      revalidateTag(CACHE_TAGS.dexaSilo, 'max');
+
+      if (dexaScanSlug) {
+        revalidateTag(CACHE_TAGS.service(dexaScanSlug), 'max');
+        targetPaths.push(`/services/bone-health/${dexaScanSlug}`);
+      }
+      if (dexaScanSlug && locationSlug) {
+        const locPath = `/services/bone-health/${dexaScanSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/bone-health', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'dexa-silo-cascade',
+        dexaScanSlug: dexaScanSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 11: Liquid Biopsy NGS 4-Level Silo Cascade ───────────────
+    if (liquidBiopsySilo === true || liquidBiopsySlug) {
+      const targetPaths: string[] = ['/services/liquid-biopsy'];
+      revalidateTag(CACHE_TAGS.liquidBiopsy, 'max');
+      revalidateTag(CACHE_TAGS.liquidBiopsySilo, 'max');
+
+      if (liquidBiopsySlug) {
+        revalidateTag(CACHE_TAGS.service(liquidBiopsySlug), 'max');
+        targetPaths.push(`/services/liquid-biopsy/${liquidBiopsySlug}`);
+      }
+      if (liquidBiopsySlug && locationSlug) {
+        const locPath = `/services/liquid-biopsy/${liquidBiopsySlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/liquid-biopsy', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'liquid-biopsy-silo-cascade',
+        liquidBiopsySlug: liquidBiopsySlug || null,
         locationSlug: locationSlug || null,
         paths: targetPaths,
         edgePurge,

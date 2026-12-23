@@ -65,7 +65,7 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
       'nipt-pages': 'nipt-page',
       'nipt-panels': 'nipt-tests',
       'global:nipt-trust': 'nipt-tests',
-      // DEXA bone density & osteoporosis authority pages, panels & trust global
+      // DEXA bone density & osteoporosis 4-level silo collections
       'dexa-pages': 'dexa-page',
       'dexa-panels': 'dexa-scans',
       'global:dexa-trust': 'dexa-scans',
@@ -293,24 +293,44 @@ export async function POST(request: NextRequest) {
       revalidateTag(CACHE_TAGS.healthPackages, 'max');
     } else if (contentType === 'nipt-tests') {
       revalidateTag(CACHE_TAGS.niptTests, 'max');
+      revalidateTag(CACHE_TAGS.niptSilo, 'max');
     } else if (contentType === 'nipt-page') {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.niptTests, 'max');
+      revalidateTag(CACHE_TAGS.niptSilo, 'max');
+    } else if (contentType === 'nipt-silo') {
+      revalidateTag(CACHE_TAGS.niptSilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'dexa-scans') {
       revalidateTag(CACHE_TAGS.dexaScans, 'max');
+      revalidateTag(CACHE_TAGS.dexaSilo, 'max');
     } else if (contentType === 'dexa-page') {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.dexaScans, 'max');
+      revalidateTag(CACHE_TAGS.dexaSilo, 'max');
+    } else if (contentType === 'dexa-silo') {
+      revalidateTag(CACHE_TAGS.dexaSilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'allergy-tests') {
       revalidateTag(CACHE_TAGS.allergyTests, 'max');
+      revalidateTag(CACHE_TAGS.allergySilo, 'max');
     } else if (contentType === 'allergy-page') {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.allergyTests, 'max');
+      revalidateTag(CACHE_TAGS.allergySilo, 'max');
+    } else if (contentType === 'allergy-silo') {
+      revalidateTag(CACHE_TAGS.allergySilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'liquid-biopsy') {
       revalidateTag(CACHE_TAGS.liquidBiopsy, 'max');
+      revalidateTag(CACHE_TAGS.liquidBiopsySilo, 'max');
     } else if (contentType === 'liquid-biopsy-page') {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.liquidBiopsy, 'max');
+      revalidateTag(CACHE_TAGS.liquidBiopsySilo, 'max');
+    } else if (contentType === 'liquid-biopsy-silo') {
+      revalidateTag(CACHE_TAGS.liquidBiopsySilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'wes-tests') {
       revalidateTag(CACHE_TAGS.wesTests, 'max');
       revalidateTag(CACHE_TAGS.geneticSilo, 'max');

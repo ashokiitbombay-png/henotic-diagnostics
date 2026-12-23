@@ -26,7 +26,7 @@ const MODALITIES = [
   { name: "Nuclear Medicine", href: "/services/nuclear-medicine" },
   { name: "Diagnostic Imaging", href: "/services/diagnostic-imaging" },
   { name: "Mammography", href: "/services/mammography" },
-  { name: "DEXA", href: "/services/dexa-bone-scan" },
+  { name: "DEXA", href: "/services/bone-health/dexa-bone-scan" },
   { name: "Cardiology", href: "/services/2d-echo" },
   { name: "Preventive Health Checkups", href: "/services/health-checkup" },
   { name: "Genetic Testing", href: "/services/genetic-test" },

@@ -4,7 +4,10 @@ import {
   DEXA_HERO_SERP_IMAGE,
   DEXA_PHONE_DISPLAY,
   DEXA_SAMPLE_REPORT_PDF_URL,
+  DEXA_SILO_BASE_PATH,
 } from '@/config/dexa-scan';
+import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
+import type { DexaHubLogistics } from '@/lib/pseo/haversine-hub';
 import { formatSlug } from '@/lib/utils';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
@@ -16,35 +19,45 @@ function toJsonLd(data: unknown): string {
 }
 
 /**
- * Consolidated Schema.org JSON-LD @graph for DEXA Scan Tier 1, Tier 2, and Tier 3 pages.
- * Emits: MedicalWebPage (Speakable), ImageObject, BreadcrumbList, MedicalTest, ItemList (3 DEXA Panels),
- * DigitalDocument (Sample PDF), FAQPage, and localized MedicalClinic when on Tier 3 pages.
+ * Consolidated Schema.org JSON-LD @graph for Bone Health & DEXA 4-level silo pages.
+ * Emits: MedicalWebPage (Speakable), ImageObject, BreadcrumbList, MedicalTest,
+ * ItemList (3 DEXA Panels), DigitalDocument (Sample PDF), FAQPage, and localized
+ * MedicalClinic when rendered on regional macro-hubs or hyperlocal nodes.
  */
-export default function DexaSchema({ data }: { data: DexaPageData }) {
+export default function DexaSchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: DexaPageData;
+  canonicalUrl?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  logistics?: DexaHubLogistics;
+}) {
   const { routeSlug, page, panels, trust, locationContext } = data;
   const regionSlug = locationContext?.regionSlug;
   const locationSlug = locationContext?.locationSlug;
-  const regionName = locationContext?.regionName || (regionSlug ? formatSlug(regionSlug) : undefined);
-  const locationName = locationContext?.locationName || (locationSlug ? formatSlug(locationSlug) : undefined);
+  const regionName =
+    locationContext?.macroRegionName ||
+    locationContext?.regionName ||
+    (regionSlug ? formatSlug(regionSlug) : undefined);
+  const locationName =
+    locationContext?.locationName || (locationSlug ? formatSlug(locationSlug) : undefined);
 
   const pageUrl =
-    locationSlug && regionSlug
-      ? `${BASE_URL}/services/${routeSlug}/${regionSlug}/${locationSlug}`
-      : regionSlug
-      ? `${BASE_URL}/services/${routeSlug}/${regionSlug}`
-      : `${BASE_URL}/services/${routeSlug}`;
+    canonicalUrl ||
+    (locationSlug
+      ? `${BASE_URL}${DEXA_SILO_BASE_PATH}/${routeSlug}/${locationSlug}`
+      : `${BASE_URL}${DEXA_SILO_BASE_PATH}/${routeSlug}`);
 
-  const crumbs = [
+  const crumbs = breadcrumbs ?? [
     { name: 'Home', item: `${BASE_URL}/` },
     { name: 'Services', item: `${BASE_URL}/services` },
-    { name: formatSlug(routeSlug), item: `${BASE_URL}/services/${routeSlug}` },
+    { name: 'Bone Health & DEXA', item: `${BASE_URL}${DEXA_SILO_BASE_PATH}` },
+    { name: page.keyword, item: `${BASE_URL}${DEXA_SILO_BASE_PATH}/${routeSlug}` },
+    ...(locationSlug && locationName ? [{ name: locationName, item: pageUrl }] : []),
   ];
-  if (regionSlug && regionName) {
-    crumbs.push({ name: regionName, item: `${BASE_URL}/services/${routeSlug}/${regionSlug}` });
-  }
-  if (regionSlug && locationSlug && locationName) {
-    crumbs.push({ name: locationName, item: pageUrl });
-  }
 
   const areaLabel =
     locationName && regionName
@@ -226,6 +239,11 @@ export default function DexaSchema({ data }: { data: DexaPageData }) {
       hasMap: DEXA_GOOGLE_MAPS_URL,
       telephone: DEXA_PHONE_DISPLAY,
       priceRange: `₹${minPrice.toLocaleString('en-IN')} - ₹${maxPrice.toLocaleString('en-IN')}`,
+      ...(logistics?.nearestHubAddress
+        ? {
+            description: `In-center open-table DEXA Bone Scan (${logistics.coldChainEtaMinutes}) via ${logistics.nearestHubName} (${logistics.distanceToNearestHubKm.toFixed(1)} km).`,
+          }
+        : {}),
       areaServed: {
         '@type': 'Place',
         name: `${locationName}, ${regionName}`,

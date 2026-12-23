@@ -5,49 +5,148 @@ import type {
   DexaPanel,
 } from './types';
 import { STATIC_DEXA_PANELS } from './panels';
-import { DEXA_PAGES_A } from './pages-a';
-import { DEXA_PAGES_B } from './pages-b';
-import { DEXA_PAGES_C } from './pages-c';
+import { STATIC_DEXA_PAGES } from './pages';
 
 export * from './types';
 export * from './panels';
+export * from './regions';
+export * from './guides';
 export { STATIC_DEXA_TRUST_CONTENT } from './trust';
-
-/** Static fallback content for all 47 DEXA & Bone Health authority pages. */
-export const STATIC_DEXA_PAGES: DexaPageContent[] = [
-  ...DEXA_PAGES_A,
-  ...DEXA_PAGES_B,
-  ...DEXA_PAGES_C,
-];
+export { STATIC_DEXA_PAGES } from './pages';
 
 const PAGE_MAP = new Map(STATIC_DEXA_PAGES.map((p) => [p.slug, p]));
 
-/** Legacy / existing canonical slugs in `bone-health` that also render the full DEXA suite. */
+/** Base URL path of the 4-level Bone Health & DEXA physical silo. */
+export const DEXA_SILO_BASE_PATH = '/services/bone-health';
+
+/** Primary DEXA pillar slug that owns the 9 macro-hubs & 349 canonical locality nodes. */
+export const PRIMARY_DEXA_SLUG = 'dexa-bone-scan';
+
+/** All 5 canonical non-cannibalizing DEXA clinical pillar slugs. */
+export const DEXA_PILLAR_SLUGS: string[] = STATIC_DEXA_PAGES.map((p) => p.slug);
+
+export const DEXA_PILLAR_SET = new Set<string>(DEXA_PILLAR_SLUGS);
+
+/** Legacy canonical slugs preserved for helper compatibility. */
 export const DEXA_LEGACY_SLUGS: string[] = ['dexa-bone-scan', 'osteoporosis-screening'];
 
-const LEGACY_SET = new Set(DEXA_LEGACY_SLUGS);
+/**
+ * Legacy flat `/services/[slug]` redirect map enforcing zero keyword cannibalization.
+ * All 47 old flat DEXA/BMD/DXA/Osteoporosis URLs 301-redirect in 1 single hop
+ * to their canonical 4-level `/services/bone-health/[pillar]` destination.
+ */
+export const DEXA_LEGACY_REDIRECT_MAP: Record<string, string> = {
+  // General DEXA, BMD, cost, price & near-me slugs (34) -> primary pillar
+  'dexa-bone-scan': '/services/bone-health/dexa-bone-scan',
+  'bone-density-test': '/services/bone-health/dexa-bone-scan',
+  'bmd-test': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan': '/services/bone-health/dexa-bone-scan',
+  'bone-mineral-density-test': '/services/bone-health/dexa-bone-scan',
+  'bone-density-scan': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan-near-me': '/services/bone-health/dexa-bone-scan',
+  'dexa-near-me': '/services/bone-health/dexa-bone-scan',
+  'dxa-near-me': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan-cost': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan-price': '/services/bone-health/dexa-bone-scan',
+  'bone-density-test-cost': '/services/bone-health/dexa-bone-scan',
+  'bone-density-test-price': '/services/bone-health/dexa-bone-scan',
+  'bmd-test-price': '/services/bone-health/dexa-bone-scan',
+  'bmd-test-cost': '/services/bone-health/dexa-bone-scan',
+  'bone-mineral-density-test-price': '/services/bone-health/dexa-bone-scan',
+  'bone-mineral-density-test-cost': '/services/bone-health/dexa-bone-scan',
+  'dexa-test-cost': '/services/bone-health/dexa-bone-scan',
+  'dexa-test-price': '/services/bone-health/dexa-bone-scan',
+  'cost-of-dexa': '/services/bone-health/dexa-bone-scan',
+  'cost-of-dxa-scan': '/services/bone-health/dexa-bone-scan',
+  'dxa-cost': '/services/bone-health/dexa-bone-scan',
+  'bone-densitometry-test-cost': '/services/bone-health/dexa-bone-scan',
+  'dexa-test': '/services/bone-health/dexa-bone-scan',
+  'dexa-scan-test': '/services/bone-health/dexa-bone-scan',
+  'bone-densitometry-test': '/services/bone-health/dexa-bone-scan',
+  'dexa-bone-density': '/services/bone-health/dexa-bone-scan',
+  'dxa-bone-density': '/services/bone-health/dexa-bone-scan',
+  'bmd-dexa-scan': '/services/bone-health/dexa-bone-scan',
+  'bmd-dexa': '/services/bone-health/dexa-bone-scan',
+  'bmd-dxa': '/services/bone-health/dexa-bone-scan',
+  'dexa-bone-densitometry': '/services/bone-health/dexa-bone-scan',
+  'bone-density-exam': '/services/bone-health/dexa-bone-scan',
+  'bone-scan-test': '/services/bone-health/dexa-bone-scan',
+  // Body fat & visceral fat slugs (6) -> dexa-scan-body-fat pillar
+  'dexa-scan-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dexa-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dexa-scan-for-visceral-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dexa-test-for-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dexa-scan-and-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  'dxa-body-fat': '/services/bone-health/dexa-scan-body-fat',
+  // Osteoporosis slugs (7) -> osteoporosis-screening pillar
+  'osteoporosis-screening': '/services/bone-health/osteoporosis-screening',
+  'dexa-scan-osteoporosis': '/services/bone-health/osteoporosis-screening',
+  'dexa-for-osteoporosis': '/services/bone-health/osteoporosis-screening',
+  'dexa-test-for-osteoporosis': '/services/bone-health/osteoporosis-screening',
+  'osteoporosis-on-dexa-scan': '/services/bone-health/osteoporosis-screening',
+  'osteoporosis-dxa-scan': '/services/bone-health/osteoporosis-screening',
+  'dxa-scan-osteoporosis': '/services/bone-health/osteoporosis-screening',
+};
 
-/** Exact 45 newly requested DEXA & BMD authority keyword slugs. */
-export const DEXA_AUTHORITY_SLUGS: string[] = STATIC_DEXA_PAGES
-  .map((p) => p.slug)
-  .filter((slug) => !LEGACY_SET.has(slug));
+/** Legacy synonym set retained for helper compatibility. */
+export const DEXA_SYNONYM_SLUGS = new Set(
+  Object.keys(DEXA_LEGACY_REDIRECT_MAP).filter((s) => !DEXA_PILLAR_SET.has(s)),
+);
 
-/** All 47 slugs routed to the DEXA authority suite across Tier 1, Tier 2 & Tier 3. */
-export const DEXA_MULTI_TIER_SLUGS = new Set(STATIC_DEXA_PAGES.map((p) => p.slug));
+/** Canonical 5 pillar slugs list (compatible with legacy callers). */
+export const DEXA_AUTHORITY_SLUGS: string[] = [...DEXA_PILLAR_SLUGS];
 
-/** O(1) check for exact 45 DEXA authority slugs. */
+/** All slugs recognized by DEXA data/service helpers. */
+export const DEXA_MULTI_TIER_SLUGS = new Set<string>([
+  ...DEXA_PILLAR_SLUGS,
+  ...Object.keys(DEXA_LEGACY_REDIRECT_MAP),
+  'bone-health',
+]);
+
+const LEGACY_PILLAR_FALLBACK: Record<string, string> = {
+  'dexa-scan-body-fat': 'dexa-scan-body-fat',
+  'dexa-body-fat': 'dexa-scan-body-fat',
+  'dexa-scan-for-visceral-fat': 'dexa-scan-body-fat',
+  'dexa-test-for-body-fat': 'dexa-scan-body-fat',
+  'dexa-scan-and-body-fat': 'dexa-scan-body-fat',
+  'dxa-body-fat': 'dexa-scan-body-fat',
+  'osteoporosis-screening': 'osteoporosis-screening',
+  'dexa-scan-osteoporosis': 'osteoporosis-screening',
+  'dexa-for-osteoporosis': 'osteoporosis-screening',
+  'dexa-test-for-osteoporosis': 'osteoporosis-screening',
+  'osteoporosis-on-dexa-scan': 'osteoporosis-screening',
+  'osteoporosis-dxa-scan': 'osteoporosis-screening',
+  'dxa-scan-osteoporosis': 'osteoporosis-screening',
+};
+
+/** O(1) check for the 5 canonical DEXA silo pillar slugs. */
+export function isDexaPillarSlug(slug: string): boolean {
+  return DEXA_PILLAR_SET.has(slug.toLowerCase());
+}
+
+/** O(1) check for canonical DEXA authority pillar slugs. */
 export function isDexaAuthoritySlug(slug: string): boolean {
-  return DEXA_MULTI_TIER_SLUGS.has(slug) && !LEGACY_SET.has(slug);
+  return DEXA_PILLAR_SET.has(slug.toLowerCase());
 }
 
-/** O(1) check used across Tier 1, Tier 2, and Tier 3 service routes (covers all 47 slugs). */
+/** O(1) check used across App Router routes & data helpers. */
 export function isDexaService(slug: string): boolean {
-  return DEXA_MULTI_TIER_SLUGS.has(slug);
+  return DEXA_MULTI_TIER_SLUGS.has(slug.toLowerCase());
 }
 
-/** Look up static DEXA page content for any of the 47 Bone Health & DEXA slugs. */
+/** Resolves a canonical or legacy DEXA slug to its canonical clinical pillar slug. */
+export function resolveCanonicalDexaPillarSlug(slug: string): string | undefined {
+  const s = slug.toLowerCase();
+  if (DEXA_PILLAR_SET.has(s)) return s;
+  if (s in LEGACY_PILLAR_FALLBACK) return LEGACY_PILLAR_FALLBACK[s];
+  if (s in DEXA_LEGACY_REDIRECT_MAP || s === 'bone-health') return PRIMARY_DEXA_SLUG;
+  return undefined;
+}
+
+/** Look up static DEXA page content for any canonical pillar or legacy alias. */
 export function getStaticDexaPage(slug: string): DexaPageContent | undefined {
-  return PAGE_MAP.get(slug);
+  const canonical = resolveCanonicalDexaPillarSlug(slug);
+  return canonical ? PAGE_MAP.get(canonical) : undefined;
 }
 
 /** Format rupee amount with Indian digit grouping (e.g. 4950 -> "4,950"). */
@@ -124,14 +223,17 @@ export function resolveDexaPageTokens(
 }
 
 /**
- * Adapt page metadata, H1, quick answer, sections, and local FAQs dynamically
- * for Tier 2 Region Hubs (8 regions) and all Tier 3 micro-city pages (350+ locations).
+ * Dynamically localize DEXA metadata, H1, quick answer, IN-CENTER open-table scanner
+ * access section, and FAQs for the 9 Regional Macro-Hubs and all 349 canonical
+ * Maharashtra localities.
+ *
+ * NOTE: DEXA is strictly an IN-CENTER imaging procedure (zero home-collection claims).
  */
 export function localizeDexaPageData(
   data: DexaPageData,
   locationContext?: DexaLocationContext,
 ): DexaPageData {
-  if (!locationContext?.regionName && !locationContext?.locationName) {
+  if (!locationContext?.regionName && !locationContext?.locationName && !locationContext?.macroRegionName) {
     return data;
   }
 
@@ -144,84 +246,112 @@ export function localizeDexaPageData(
     panels.find((p) => p.code === 'DEXA-WHOLE')?.offerPrice ?? 6000,
   );
 
-  const regionName = locationContext.regionName;
+  const regionName = locationContext.macroRegionName || locationContext.regionName;
   const locationName = locationContext.locationName;
   const pincode = locationContext.pincode;
+  const slotWindow = locationContext.coldChainEta || 'Same-day 15-min slot';
   const nearestHub =
     locationContext.nearestPartnerHub || 'Henotic Diagnostics Flagship (Sector 15, Kharghar)';
-  const neighborhoods = locationContext.microNeighborhoods?.slice(0, 4).join(', ');
+  const distanceNote =
+    typeof locationContext.distanceToNearestHubKm === 'number'
+      ? ` (~${locationContext.distanceToNearestHubKm.toFixed(1)} km from nearest verified DEXA scanner hub)`
+      : '';
+  const neighborhoods = locationContext.microNeighborhoods?.slice(0, 5).join(', ');
+  const corridorNote = locationContext.corridorSummary ? ` ${locationContext.corridorSummary}` : '';
 
   if (locationName && regionName) {
     const pinClause = pincode ? ` (PIN ${pincode})` : '';
     const areaNote = neighborhoods ? ` including ${neighborhoods}` : '';
-    const locTitle = `Best ${page.keyword} in ${locationName}, ${regionName} | From ₹${minPrice}`;
-    const shortTitle = `${page.keyword} in ${locationName} | From ₹${minPrice}`;
-    const locDesc = `Book ${page.keyword} in ${locationName}, ${regionName}${pinClause} from ₹${minPrice} (3-Site ₹${threeSitePrice}). Painless open-table BMD, WHO T-Score & FRAX® via ${nearestHub}.`;
+    const candidateTitle = `${page.keyword} in ${locationName} | From ₹${minPrice}`;
+    const shortTitle = `DEXA Scan – ${locationName} | From ₹${minPrice}`;
+    const metaTitle =
+      candidateTitle.length <= 65
+        ? candidateTitle
+        : shortTitle.length <= 65
+        ? shortTitle
+        : `DEXA Bone Scan in ${locationName} | ₹${minPrice}`;
+    const metaDescription = `Book in-center open-table ${page.keyword} for ${locationName}, ${regionName}${pinClause} from ₹${minPrice} (3-Site ₹${threeSitePrice}). Zero fasting, 15-min scan via ${nearestHub}.`;
 
     const localSection = {
-      heading: `${page.keyword} Access & Open-Table Appointments for ${locationName}${pinClause}`,
-      body: `Patients from ${locationName}${areaNote} in ${regionName} schedule priority open-table ${page.keyword} appointments coordinated via ${nearestHub}. Every examination takes 10–15 minutes with zero fasting required, ultra-low X-ray exposure, and same-day MD Radiologist WhatsApp PDF and printed T-Score/Z-Score delivery.`,
+      heading: `${page.keyword} In-Center Scanner Access & Slot Booking for ${locationName}${pinClause}`,
+      body: `Patients from ${locationName}${areaNote} in ${regionName} schedule priority in-center open-table ${page.keyword} appointments (${slotWindow}) via ${nearestHub}${distanceNote}.${corridorNote} Because Dual-Energy X-Ray Absorptiometry requires a stationary, AERB-calibrated scanner, scans are performed strictly in-center—taking just 10–15 minutes with zero fasting (pause calcium tablets 24h prior) and same-day MD Radiologist WhatsApp PDF and printed reports.`,
     };
 
-    const localFaq = {
-      question: `Where can ${locationName}${pinClause} residents get a ${page.keyword} done today?`,
-      answer: `${locationName}, ${regionName}${pinClause} patients access priority ${page.keyword} slots through ${nearestHub} (${minPrice === '4,500' ? '₹4,500 Single-Site, ₹4,950 3 Body Parts, ₹6,000 Whole Body' : `starting at ₹${minPrice}`}), open 24/7 with no fasting required and same-day digital PDF reporting.`,
-    };
+    const localFaqs = [
+      {
+        question: `What is the ${page.keyword} cost for ${locationName}, ${regionName}${pinClause} residents?`,
+        answer: `For ${locationName}${pinClause} patients, Henotic Diagnostics offers transparent all-inclusive in-center rates: ₹${minPrice} for Single-Site BMD, ₹${threeSitePrice} for 3 Body Parts (Lumbar Spine, Dual Hip & Forearm + FRAX®), and ₹${wholeBodyPrice} for Whole Body DEXA with Body Fat & Visceral Fat (VAT) analysis.`,
+      },
+      {
+        question: `Where can ${locationName}${pinClause} residents get an open-table ${page.keyword} done today?`,
+        answer: `${locationName}, ${regionName}${pinClause} patients book priority in-center ${page.keyword} slots (${slotWindow}) through ${nearestHub}${distanceNote}. No fasting is required, radiation is ultra-low (less than a chest X-ray), and MD-verified T-Score/Z-Score reports arrive the same day.`,
+      },
+    ];
 
     return {
       ...data,
       locationContext,
       page: {
         ...page,
-        metaTitle: locTitle.length <= 68 ? locTitle : shortTitle.length <= 68 ? shortTitle : `${page.keyword} in ${locationName} – Henotic`,
-        metaDescription: locDesc,
-        h1: `Best ${page.keyword} in ${locationName}, ${regionName}`,
-        heroSubtitle: `Open-table Dual-Energy X-Ray bone densitometry & body composition serving ${locationName}, ${regionName}${pinClause}. No fasting, 15-min scan, and same-day MD Radiologist reports.`,
-        intro: `${page.intro} Residents across ${locationName}${areaNote}${pinClause} receive priority scheduling via ${nearestHub} with transparent ₹${minPrice}–₹${wholeBodyPrice} tariffs.`,
-        quickAnswer: `${page.keyword} for patients in ${locationName}, ${regionName}${pinClause} starts at ₹${minPrice} (3 Body Parts ₹${threeSitePrice}, Whole Body ₹${wholeBodyPrice}) via ${nearestHub}. Open-table DEXA takes 10–15 minutes, needs zero fasting, and delivers same-day MD-verified WHO T-Score and FRAX® reports.`,
+        metaTitle,
+        metaDescription,
+        h1: `${page.keyword} in ${locationName}, ${regionName}`,
+        heroSubtitle: `Open-table in-center Dual-Energy X-Ray bone densitometry & body composition serving ${locationName}, ${regionName}${pinClause}. No fasting, 15-min scan (${slotWindow}) & same-day MD Radiologist PDFs.`,
+        intro: `${page.intro} Patients from ${locationName}${areaNote}${pinClause} receive priority in-center scheduling via ${nearestHub}${distanceNote} with transparent ₹${minPrice}–₹${wholeBodyPrice} tariffs.`,
+        quickAnswer: `${page.keyword} for ${locationName}, ${regionName}${pinClause} starts at ₹${minPrice} (3 Body Parts ₹${threeSitePrice} · Whole Body ₹${wholeBodyPrice}) as an in-center open-table scan via ${nearestHub}${distanceNote}. Completed in 10–15 minutes with zero fasting and ultra-low X-ray dose, verified WHO T-Score and FRAX® reports arrive the same day.`,
         primaryImage: {
           ...page.primaryImage,
-          alt: `${page.keyword} in ${locationName}, ${regionName} at Henotic Diagnostics`,
-          caption: `Calibrated open-table ${page.keyword} serving ${locationName}, ${regionName}${pinClause}.`,
+          alt: `${page.keyword} in ${locationName}, ${regionName} — Henotic Diagnostics`,
+          caption: `Calibrated open-table in-center ${page.keyword} serving ${locationName}, ${regionName}${pinClause}.`,
         },
         sections: [...page.sections, localSection],
-        faqs: [localFaq, ...page.faqs],
+        faqs: [...localFaqs, ...page.faqs],
       },
     };
   }
 
   if (regionName) {
-    const regTitle = `Best ${page.keyword} in ${regionName} | From ₹${minPrice}`;
-    const regDesc = `Book ${page.keyword} across ${regionName} starting at ₹${minPrice} (3 Body Parts ₹${threeSitePrice}). NABL & AERB certified Spine, Hip, Forearm BMD & Body Fat scan with same-day PDF.`;
+    const regTitleCandidate = `${page.keyword} in ${regionName} | From ₹${minPrice}`;
+    const metaTitle =
+      regTitleCandidate.length <= 65
+        ? regTitleCandidate
+        : `DEXA Bone Scan in ${regionName} | From ₹${minPrice}`;
+    const metaDescription = `Book NABL & AERB-aligned in-center ${page.keyword} across ${regionName} from ₹${minPrice} (3-Site ₹${threeSitePrice}). Spine, Hip, Forearm BMD & Body Fat scan with same-day PDF.`;
 
     const regionSection = {
-      heading: `${page.keyword} Coverage Across ${regionName} Neighbourhoods`,
-      body: `Serving patients across ${regionName} through ${nearestHub}, our open-table DEXA service eliminates hospital waitlists with transparent ₹4,500 Single-Site, ₹4,950 3 Body Parts, and ₹6,000 Whole Body packages plus instant same-day WhatsApp reports.`,
+      heading: `${page.keyword} In-Center Coverage Across ${regionName}`,
+      body: `Across every locality in ${regionName}, Henotic Diagnostics coordinates priority in-center open-table DEXA Bone Densitometry (${slotWindow}) via ${nearestHub}.${corridorNote} Select your neighbourhood below for PIN-matched certified DEXA partner centers, Haversine distance estimates, and instant slot booking.`,
     };
 
-    const regionFaq = {
-      question: `What is the ${page.keyword} cost across ${regionName} centers?`,
-      answer: `Across ${regionName}, Henotic Diagnostics offers transparent all-inclusive rates: ₹4,500 for Single-Site BMD, ₹4,950 for 3 Body Parts (Lumbar Spine, Hip & Forearm + FRAX®), and ₹6,000 for Whole Body DEXA & Body Composition.`,
-    };
+    const regionFaqs = [
+      {
+        question: `What is the ${page.keyword} cost across ${regionName} centers?`,
+        answer: `Across ${regionName}, Henotic Diagnostics offers transparent all-inclusive in-center rates: ₹${minPrice} for Single-Site BMD, ₹${threeSitePrice} for 3 Body Parts (Lumbar Spine, Hip & Forearm + FRAX®), and ₹${wholeBodyPrice} for Whole Body DEXA & Body Composition.`,
+      },
+      {
+        question: `Is a home visit available or is ${page.keyword} done in-center in ${regionName}?`,
+        answer: `DEXA scanning requires a stationary, AERB-calibrated Dual-Energy X-Ray Absorptiometry machine and is performed strictly in-center across ${regionName} via ${nearestHub}. Each appointment takes only 10–15 minutes with zero fasting and same-day verified PDF reports.`,
+      },
+    ];
 
     return {
       ...data,
       locationContext,
       page: {
         ...page,
-        metaTitle: regTitle.length <= 68 ? regTitle : `${page.keyword} in ${regionName} – Henotic`,
-        metaDescription: regDesc,
-        h1: `Best ${page.keyword} Centers in ${regionName}`,
-        heroSubtitle: `Access NABL & AERB-aligned ${page.keyword} across every neighbourhood in ${regionName}. Select your area below for priority slot booking and transparent ₹${minPrice}–₹${wholeBodyPrice} packages.`,
-        intro: `${page.intro} Patients across ${regionName} enjoy priority open-table scheduling via ${nearestHub} with same-day MD Radiologist sign-off.`,
-        quickAnswer: `${page.keyword} across ${regionName} starts at ₹${minPrice} (3 Body Parts ₹${threeSitePrice}, Whole Body ₹${wholeBodyPrice}) at Henotic Diagnostics. Open 24/7 with no fasting required, painless 15-minute Spine, Hip & Forearm scanning, and same-day verified WHO T-Score reports.`,
+        metaTitle,
+        metaDescription,
+        h1: `${page.keyword} in ${regionName}`,
+        heroSubtitle: `Access NABL & AERB-aligned in-center open-table ${page.keyword} across every locality in ${regionName}. Select your neighbourhood below for PIN-matched partner centers & ₹${minPrice}–₹${wholeBodyPrice} packages.`,
+        intro: `${page.intro} Every locality across ${regionName} receives priority in-center slot booking (${slotWindow}) coordinated via ${nearestHub}.`,
+        quickAnswer: `${page.keyword} across ${regionName} starts at ₹${minPrice} (3 Body Parts ₹${threeSitePrice} · Whole Body ₹${wholeBodyPrice}) at Henotic Diagnostics. Performed in-center on a calibrated open-table DXA scanner via ${nearestHub}, each 10–15 minute scan requires zero fasting and delivers same-day MD-verified WHO T-Score and FRAX® reports.`,
         primaryImage: {
           ...page.primaryImage,
-          alt: `${page.keyword} Centers across ${regionName} – Henotic Diagnostics`,
-          caption: `Certified open-table ${page.keyword} serving all neighbourhoods in ${regionName}.`,
+          alt: `${page.keyword} across ${regionName} — Henotic Diagnostics`,
+          caption: `NABL & AERB-aligned open-table ${page.keyword} serving all localities across ${regionName}.`,
         },
         sections: [...page.sections, regionSection],
-        faqs: [regionFaq, ...page.faqs],
+        faqs: [...regionFaqs, ...page.faqs],
       },
     };
   }

@@ -1,50 +1,69 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
-import type { LiquidBiopsyPageData } from '@/config/liquid-biopsy';
-import { LIQUID_BIOPSY_HERO_SERP_IMAGE } from '@/config/liquid-biopsy';
+import {
+  LIQUID_BIOPSY_HERO_SERP_IMAGE,
+  LIQUID_BIOPSY_SILO_BASE_PATH,
+  PRIMARY_LIQUID_BIOPSY_SLUG,
+  type LiquidBiopsyPageData,
+} from '@/config/liquid-biopsy';
+import type { LiquidBiopsyHubLogistics } from '@/lib/pseo/haversine-hub';
+import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import LiquidBiopsySchema from './LiquidBiopsySchema';
 import LiquidBiopsyInteractiveSuite from './LiquidBiopsyInteractiveSuite';
 import RelatedLiquidBiopsyLinks from './RelatedLiquidBiopsyLinks';
-import {
-  buildRobotsMetadata,
-  getL1IndexingDirective,
-  getL2IndexingDirective,
-  getL3IndexingDirective,
-} from '@/lib/seo/indexing-policy';
+import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const PAGE_BACKGROUND =
   'radial-gradient(at 10% 18%, rgba(167,139,250,0.22) 0px, transparent 50%), radial-gradient(at 88% 12%, rgba(244,114,182,0.20) 0px, transparent 48%), radial-gradient(at 52% 68%, rgba(110,231,183,0.18) 0px, transparent 52%), linear-gradient(135deg, #eef4ff 0%, #f5f0ff 36%, #fdf2f8 70%, #ecfdf5 100%)';
 
+interface LiquidBiopsyMetadataOptions {
+  canonicalUrl?: string;
+  isIndexable?: boolean;
+  ogImageUrl?: string;
+}
+
 /**
- * Builds Next.js Metadata for Liquid Biopsy NGS pages across Tier 1, Tier 2, and Tier 3.
- * Applies central catchment + variant deduplication directives and SERP ImageObject tags.
+ * Builds Next.js Metadata for Liquid Biopsy NGS 4-level silo pages (L3 Pillars & L4 Hubs/Localities).
+ * Sets canonical URL, doorway-guard robots directive, large SERP thumbnails, hreflang, and OG tags.
  */
-export function buildLiquidBiopsyMetadata(data: LiquidBiopsyPageData): Metadata {
+export function buildLiquidBiopsyMetadata(
+  data: LiquidBiopsyPageData,
+  options: LiquidBiopsyMetadataOptions = {},
+): Metadata {
   const { routeSlug, page, locationContext } = data;
-  const directive =
-    locationContext?.regionSlug && locationContext?.locationSlug
-      ? getL3IndexingDirective(routeSlug, locationContext.regionSlug, locationContext.locationSlug)
-      : locationContext?.regionSlug
-      ? getL2IndexingDirective(routeSlug, locationContext.regionSlug)
-      : getL1IndexingDirective(routeSlug);
-  const url = directive.canonicalUrl || `${BASE_URL}/services/${routeSlug}`;
+  const fallbackPath = locationContext?.canonicalPath
+    ? locationContext.canonicalPath
+    : locationContext?.locationSlug
+      ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${locationContext.locationSlug}`
+      : `${LIQUID_BIOPSY_SILO_BASE_PATH}/${routeSlug}`;
+
+  const url = options.canonicalUrl || `${BASE_URL}${fallbackPath}`;
+  const isIndexable = options.isIndexable ?? locationContext?.isIndexable ?? true;
+  const ogUrl = options.ogImageUrl || page.primaryImage.url;
+  const ogType = ogUrl.endsWith('/opengraph-image') ? 'image/png' : 'image/webp';
 
   const primaryImage = {
-    url: page.primaryImage.url,
-    width: page.primaryImage.width,
-    height: page.primaryImage.height,
+    url: ogUrl,
+    width: 1200,
+    height: 630,
     alt: page.primaryImage.alt,
-    type: 'image/webp',
+    type: ogType,
   };
 
   return {
     title: { absolute: page.metaTitle },
     description: page.metaDescription,
     keywords: [page.keyword, ...page.secondaryKeywords],
-    alternates: { canonical: url },
-    robots: buildRobotsMetadata(directive.index),
+    alternates: {
+      canonical: url,
+      languages: {
+        'en-IN': url,
+        'x-default': url,
+      },
+    },
+    robots: buildRobotsMetadata(isIndexable),
     openGraph: {
       type: 'website',
       locale: 'en_IN',
@@ -67,7 +86,7 @@ export function buildLiquidBiopsyMetadata(data: LiquidBiopsyPageData): Metadata 
       card: 'summary_large_image',
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [{ url: page.primaryImage.url, alt: page.primaryImage.alt }],
+      images: [{ url: ogUrl, alt: page.primaryImage.alt }],
     },
     other: {
       thumbnail: page.primaryImage.url,
@@ -77,26 +96,46 @@ export function buildLiquidBiopsyMetadata(data: LiquidBiopsyPageData): Metadata 
 
 interface LiquidBiopsyAuthorityPageProps {
   data: LiquidBiopsyPageData;
-  /** Optional Tier 2 regional micro-city linking section rendered directly beneath ServiceHero. */
+  basePath?: string;
+  canonicalUrl?: string;
+  customBreadcrumbs?: Array<{ name: string; url: string }>;
+  logistics?: LiquidBiopsyHubLogistics;
   afterHeroSlot?: ReactNode;
-  /** Optional Tier 2 / Tier 3 internal-linking, PartnerCenters & local SEO blocks rendered below RelatedLiquidBiopsyLinks. */
   afterSuiteSlot?: ReactNode;
   showRegionDirectory?: boolean;
 }
 
 /**
- * Full Liquid Biopsy NGS & ctDNA Oncology Authority Page.
- * Reuses the exact ServiceHero breadcrumb bar and national accreditation logos,
- * paired with the mobile-optimized interactive Liquid Biopsy NGS authority suite.
- * Note: Intentionally renders a <div> wrapper (never <main>, reserved strictly for root layout.tsx).
+ * Full Liquid Biopsy NGS & ctDNA Oncology Authority Page inside the 4-level physical silo.
+ * Reuses the exact ServiceHero breadcrumb bar, national accreditation logos, and full interactive suite.
+ * Intentionally renders a <div> wrapper (never <main>, reserved strictly for root layout.tsx).
+ * Partner rate cards are injected ONLY via `afterSuiteSlot` on L4 Macro-Hub & Locality pages.
  */
 export default function LiquidBiopsyAuthorityPage({
   data,
+  basePath = LIQUID_BIOPSY_SILO_BASE_PATH,
+  canonicalUrl,
+  customBreadcrumbs,
+  logistics,
   afterHeroSlot,
   afterSuiteSlot,
   showRegionDirectory = false,
 }: LiquidBiopsyAuthorityPageProps) {
   const { routeSlug, page, trust, locationContext } = data;
+
+  const resolvedCanonical = canonicalUrl || `${BASE_URL}${basePath}/${routeSlug}`;
+
+  const uiBreadcrumbs = customBreadcrumbs ?? [
+    { name: 'Home', url: '/' },
+    { name: 'Services', url: '/services' },
+    { name: 'Liquid Biopsy', url: LIQUID_BIOPSY_SILO_BASE_PATH },
+    { name: page.keyword, url: `${basePath}/${routeSlug}` },
+  ];
+
+  const schemaBreadcrumbs: BreadcrumbItem[] = uiBreadcrumbs.map((c) => ({
+    name: c.name,
+    item: c.url.startsWith('http') ? c.url : `${BASE_URL}${c.url}`,
+  }));
 
   return (
     <div
@@ -105,7 +144,12 @@ export default function LiquidBiopsyAuthorityPage({
       style={{ background: PAGE_BACKGROUND }}
       data-content-source={`page:${data.source.page};panels:${data.source.panels};trust:${data.source.trust}`}
     >
-      <LiquidBiopsySchema data={data} />
+      <LiquidBiopsySchema
+        data={data}
+        canonicalUrl={resolvedCanonical}
+        breadcrumbs={schemaBreadcrumbs}
+        logistics={logistics}
+      />
 
       <ServiceHero
         service={routeSlug}
@@ -113,6 +157,8 @@ export default function LiquidBiopsyAuthorityPage({
         location={locationContext?.locationSlug}
         title={page.h1}
         subtitle={page.heroSubtitle}
+        customBreadcrumbs={uiBreadcrumbs}
+        heroImageOverride={page.primaryImage.url}
         hideBreadcrumbSchema
         h1Id="liquid-biopsy-hero-h1"
       />
@@ -125,14 +171,19 @@ export default function LiquidBiopsyAuthorityPage({
         <RelatedLiquidBiopsyLinks
           currentSlug={routeSlug}
           relatedSlugs={page.relatedSlugs}
+          basePath={basePath}
           showRegionDirectory={showRegionDirectory}
+          nearestSiblings={locationContext?.nearestSiblings}
         />
       </div>
 
       {afterSuiteSlot}
 
       <p className="max-w-7xl mx-auto px-4 md:px-8 pt-8 text-center text-xs text-slate-500">
-        Content medically reviewed by {trust.doctors.map((d) => d.name).join(' & ') || 'our Molecular Genetics & MD Pathology team'} · Last reviewed{' '}
+        Content medically reviewed by{' '}
+        {trust.doctors.map((d) => d.name).join(' & ') ||
+          'our Molecular Genetics & MD Pathology team'}{' '}
+        · Last reviewed{' '}
         <time dateTime={page.lastReviewed}>
           {new Date(`${page.lastReviewed}T00:00:00Z`).toLocaleDateString('en-IN', {
             day: 'numeric',

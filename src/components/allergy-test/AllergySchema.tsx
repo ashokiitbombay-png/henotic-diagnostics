@@ -4,7 +4,10 @@ import {
   ALLERGY_HERO_SERP_IMAGE,
   ALLERGY_PHONE_DISPLAY,
   ALLERGY_SAMPLE_REPORT_PDF_URL,
+  ALLERGY_SILO_BASE_PATH,
 } from '@/config/allergy-test';
+import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
+import type { AllergyHubLogistics } from '@/lib/pseo/haversine-hub';
 import { formatSlug } from '@/lib/utils';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
@@ -20,31 +23,44 @@ function toJsonLd(data: unknown): string {
  * Emits: MedicalWebPage (Speakable), ImageObject, BreadcrumbList, MedicalTest, ItemList (4 Allergy Panels),
  * DigitalDocument (Sample PDF), FAQPage, and localized MedicalClinic when on Tier 3 pages.
  */
-export default function AllergySchema({ data }: { data: AllergyPageData }) {
+export interface AllergySchemaProps {
+  data: AllergyPageData;
+  canonicalUrl?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  logistics?: AllergyHubLogistics;
+}
+
+export default function AllergySchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: AllergySchemaProps) {
   const { routeSlug, page, panels, trust, locationContext } = data;
   const regionSlug = locationContext?.regionSlug;
   const locationSlug = locationContext?.locationSlug;
-  const regionName = locationContext?.regionName || (regionSlug ? formatSlug(regionSlug) : undefined);
+  const regionName =
+    locationContext?.macroRegionName ||
+    locationContext?.regionName ||
+    (regionSlug ? formatSlug(regionSlug) : undefined);
   const locationName = locationContext?.locationName || (locationSlug ? formatSlug(locationSlug) : undefined);
 
   const pageUrl =
-    locationSlug && regionSlug
-      ? `${BASE_URL}/services/${routeSlug}/${regionSlug}/${locationSlug}`
-      : regionSlug
-      ? `${BASE_URL}/services/${routeSlug}/${regionSlug}`
-      : `${BASE_URL}/services/${routeSlug}`;
+    canonicalUrl ||
+    (locationSlug
+      ? `${BASE_URL}${ALLERGY_SILO_BASE_PATH}/${routeSlug}/${locationSlug}`
+      : `${BASE_URL}${ALLERGY_SILO_BASE_PATH}/${routeSlug}`);
 
-  const crumbs = [
-    { name: 'Home', item: `${BASE_URL}/` },
-    { name: 'Services', item: `${BASE_URL}/services` },
-    { name: formatSlug(routeSlug), item: `${BASE_URL}/services/${routeSlug}` },
-  ];
-  if (regionSlug && regionName) {
-    crumbs.push({ name: regionName, item: `${BASE_URL}/services/${routeSlug}/${regionSlug}` });
-  }
-  if (regionSlug && locationSlug && locationName) {
-    crumbs.push({ name: locationName, item: pageUrl });
-  }
+  const crumbs =
+    breadcrumbs && breadcrumbs.length > 0
+      ? breadcrumbs
+      : [
+          { name: 'Home', item: `${BASE_URL}/` },
+          { name: 'Services', item: `${BASE_URL}/services` },
+          { name: 'Allergy Testing', item: `${BASE_URL}${ALLERGY_SILO_BASE_PATH}` },
+          { name: page.keyword, item: `${BASE_URL}${ALLERGY_SILO_BASE_PATH}/${routeSlug}` },
+          ...(locationName ? [{ name: locationName, item: pageUrl }] : []),
+        ];
 
   const areaLabel =
     locationName && regionName
@@ -217,6 +233,9 @@ export default function AllergySchema({ data }: { data: AllergyPageData }) {
   ];
 
   if (locationName && regionName) {
+    const postalCode = locationContext?.pincode || logistics?.location.pincode || '410210';
+    const lat = locationContext?.latitude ?? logistics?.location.latitude;
+    const lng = locationContext?.longitude ?? logistics?.location.longitude;
     graph.push({
       '@type': 'MedicalClinic',
       '@id': `${pageUrl}#local-service-clinic`,
@@ -233,15 +252,15 @@ export default function AllergySchema({ data }: { data: AllergyPageData }) {
           '@type': 'PostalAddress',
           addressLocality: locationName,
           addressRegion: regionName,
-          postalCode: locationContext?.pincode || '410210',
+          postalCode,
           addressCountry: 'IN',
         },
-        ...(locationContext?.latitude && locationContext?.longitude
+        ...(lat && lng
           ? {
               geo: {
                 '@type': 'GeoCoordinates',
-                latitude: locationContext.latitude,
-                longitude: locationContext.longitude,
+                latitude: lat,
+                longitude: lng,
               },
             }
           : {}),

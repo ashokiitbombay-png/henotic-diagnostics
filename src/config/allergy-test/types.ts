@@ -163,6 +163,10 @@ export interface AllergyPageContent {
   /** Concise 30-75 word direct answer for AEO / AI Overview / featured snippet. */
   quickAnswer: string;
   primaryImage: AllergyPrimaryImage;
+  /** Optional cutout image used inside the Category Hub pillar card. */
+  cutoutImage?: string;
+  /** Optional starting tariff label displayed on the Category Hub pillar card. */
+  startingPriceLabel?: string;
   /** Panel codes ordered for this keyword intent. */
   featuredPanelCodes: string[];
   whoShouldBook: string[];
@@ -280,17 +284,90 @@ export interface AllergyTrustContent {
   testimonials: AllergyTestimonialItem[];
 }
 
+export interface AllergySiblingLink {
+  slug: string;
+  name: string;
+  pincode: string;
+  regionSlug: string;
+  distanceKm: number;
+  href: string;
+}
+
+export interface AllergyMacroRegionHub {
+  slug: string;
+  name: string;
+  shortName: string;
+  legacyRegionKeys: string[];
+  primaryLegacyRegion: string;
+  description: string;
+  dispatchHubName: string;
+  dispatchHubLocality: string;
+  dispatchHubPincode: string;
+  coldChainEta: string;
+  corridorSummary: string;
+  isComposite: boolean;
+  isSitemapShard: boolean;
+}
+
+export interface AllergyGuideComparisonRow {
+  dimension: string;
+  specificIge: string;
+  skinPrick: string;
+  totalIge: string;
+}
+
+export interface AllergyGuideDecisionCard {
+  id: string;
+  badge: string;
+  title: string;
+  priceTag: string;
+  bestFor: string[];
+  ctaLabel: string;
+  href: string;
+  accentClass: string;
+}
+
+export interface AllergyGuideContent {
+  slug: string;
+  keyword: string;
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  h1: string;
+  heroSubtitle: string;
+  quickAnswer: string;
+  heroImage: string;
+  heroImageAlt: string;
+  comparisonRows: AllergyGuideComparisonRow[];
+  decisionCards: AllergyGuideDecisionCard[];
+  sections: AllergyPageSection[];
+  faqs: AllergyFaqItem[];
+  lastReviewed: string;
+}
+
 export interface AllergyLocationContext {
   regionSlug?: string;
   regionName?: string;
+  macroRegionSlug?: string;
+  macroRegionName?: string;
   locationSlug?: string;
   locationName?: string;
+  cityName?: string;
   pincode?: string;
   latitude?: number;
   longitude?: number;
   homeCollectionTurnaround?: string;
+  coldChainEta?: string;
+  sampleProtocol?: string;
   nearestPartnerHub?: string;
+  nearestHubLocality?: string;
+  nearestHubPincode?: string;
+  distanceToNearestHubKm?: number | null;
+  distanceToFlagshipKm?: number | null;
+  corridorSummary?: string;
+  serviceTier?: string;
   microNeighborhoods?: string[];
+  nearestSiblings?: AllergySiblingLink[];
 }
 
 export interface AllergyPageData {

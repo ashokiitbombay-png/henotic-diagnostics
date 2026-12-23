@@ -2,7 +2,7 @@ export const services = [
   // DIAGNOSTIC CENTER & HEALTH SCREENING
   "diagnostic-center", "medical-imaging-center", "radiology-center", "pathology-lab", "diagnostic-lab", "diagnostic-services", "medical-diagnostics", "diagnostic-imaging", "medical-imaging", "radiology-services", "health-checkup", "full-body-check-up", "master-health-checkup", "executive-health-checkup", "executive-health-screening", "preventive-health-checkup", "preventive-health-screening", "annual-health-checkup", "corporate-health-checkup", "employee-health-checkup", "pre-employment-health-checkup", "wellness-screening", "health-screening", "women-health-checkup", "women-health-screening", "men-health-checkup", "men-health-screening", "senior-citizen-health-checkup", "senior-health-checkup", "family-health-checkup", "heart-health-checkup", "cardiac-health-checkup", "diabetes-health-checkup", "diabetes-health-screening", "cancer-screening", "cancer-screening-package",
   // PATHOLOGY & LAB TESTS
-  "blood-test", "lab-test", "pathology-test", "home-blood-collection", "cbc-test", "lipid-profile", "thyroid-test", "thyroid-profile", "liver-function-test", "kidney-function-test", "diabetes-test", "hba1c-test", "vitamin-d-test", "vitamin-b12-test", "iron-profile", "urine-test", "stool-test", "hormone-test", "allergy-test", "allergy-testing", "allergy-blood-test", "allergy-test-cost", "allergy-test-price", "allergy-test-near-me", "allergy-testing-lab", "allergy-profile-test", "allergy-panel-test", "comprehensive-allergy-test", "allergy-screening-test", "allergy-diagnosis-test", "tumor-marker-test", "infection-test", "covid-test", "dengue-test", "malaria-test", "typhoid-test",
+  "blood-test", "lab-test", "pathology-test", "home-blood-collection", "cbc-test", "lipid-profile", "thyroid-test", "thyroid-profile", "liver-function-test", "kidney-function-test", "diabetes-test", "hba1c-test", "vitamin-d-test", "vitamin-b12-test", "iron-profile", "urine-test", "stool-test", "hormone-test", "allergy-test", "allergy-testing", "allergy-blood-test", "allergy-test-cost", "allergy-test-price", "allergy-test-near-me", "allergy-testing-lab", "allergy-profile-test", "allergy-panel-test", "comprehensive-allergy-test", "allergy-screening-test", "allergy-diagnosis-test", "comprehensive-allergy-panel", "food-allergy-test", "drug-allergy-test", "respiratory-inhalant-allergy-test", "tumor-marker-test", "infection-test", "covid-test", "dengue-test", "malaria-test", "typhoid-test",
   // ULTRASOUND & SONOGRAPHY
   "ultrasound", "sonography", "usg-scan", "abdominal-ultrasound", "pelvic-ultrasound", "abdomen-pelvis-ultrasound", "whole-abdomen-ultrasound", "whole-abdomen-sonography", "upper-abdomen-sonography", "lower-abdomen-sonography", "kidney-ultrasound", "kub-ultrasound", "prostate-ultrasound", "scrotal-ultrasound", "testicular-ultrasound", "groin-ultrasound", "inguinal-ultrasound", "thyroid-ultrasound", "breast-ultrasound", "neck-ultrasound", "neck-sonography", "parotid-ultrasound", "salivary-gland-ultrasound", "axilla-ultrasound", "soft-tissue-ultrasound", "musculoskeletal-ultrasound", "vascular-ultrasound", "small-parts-ultrasound", "transvaginal-ultrasound", "transrectal-ultrasound", "guided-ultrasound", "guided-fnac", "guided-biopsy", "ultrasound-guided-procedure",
   // PREGNANCY & FETAL MEDICINE
@@ -18,7 +18,7 @@ export const services = [
   // PET CT & NUCLEAR MEDICINE
   "pet-scan", "pet-ct", "whole-body-pet-ct", "whole-body-pet-scan", "fdg-pet-ct", "oncology-pet-ct", "cardiac-pet-ct", "neurology-pet-ct", "cancer-pet-scan", "pet-cancer-screening", "spect-scan", "nuclear-medicine", "dtpa-scan", "ec-scan", "renal-scan", "renal-function-scan", "ec-renal-scan", "mag3-scan", "bone-scan", "bone-scintigraphy", "thyroid-scan", "thyroid-scintigraphy", "thyroid-uptake-scan", "parathyroid-scan", "gfr-test", "myocardial-perfusion-scan", "lung-perfusion-scan", "gastric-emptying-study", "hepatobiliary-scan", "fapi-pet-ct", "fapi-pet-scan", "dota-pet-ct", "dota-pet-scan", "dopa-scan", "dopa-pet-ct", "psma-pet-scan",
   // BONE HEALTH & DEXA
-  "dexa-bone-scan", "bone-density-test", "bmd-test", "osteoporosis-screening", "dexa-scan", "bone-mineral-density-test", "bone-density-scan", "dexa-scan-near-me", "dexa-near-me", "dxa-near-me", "dexa-scan-cost", "dexa-scan-price", "bone-density-test-cost", "bone-density-test-price", "bmd-test-price", "bmd-test-cost", "bone-mineral-density-test-price", "bone-mineral-density-test-cost", "dexa-test-cost", "dexa-test-price", "cost-of-dexa", "cost-of-dxa-scan", "dxa-cost", "bone-densitometry-test-cost", "dexa-scan-body-fat", "dexa-body-fat", "dexa-scan-for-visceral-fat", "dexa-test-for-body-fat", "dexa-scan-and-body-fat", "dxa-body-fat", "dexa-test", "dexa-scan-test", "bone-densitometry-test", "dexa-bone-density", "dxa-bone-density", "bmd-dexa-scan", "bmd-dexa", "bmd-dxa", "dexa-bone-densitometry", "bone-density-exam", "bone-scan-test", "dexa-scan-osteoporosis", "dexa-for-osteoporosis", "dexa-test-for-osteoporosis", "osteoporosis-on-dexa-scan", "osteoporosis-dxa-scan", "dxa-scan-osteoporosis",
+  "dexa-bone-scan", "lumbar-spine-hip-dexa-scan", "single-site-bmd-dexa-scan", "bone-density-test", "bmd-test", "osteoporosis-screening", "dexa-scan", "bone-mineral-density-test", "bone-density-scan", "dexa-scan-near-me", "dexa-near-me", "dxa-near-me", "dexa-scan-cost", "dexa-scan-price", "bone-density-test-cost", "bone-density-test-price", "bmd-test-price", "bmd-test-cost", "bone-mineral-density-test-price", "bone-mineral-density-test-cost", "dexa-test-cost", "dexa-test-price", "cost-of-dexa", "cost-of-dxa-scan", "dxa-cost", "bone-densitometry-test-cost", "dexa-scan-body-fat", "dexa-body-fat", "dexa-scan-for-visceral-fat", "dexa-test-for-body-fat", "dexa-scan-and-body-fat", "dxa-body-fat", "dexa-test", "dexa-scan-test", "bone-densitometry-test", "dexa-bone-density", "dxa-bone-density", "bmd-dexa-scan", "bmd-dexa", "bmd-dxa", "dexa-bone-densitometry", "bone-density-exam", "bone-scan-test", "dexa-scan-osteoporosis", "dexa-for-osteoporosis", "dexa-test-for-osteoporosis", "osteoporosis-on-dexa-scan", "osteoporosis-dxa-scan", "dxa-scan-osteoporosis",
   // CARDIOLOGY DIAGNOSTICS
   "ecg", "ecg-test", "electrocardiogram", "2d-echo", "2d-echo-test", "echo-test", "echocardiography", "color-echo", "stress-echo", "dobutamine-stress-echo", "tmt-test", "stress-test", "holter-monitoring", "24-hour-holter", "48-hour-holter", "72-hour-holter", "ambulatory-ecg", "ambulatory-bp-monitoring", "bp-monitoring", "24-hour-bp-monitoring", "heart-screening", "cardiac-screening", "cardiac-risk-assessment", "cardiac-evaluation",
   // CARDIAC INTERVENTIONS
@@ -26,9 +26,9 @@ export const services = [
   // FIBROSCAN & LIVER DIAGNOSTICS
   "fibroscan", "fibroscan-test", "liver-fibroscan", "liver-elastography", "hepatic-elastography", "fatty-liver-assessment", "fatty-liver-screening", "fatty-liver-scan", "liver-health-assessment", "liver-screening", "liver-fibrosis-assessment", "liver-stiffness-test", "cirrhosis-screening", "chronic-liver-disease-screening",
   // GENETIC TESTING
-  "prenatal-test", "prenatal-genetic-testing", "nipt-test", "nips-test", "nippt", "nipt-non-invasive-prenatal-testing", "blood-test-nipt", "non-invasive-prenatal-diagnosis", "price-of-nipt-test", "nipt-lab-test", "down-syndrome-prenatal-diagnosis", "nipt-test-in-pregnancy-cost", "non-invasive-prenatal-screening-nipt", "non-invasive-prenatal-test-nipt", "prenatal-down-syndrome", "nips", "nipt-testing-cost", "nipt-test-pregnancy", "nipt-test-for-pregnancy", "non-invasive-prenatal-screening-test", "cost-for-nipt-test", "nip-t-test", "npt-test-pregnancy", "pregnancy-test-nipt", "karyotype-test", "chromosomal-analysis", "chromosomal-testing", "chromosome-analysis", "genetic-test", "genetic-screening", "genetic-counselling", "genetic-counselling-service", "carrier-screening", "carrier-testing", "dna-test", "dna-analysis", "paternity-test", "relationship-dna-test", "molecular-diagnostics", "cytogenetics", "fertility-genetic-test", "fertility-genetic-screening", "reproductive-genetics", "fetal-genetic-testing",
+  "prenatal-test", "prenatal-genetic-testing", "nipt-test", "nips-test", "nippt", "nipt-non-invasive-prenatal-testing", "blood-test-nipt", "non-invasive-prenatal-diagnosis", "price-of-nipt-test", "nipt-lab-test", "down-syndrome-prenatal-diagnosis", "nipt-test-in-pregnancy-cost", "non-invasive-prenatal-screening-nipt", "non-invasive-prenatal-test-nipt", "prenatal-down-syndrome", "nips", "nipt-testing-cost", "nipt-test-pregnancy", "nipt-test-for-pregnancy", "non-invasive-prenatal-screening-test", "cost-for-nipt-test", "nip-t-test", "npt-test-pregnancy", "pregnancy-test-nipt", "nipt-basic-trisomy-screening", "comprehensive-nipt-genome-wide", "advanced-nipt-microdeletion-panel", "nipt-twin-ivf-screening", "karyotype-test", "chromosomal-analysis", "chromosomal-testing", "chromosome-analysis", "genetic-test", "genetic-screening", "genetic-counselling", "genetic-counselling-service", "carrier-screening", "carrier-testing", "dna-test", "dna-analysis", "paternity-test", "relationship-dna-test", "molecular-diagnostics", "cytogenetics", "fertility-genetic-test", "fertility-genetic-screening", "reproductive-genetics", "fetal-genetic-testing",
   // GENOMIC SEQUENCING
-  "whole-exome-sequencing", "whole-genome-sequencing", "clinical-exome-sequencing", "targeted-gene-panel", "next-generation-sequencing", "trio-whole-exome-sequencing", "prenatal-whole-exome-sequencing", "whole-exome-sequencing-mitochondrial-dna", "rna-sequencing", "transcriptome-sequencing", "exome-plus-sequencing", "mitochondrial-genome-sequencing", "long-read-genome-sequencing", "copy-number-variation-analysis", "chromosomal-microarray", "whole-transcriptome-sequencing", "metagenomic-sequencing", "16s-rrna-sequencing", "cell-free-dna-sequencing", "liquid-biopsy-ngs", "liquid-biopsy-test", "liquid-biopsy-test-cost", "liquid-biopsy-test-price", "liquid-biopsy-blood-test", "liquid-biopsy-for-cancer", "liquid-biopsy-testing-laboratory", "liquid-biopsy-test-near-me", "liquid-biopsy-diagnostic-services", "advanced-liquid-biopsy-test", "liquid-biopsy-test-booking", "liquid-biopsy-cancer-test-price", "liquid-biopsy-sample-collection", "liquid-biopsy-test-centre", "liquid-biopsy-molecular-testing", "liquid-biopsy-lab-near-me", "somatic-tumor-sequencing", "germline-sequencing",
+  "whole-exome-sequencing", "whole-genome-sequencing", "clinical-exome-sequencing", "targeted-gene-panel", "next-generation-sequencing", "trio-whole-exome-sequencing", "prenatal-whole-exome-sequencing", "whole-exome-sequencing-mitochondrial-dna", "rna-sequencing", "transcriptome-sequencing", "exome-plus-sequencing", "mitochondrial-genome-sequencing", "long-read-genome-sequencing", "copy-number-variation-analysis", "chromosomal-microarray", "whole-transcriptome-sequencing", "metagenomic-sequencing", "16s-rrna-sequencing", "cell-free-dna-sequencing", "liquid-biopsy-ngs", "targeted-liquid-biopsy-panel", "comprehensive-liquid-biopsy-cgp", "ctdna-mrd-liquid-biopsy", "liquid-biopsy-test", "liquid-biopsy-test-cost", "liquid-biopsy-test-price", "liquid-biopsy-blood-test", "liquid-biopsy-for-cancer", "liquid-biopsy-testing-laboratory", "liquid-biopsy-test-near-me", "liquid-biopsy-diagnostic-services", "advanced-liquid-biopsy-test", "liquid-biopsy-test-booking", "liquid-biopsy-cancer-test-price", "liquid-biopsy-sample-collection", "liquid-biopsy-test-centre", "liquid-biopsy-molecular-testing", "liquid-biopsy-lab-near-me", "somatic-tumor-sequencing", "germline-sequencing",
   // MICROBIOME TESTING
   "gut-microbiome-test", "gut-health-test", "stool-microbiome-analysis", "gut-dysbiosis-test", "gut-flora-analysis", "microbiome-dna-sequencing",
   // UROLOGY
@@ -43,8 +43,20 @@ export const services = [
 const HERO = "https://cdn.henoticdiagnostics.com/Hero%20Image";
 const DEXA_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/DEXA-BONE-SCAN/dexa-bone-density-scan-henotic-diagnostics.webp";
 const NIPT_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/NIPT/next-generation-sequencing-lab-henotic-diagnostics.webp";
-const ALLERGY_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/first-hero-image-non-vegetarian-food-allergy-panel-henotic-diagnostics.webp";
+const NIPT_BASIC_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/NIPT/hero-image-nipt-test-trisomy-21-screening.webp";
+const NIPT_COMP_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/NIPT/next-generation-gene-sequencing-laboratory-henotic-diagnostics.webp";
+const NIPT_ADV_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/NIPT/genetic-sequencing-testing-henotic-diagnostics.webp";
+const NIPT_TWIN_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/NIPT/ngs-testing-laboratory-henotic-diagnostics.webp";
+const ALLERGY_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/allergy-testing-hero-image-henotic-diagnostics.webp";
+const ALLERGY_COMP_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/comprehensive-food-allergy-test-henotic-diagnostics.webp";
+const ALLERGY_FOOD_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/vegetarian-food-allergy-panel-henotic-diagnostics.webp";
+const ALLERGY_DRUG_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/drug-allergy-testing-allergy-blood-test-laboratory-henotic-diagnostics.webp";
+const ALLERGY_RESP_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Allergy/modern-henotic-diagnostics-laboratory-mobile-with-bg.webp";
 const LIQUID_BIOPSY_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/henotic-diagnostics-advanced-ngs-sequencing-platform-mobile-with-bg.webp";
+const LIQUID_BIOPSY_TARGETED_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/targeted-liquid-biopsy-ngs-panel-henotic-diagnostics-with-bg.webp";
+const LIQUID_BIOPSY_CGP_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/comprehensive-liquid-biopsy-panel-cgp-henotic-diagnostics-with-bg%20(1).webp";
+const LIQUID_BIOPSY_MRD_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/ultra-deep-mrd-testing-liquid-biopsy-henotic-diagnostics-with-bg.webp";
+const LIQUID_BIOPSY_CANCER_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/henotic-diagnostics-somatic-variant-detection-genomic-interpretation-mobile-with-bg.webp";
 const WES_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/henotic-diagnostics-umi-hybrid-capture-sequencing-mobile-with-bg.webp";
 const TRIO_WES_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/henotic-diagnostics-bioinformatics-genomic-data-analysis-mobile-with-bg.webp";
 const CES_HERO_IMAGE = "https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/henotic-diagnostics-somatic-variant-detection-genomic-interpretation-mobile-with-bg.webp";
@@ -162,6 +174,9 @@ const DIRECT_HERO_MAP: Record<string, string> = {
   "low-dose-ct": `${HERO}/ct-scan-henotic-diagnostics_cta.webp`,
   "lung-cancer-screening-ct": `${HERO}/ct-scan-henotic-diagnostics_cta.webp`,
   "dexa-bone-scan": DEXA_HERO_IMAGE,
+  "lumbar-spine-hip-dexa-scan": "https://cdn.henoticdiagnostics.com/DEXA-BONE-SCAN/dexa-scan-bone-density-test-henotic-diagnostics-seo-optimized.webp",
+  "single-site-bmd-dexa-scan": "https://cdn.henoticdiagnostics.com/DEXA-BONE-SCAN/dexa-bone-mineral-density-scan-henotic-diagnostics-seo-optimized.webp",
+  "bone-health": DEXA_HERO_IMAGE,
   "bone-density-test": DEXA_HERO_IMAGE,
   "bmd-test": `${HERO}/bmd-test-henotic-diagnostics_cta.webp`,
   "osteoporosis-screening": `${HERO}/osteoporosis-screening-henotic-diagnostics_cta.webp`,
@@ -390,6 +405,10 @@ const DIRECT_HERO_MAP: Record<string, string> = {
   "nip-t-test": NIPT_HERO_IMAGE,
   "npt-test-pregnancy": NIPT_HERO_IMAGE,
   "pregnancy-test-nipt": NIPT_HERO_IMAGE,
+  "nipt-basic-trisomy-screening": NIPT_BASIC_HERO_IMAGE,
+  "comprehensive-nipt-genome-wide": NIPT_COMP_HERO_IMAGE,
+  "advanced-nipt-microdeletion-panel": NIPT_ADV_HERO_IMAGE,
+  "nipt-twin-ivf-screening": NIPT_TWIN_HERO_IMAGE,
   "prenatal-test": NIPT_HERO_IMAGE,
   "prenatal-genetic-testing": NIPT_HERO_IMAGE,
   "karyotype-test": NIPT_HERO_IMAGE,
@@ -444,6 +463,10 @@ const DIRECT_HERO_MAP: Record<string, string> = {
   "comprehensive-allergy-test": ALLERGY_HERO_IMAGE,
   "allergy-screening-test": ALLERGY_HERO_IMAGE,
   "allergy-diagnosis-test": ALLERGY_HERO_IMAGE,
+  "comprehensive-allergy-panel": ALLERGY_COMP_HERO_IMAGE,
+  "food-allergy-test": ALLERGY_FOOD_HERO_IMAGE,
+  "drug-allergy-test": ALLERGY_DRUG_HERO_IMAGE,
+  "respiratory-inhalant-allergy-test": ALLERGY_RESP_HERO_IMAGE,
   "tumor-marker-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
   "infection-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
   "covid-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
@@ -452,20 +475,23 @@ const DIRECT_HERO_MAP: Record<string, string> = {
   "typhoid-test": `${HERO}/pathology-lab-henotic-diagnostics_cta.webp`,
   // 🧬 LIQUID BIOPSY NGS & ctDNA PROFILING
   "liquid-biopsy-ngs": LIQUID_BIOPSY_HERO_IMAGE,
+  "targeted-liquid-biopsy-panel": LIQUID_BIOPSY_TARGETED_HERO_IMAGE,
+  "comprehensive-liquid-biopsy-cgp": LIQUID_BIOPSY_CGP_HERO_IMAGE,
+  "ctdna-mrd-liquid-biopsy": LIQUID_BIOPSY_MRD_HERO_IMAGE,
+  "liquid-biopsy-for-cancer": LIQUID_BIOPSY_CANCER_HERO_IMAGE,
   "liquid-biopsy-test": LIQUID_BIOPSY_HERO_IMAGE,
   "liquid-biopsy-test-cost": LIQUID_BIOPSY_HERO_IMAGE,
   "liquid-biopsy-test-price": LIQUID_BIOPSY_HERO_IMAGE,
-  "liquid-biopsy-blood-test": LIQUID_BIOPSY_HERO_IMAGE,
-  "liquid-biopsy-for-cancer": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-blood-test": LIQUID_BIOPSY_TARGETED_HERO_IMAGE,
   "liquid-biopsy-testing-laboratory": LIQUID_BIOPSY_HERO_IMAGE,
   "liquid-biopsy-test-near-me": LIQUID_BIOPSY_HERO_IMAGE,
   "liquid-biopsy-diagnostic-services": LIQUID_BIOPSY_HERO_IMAGE,
-  "advanced-liquid-biopsy-test": LIQUID_BIOPSY_HERO_IMAGE,
+  "advanced-liquid-biopsy-test": LIQUID_BIOPSY_CGP_HERO_IMAGE,
   "liquid-biopsy-test-booking": LIQUID_BIOPSY_HERO_IMAGE,
-  "liquid-biopsy-cancer-test-price": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-cancer-test-price": LIQUID_BIOPSY_CANCER_HERO_IMAGE,
   "liquid-biopsy-sample-collection": LIQUID_BIOPSY_HERO_IMAGE,
   "liquid-biopsy-test-centre": LIQUID_BIOPSY_HERO_IMAGE,
-  "liquid-biopsy-molecular-testing": LIQUID_BIOPSY_HERO_IMAGE,
+  "liquid-biopsy-molecular-testing": LIQUID_BIOPSY_CGP_HERO_IMAGE,
   "liquid-biopsy-lab-near-me": LIQUID_BIOPSY_HERO_IMAGE,
   // 🧬 WHOLE EXOME SEQUENCING (WES) & CLINICAL VARIANT PILLARS
   "whole-exome-sequencing": WES_HERO_IMAGE,

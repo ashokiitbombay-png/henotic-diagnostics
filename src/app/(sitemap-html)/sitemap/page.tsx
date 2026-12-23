@@ -14,10 +14,46 @@ import {
   WES_MACRO_REGIONS,
   isWesPillarSlug,
 } from '@/config/wes-test';
+import {
+  ALLERGY_MACRO_REGIONS,
+  ALLERGY_SILO_BASE_PATH,
+  PRIMARY_ALLERGY_SLUG,
+  STATIC_ALLERGY_GUIDES,
+  STATIC_ALLERGY_PAGES,
+  isAllergyPillarSlug,
+} from '@/config/allergy-test';
+import {
+  NIPT_MACRO_REGIONS,
+  NIPT_SILO_BASE_PATH,
+  PRIMARY_NIPT_SLUG,
+  STATIC_NIPT_GUIDES,
+  STATIC_NIPT_PAGES,
+  isNiptPillarSlug,
+} from '@/config/nipt-test';
+import {
+  DEXA_MACRO_REGIONS,
+  DEXA_SILO_BASE_PATH,
+  PRIMARY_DEXA_SLUG,
+  STATIC_DEXA_GUIDES,
+  STATIC_DEXA_PAGES,
+  isDexaPillarSlug,
+} from '@/config/dexa-scan';
+import {
+  LIQUID_BIOPSY_MACRO_REGIONS,
+  LIQUID_BIOPSY_SILO_BASE_PATH,
+  PRIMARY_LIQUID_BIOPSY_SLUG,
+  STATIC_LIQUID_BIOPSY_GUIDES,
+  STATIC_LIQUID_BIOPSY_PAGES,
+  isLiquidBiopsyPillarSlug,
+} from '@/config/liquid-biopsy';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import {
+  ALLERGY_SILO_REDIRECTED_SLUGS,
   DEPRECATED_REGIONS,
+  DEXA_SILO_REDIRECTED_SLUGS,
   DUPLICATE_RAIGAD_LOCATIONS,
+  LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS,
+  NIPT_SILO_REDIRECTED_SLUGS,
   getL2IndexingDirective,
   getL3IndexingDirective,
   isRedirectedServiceSlug,
@@ -34,6 +70,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   "diagnostic-services": "🔍",
   "health-checkups": "❤️",
   "pathology": "🧪",
+  "allergy-testing": "🌿",
   "ultrasound": "📡",
   "pregnancy": "🤰",
   "doppler": "🩺",
@@ -45,7 +82,9 @@ const CATEGORY_ICONS: Record<string, string> = {
   "bone-health": "🦴",
   "cardiology": "❤️‍🔥",
   "liver": "🫁",
+  "prenatal-testing": "🤰",
   "genetics": "🧬",
+  "liquid-biopsy": "🧬",
   "genomic-sequencing": "🧬",
   "microbiome": "🦠",
   "urology": "🏥",
@@ -59,7 +98,18 @@ SERVICE_CATEGORIES.forEach(cat => {
 });
 
 export default function HTMLSitemap() {
-  const canonicalServices = services.filter((s) => !isRedirectedServiceSlug(s));
+  const canonicalServices = services.filter(
+    (s) =>
+      !isRedirectedServiceSlug(s) &&
+      s !== 'allergy-testing' &&
+      s !== 'prenatal-testing' &&
+      s !== 'bone-health' &&
+      s !== 'liquid-biopsy' &&
+      !(s in ALLERGY_SILO_REDIRECTED_SLUGS && !isAllergyPillarSlug(s)) &&
+      !(s in NIPT_SILO_REDIRECTED_SLUGS && !isNiptPillarSlug(s)) &&
+      !(s in DEXA_SILO_REDIRECTED_SLUGS && !isDexaPillarSlug(s)) &&
+      !(s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(s)),
+  );
   const regions = Object.entries(REGION_LOCATIONS)
     .filter(([region]) => !DEPRECATED_REGIONS.has(region))
     .map(([region, locs]) => [
@@ -99,8 +149,35 @@ export default function HTMLSitemap() {
             <a href="/sitemap-dexa-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> DEXA &amp; Bone Health XML
             </a>
+            <a href="/sitemaps/bone-health-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> DEXA Silo Core XML
+            </a>
+            <a href="/api/schema/dexa-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> DEXA JSON-LD Catalog
+            </a>
+            <a href="/sitemap-liquid-biopsy.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Liquid Biopsy XML
+            </a>
+            <a href="/sitemaps/liquid-biopsy-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Liquid Biopsy Silo Core XML
+            </a>
+            <a href="/api/schema/liquid-biopsy-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Liquid Biopsy JSON-LD Catalog
+            </a>
             <a href="/sitemap-allergy-tests.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Allergy Testing XML
+            </a>
+            <a href="/sitemaps/allergy-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Allergy Silo Core XML
+            </a>
+            <a href="/api/schema/allergy-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Allergy JSON-LD Catalog
+            </a>
+            <a href="/sitemaps/prenatal-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> NIPT Silo Core XML
+            </a>
+            <a href="/api/schema/nipt-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> NIPT JSON-LD Catalog
             </a>
             <a href="/sitemap-liquid-biopsy.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Liquid Biopsy NGS XML
@@ -134,6 +211,14 @@ export default function HTMLSitemap() {
               { name: 'Services Directory', href: '/services' },
               { name: 'Genetic Testing & WES Hub', href: '/services/genetic-testing' },
               { name: 'WES vs CES vs WGS Guide', href: '/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs' },
+              { name: 'Allergy Testing & Specific IgE Hub', href: '/services/allergy-testing' },
+              { name: 'Allergy Blood vs Skin Prick Guide', href: '/guides/allergy-blood-test-vs-skin-prick-test-vs-total-ige' },
+              { name: 'NIPT & Prenatal Testing Hub', href: '/services/prenatal-testing' },
+              { name: 'NIPT vs Double Marker vs Amniocentesis Guide', href: '/guides/nipt-vs-double-marker-vs-amniocentesis' },
+              { name: 'Bone Health & DEXA Hub', href: '/services/bone-health' },
+              { name: 'DEXA vs Bone Scan vs QCT Guide', href: '/guides/dexa-scan-vs-bone-scan-vs-quantitative-ct' },
+              { name: 'Liquid Biopsy NGS Hub', href: '/services/liquid-biopsy' },
+              { name: 'Liquid Biopsy vs Tissue Biopsy vs PCR Guide', href: '/guides/liquid-biopsy-vs-tissue-biopsy-vs-pcr' },
               { name: 'Geographical Directory (350+ Areas)', href: '/locations' },
               { name: 'City Diagnostic Hubs', href: '/city' },
               { name: 'Doctors', href: '/doctors' },
@@ -224,6 +309,234 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
+        {/* Allergy Testing & Specific IgE (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center"><BookOpen size={20} className="text-emerald-600" /></div>
+            Allergy Testing &amp; Specific IgE (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-emerald-800 mb-3">
+                Category Hub, Core Allergy Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={ALLERGY_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition-all"
+                >
+                  Allergy Testing Category Hub
+                </Link>
+                {STATIC_ALLERGY_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${ALLERGY_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-emerald-100 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_ALLERGY_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-emerald-800 mb-3">
+                Allergy Blood Test — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {ALLERGY_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition-all text-center"
+                  >
+                    Allergy in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* NIPT & Prenatal Genetic Screening (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center"><BookOpen size={20} className="text-violet-600" /></div>
+            NIPT &amp; Prenatal Genetic Screening (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-violet-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-violet-800 mb-3">
+                Category Hub, Core NIPT Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={NIPT_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-violet-50 border border-violet-200 text-xs font-bold text-violet-900 hover:bg-violet-100 transition-all"
+                >
+                  Prenatal Testing (NIPT) Category Hub
+                </Link>
+                {STATIC_NIPT_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${NIPT_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-violet-100 text-xs font-semibold text-slate-700 hover:border-violet-300 hover:text-violet-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_NIPT_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-900 hover:bg-fuchsia-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-violet-800 mb-3">
+                NIPT Test — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {NIPT_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-violet-300 hover:text-violet-700 transition-all text-center"
+                  >
+                    NIPT in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Bone Health & DEXA Scan (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center"><BookOpen size={20} className="text-amber-700" /></div>
+            Bone Health &amp; DEXA Scan (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-amber-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-amber-800 mb-3">
+                Category Hub, Core DEXA Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={DEXA_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-all"
+                >
+                  Bone Health &amp; DEXA Category Hub
+                </Link>
+                {STATIC_DEXA_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${DEXA_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-amber-100 text-xs font-semibold text-slate-700 hover:border-amber-300 hover:text-amber-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_DEXA_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-orange-900 hover:bg-orange-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-amber-800 mb-3">
+                DEXA Bone Scan — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {DEXA_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-amber-300 hover:text-amber-700 transition-all text-center"
+                  >
+                    DEXA in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Liquid Biopsy NGS & ctDNA Oncology (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center"><BookOpen size={20} className="text-purple-700" /></div>
+            Liquid Biopsy NGS &amp; ctDNA Oncology (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-purple-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-purple-800 mb-3">
+                Category Hub, Core Liquid Biopsy Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={LIQUID_BIOPSY_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
+                >
+                  Liquid Biopsy Category Hub
+                </Link>
+                {STATIC_LIQUID_BIOPSY_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${LIQUID_BIOPSY_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-purple-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_LIQUID_BIOPSY_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-900 hover:bg-fuchsia-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-purple-800 mb-3">
+                Liquid Biopsy NGS — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {LIQUID_BIOPSY_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all text-center"
+                  >
+                    Liquid Biopsy in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Services by Category */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
@@ -231,7 +544,11 @@ export default function HTMLSitemap() {
             All Services ({canonicalServices.length})
           </h2>
           {Object.entries(SITEMAP_CATEGORIES).map(([category, rawSlugs]) => {
-            const slugs = rawSlugs.filter((s) => !isRedirectedServiceSlug(s));
+            const slugs = rawSlugs.filter(
+              (s) =>
+                !isRedirectedServiceSlug(s) &&
+                !(s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(s)),
+            );
             if (slugs.length === 0) return null;
             return (
               <div key={category} className="mb-8">
@@ -240,7 +557,19 @@ export default function HTMLSitemap() {
                   {slugs.map(slug => (
                     <Link
                       key={slug}
-                      href={isWesPillarSlug(slug) ? `/services/genetic-testing/${slug}` : `/services/${slug}`}
+                      href={
+                        isWesPillarSlug(slug)
+                          ? `/services/genetic-testing/${slug}`
+                          : isAllergyPillarSlug(slug)
+                            ? `${ALLERGY_SILO_BASE_PATH}/${slug}`
+                            : isNiptPillarSlug(slug)
+                              ? `${NIPT_SILO_BASE_PATH}/${slug}`
+                              : isDexaPillarSlug(slug)
+                                ? `${DEXA_SILO_BASE_PATH}/${slug}`
+                                : isLiquidBiopsyPillarSlug(slug)
+                                  ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${slug}`
+                                  : `/services/${slug}`
+                      }
                       className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate"
                       title={formatSlug(slug)}
                     >
@@ -293,8 +622,40 @@ export default function HTMLSitemap() {
                 <span className="text-[10px] text-blue-500 font-normal">XML Sitemaps</span>
               </a>
               <a href="/sitemap-nipt-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-700 hover:bg-purple-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧬 NIPT Authority</span>
-                <span className="text-[10px] text-purple-500 font-normal">18 Slugs + Images</span>
+                <span>🤰 NIPT Authority</span>
+                <span className="text-[10px] text-purple-500 font-normal">Hub + 5 Pillars</span>
+              </a>
+              <a href="/sitemaps/prenatal-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-violet-50 border border-violet-200 text-xs font-bold text-violet-700 hover:bg-violet-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🤰 NIPT Core</span>
+                <span className="text-[10px] text-violet-500 font-normal">5 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/nipt-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-700 hover:bg-pink-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 NIPT Catalog</span>
+                <span className="text-[10px] text-pink-500 font-normal">JSON-LD API</span>
+              </a>
+              <a href="/sitemap-dexa-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-700 hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🦴 DEXA Authority</span>
+                <span className="text-[10px] text-amber-600 font-normal">Hub + 5 Pillars</span>
+              </a>
+              <a href="/sitemaps/bone-health-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-orange-700 hover:bg-orange-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🦴 DEXA Core</span>
+                <span className="text-[10px] text-orange-500 font-normal">5 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/dexa-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-yellow-50 border border-yellow-200 text-xs font-bold text-yellow-800 hover:bg-yellow-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 DEXA Catalog</span>
+                <span className="text-[10px] text-yellow-600 font-normal">JSON-LD API</span>
+              </a>
+              <a href="/sitemap-liquid-biopsy.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-700 hover:bg-purple-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🧬 Liquid Biopsy Auth</span>
+                <span className="text-[10px] text-purple-500 font-normal">Hub + 5 Pillars</span>
+              </a>
+              <a href="/sitemaps/liquid-biopsy-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🧬 Liquid Biopsy Core</span>
+                <span className="text-[10px] text-indigo-500 font-normal">5 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/liquid-biopsy-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-700 hover:bg-fuchsia-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 LB NGS Catalog</span>
+                <span className="text-[10px] text-fuchsia-500 font-normal">JSON-LD API</span>
               </a>
               <a href="/sitemap-health-checkups.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>❤️ Health Checkups</span>
@@ -302,7 +663,15 @@ export default function HTMLSitemap() {
               </a>
               <a href="/sitemap-allergy-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>🧪 Allergy Authority</span>
-                <span className="text-[10px] text-rose-500 font-normal">12 Slugs + Images</span>
+                <span className="text-[10px] text-rose-500 font-normal">Hub + 5 Pillars</span>
+              </a>
+              <a href="/sitemaps/allergy-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🌿 Allergy Core</span>
+                <span className="text-[10px] text-emerald-500 font-normal">5 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/allergy-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-700 hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 Allergy Catalog</span>
+                <span className="text-[10px] text-teal-500 font-normal">JSON-LD API</span>
               </a>
               <a href="/sitemap-liquid-biopsy.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>🧬 Liquid Biopsy NGS</span>

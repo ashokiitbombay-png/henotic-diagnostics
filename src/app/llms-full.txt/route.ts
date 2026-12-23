@@ -2,7 +2,37 @@ import { NextResponse } from 'next/server';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getAll350WesLocalities, PRIMARY_WES_SLUG, WES_LOCATION_ALIASES } from '@/config/wes-test';
-import { computeWesHubLogistics } from '@/lib/pseo/haversine-hub';
+import {
+  ALLERGY_LOCATION_ALIASES,
+  ALLERGY_SILO_BASE_PATH,
+  PRIMARY_ALLERGY_SLUG,
+  getAllAllergy350Localities,
+} from '@/config/allergy-test';
+import {
+  NIPT_LOCATION_ALIASES,
+  NIPT_SILO_BASE_PATH,
+  PRIMARY_NIPT_SLUG,
+  getAllNipt350Localities,
+} from '@/config/nipt-test';
+import {
+  DEXA_LOCATION_ALIASES,
+  DEXA_SILO_BASE_PATH,
+  PRIMARY_DEXA_SLUG,
+  getAllDexa350Localities,
+} from '@/config/dexa-scan';
+import {
+  LIQUID_BIOPSY_LOCATION_ALIASES,
+  LIQUID_BIOPSY_SILO_BASE_PATH,
+  PRIMARY_LIQUID_BIOPSY_SLUG,
+  getAllLiquidBiopsy350Localities,
+} from '@/config/liquid-biopsy';
+import {
+  computeAllergyHubLogistics,
+  computeDexaHubLogistics,
+  computeLiquidBiopsyHubLogistics,
+  computeNiptHubLogistics,
+  computeWesHubLogistics,
+} from '@/lib/pseo/haversine-hub';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +64,95 @@ export async function GET() {
     );
   }
 
-  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n`, {
+  const allergyLocalities = getAllAllergy350Localities();
+  const allergyMatrixLines = [
+    '',
+    '## Allergy Testing (Specific IgE) 349-Locality PIN & Doorstep Pickup Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Hub | Distance (km) | Pickup ETA | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of allergyLocalities) {
+    if (loc.slug in ALLERGY_LOCATION_ALIASES) {
+      allergyMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${ALLERGY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${ALLERGY_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeAllergyHubLogistics(loc.slug);
+    allergyMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  const niptLocalities = getAllNipt350Localities();
+  const niptMatrixLines = [
+    '',
+    '## NIPT Prenatal Genetic Screening (cfDNA) 349-Locality PIN & Pickup Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Hub | Distance (km) | Pickup ETA | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of niptLocalities) {
+    if (loc.slug in NIPT_LOCATION_ALIASES) {
+      niptMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${NIPT_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${NIPT_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeNiptHubLogistics(loc.slug);
+    niptMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  const dexaLocalities = getAllDexa350Localities();
+  const dexaMatrixLines = [
+    '',
+    '## Bone Health & DEXA Bone Scan (In-Center Open-Table DXA) 349-Locality PIN & Scanner Hub Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest DEXA Hub | Distance (km) | Slot Availability | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of dexaLocalities) {
+    if (loc.slug in DEXA_LOCATION_ALIASES) {
+      dexaMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${DEXA_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${DEXA_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeDexaHubLogistics(loc.slug);
+    dexaMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Same-day 15-min slot'} | https://www.henoticdiagnostics.com${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  const liquidBiopsyLocalities = getAllLiquidBiopsy350Localities();
+  const liquidBiopsyMatrixLines = [
+    '',
+    '## Liquid Biopsy NGS & ctDNA Oncology (24/7 Ambient Streck/PAXgene) 349-Locality PIN & Hub Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Molecular Hub | Distance (km) | Pickup ETA | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of liquidBiopsyLocalities) {
+    if (loc.slug in LIQUID_BIOPSY_LOCATION_ALIASES) {
+      liquidBiopsyMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${LIQUID_BIOPSY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${LIQUID_BIOPSY_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeLiquidBiopsyHubLogistics(loc.slug);
+    liquidBiopsyMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',

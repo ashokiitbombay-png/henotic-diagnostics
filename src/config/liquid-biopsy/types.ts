@@ -246,6 +246,79 @@ export interface LiquidBiopsyPageContent {
   faqs: LiquidBiopsyFaqItem[];
   relatedSlugs: string[];
   lastReviewed: string;
+  isPrimaryPillar?: boolean;
+  heroBadge?: string;
+  shortTitle?: string;
+  hubSummary?: string;
+  idealFor?: string;
+  priceLabel?: string;
+  tatLabel?: string;
+  recommendedPanelCodes?: string[];
+  heroImage?: {
+    url: string;
+    alt: string;
+  };
+  relatedGuideSlug?: string;
+}
+
+export interface LiquidBiopsySiblingLink {
+  slug: string;
+  name: string;
+  pincode?: string;
+  distanceKm: number;
+  etaMinutes?: string;
+  href: string;
+}
+
+export interface LiquidBiopsyMacroRegionHub {
+  slug: string;
+  name: string;
+  shortName: string;
+  legacyRegionKeys: string[];
+  primaryLegacyRegion: string;
+  description: string;
+  dispatchHubName: string;
+  dispatchHubLocality: string;
+  dispatchHubPincode: string;
+  coldChainEta: string;
+  corridorSummary: string;
+  isComposite: boolean;
+  isSitemapShard: boolean;
+}
+
+export interface LiquidBiopsyGuideComparisonRow {
+  dimension: string;
+  liquidBiopsy: string;
+  tissueBiopsy: string;
+  singleGenePcr: string;
+}
+
+export interface LiquidBiopsyGuideDecisionCard {
+  id: string;
+  title: string;
+  badge: string;
+  recommended: string;
+  href: string;
+  ctaLabel: string;
+  reason: string;
+}
+
+export interface LiquidBiopsyGuideContent {
+  slug: string;
+  keyword: string;
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  heroSubtitle: string;
+  eyebrow: string;
+  quickAnswer: string;
+  heroImage: string;
+  heroImageAlt: string;
+  comparisonRows: LiquidBiopsyGuideComparisonRow[];
+  decisionCards: LiquidBiopsyGuideDecisionCard[];
+  sections: LiquidBiopsyPageSection[];
+  faqs: LiquidBiopsyFaqItem[];
+  lastReviewed: string;
 }
 
 export interface LiquidBiopsyInfraPhase {
@@ -357,6 +430,16 @@ export interface LiquidBiopsyLocationContext {
   homeCollectionTurnaround?: string;
   nearestPartnerHub?: string;
   microNeighborhoods?: string[];
+  canonicalPath?: string;
+  isMacroHub?: boolean;
+  nearestHubName?: string;
+  nearestHubDistanceKm?: number;
+  coldChainEtaMinutes?: string;
+  corridorSummary?: string;
+  nearestSiblings?: LiquidBiopsySiblingLink[];
+  macroRegionSlug?: string;
+  macroRegionName?: string;
+  isIndexable?: boolean;
 }
 
 export interface LiquidBiopsyPageData {

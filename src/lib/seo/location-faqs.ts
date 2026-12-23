@@ -8,14 +8,17 @@ export interface LocationFAQItem {
 
 const HOME_COLLECTION_CATEGORY_IDS = new Set([
   'pathology',
+  'allergy-testing',
+  'prenatal-testing',
   'health-checkups',
   'genetics',
   'genomic-sequencing',
+  'liquid-biopsy',
   'microbiome',
 ]);
 
 const HOME_COLLECTION_SLUG_RE =
-  /blood|cbc|lipid|thyroid|liver-function|kidney-function|hba1c|vitamin|iron|hormone|allergy|urine|stool|nipt|nips|checkup|check-up|panel|profile|dna|sugar|glucose|creatinine|crp|esr|ferritin/i;
+  /blood|cbc|lipid|thyroid|liver-function|kidney-function|hba1c|vitamin|iron|hormone|allergy|urine|stool|nipt|nips|liquid-biopsy|ctdna|cfdna|checkup|check-up|panel|profile|dna|sugar|glucose|creatinine|crp|esr|ferritin/i;
 
 function hashString(input: string): number {
   let h = 0x811c9dc5;
@@ -56,6 +59,12 @@ function getModalityPrepHint(serviceSlug: string): string {
   }
   if (/(?:^|-)ct(?:$|-)|hrct|cect|ncct|computed-tomography/.test(s)) {
     return 'Non-contrast CT scans need zero fasting. Contrast CT orders ask for 4–6 hours without solid food and recent serum creatinine values.';
+  }
+  if (s.includes('nipt') || s.includes('nips') || s.includes('nippt') || s.includes('nip-t')) {
+    return 'No fasting is required; carry your recent dating/NT ultrasound report confirming 10+ weeks gestation and singleton or twin status for cfDNA Streck BCT blood draw.';
+  }
+  if (s.includes('liquid-biopsy') || s.includes('ctdna') || s.includes('cfdna')) {
+    return 'No fasting is required; certified phlebotomists draw 2 × 10 mL blood into ambient Streck/PAXgene cfDNA stabilization tubes (18–25°C, never frozen). Attach the oncologist requisition and recent histopathology/staging summary.';
   }
   if (s.includes('pregnancy') || s.includes('fetal') || s.includes('anomaly') || s.includes('nt-scan')) {
     return 'Fasting is unnecessary; carry your gynecologist prescription and original government photo ID for statutory PCPNDT Form F verification.';

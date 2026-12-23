@@ -429,3 +429,52 @@ export const DEXA_CORE_FAQS: DexaFaqItem[] = [
       'The actual DEXA scan takes only 10 to 15 minutes on an open, comfortable scanner table with no injections or enclosed tunnel. Henotic Diagnostics (Kharghar, Navi Mumbai) is open 24 hours with MD Radiologist-verified digital PDF and printed reports delivered on the same day.',
   },
 ];
+
+/** Canonical 5 Bone Health & DEXA clinical pillar directory links inside `/services/bone-health`. */
+export const DEXA_CORE_PILLAR_LINKS = [
+  {
+    slug: 'dexa-bone-scan',
+    title: 'DEXA Bone Scan (Primary Hub)',
+    priceLabel: 'From ₹4,500',
+    badge: 'Primary Pillar',
+    summary:
+      'Complete open-table Dual-Energy X-Ray Absorptiometry (BMD) across Single-Site, 3 Body Parts, and Whole Body packages with same-day MD Radiologist reports.',
+    href: '/services/bone-health/dexa-bone-scan',
+  },
+  {
+    slug: 'lumbar-spine-hip-dexa-scan',
+    title: 'Lumbar Spine & Hip DEXA Scan',
+    priceLabel: '₹4,950',
+    badge: 'Gold Standard',
+    summary:
+      '3 Body Parts (Lumbar Spine L1–L4, Total Hip / Femoral Neck & Forearm) bone densitometry with 10-year FRAX® fracture risk calculation.',
+    href: '/services/bone-health/lumbar-spine-hip-dexa-scan',
+  },
+  {
+    slug: 'osteoporosis-screening',
+    title: 'Osteoporosis Screening',
+    priceLabel: 'From ₹4,500',
+    badge: 'WHO T-Score',
+    summary:
+      'Early detection of silent osteopenia and osteoporosis with WHO T-Score, age-matched Z-Score, and longitudinal fracture prevention assessment.',
+    href: '/services/bone-health/osteoporosis-screening',
+  },
+  {
+    slug: 'dexa-scan-body-fat',
+    title: 'DEXA Scan Body Fat & Visceral Fat',
+    priceLabel: '₹6,000',
+    badge: 'Full Body + VAT',
+    summary:
+      'Precision Whole Body DEXA measuring total & regional body fat %, visceral adipose tissue (VAT), lean muscle mass, sarcopenia index, and skeletal BMD.',
+    href: '/services/bone-health/dexa-scan-body-fat',
+  },
+  {
+    slug: 'single-site-bmd-dexa-scan',
+    title: 'Single-Site BMD DEXA Scan',
+    priceLabel: '₹4,500',
+    badge: 'Targeted Follow-Up',
+    summary:
+      'Focused single-site Dual-Energy X-Ray scan of your chosen Lumbar Spine, Hip, or Forearm site for therapy monitoring and baseline BMD checks.',
+    href: '/services/bone-health/single-site-bmd-dexa-scan',
+  },
+] as const;

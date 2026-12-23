@@ -777,7 +777,8 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
     s.includes('bone-densitometry') ||
     s.includes('bmd') ||
     s.includes('osteoporosis') ||
-    s === 'bone-scan-test'
+    s === 'bone-scan-test' ||
+    s === 'bone-health'
   ) {
     return 'dexa';
   }
@@ -834,6 +835,10 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
   }
   if (s.includes('uroflowmetry') || s.includes('urodynamic') || s.includes('cystometry')) {
     return 'urology';
+  }
+  // Check NIPT/NIPS blood screening before ultrasound (`pregnancy`) so twin/IVF/pregnancy NIPT stays pathology
+  if (s.includes('nipt') || s.includes('nips') || s.includes('nippt') || s.includes('nip-t')) {
+    return 'blood-test';
   }
   if (
     s.includes('ultra') ||
@@ -913,6 +918,8 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
     s.includes('cancer-screening') ||
     s.includes('screening') ||
     s.includes('biopsy') ||
+    s.includes('ctdna') ||
+    s.includes('cfdna') ||
     s.includes('infection')
   ) {
     return 'blood-test';

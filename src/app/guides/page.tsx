@@ -4,6 +4,10 @@ import type { Metadata } from 'next';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import { STATIC_GENETIC_GUIDES } from '@/config/wes-test';
+import { STATIC_ALLERGY_GUIDES } from '@/config/allergy-test';
+import { STATIC_NIPT_GUIDES } from '@/config/nipt-test';
+import { STATIC_DEXA_GUIDES } from '@/config/dexa-scan';
+import { STATIC_LIQUID_BIOPSY_GUIDES } from '@/config/liquid-biopsy';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 
 export const revalidate = 86400;
@@ -15,12 +19,23 @@ const HERO_IMAGE =
 export const metadata: Metadata = {
   title: { absolute: 'Clinical Genomics & Diagnostic Guides | Henotic Diagnostics' },
   description:
-    'Evidence-based diagnostic comparison guides covering Whole Exome Sequencing (WES) vs Clinical Exome Sequencing (CES) vs Whole Genome Sequencing (WGS).',
+    'Evidence-based diagnostic comparison guides covering Whole Exome Sequencing (WES) vs Clinical Exome (CES) vs WGS, Specific IgE Allergy Blood Test vs Skin Prick Test vs Total IgE, NIPT vs Double Marker vs Amniocentesis, DEXA Scan vs Nuclear Bone Scan vs Quantitative CT, and Liquid Biopsy NGS vs Tissue Biopsy vs Single-Gene PCR.',
   alternates: { canonical: `${BASE_URL}/guides` },
   robots: buildRobotsMetadata(true),
 };
 
 export default function GuidesIndexPage() {
+  const allGuides = [
+    ...STATIC_GENETIC_GUIDES.map((g) => ({ ...g, category: 'Genetic Testing & WES' })),
+    ...STATIC_ALLERGY_GUIDES.map((g) => ({ ...g, category: 'Allergy Testing & Specific IgE' })),
+    ...STATIC_NIPT_GUIDES.map((g) => ({ ...g, category: 'NIPT & Prenatal Genetic Screening' })),
+    ...STATIC_DEXA_GUIDES.map((g) => ({ ...g, category: 'Bone Health & DEXA Densitometry' })),
+    ...STATIC_LIQUID_BIOPSY_GUIDES.map((g) => ({
+      ...g,
+      category: 'Liquid Biopsy NGS & ctDNA Oncology',
+    })),
+  ];
+
   return (
     <div
       className="min-h-screen text-slate-900 font-sans antialiased mt-[80px] pb-16"
@@ -31,7 +46,7 @@ export default function GuidesIndexPage() {
     >
       <ServiceHero
         title="Clinical Genomics & Diagnostic Guides"
-        subtitle="Physician-reviewed comparison guides explaining sequencing scope, diagnostic yield, ACMG classification, and India pricing."
+        subtitle="Physician-reviewed comparison guides explaining sequencing scope, Specific IgE allergy blood accuracy, diagnostic yield, and transparent India pricing."
         customBreadcrumbs={[
           { name: 'Home', url: '/' },
           { name: 'Guides', url: '/guides' },
@@ -41,7 +56,7 @@ export default function GuidesIndexPage() {
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-10 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {STATIC_GENETIC_GUIDES.map((guide) => (
+          {allGuides.map((guide) => (
             <Link
               key={guide.slug}
               href={`/guides/${guide.slug}`}
@@ -57,7 +72,7 @@ export default function GuidesIndexPage() {
               <div className="p-6 space-y-3 flex-1 flex flex-col">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-purple-700">
                   <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                  {guide.eyebrow}
+                  {guide.category} · {guide.eyebrow}
                 </span>
                 <h2 className="text-xl font-black text-slate-950 group-hover:text-purple-800">{guide.h1}</h2>
                 <p className="text-sm text-slate-600 flex-1">{guide.heroSubtitle}</p>

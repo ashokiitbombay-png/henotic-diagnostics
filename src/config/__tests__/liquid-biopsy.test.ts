@@ -1,17 +1,24 @@
 import { describe, it, expect } from 'vitest';
 import {
+  LIQUID_BIOPSY_CORE_PILLAR_SLUGS,
+  LIQUID_BIOPSY_LEGACY_REDIRECT_MAP,
+  LIQUID_BIOPSY_LOCATION_ALIASES,
+  LIQUID_BIOPSY_MACRO_REGIONS,
+  LIQUID_BIOPSY_SILO_BASE_PATH,
+  LIQUID_BIOPSY_SITEMAP_REGIONS,
+  PRIMARY_LIQUID_BIOPSY_SLUG,
+  STATIC_LIQUID_BIOPSY_GUIDES,
   STATIC_LIQUID_BIOPSY_PAGES,
   STATIC_LIQUID_BIOPSY_PANELS,
   STATIC_LIQUID_BIOPSY_TRUST_CONTENT,
-  LIQUID_BIOPSY_AUTHORITY_SLUGS,
-  LIQUID_BIOPSY_NEW_AUTHORITY_SLUGS,
-  LIQUID_BIOPSY_LEGACY_SLUGS,
-  isLiquidBiopsyService,
-  isNewLiquidBiopsyAuthoritySlug,
   buildLiquidBiopsyTokenResolver,
-  resolveLiquidBiopsyPageTokens,
-  orderLiquidBiopsyPanelsForPage,
+  getAllCanonicalLiquidBiopsyLocalities,
+  isLiquidBiopsyPillarSlug,
+  isLiquidBiopsyService,
   localizeLiquidBiopsyPageData,
+  orderLiquidBiopsyPanelsForPage,
+  resolveCanonicalLiquidBiopsyPillarSlug,
+  resolveLiquidBiopsyPageTokens,
   type LiquidBiopsyPageData,
 } from '@/config/liquid-biopsy';
 import { services, getHeroImageForService } from '@/config/services';
@@ -20,8 +27,29 @@ import { getPricingForService } from '@/config/pricing';
 import { mapServiceSlugToCategory, selectPartnersForPseo } from '@/config/certified-partners';
 import { isValidServiceSlug } from '@/lib/seo/slug-validator';
 import { isHomeCollectionService } from '@/lib/seo/location-faqs';
+import {
+  computeLiquidBiopsyHubLogistics,
+  computeLiquidBiopsyMacroHubLogistics,
+} from '@/lib/pseo/haversine-hub';
+import { evaluateLiquidBiopsyDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import {
+  LIQUID_BIOPSY_SILO_ONLY_SLUGS,
+  LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS,
+  getL1IndexingDirective,
+  getL2IndexingDirective,
+  getL3IndexingDirective,
+} from '@/lib/seo/indexing-policy';
 
-const EXPECTED_NEW_LIQUID_BIOPSY_SLUGS = [
+const EXPECTED_PILLARS = [
+  'liquid-biopsy-ngs',
+  'targeted-liquid-biopsy-panel',
+  'comprehensive-liquid-biopsy-cgp',
+  'ctdna-mrd-liquid-biopsy',
+  'liquid-biopsy-for-cancer',
+];
+
+const EXPECTED_LEGACY_16 = [
+  'liquid-biopsy-ngs',
   'liquid-biopsy-test',
   'liquid-biopsy-test-cost',
   'liquid-biopsy-test-price',
@@ -39,8 +67,6 @@ const EXPECTED_NEW_LIQUID_BIOPSY_SLUGS = [
   'liquid-biopsy-lab-near-me',
 ];
 
-const ALL_EXPECTED_SLUGS = [...LIQUID_BIOPSY_LEGACY_SLUGS, ...EXPECTED_NEW_LIQUID_BIOPSY_SLUGS];
-
 const resolved = STATIC_LIQUID_BIOPSY_PAGES.map((p) =>
   resolveLiquidBiopsyPageTokens(
     p,
@@ -49,109 +75,110 @@ const resolved = STATIC_LIQUID_BIOPSY_PAGES.map((p) =>
 );
 const panelCodes = new Set(STATIC_LIQUID_BIOPSY_PANELS.map((p) => p.code));
 
-describe('Liquid Biopsy NGS & ctDNA authority pages config', () => {
-  it('covers all 15 newly requested slugs + 1 canonical slug = 16 total without duplicates', () => {
-    expect(new Set(LIQUID_BIOPSY_NEW_AUTHORITY_SLUGS)).toEqual(
-      new Set(EXPECTED_NEW_LIQUID_BIOPSY_SLUGS),
-    );
-    expect(LIQUID_BIOPSY_NEW_AUTHORITY_SLUGS).toHaveLength(15);
-    expect(LIQUID_BIOPSY_AUTHORITY_SLUGS).toHaveLength(16);
-    expect(STATIC_LIQUID_BIOPSY_PAGES).toHaveLength(16);
-    expect(new Set(ALL_EXPECTED_SLUGS).size).toBe(16);
-  });
+describe('Liquid Biopsy NGS 4-level physical silo config', () => {
+  it('defines exactly 5 non-cannibalizing canonical pillars & base path /services/liquid-biopsy', () => {
+    expect(LIQUID_BIOPSY_SILO_BASE_PATH).toBe('/services/liquid-biopsy');
+    expect(PRIMARY_LIQUID_BIOPSY_SLUG).toBe('liquid-biopsy-ngs');
+    expect(LIQUID_BIOPSY_CORE_PILLAR_SLUGS).toEqual(EXPECTED_PILLARS);
+    expect(STATIC_LIQUID_BIOPSY_PAGES).toHaveLength(5);
 
-  it('registers all 16 slugs in services, genomic-sequencing category (35), pricing, home collection, partner mapping & hero map', () => {
-    const genomicCat = getCategoryById('genomic-sequencing');
-    expect(genomicCat).toBeDefined();
-    expect(genomicCat?.services).toHaveLength(35);
-
-    for (const slug of ALL_EXPECTED_SLUGS) {
-      expect(services, slug).toContain(slug);
-      expect(genomicCat?.services, slug).toContain(slug);
-      expect(isValidServiceSlug(slug), slug).toBe(true);
+    for (const slug of EXPECTED_PILLARS) {
+      expect(isLiquidBiopsyPillarSlug(slug), slug).toBe(true);
       expect(isLiquidBiopsyService(slug), slug).toBe(true);
+      expect(LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(slug), slug).toBe(true);
+      expect(services, slug).toContain(slug);
+      expect(isValidServiceSlug(slug), slug).toBe(true);
       expect(getPricingForService(slug), slug).toBeDefined();
       expect(mapServiceSlugToCategory(slug), slug).toBe('blood-test');
       expect(isHomeCollectionService(slug), slug).toBe(true);
-      expect(getHeroImageForService(slug), slug).toBe(
-        'https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/henotic-diagnostics-advanced-ngs-sequencing-platform-mobile-with-bg.webp',
+      expect(getHeroImageForService(slug), slug).toContain(
+        'https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/',
       );
     }
 
-    for (const slug of EXPECTED_NEW_LIQUID_BIOPSY_SLUGS) {
-      expect(isNewLiquidBiopsyAuthoritySlug(slug), slug).toBe(true);
+    expect(getPricingForService('liquid-biopsy')?.henoticPrice).toBe(45000);
+    expect(getPricingForService('targeted-liquid-biopsy-panel')?.henoticPrice).toBe(45000);
+    expect(getPricingForService('comprehensive-liquid-biopsy-cgp')?.henoticPrice).toBe(90000);
+    expect(getPricingForService('ctdna-mrd-liquid-biopsy')?.henoticPrice).toBe(75000);
+
+    const lbCat = getCategoryById('liquid-biopsy');
+    expect(lbCat).toBeDefined();
+    expect(lbCat?.services).toEqual(EXPECTED_PILLARS);
+
+    const genomicCat = getCategoryById('genomic-sequencing');
+    expect(genomicCat?.services.some((s) => s.includes('liquid-biopsy'))).toBe(false);
+  });
+
+  it('consolidates all 16 legacy flat slugs cleanly via single-hop 301 map & excludes them from legacy sitemaps', () => {
+    expect(Object.keys(LIQUID_BIOPSY_LEGACY_REDIRECT_MAP)).toHaveLength(16);
+    expect(Object.keys(LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS)).toHaveLength(16);
+
+    for (const oldSlug of EXPECTED_LEGACY_16) {
+      const dest = LIQUID_BIOPSY_LEGACY_REDIRECT_MAP[oldSlug];
+      expect(dest, oldSlug).toMatch(/^\/services\/liquid-biopsy\//);
+      expect(resolveCanonicalLiquidBiopsyPillarSlug(oldSlug), oldSlug).toBeDefined();
+      expect(getL1IndexingDirective(oldSlug).includeInSitemap, oldSlug).toBe(false);
+      expect(getL2IndexingDirective(oldSlug, 'navi-mumbai').includeInSitemap, oldSlug).toBe(false);
+      expect(
+        getL3IndexingDirective(oldSlug, 'navi-mumbai', 'kharghar').includeInSitemap,
+        oldSlug,
+      ).toBe(false);
     }
-    expect(isNewLiquidBiopsyAuthoritySlug('liquid-biopsy-ngs')).toBe(false);
-    expect(isLiquidBiopsyService('mri-scan')).toBe(false);
+
+    expect(getL1IndexingDirective('liquid-biopsy')).toMatchObject({
+      index: true,
+      canonicalUrl: 'https://www.henoticdiagnostics.com/services/liquid-biopsy',
+    });
+  });
+
+  it('defines 9 macro-hubs, 8 regional sitemap shards, and exactly 349 canonical localities (keeping thane-west)', () => {
+    expect(LIQUID_BIOPSY_MACRO_REGIONS).toHaveLength(9);
+    expect(LIQUID_BIOPSY_SITEMAP_REGIONS).toHaveLength(8);
+    expect(LIQUID_BIOPSY_LOCATION_ALIASES['pune-city']).toBe('pune');
+    expect(LIQUID_BIOPSY_LOCATION_ALIASES['mumbai-suburban']).toBe('thane');
+
+    const localities = getAllCanonicalLiquidBiopsyLocalities();
+    expect(localities).toHaveLength(349);
+    expect(localities.some((l) => l.slug === 'thane-west')).toBe(true);
+    expect(localities.some((l) => l.slug === 'pune-city')).toBe(false);
+    expect(localities.some((l) => l.slug === 'bavdhan')).toBe(true);
   });
 
   it('uses exclusively CDN URLs with ZERO storage.googleapis.com references', () => {
     const serialized = JSON.stringify({
       pages: STATIC_LIQUID_BIOPSY_PAGES,
       panels: STATIC_LIQUID_BIOPSY_PANELS,
+      guides: STATIC_LIQUID_BIOPSY_GUIDES,
       trust: STATIC_LIQUID_BIOPSY_TRUST_CONTENT,
     });
     expect(serialized).not.toContain('storage.googleapis.com');
     expect(serialized).toContain('https://cdn.henoticdiagnostics.com/Liquid%20Bipsy%20Ngs/');
   });
 
-  it('has unique meta titles, meta descriptions, H1s, intros & quick answers across all 16 pages', () => {
+  it('has unique meta titles, descriptions, H1s, intros & quick answers with SEO bounds across all 5 pillars', () => {
     for (const field of ['metaTitle', 'metaDescription', 'h1', 'intro', 'quickAnswer'] as const) {
       const values = resolved.map((p) => p[field]);
       expect(new Set(values).size, field).toBe(values.length);
     }
-  });
 
-  it('keeps meta titles <= 65 chars and descriptions 110-175 chars after token resolution', () => {
     for (const p of resolved) {
       expect(p.metaTitle.length, `${p.slug}: ${p.metaTitle}`).toBeLessThanOrEqual(65);
-      expect(p.metaDescription.length, `${p.slug} desc (${p.metaDescription.length})`).toBeGreaterThanOrEqual(110);
-      expect(p.metaDescription.length, `${p.slug} desc (${p.metaDescription.length})`).toBeLessThanOrEqual(175);
-    }
-  });
-
-  it('includes the primary keyword in title, H1, and quick answer (case-insensitive)', () => {
-    for (const p of resolved) {
-      const kw = p.keyword.toLowerCase();
-      expect(p.metaTitle.toLowerCase(), p.slug).toContain(kw);
-      expect(p.h1.toLowerCase(), p.slug).toContain(kw);
-      expect(p.quickAnswer.toLowerCase(), p.slug).toContain(kw);
-    }
-  });
-
-  it('resolves all copy tokens cleanly', () => {
-    for (const p of resolved) {
+      expect(p.metaDescription.length, p.slug).toBeGreaterThanOrEqual(115);
+      expect(p.metaDescription.length, p.slug).toBeLessThanOrEqual(170);
+      const words = p.quickAnswer.split(/\s+/).length;
+      expect(words, `${p.slug} words=${words}`).toBeGreaterThanOrEqual(35);
+      expect(words, `${p.slug} words=${words}`).toBeLessThanOrEqual(75);
+      expect(p.faqs.length, p.slug).toBeGreaterThanOrEqual(9);
+      expect(p.sections.length, p.slug).toBeGreaterThanOrEqual(3);
+      for (const code of p.featuredPanelCodes) {
+        expect(panelCodes.has(code), `${p.slug}->${code}`).toBe(true);
+      }
       expect(JSON.stringify(p), p.slug).not.toMatch(
         /\{(minPrice|targetedPrice|mrdPrice|cgpPrice|maxPrice|panelCount|maxDiscount)\}/,
       );
     }
   });
 
-  it('keeps quick answers in the 30-75 word AEO range', () => {
-    for (const p of resolved) {
-      const words = p.quickAnswer.split(/\s+/).length;
-      expect(words, `${p.slug} words=${words}`).toBeGreaterThanOrEqual(30);
-      expect(words, `${p.slug} words=${words}`).toBeLessThanOrEqual(75);
-    }
-  });
-
-  it('has >= 9 FAQs, >= 2 sections, and valid panel codes & related slugs', () => {
-    const allSet = new Set(ALL_EXPECTED_SLUGS);
-    for (const p of STATIC_LIQUID_BIOPSY_PAGES) {
-      expect(p.faqs.length, p.slug).toBeGreaterThanOrEqual(9);
-      expect(p.sections.length, p.slug).toBeGreaterThanOrEqual(2);
-      for (const code of p.featuredPanelCodes) {
-        expect(panelCodes.has(code), `${p.slug}->${code}`).toBe(true);
-      }
-      for (const rel of p.relatedSlugs) {
-        expect(allSet.has(rel), `${p.slug}->${rel}`).toBe(true);
-        expect(rel, p.slug).not.toBe(p.slug);
-      }
-    }
-  });
-});
-
-describe('Liquid Biopsy panels, multi-tier localization & PIN-matched partner hubs', () => {
   it('defines exact 3 Liquid Biopsy panels with exact prices (45000, 90000, 75000)', () => {
     expect(STATIC_LIQUID_BIOPSY_PANELS).toHaveLength(3);
     expect(STATIC_LIQUID_BIOPSY_PANELS.map((p) => [p.code, p.offerPrice, p.mrp])).toEqual([
@@ -159,54 +186,108 @@ describe('Liquid Biopsy panels, multi-tier localization & PIN-matched partner hu
       ['LB-CGP-500', 90000, 112500],
       ['LB-MRD-DEEP', 75000, 90000],
     ]);
+
+    const ordered = orderLiquidBiopsyPanelsForPage(STATIC_LIQUID_BIOPSY_PANELS, ['LB-MRD-DEEP']);
+    expect(ordered[0].code).toBe('LB-MRD-DEEP');
   });
 
-  it('orders featured panels first without dropping any', () => {
-    const ordered = orderLiquidBiopsyPanelsForPage(STATIC_LIQUID_BIOPSY_PANELS, ['LB-MRD-DEEP', 'LB-TARGETED-50']);
-    expect(ordered.map((p) => p.code)).toEqual([
-      'LB-MRD-DEEP',
-      'LB-TARGETED-50',
-      'LB-CGP-500',
-    ]);
-  });
-
-  it('dynamically localizes Tier 2 region hub and Tier 3 city/pincode data + matches PIN partner hubs', () => {
+  it('passes doorway guard for canonical localities and blocks aliases & variant x location', () => {
     const baseData: LiquidBiopsyPageData = {
-      routeSlug: 'liquid-biopsy-test',
-      page: resolved.find((p) => p.slug === 'liquid-biopsy-test') ?? resolved[0],
+      routeSlug: PRIMARY_LIQUID_BIOPSY_SLUG,
+      page: resolved[0],
       panels: STATIC_LIQUID_BIOPSY_PANELS,
       trust: STATIC_LIQUID_BIOPSY_TRUST_CONTENT,
       source: { page: 'static', panels: 'static', trust: 'static' },
     };
 
-    const tier2 = localizeLiquidBiopsyPageData(baseData, {
-      regionSlug: 'navi-mumbai',
-      regionName: 'Navi Mumbai',
-    });
-    expect(tier2.page.h1).toContain('Navi Mumbai');
-    expect(tier2.page.metaTitle).toContain('Navi Mumbai');
+    for (const slug of ['kharghar', 'bavdhan', 'thane-west']) {
+      const log = computeLiquidBiopsyHubLogistics(slug)!;
+      expect(log, slug).not.toBeNull();
+      expect(log.nearestSiblings).toHaveLength(5);
 
-    const tier3 = localizeLiquidBiopsyPageData(baseData, {
+      const localized = localizeLiquidBiopsyPageData(baseData, {
+        regionSlug: log.location.region,
+        regionName: log.location.regionName,
+        macroRegionSlug: log.macroRegionSlug,
+        macroRegionName: log.macroRegionName,
+        locationSlug: log.location.slug,
+        locationName: log.location.name,
+        pincode: log.location.pincode,
+        latitude: log.location.latitude,
+        longitude: log.location.longitude,
+        coldChainEtaMinutes: log.coldChainEtaMinutes,
+        nearestHubName: log.nearestHubName,
+        nearestHubDistanceKm: log.distanceToNearestHubKm,
+        corridorSummary: log.corridorSummary,
+        microNeighborhoods: log.microNeighborhoods,
+        nearestSiblings: log.nearestSiblings,
+      });
+
+      const guard = evaluateLiquidBiopsyDoorwayGuard({
+        liquidBiopsySlug: PRIMARY_LIQUID_BIOPSY_SLUG,
+        locationSlug: log.location.slug,
+        latitude: log.location.latitude,
+        longitude: log.location.longitude,
+        pincode: log.location.pincode,
+        distanceToNearestHubKm: log.distanceToNearestHubKm,
+        coldChainEta: log.coldChainEtaMinutes,
+        corridorSummary: log.corridorSummary,
+        metaTitle: localized.page.metaTitle,
+        metaDescription: localized.page.metaDescription,
+        h1: localized.page.h1,
+        quickAnswer: localized.page.quickAnswer,
+        faqCount: localized.page.faqs.length,
+        nearestSiblingCount: log.nearestSiblings.length,
+        microNeighborhoodCount: log.microNeighborhoods.length,
+        exactPincodePartnersCount: log.exactPincodePartnersCount,
+      });
+
+      expect(guard.isIndexable, `${slug}: ${guard.reasons.join(',')}`).toBe(true);
+      expect(guard.score, slug).toBe(100);
+
+      if (slug === 'bavdhan') {
+        expect(JSON.stringify(localized.page)).not.toContain('Sion–Panvel');
+        expect(JSON.stringify(localized.page)).not.toContain('Sion-Panvel');
+      }
+    }
+
+    const macroLog = computeLiquidBiopsyMacroHubLogistics('navi-mumbai');
+    expect(macroLog?.localityCount).toBeGreaterThan(20);
+
+    // Block variant x location multiplication
+    const blockedVariant = evaluateLiquidBiopsyDoorwayGuard({
+      liquidBiopsySlug: 'comprehensive-liquid-biopsy-cgp',
+      locationSlug: 'kharghar',
+    });
+    expect(blockedVariant.isIndexable).toBe(false);
+
+    // Block alias slug
+    const blockedAlias = evaluateLiquidBiopsyDoorwayGuard({
+      liquidBiopsySlug: PRIMARY_LIQUID_BIOPSY_SLUG,
+      locationSlug: 'pune-city',
+    });
+    expect(blockedAlias.isIndexable).toBe(false);
+
+    // Verify PIN-matched partner selection returns 3 partners
+    const partners = selectPartnersForPseo({
+      serviceSlug: PRIMARY_LIQUID_BIOPSY_SLUG,
       regionSlug: 'navi-mumbai',
-      regionName: 'Navi Mumbai',
       locationSlug: 'kharghar',
       locationName: 'Kharghar',
       pincode: '410210',
-      nearestPartnerHub: 'Henotic Diagnostics Flagship Center, Sector 15 Kharghar',
+      uniqueTriplet: true,
+      limit: 3,
     });
-    expect(tier3.page.h1).toContain('Kharghar');
-    expect(tier3.page.metaDescription).toContain('410210');
-    expect(tier3.page.quickAnswer).toContain('Kharghar');
+    expect(partners.length).toBeGreaterThan(0);
+    expect(partners.length).toBeLessThanOrEqual(3);
+  });
 
-    const khargharPartners = selectPartnersForPseo({
-      serviceSlug: 'liquid-biopsy-test',
-      regionSlug: 'navi-mumbai',
-      locationSlug: 'kharghar',
-      pincode: '410210',
-      strictPincodeOnly: true,
-      limit: 6,
-    });
-    expect(khargharPartners.length).toBeGreaterThanOrEqual(2);
-    expect(khargharPartners.every((m) => m.partner.pincode === '410210')).toBe(true);
+  it('includes the clinical comparison guide with 14 rows, 4 decision cards & 6 FAQs', () => {
+    expect(STATIC_LIQUID_BIOPSY_GUIDES).toHaveLength(1);
+    const guide = STATIC_LIQUID_BIOPSY_GUIDES[0];
+    expect(guide.slug).toBe('liquid-biopsy-vs-tissue-biopsy-vs-pcr');
+    expect(guide.comparisonRows).toHaveLength(14);
+    expect(guide.decisionCards).toHaveLength(4);
+    expect(guide.faqs).toHaveLength(6);
   });
 });

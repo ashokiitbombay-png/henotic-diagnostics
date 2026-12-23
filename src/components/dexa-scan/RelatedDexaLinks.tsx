@@ -1,56 +1,74 @@
 import Link from 'next/link';
-import { ArrowRight, Bone, MapPin } from 'lucide-react';
-import { STATIC_DEXA_PAGES, type DexaPageContent } from '@/config/dexa-scan';
-import { REGION_LOCATIONS, REGION_NAMES } from '@/config/locations';
-import { TYPO_REDIRECT_SLUGS, getL2IndexingDirective } from '@/lib/seo/indexing-policy';
+import { ArrowRight, Bone, BookOpen, MapPin } from 'lucide-react';
+import {
+  DEXA_MACRO_REGIONS,
+  DEXA_SILO_BASE_PATH,
+  PRIMARY_DEXA_SLUG,
+  STATIC_DEXA_GUIDES,
+  STATIC_DEXA_PAGES,
+  type DexaPageContent,
+  type DexaSiblingLink,
+} from '@/config/dexa-scan';
 
 interface RelatedDexaLinksProps {
   currentSlug: string;
   relatedSlugs: string[];
+  basePath?: string;
   showRegionDirectory?: boolean;
+  nearestSiblings?: DexaSiblingLink[];
 }
 
 const BY_SLUG = new Map(STATIC_DEXA_PAGES.map((p) => [p.slug, p]));
 
-const CANONICAL_REGIONS = Object.keys(REGION_LOCATIONS).filter((r) => r !== 'mumbai-suburban');
-
-/** Internal-linking topic cluster hub across all 47 DEXA & Bone Health authority guides. */
+/**
+ * Silo-internal linking hub for the 4-level Bone Health & DEXA physical silo:
+ * Category Hub, 5 core non-cannibalizing pillars, Comparison Guide, 9 Regional Macro-Hubs,
+ * and 5 nearest Haversine sibling localities (on hyperlocal nodes).
+ */
 export default function RelatedDexaLinks({
   currentSlug,
   relatedSlugs,
+  basePath = DEXA_SILO_BASE_PATH,
   showRegionDirectory = false,
+  nearestSiblings = [],
 }: RelatedDexaLinksProps) {
   const related = relatedSlugs
-    .filter((s) => !(s in TYPO_REDIRECT_SLUGS))
     .map((s) => BY_SLUG.get(s))
     .filter((p): p is DexaPageContent => Boolean(p && p.slug !== currentSlug));
-  const cluster = STATIC_DEXA_PAGES.filter(
-    (p) => p.slug !== currentSlug && !(p.slug in TYPO_REDIRECT_SLUGS),
-  );
+  const cluster = STATIC_DEXA_PAGES.filter((p) => p.slug !== currentSlug);
+  const guide = STATIC_DEXA_GUIDES[0];
 
-  // Always link to canonical L1 topic guides rather than cross-canonicalized variant L2/L3 trees
-  const buildHref = (slug: string) => `/services/${slug}`;
+  const buildHref = (slug: string) => `${basePath}/${slug}`;
 
   return (
     <section
       aria-labelledby="dexa-related-title"
       className="bg-white/90 backdrop-blur-xl rounded-[2rem] border border-purple-100 p-5 sm:p-8 shadow-sm space-y-6"
     >
-      <div>
-        <h2
-          id="dexa-related-title"
-          className="text-2xl sm:text-3xl font-black text-slate-950 flex items-center gap-2.5"
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2
+            id="dexa-related-title"
+            className="text-2xl sm:text-3xl font-black text-slate-950 flex items-center gap-2.5"
+          >
+            <Bone className="w-6 h-6 text-purple-700" aria-hidden="true" />
+            <span>Bone Health &amp; DEXA Scan Silo</span>
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 mt-1">
+            Explore Lumbar Spine &amp; Hip 3-Site BMD, Osteoporosis Screening, Body Fat &amp; Visceral Fat (VAT), Single-Site BMD, and clinical guides.
+          </p>
+        </div>
+        <Link
+          href={DEXA_SILO_BASE_PATH}
+          className="inline-flex items-center gap-1.5 self-start rounded-full bg-slate-900 hover:bg-purple-900 text-white px-4 py-2 text-xs font-extrabold transition"
         >
-          <Bone className="w-6 h-6 text-purple-700" aria-hidden="true" />
-          <span>Related DEXA, BMD &amp; Osteoporosis Guides</span>
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-600 mt-1">
-          Explore pricing, body composition (VAT &amp; fat %), WHO T-Score diagnosis, and center availability across our Bone Health hub.
-        </p>
+          <Bone className="w-3.5 h-3.5" aria-hidden="true" />
+          Bone Health Hub
+        </Link>
       </div>
 
       {related.length > 0 && (
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {related.map((p) => (
             <li key={p.slug}>
               <Link
@@ -72,9 +90,30 @@ export default function RelatedDexaLinks({
         </ul>
       )}
 
-      <nav aria-label="All Bone Health and DEXA Pages" className="border-t border-slate-100 pt-5">
+      {guide && (
+        <Link
+          href={`/guides/${guide.slug}`}
+          prefetch={false}
+          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-50 via-pink-50 to-emerald-50 p-4 hover:border-purple-400 transition"
+        >
+          <div className="flex items-start gap-3">
+            <BookOpen className="w-5 h-5 text-purple-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-wider text-purple-700">
+                Clinical Comparison Guide
+              </p>
+              <p className="text-sm font-black text-slate-950">{guide.keyword}</p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs font-extrabold text-purple-800 shrink-0">
+            Read 14-Row Matrix <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </span>
+        </Link>
+      )}
+
+      <nav aria-label="Core Bone Health and DEXA Pillars" className="border-t border-slate-100 pt-5">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">
-          All Bone Health &amp; DEXA Topics ({STATIC_DEXA_PAGES.length})
+          Core Bone Health &amp; DEXA Pillars ({STATIC_DEXA_PAGES.length})
         </h3>
         <ul className="flex flex-wrap gap-2">
           {cluster.map((p) => (
@@ -91,24 +130,47 @@ export default function RelatedDexaLinks({
         </ul>
       </nav>
 
+      {nearestSiblings.length > 0 && (
+        <nav aria-label="Nearest DEXA Bone Scan Localities" className="border-t border-slate-100 pt-5">
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+            <span>5 Nearest In-Center DEXA Bone Scan Localities (Haversine)</span>
+          </h3>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            {nearestSiblings.map((sib) => (
+              <li key={sib.slug}>
+                <Link
+                  href={sib.href}
+                  prefetch={false}
+                  className="flex flex-col gap-0.5 px-3.5 py-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-400 transition"
+                >
+                  <span className="text-xs font-black text-slate-900 truncate">{sib.name}</span>
+                  <span className="text-[10px] font-semibold text-emerald-800 font-mono">
+                    {sib.distanceKm.toFixed(1)} km · PIN {sib.pincode}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
       {showRegionDirectory && (
-        <nav aria-label="Regional DEXA Hubs" className="border-t border-slate-100 pt-5">
+        <nav aria-label="Regional DEXA Macro-Hubs" className="border-t border-slate-100 pt-5">
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-pink-600" aria-hidden="true" />
-            <span>DEXA Bone Scan Hubs by Region</span>
+            <span>DEXA Bone Scan — 9 Regional Macro-Hubs</span>
           </h3>
-          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {CANONICAL_REGIONS.filter((region) =>
-              getL2IndexingDirective('dexa-bone-scan', region).includeInSitemap,
-            ).map((region) => (
-              <li key={region}>
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            {DEXA_MACRO_REGIONS.map((hub) => (
+              <li key={hub.slug}>
                 <Link
-                  href={`/services/dexa-bone-scan/${region}`}
+                  href={`${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${hub.slug}`}
                   prefetch={false}
                   className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-purple-50 hover:border-purple-300 text-xs font-bold text-slate-800 hover:text-purple-900 transition"
                 >
-                  <span>{REGION_NAMES[region] || region}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                  <span className="truncate">{hub.shortName}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
                 </Link>
               </li>
             ))}

@@ -1,35 +1,42 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
-import type { AllergyPageData } from '@/config/allergy-test';
-import { ALLERGY_HERO_SERP_IMAGE } from '@/config/allergy-test';
+import {
+  ALLERGY_HERO_SERP_IMAGE,
+  ALLERGY_SILO_BASE_PATH,
+  type AllergyPageData,
+} from '@/config/allergy-test';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import AllergySchema from './AllergySchema';
 import AllergyInteractiveSuite from './AllergyInteractiveSuite';
 import RelatedAllergyLinks from './RelatedAllergyLinks';
-import {
-  buildRobotsMetadata,
-  getL1IndexingDirective,
-  getL2IndexingDirective,
-  getL3IndexingDirective,
-} from '@/lib/seo/indexing-policy';
+import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
+import type { AllergyHubLogistics } from '@/lib/pseo/haversine-hub';
+import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const PAGE_BACKGROUND =
   'radial-gradient(at 10% 18%, rgba(167,139,250,0.22) 0px, transparent 50%), radial-gradient(at 88% 12%, rgba(244,114,182,0.20) 0px, transparent 48%), radial-gradient(at 52% 68%, rgba(110,231,183,0.18) 0px, transparent 52%), linear-gradient(135deg, #eef4ff 0%, #f5f0ff 36%, #fdf2f8 70%, #ecfdf5 100%)';
 
+export interface BuildAllergyMetadataOptions {
+  canonicalUrl?: string;
+  index?: boolean;
+  extraOgImages?: Array<{ url: string; width: number; height: number; alt: string; type?: string }>;
+}
+
 /**
- * Builds Next.js Metadata for Allergy Testing pages across Tier 1, Tier 2, and Tier 3.
- * Applies central catchment + variant deduplication directives and SERP ImageObject tags.
+ * Builds Next.js Metadata for Allergy Testing 4-level silo pillars, 9 macro-hubs,
+ * 349 canonical localities, and fallback callers.
  */
-export function buildAllergyMetadata(data: AllergyPageData): Metadata {
+export function buildAllergyMetadata(
+  data: AllergyPageData,
+  options?: BuildAllergyMetadataOptions,
+): Metadata {
   const { routeSlug, page, locationContext } = data;
-  const directive =
-    locationContext?.regionSlug && locationContext?.locationSlug
-      ? getL3IndexingDirective(routeSlug, locationContext.regionSlug, locationContext.locationSlug)
-      : locationContext?.regionSlug
-      ? getL2IndexingDirective(routeSlug, locationContext.regionSlug)
-      : getL1IndexingDirective(routeSlug);
-  const url = directive.canonicalUrl || `${BASE_URL}/services/${routeSlug}`;
+  const canonicalUrl =
+    options?.canonicalUrl ||
+    (locationContext?.locationSlug
+      ? `${BASE_URL}${ALLERGY_SILO_BASE_PATH}/${routeSlug}/${locationContext.locationSlug}`
+      : `${BASE_URL}${ALLERGY_SILO_BASE_PATH}/${routeSlug}`);
 
   const primaryImage = {
     url: page.primaryImage.url,
@@ -43,16 +50,17 @@ export function buildAllergyMetadata(data: AllergyPageData): Metadata {
     title: { absolute: page.metaTitle },
     description: page.metaDescription,
     keywords: [page.keyword, ...page.secondaryKeywords],
-    alternates: { canonical: url },
-    robots: buildRobotsMetadata(directive.index),
+    alternates: { canonical: canonicalUrl },
+    robots: buildRobotsMetadata(options?.index ?? true),
     openGraph: {
       type: 'website',
       locale: 'en_IN',
       siteName: 'Henotic Diagnostics',
-      url,
+      url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
       images: [
+        ...(options?.extraOgImages ?? []),
         primaryImage,
         {
           url: ALLERGY_HERO_SERP_IMAGE,
@@ -67,7 +75,11 @@ export function buildAllergyMetadata(data: AllergyPageData): Metadata {
       card: 'summary_large_image',
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [{ url: page.primaryImage.url, alt: page.primaryImage.alt }],
+      images: [
+        options?.extraOgImages?.[0]?.url
+          ? { url: options.extraOgImages[0].url, alt: options.extraOgImages[0].alt }
+          : { url: page.primaryImage.url, alt: page.primaryImage.alt },
+      ],
     },
     other: {
       thumbnail: page.primaryImage.url,
@@ -77,26 +89,46 @@ export function buildAllergyMetadata(data: AllergyPageData): Metadata {
 
 interface AllergyAuthorityPageProps {
   data: AllergyPageData;
-  /** Optional Tier 2 regional micro-city linking section rendered directly beneath ServiceHero. */
+  basePath?: string;
+  canonicalUrl?: string;
+  customBreadcrumbs?: Array<{ name: string; url: string }>;
+  logistics?: AllergyHubLogistics;
   afterHeroSlot?: ReactNode;
-  /** Optional Tier 2 / Tier 3 internal-linking, PartnerCenters & local SEO blocks rendered below RelatedAllergyLinks. */
   afterSuiteSlot?: ReactNode;
   showRegionDirectory?: boolean;
 }
 
 /**
- * Full Allergy Testing & Specific IgE Authority Page.
- * Reuses the exact ServiceHero breadcrumb bar, national accreditation logos, and dark Pathology/Allergy banner,
- * paired with the mobile-optimized interactive Allergy Testing authority suite.
- * Note: Intentionally renders a <div> wrapper (never <main>, reserved strictly for root layout.tsx).
+ * Full Allergy Testing & Specific IgE Authority Page inside the 4-level physical silo.
+ * Reuses the exact ServiceHero breadcrumb bar, national accreditation logos, and full interactive suite.
+ * Intentionally renders a <div> wrapper (never <main>, reserved strictly for root layout.tsx).
  */
 export default function AllergyAuthorityPage({
   data,
+  basePath = ALLERGY_SILO_BASE_PATH,
+  canonicalUrl,
+  customBreadcrumbs,
+  logistics,
   afterHeroSlot,
   afterSuiteSlot,
   showRegionDirectory = false,
 }: AllergyAuthorityPageProps) {
   const { routeSlug, page, trust, locationContext } = data;
+
+  const resolvedCanonical =
+    canonicalUrl || `${BASE_URL}${basePath}/${routeSlug}`;
+
+  const uiBreadcrumbs = customBreadcrumbs ?? [
+    { name: 'Home', url: '/' },
+    { name: 'Services', url: '/services' },
+    { name: 'Allergy Testing', url: ALLERGY_SILO_BASE_PATH },
+    { name: page.keyword, url: `${basePath}/${routeSlug}` },
+  ];
+
+  const schemaBreadcrumbs: BreadcrumbItem[] = uiBreadcrumbs.map((c) => ({
+    name: c.name,
+    item: c.url.startsWith('http') ? c.url : `${BASE_URL}${c.url}`,
+  }));
 
   return (
     <div
@@ -105,7 +137,12 @@ export default function AllergyAuthorityPage({
       style={{ background: PAGE_BACKGROUND }}
       data-content-source={`page:${data.source.page};panels:${data.source.panels};trust:${data.source.trust}`}
     >
-      <AllergySchema data={data} />
+      <AllergySchema
+        data={data}
+        canonicalUrl={resolvedCanonical}
+        breadcrumbs={schemaBreadcrumbs}
+        logistics={logistics}
+      />
 
       <ServiceHero
         service={routeSlug}
@@ -113,6 +150,8 @@ export default function AllergyAuthorityPage({
         location={locationContext?.locationSlug}
         title={page.h1}
         subtitle={page.heroSubtitle}
+        customBreadcrumbs={uiBreadcrumbs}
+        heroImageOverride={page.primaryImage.url}
         hideBreadcrumbSchema
         h1Id="allergy-hero-h1"
       />
@@ -125,7 +164,9 @@ export default function AllergyAuthorityPage({
         <RelatedAllergyLinks
           currentSlug={routeSlug}
           relatedSlugs={page.relatedSlugs}
+          basePath={basePath}
           showRegionDirectory={showRegionDirectory}
+          nearestSiblings={locationContext?.nearestSiblings}
         />
       </div>
 

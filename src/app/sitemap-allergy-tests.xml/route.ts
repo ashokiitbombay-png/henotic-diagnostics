@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
 import {
   ALLERGY_HERO_SERP_IMAGE,
+  ALLERGY_SILO_BASE_PATH,
   STATIC_ALLERGY_PAGES,
   STATIC_ALLERGY_PANELS,
   orderAllergyPanelsForPage,
 } from '@/config/allergy-test';
 
 /**
- * Image & Authority Sitemap for all 12 canonical Allergy Testing & Specific IgE L1 pages.
- * All image URLs serve strictly from https://cdn.henoticdiagnostics.com/.
+ * Image & Authority Sitemap for the canonical Allergy Testing 4-level silo
+ * (`/services/allergy-testing` Category Hub + 5 Core Clinical Pillars).
+ * Zero legacy 301-redirected flat URLs. All images serve from https://cdn.henoticdiagnostics.com/.
  */
 export const revalidate = 86400;
 
@@ -24,11 +26,22 @@ function xmlEscape(value: string): string {
 }
 
 export async function GET() {
+  const latestLastMod =
+    STATIC_ALLERGY_PAGES.map((p) => p.lastReviewed).sort().at(-1) || '2026-12-22';
+
   const parts: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
   ];
 
+  // Category Hub
+  parts.push('<url>');
+  parts.push(`<loc>${BASE_URL}${ALLERGY_SILO_BASE_PATH}</loc>`);
+  parts.push(`<lastmod>${latestLastMod}</lastmod>`);
+  parts.push(`<image:image><image:loc>${xmlEscape(ALLERGY_HERO_SERP_IMAGE)}</image:loc></image:image>`);
+  parts.push('</url>');
+
+  // 5 Core Silo Pillars
   for (const page of STATIC_ALLERGY_PAGES) {
     const orderedPanels = orderAllergyPanelsForPage(STATIC_ALLERGY_PANELS, page.featuredPanelCodes);
     const images = Array.from(
@@ -40,7 +53,7 @@ export async function GET() {
     );
 
     parts.push('<url>');
-    parts.push(`<loc>${BASE_URL}/services/${page.slug}</loc>`);
+    parts.push(`<loc>${BASE_URL}${ALLERGY_SILO_BASE_PATH}/${page.slug}</loc>`);
     parts.push(`<lastmod>${page.lastReviewed}</lastmod>`);
     for (const src of images) {
       parts.push(`<image:image><image:loc>${xmlEscape(src)}</image:loc></image:image>`);

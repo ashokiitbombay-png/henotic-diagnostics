@@ -25,7 +25,11 @@ export default function ServicesGrid() {
           return (
             <Link 
               key={idx} 
-              href={routesConfig.getLocationUrl(service.id, "navi-mumbai", "kharghar")}
+              href={
+                service.id === "dexa-bone-scan"
+                  ? "/services/bone-health/dexa-bone-scan/kharghar"
+                  : routesConfig.getLocationUrl(service.id, "navi-mumbai", "kharghar")
+              }
               className="group block"
             >
               <Card className="p-5 flex flex-col justify-between h-40 transition-all hover:-translate-y-1 hover:shadow-md hover:border-blue-100 bg-white border border-slate-100">
