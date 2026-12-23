@@ -27,12 +27,19 @@ import {
   PRIMARY_LIQUID_BIOPSY_SLUG,
   isLiquidBiopsyPillarSlug,
 } from '@/config/liquid-biopsy';
+import {
+  HEALTH_CHECKUP_LOCATION_ALIASES,
+  HEALTH_CHECKUP_SILO_BASE_PATH,
+  PRIMARY_HEALTH_CHECKUP_SLUG,
+  isHealthCheckupPillarSlug,
+} from '@/config/health-checkup';
 
 export {
   ALLERGY_SILO_BASE_PATH,
   NIPT_SILO_BASE_PATH,
   DEXA_SILO_BASE_PATH,
   LIQUID_BIOPSY_SILO_BASE_PATH,
+  HEALTH_CHECKUP_SILO_BASE_PATH,
 };
 
 export const GENETIC_SILO_BASE_PATH = '/services/genetic-testing';
@@ -358,6 +365,65 @@ export function resolveLiquidBiopsySiloCanonical(
 
   return {
     canonicalUrl: `${origin}${LIQUID_BIOPSY_SILO_BASE_PATH}/${isLiquidBiopsyPillarSlug(testSlug) ? testSlug : PRIMARY_LIQUID_BIOPSY_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 redirect rules for the Health Checkups & Preventive Screening 4-level physical silo.
+ */
+export const HEALTH_CHECKUP_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(HEALTH_CHECKUP_LOCATION_ALIASES).map(([alias, canonical]) => ({
+  source: `${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${alias}`,
+  destination: `${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalHealthCheckupLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return HEALTH_CHECKUP_LOCATION_ALIASES[s] ?? s;
+}
+
+export function isHealthCheckupLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in HEALTH_CHECKUP_LOCATION_ALIASES;
+}
+
+/**
+ * Resolves the canonical URL for any route inside the 4-level Health Checkup physical silo.
+ */
+export function resolveHealthCheckupSiloCanonical(
+  healthCheckupSlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!healthCheckupSlug) {
+    return { canonicalUrl: `${origin}${HEALTH_CHECKUP_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = healthCheckupSlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${HEALTH_CHECKUP_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isHealthCheckupLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalHealthCheckupLocationSlug(rawLoc);
+    const dest = `${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${HEALTH_CHECKUP_SILO_BASE_PATH}/${isHealthCheckupPillarSlug(testSlug) ? testSlug : PRIMARY_HEALTH_CHECKUP_SLUG}/${rawLoc}`,
     redirectTo: null,
   };
 }

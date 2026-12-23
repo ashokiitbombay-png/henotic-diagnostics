@@ -8,6 +8,7 @@ import { STATIC_ALLERGY_GUIDES } from '@/config/allergy-test';
 import { STATIC_NIPT_GUIDES } from '@/config/nipt-test';
 import { STATIC_DEXA_GUIDES } from '@/config/dexa-scan';
 import { STATIC_LIQUID_BIOPSY_GUIDES } from '@/config/liquid-biopsy';
+import { STATIC_HEALTH_CHECKUP_GUIDES } from '@/config/health-checkup';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 
 export const revalidate = 86400;
@@ -33,6 +34,10 @@ export default function GuidesIndexPage() {
     ...STATIC_LIQUID_BIOPSY_GUIDES.map((g) => ({
       ...g,
       category: 'Liquid Biopsy NGS & ctDNA Oncology',
+    })),
+    ...STATIC_HEALTH_CHECKUP_GUIDES.map((g) => ({
+      ...g,
+      category: 'Health Checkups & Preventive Screening',
     })),
   ];
 

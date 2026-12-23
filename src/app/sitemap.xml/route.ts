@@ -186,6 +186,33 @@ export async function GET() {
   </sitemap>
   <sitemap>
     <loc>${BASE_URL}/sitemaps/liquid-biopsy-locations/raigad.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/health-checkups-core.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/health-checkups-locations/south-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/health-checkups-locations/central-suburbs-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/health-checkups-locations/western-suburbs-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/health-checkups-locations/eastern-suburbs-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/health-checkups-locations/navi-mumbai.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/health-checkups-locations/thane.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/health-checkups-locations/pune.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${BASE_URL}/sitemaps/health-checkups-locations/raigad.xml</loc>
   </sitemap>`;
 
   xml += `

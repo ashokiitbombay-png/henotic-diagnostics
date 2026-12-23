@@ -6,9 +6,10 @@ import { ArrowRight, ChevronDown, HelpCircle } from 'lucide-react';
 import { SERVICE_CATEGORIES, getCategoryById } from '@/config/categories';
 import { getHeroImageForService } from '@/config/services';
 import { buildCategoryFAQs, truncateMeta } from '@/lib/seo/aeo-helpers';
-import { LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, getCanonicalServiceSlug, isRedirectedServiceSlug } from '@/lib/seo/indexing-policy';
+import { HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS, LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, getCanonicalServiceSlug, isRedirectedServiceSlug } from '@/lib/seo/indexing-policy';
 import { ALLERGY_SILO_BASE_PATH, isAllergyPillarSlug } from '@/config/allergy-test';
 import { DEXA_SILO_BASE_PATH, isDexaPillarSlug } from '@/config/dexa-scan';
+import { HEALTH_CHECKUP_SILO_BASE_PATH, isHealthCheckupPillarSlug } from '@/config/health-checkup';
 import { LIQUID_BIOPSY_SILO_BASE_PATH, isLiquidBiopsyPillarSlug } from '@/config/liquid-biopsy';
 import { NIPT_SILO_BASE_PATH, isNiptPillarSlug } from '@/config/nipt-test';
 import { isWesPillarSlug } from '@/config/wes-test';
@@ -146,7 +147,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
               .filter(
                 (slug) =>
                   !isRedirectedServiceSlug(slug) &&
-                  !(slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(slug)),
+                  !(slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(slug)) &&
+                  !(slug in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(slug)),
               )
               .map((slug) => {
                 const canonical = getCanonicalServiceSlug(slug);
@@ -160,7 +162,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
                         ? `${DEXA_SILO_BASE_PATH}/${slug}`
                         : isLiquidBiopsyPillarSlug(slug)
                           ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${slug}`
-                          : `/services/${canonical}`;
+                          : isHealthCheckupPillarSlug(slug)
+                            ? `${HEALTH_CHECKUP_SILO_BASE_PATH}/${slug}`
+                            : `/services/${canonical}`;
                 return (
                   <Link
                     key={slug}

@@ -37,8 +37,12 @@ describe('Nginx & Edge Cache Purge Helper', () => {
 
   it('resolves affected public URL paths across CMS content types', () => {
     expect(resolvePathsForContent('service', 'mri-scan')).toEqual(['/services/mri-scan']);
-    expect(resolvePathsForContent('health-checkup-page', 'full-body-check-up')).toEqual([
-      '/services/full-body-check-up',
+    expect(resolvePathsForContent('health-checkup-page', 'full-body-checkup')).toEqual([
+      '/services/health-checkups/full-body-checkup',
+    ]);
+    expect(resolvePathsForContent('health-checkup-silo', 'kharghar')).toEqual([
+      '/services/health-checkups/full-body-checkup/kharghar',
+      '/services/health-checkups',
     ]);
     expect(resolvePathsForContent('nipt-page', 'nipt-test')).toEqual(['/services/prenatal-testing/nipt-test']);
     expect(resolvePathsForContent('dexa-page', 'dexa-bone-scan')).toEqual(['/services/bone-health/dexa-bone-scan']);
@@ -47,9 +51,9 @@ describe('Nginx & Edge Cache Purge Helper', () => {
       '/services/bone-health',
     ]);
     expect(resolvePathsForContent('health-packages', '')).toEqual([
-      '/services/health-checkup',
-      '/services/full-body-check-up',
-      '/services/master-health-checkup',
+      '/services/health-checkups',
+      '/services/health-checkups/full-body-checkup',
+      '/services/health-checkups/master-health-checkup',
     ]);
     expect(resolvePathsForContent('nipt-tests', '')).toEqual([
       '/services/prenatal-testing',

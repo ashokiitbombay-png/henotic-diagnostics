@@ -3,9 +3,10 @@ import Link from "next/link";
 import { services } from "@/config/services";
 import ServicesSearchFilter from "@/components/features/ServicesSearchFilter";
 import ServiceHero from '@/components/blocks/ServiceHero';
-import { ALLERGY_SILO_REDIRECTED_SLUGS, DEXA_SILO_REDIRECTED_SLUGS, LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, NIPT_SILO_REDIRECTED_SLUGS, isRedirectedServiceSlug } from "@/lib/seo/indexing-policy";
+import { ALLERGY_SILO_REDIRECTED_SLUGS, DEXA_SILO_REDIRECTED_SLUGS, HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS, LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, NIPT_SILO_REDIRECTED_SLUGS, isRedirectedServiceSlug } from "@/lib/seo/indexing-policy";
 import { isAllergyPillarSlug, ALLERGY_SILO_BASE_PATH } from "@/config/allergy-test";
 import { isDexaPillarSlug, DEXA_SILO_BASE_PATH } from "@/config/dexa-scan";
+import { isHealthCheckupPillarSlug, HEALTH_CHECKUP_SILO_BASE_PATH } from "@/config/health-checkup";
 import { isLiquidBiopsyPillarSlug, LIQUID_BIOPSY_SILO_BASE_PATH } from "@/config/liquid-biopsy";
 import { isNiptPillarSlug, NIPT_SILO_BASE_PATH } from "@/config/nipt-test";
 import { isWesPillarSlug } from "@/config/wes-test";
@@ -178,10 +179,12 @@ export default function ServicesIndexPage() {
         slug !== 'prenatal-testing' &&
         slug !== 'bone-health' &&
         slug !== 'liquid-biopsy' &&
+        slug !== 'health-checkups' &&
         !(slug in ALLERGY_SILO_REDIRECTED_SLUGS && !isAllergyPillarSlug(slug)) &&
         !(slug in NIPT_SILO_REDIRECTED_SLUGS && !isNiptPillarSlug(slug)) &&
         !(slug in DEXA_SILO_REDIRECTED_SLUGS && !isDexaPillarSlug(slug)) &&
-        !(slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(slug)),
+        !(slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(slug)) &&
+        !(slug in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(slug)),
     )
     .map(slug => {
       const title = getServiceTitle(slug);
@@ -197,7 +200,9 @@ export default function ServicesIndexPage() {
               ? `${DEXA_SILO_BASE_PATH}/${slug}`
               : isLiquidBiopsyPillarSlug(slug)
                 ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${slug}`
-                : `/services/${slug}`;
+                : isHealthCheckupPillarSlug(slug)
+                  ? `${HEALTH_CHECKUP_SILO_BASE_PATH}/${slug}`
+                  : `/services/${slug}`;
 
       return {
         id: slug,

@@ -7,7 +7,7 @@ import { formatSlug } from '@/lib/utils';
 import { isValidServiceSlug } from '@/lib/seo/slug-validator';
 import { isHealthCheckupService } from '@/config/health-packages';
 import { getHeroImageForService } from '@/config/services';
-import { isHealthCheckupAuthoritySlug } from '@/config/health-checkup';
+import { isHealthCheckupSiloService } from '@/config/health-checkup';
 import { getHealthCheckupPageData } from '@/lib/payload/health-checkups';
 import HealthCheckupAuthorityPage, { buildHealthCheckupMetadata } from '@/components/health-checkup/HealthCheckupAuthorityPage';
 import { isNiptService } from '@/config/nipt-test';
@@ -70,8 +70,8 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
 
   const directive = getL1IndexingDirective(resolvedParams.service);
 
-  // 🩺 Health checkup authority pages (26 slugs) — Payload CMS-driven metadata
-  if (isHealthCheckupAuthoritySlug(resolvedParams.service)) {
+  // 🩺 Health checkup silo pages — Payload CMS-driven metadata
+  if (isHealthCheckupSiloService(resolvedParams.service)) {
     const data = await getHealthCheckupPageData(resolvedParams.service);
     if (data) {
       const baseMeta = buildHealthCheckupMetadata(data);
@@ -175,9 +175,9 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
     }
   }
 
-  // 🩺 Health checkup authority pages (26 slugs) — dedicated template with
+  // 🩺 Health checkup silo pages — dedicated template with
   // Payload CMS content + static fallback. All other services unchanged.
-  if (isHealthCheckupAuthoritySlug(resolvedParams.service)) {
+  if (isHealthCheckupSiloService(resolvedParams.service)) {
     const data = await getHealthCheckupPageData(resolvedParams.service);
     if (data) return <HealthCheckupAuthorityPage data={data} />;
   }

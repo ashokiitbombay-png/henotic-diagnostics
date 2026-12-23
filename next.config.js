@@ -470,6 +470,136 @@ const nextConfig = {
       ...liquidBiopsyLegacyL1Redirects,
     ];
 
+    // Health Checkups & Preventive Screening 4-Level Physical Silo Redirects (1-hop 301s)
+    // (MUST precede regionLocationRedirects and serviceRewrites; health-checkups matches ONLY 10 legacy region keys)
+    const oldHealthCheckupServicePattern =
+      ':oldHealthCheckup(health-checkup|full-body-check-up|full-body-checkup|preventive-health-checkup|preventive-health-screening|annual-health-checkup|wellness-screening|health-screening|family-health-checkup|master-health-checkup|executive-health-checkup|executive-health-screening|women-health-checkup|women-health-screening|men-health-checkup|men-health-screening|senior-citizen-health-checkup|senior-health-checkup|corporate-health-checkup|employee-health-checkup|pre-employment-health-checkup|heart-health-checkup|cardiac-health-checkup|diabetes-health-checkup|diabetes-health-screening|cancer-screening|cancer-screening-package)';
+
+    const healthCheckupSiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const healthCheckupLegacyRegionKeys =
+      'mumbai|south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+
+    const healthCheckupLegacyRegionToMacroPairs = [
+      ['mumbai', 'mumbai'],
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const healthCheckupHubLegacyCombinedL3Redirects = healthCheckupSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/health-checkups/:region(${healthCheckupLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/health-checkups/full-body-checkup/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+
+    const healthCheckupHubLegacyL3Redirects = [
+      {
+        source: `/services/health-checkups/:region(${healthCheckupLegacyRegionKeys})/:location`,
+        destination: '/services/health-checkups/full-body-checkup/:location',
+        statusCode: 301,
+      },
+    ];
+
+    const healthCheckupHubLegacyL2Redirects = healthCheckupLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/health-checkups/${legacyRegion}`,
+        destination: `/services/health-checkups/full-body-checkup/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+
+    const healthCheckupLegacyCombinedL3Redirects = healthCheckupSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/${oldHealthCheckupServicePattern}/:region(${healthCheckupLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/health-checkups/full-body-checkup/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+
+    const healthCheckupLegacyL3Redirects = [
+      {
+        source: `/services/${oldHealthCheckupServicePattern}/:region(${healthCheckupLegacyRegionKeys})/:location`,
+        destination: '/services/health-checkups/full-body-checkup/:location',
+        statusCode: 301,
+      },
+    ];
+
+    const healthCheckupLegacyL2Redirects = healthCheckupLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${oldHealthCheckupServicePattern}/${legacyRegion}`,
+        destination: `/services/health-checkups/full-body-checkup/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+
+    const healthCheckupSiloAliasRedirects = healthCheckupSiloAliasPairs.map(
+      ([alias, canonical]) => ({
+        source: `/services/health-checkups/full-body-checkup/${alias}`,
+        destination: `/services/health-checkups/full-body-checkup/${canonical}`,
+        statusCode: 301,
+      }),
+    );
+
+    const healthCheckupLegacyL1Redirects = [
+      ['health-checkup', '/services/health-checkups/full-body-checkup'],
+      ['full-body-check-up', '/services/health-checkups/full-body-checkup'],
+      ['full-body-checkup', '/services/health-checkups/full-body-checkup'],
+      ['preventive-health-checkup', '/services/health-checkups/full-body-checkup'],
+      ['preventive-health-screening', '/services/health-checkups/full-body-checkup'],
+      ['annual-health-checkup', '/services/health-checkups/full-body-checkup'],
+      ['wellness-screening', '/services/health-checkups/full-body-checkup'],
+      ['health-screening', '/services/health-checkups/full-body-checkup'],
+      ['family-health-checkup', '/services/health-checkups/full-body-checkup'],
+      ['master-health-checkup', '/services/health-checkups/master-health-checkup'],
+      ['executive-health-checkup', '/services/health-checkups/master-health-checkup'],
+      ['executive-health-screening', '/services/health-checkups/master-health-checkup'],
+      ['women-health-checkup', '/services/health-checkups/women-health-checkup'],
+      ['women-health-screening', '/services/health-checkups/women-health-checkup'],
+      ['men-health-checkup', '/services/health-checkups/men-health-checkup'],
+      ['men-health-screening', '/services/health-checkups/men-health-checkup'],
+      ['senior-citizen-health-checkup', '/services/health-checkups/senior-citizen-health-checkup'],
+      ['senior-health-checkup', '/services/health-checkups/senior-citizen-health-checkup'],
+      ['corporate-health-checkup', '/services/health-checkups/corporate-health-checkup'],
+      ['employee-health-checkup', '/services/health-checkups/corporate-health-checkup'],
+      ['pre-employment-health-checkup', '/services/health-checkups/corporate-health-checkup'],
+      ['heart-health-checkup', '/services/health-checkups/heart-health-checkup'],
+      ['cardiac-health-checkup', '/services/health-checkups/heart-health-checkup'],
+      ['diabetes-health-checkup', '/services/health-checkups/diabetes-health-checkup'],
+      ['diabetes-health-screening', '/services/health-checkups/diabetes-health-checkup'],
+      ['cancer-screening', '/services/health-checkups/cancer-screening'],
+      ['cancer-screening-package', '/services/health-checkups/cancer-screening'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const healthCheckupSiloRedirects = [
+      ...healthCheckupHubLegacyCombinedL3Redirects,
+      ...healthCheckupHubLegacyL3Redirects,
+      ...healthCheckupHubLegacyL2Redirects,
+      ...healthCheckupLegacyCombinedL3Redirects,
+      ...healthCheckupLegacyL3Redirects,
+      ...healthCheckupLegacyL2Redirects,
+      ...healthCheckupSiloAliasRedirects,
+      ...healthCheckupLegacyL1Redirects,
+    ];
+
     // 1. Inpatient hospital surgical procedures: L2 & L3 redirect in 1 hop directly to main L1 guide
     const surgicalRedirects = ['angioplasty', 'tavr', 'cardiac-catheterization'].map((slug) => ({
       source: `/services/${slug}/:path+`,
@@ -564,6 +694,7 @@ const nextConfig = {
       ...niptSiloRedirects,
       ...liquidBiopsySiloRedirects,
       ...dexaSiloRedirects,
+      ...healthCheckupSiloRedirects,
       ...surgicalRedirects,
       ...combinedRedirects,
       ...regionLocationRedirects,

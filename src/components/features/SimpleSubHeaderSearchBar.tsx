@@ -140,7 +140,7 @@ const TRENDING_SEARCHES = [
   { title: "128-Slice HRCT Chest", subtitle: "Ultra-low dose chest scan", slug: "hrct-chest", category: "CT Scan", icon: Orbit },
   { title: "Whole Body PET-CT", subtitle: "Advanced cancer screening", slug: "pet-ct", category: "PET-CT & Nuclear", icon: Orbit },
   { title: "Pregnancy Anomaly Scan", subtitle: "Level-2 Fetal Ultrasound", slug: "anomaly-scan", category: "Pregnancy & Fetal", icon: Baby },
-  { title: "Full Body Health Checkup", subtitle: "85+ vital biomarkers", slug: "full-body-check-up", category: "Health Checkup", icon: Activity },
+  { title: "Full Body Health Checkup", subtitle: "85+ vital biomarkers", slug: "full-body-checkup", category: "Health Checkup", icon: Activity },
   { title: "Complete Blood Count (CBC)", subtitle: "Same day lab report", slug: "cbc-test", category: "Pathology & Lab", icon: Droplets },
   { title: "2D Echocardiography", subtitle: "Cardiologist evaluated", slug: "2d-echo", category: "Cardiology", icon: Heart },
   { title: "Thyroid & Lipid Profile", subtitle: "Fasting blood panel", slug: "thyroid-test", category: "Pathology & Lab", icon: Droplets },
@@ -700,13 +700,19 @@ export default function SimpleSubHeaderSearchBar() {
                         { name: "128-Slice CT", slug: "ct-scan" },
                         { name: "PET-CT Scan", slug: "pet-ct" },
                         { name: "Blood Tests", slug: "blood-test" },
-                        { name: "Health Checkups", slug: "health-checkup" },
+                        { name: "Health Checkups", slug: "health-checkups" },
                         { name: "Pregnancy USG", slug: "pregnancy-sonography" },
                       ].map((cat) => (
                         <button
                           key={cat.slug}
                           type="button"
-                          onClick={() => handleSelectResult(`/services/${cat.slug}/${selectedLocation.region}/${selectedLocation.city}`)}
+                          onClick={() =>
+                            handleSelectResult(
+                              cat.slug === "health-checkups"
+                                ? `/services/health-checkups/full-body-checkup/${selectedLocation.city}`
+                                : `/services/${cat.slug}/${selectedLocation.region}/${selectedLocation.city}`
+                            )
+                          }
                           className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold shrink-0 hover:bg-gradient-to-r hover:from-blue-600 hover:to-indigo-600 hover:text-white transition-all cursor-pointer"
                         >
                           {cat.name}

@@ -1,13 +1,21 @@
 import Link from 'next/link';
 import { ChevronRight, House, Phone, MessageCircle, ShieldCheck, Star, Clock, FlaskConical, Sparkles } from 'lucide-react';
 import type { HealthCheckupPageContent, HealthCheckupTrustContent } from '@/config/health-checkup';
-import { LAB_PHONE_DISPLAY, LAB_PHONE_TEL, LAB_WHATSAPP_NUMBER, formatINR } from '@/config/health-checkup';
+import {
+  HEALTH_CHECKUP_SILO_BASE_PATH,
+  LAB_PHONE_DISPLAY,
+  LAB_PHONE_TEL,
+  LAB_WHATSAPP_NUMBER,
+  formatINR,
+} from '@/config/health-checkup';
 
 interface HealthCheckupHeroProps {
   page: HealthCheckupPageContent;
   trust: HealthCheckupTrustContent;
   packageCount: number;
   minPrice: number;
+  basePath?: string;
+  customBreadcrumbs?: Array<{ name: string; url: string }>;
 }
 
 /**
@@ -22,9 +30,25 @@ interface HealthCheckupHeroProps {
  *  - `#quick-answer` block: concise 40–60 word answer for AEO / snippets
  *    (referenced by the speakable selector in the schema).
  */
-export default function HealthCheckupHero({ page, trust, packageCount, minPrice }: HealthCheckupHeroProps) {
+export default function HealthCheckupHero({
+  page,
+  trust,
+  packageCount,
+  minPrice,
+  basePath = HEALTH_CHECKUP_SILO_BASE_PATH,
+  customBreadcrumbs,
+}: HealthCheckupHeroProps) {
   const { primaryImage } = page;
   const waText = encodeURIComponent(`Hi Henotic Diagnostics, I would like to book a ${page.keyword}. Please share available slots.`);
+  const breadcrumbs =
+    customBreadcrumbs && customBreadcrumbs.length > 0
+      ? customBreadcrumbs
+      : [
+          { name: 'Home', url: '/' },
+          { name: 'Services', url: '/services' },
+          { name: 'Health Checkups', url: basePath },
+          { name: page.keyword, url: `${basePath}/${page.slug}` },
+        ];
 
   return (
     <section aria-labelledby="hc-h1" className="relative overflow-hidden">
@@ -32,24 +56,24 @@ export default function HealthCheckupHero({ page, trust, packageCount, minPrice 
         {/* Visible breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-6">
           <ol className="flex flex-wrap items-center gap-1 text-xs sm:text-sm font-semibold text-gray-600">
-            <li className="flex items-center">
-              <Link href="/" className="inline-flex items-center gap-1 hover:text-purple-700">
-                <House className="w-3.5 h-3.5" aria-hidden="true" />
-                Home
-              </Link>
-              <ChevronRight className="w-3.5 h-3.5 mx-1 text-gray-400" aria-hidden="true" />
-            </li>
-            <li className="flex items-center">
-              <Link href="/services" className="hover:text-purple-700">Services</Link>
-              <ChevronRight className="w-3.5 h-3.5 mx-1 text-gray-400" aria-hidden="true" />
-            </li>
-            <li className="flex items-center">
-              <Link href="/services/health-checkup" className="hover:text-purple-700">Health Checkups</Link>
-              {page.slug !== 'health-checkup' && <ChevronRight className="w-3.5 h-3.5 mx-1 text-gray-400" aria-hidden="true" />}
-            </li>
-            {page.slug !== 'health-checkup' && (
-              <li aria-current="page" className="text-gray-900">{page.keyword}</li>
-            )}
+            {breadcrumbs.map((crumb, idx) => {
+              const isLast = idx === breadcrumbs.length - 1;
+              return (
+                <li key={`${crumb.url}-${idx}`} className="flex items-center" aria-current={isLast ? 'page' : undefined}>
+                  {isLast ? (
+                    <span className="text-gray-900">{crumb.name}</span>
+                  ) : (
+                    <>
+                      <Link href={crumb.url} className="inline-flex items-center gap-1 hover:text-purple-700">
+                        {idx === 0 && <House className="w-3.5 h-3.5" aria-hidden="true" />}
+                        {crumb.name}
+                      </Link>
+                      <ChevronRight className="w-3.5 h-3.5 mx-1 text-gray-400" aria-hidden="true" />
+                    </>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         </nav>
 

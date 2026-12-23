@@ -718,6 +718,8 @@ export interface PayloadCollectionMap {
   'liquid-biopsy-pages': PayloadLiquidBiopsyPage;
   'wes-panels': PayloadWesPanel;
   'wes-pages': PayloadWesPage;
+  'booking-leads': Record<string, unknown>;
+  'prescription-uploads': PayloadMediaUpload;
 }
 
 export type PayloadCollectionSlug = keyof PayloadCollectionMap;

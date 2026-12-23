@@ -14,9 +14,11 @@ export const CACHE_TAGS = {
   /** Tag for the services directory listing */
   servicesList: 'wp:services-list',
 
-  // ── Health Packages Tag ─────────────────────────────────────────────
+  // ── Health Packages & Silo Tags ─────────────────────────────────────
   /** Isolated tag for health checkup packages (does not invalidate all general services) */
   healthPackages: 'payload:health-packages',
+  /** Isolated tag for the 4-level /services/health-checkups physical silo */
+  healthCheckupSilo: 'payload:health-checkup-silo',
 
   // ── NIPT Tests Tag ──────────────────────────────────────────────────
   /** Isolated tag for NIPT prenatal panels, trust signals, and 5 canonical silo pillars */

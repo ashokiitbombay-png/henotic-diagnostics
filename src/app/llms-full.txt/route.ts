@@ -27,8 +27,15 @@ import {
   getAllLiquidBiopsy350Localities,
 } from '@/config/liquid-biopsy';
 import {
+  HEALTH_CHECKUP_LOCATION_ALIASES,
+  HEALTH_CHECKUP_SILO_BASE_PATH,
+  PRIMARY_HEALTH_CHECKUP_SLUG,
+  getAllHealthCheckup350Localities,
+} from '@/config/health-checkup';
+import {
   computeAllergyHubLogistics,
   computeDexaHubLogistics,
+  computeHealthCheckupHubLogistics,
   computeLiquidBiopsyHubLogistics,
   computeNiptHubLogistics,
   computeWesHubLogistics,
@@ -152,7 +159,29 @@ export async function GET() {
     );
   }
 
-  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n`, {
+  const healthCheckupLocalities = getAllHealthCheckup350Localities();
+  const healthCheckupMatrixLines = [
+    '',
+    '## Health Checkups & Preventive Screening (Free 24/7 Fasting Home Pickup) 349-Locality PIN & Hub Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Dispatch Hub | Distance (km) | Pickup ETA | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of healthCheckupLocalities) {
+    if (loc.slug in HEALTH_CHECKUP_LOCATION_ALIASES) {
+      healthCheckupMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${HEALTH_CHECKUP_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${HEALTH_CHECKUP_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeHealthCheckupHubLogistics(loc.slug);
+    healthCheckupMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',

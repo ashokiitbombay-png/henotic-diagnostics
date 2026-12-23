@@ -288,9 +288,14 @@ export async function POST(request: NextRequest) {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
     } else if (contentType === 'health-packages') {
       revalidateTag(CACHE_TAGS.healthPackages, 'max');
+      revalidateTag(CACHE_TAGS.healthCheckupSilo, 'max');
     } else if (contentType === 'health-checkup-page') {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.healthPackages, 'max');
+      revalidateTag(CACHE_TAGS.healthCheckupSilo, 'max');
+    } else if (contentType === 'health-checkup-silo') {
+      revalidateTag(CACHE_TAGS.healthCheckupSilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'nipt-tests') {
       revalidateTag(CACHE_TAGS.niptTests, 'max');
       revalidateTag(CACHE_TAGS.niptSilo, 'max');

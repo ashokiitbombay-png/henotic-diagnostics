@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Baby, Bone, CheckCircle2, Dna, FlaskConical, Sparkles } from 'lucide-react';
+import { ArrowRight, Baby, Bone, Dna, FlaskConical, HeartPulse, CheckCircle2, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import {
   STATIC_GENETIC_GUIDES,
@@ -34,9 +34,16 @@ import {
   getLiquidBiopsyGuideBySlug,
 } from '@/config/liquid-biopsy';
 import {
+  HEALTH_CHECKUP_CORE_PILLAR_LINKS,
+  HEALTH_CHECKUP_SILO_BASE_PATH,
+  STATIC_HEALTH_CHECKUP_GUIDES,
+  getHealthCheckupGuideBySlug,
+} from '@/config/health-checkup';
+import {
   buildAllergyGuideSchema,
   buildDexaGuideSchema,
   buildGeneticGuideSchema,
+  buildHealthCheckupGuideSchema,
   buildLiquidBiopsyGuideSchema,
   buildNiptGuideSchema,
   safeJsonLd,
@@ -55,6 +62,7 @@ export async function generateStaticParams() {
     ...STATIC_NIPT_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_DEXA_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_LIQUID_BIOPSY_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_HEALTH_CHECKUP_GUIDES.map((g) => ({ guideSlug: g.slug })),
   ];
 }
 
@@ -69,7 +77,8 @@ export async function generateMetadata({
     getStaticAllergyGuide(guideSlug) ??
     getStaticNiptGuide(guideSlug) ??
     getDexaGuide(guideSlug) ??
-    getLiquidBiopsyGuideBySlug(guideSlug);
+    getLiquidBiopsyGuideBySlug(guideSlug) ??
+    getHealthCheckupGuideBySlug(guideSlug);
   if (!guide) notFound();
 
   const url = `${BASE_URL}/guides/${guide.slug}`;
@@ -111,13 +120,24 @@ export default async function ComparisonGuidePage({
     geneticGuide || allergyGuide || niptGuide || dexaGuide
       ? undefined
       : getLiquidBiopsyGuideBySlug(guideSlug);
-  const guide = geneticGuide ?? allergyGuide ?? niptGuide ?? dexaGuide ?? liquidBiopsyGuide;
+  const healthCheckupGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide
+      ? undefined
+      : getHealthCheckupGuideBySlug(guideSlug);
+  const guide =
+    geneticGuide ??
+    allergyGuide ??
+    niptGuide ??
+    dexaGuide ??
+    liquidBiopsyGuide ??
+    healthCheckupGuide;
   if (!guide) notFound();
 
   const isAllergy = Boolean(allergyGuide);
   const isNipt = Boolean(niptGuide);
   const isDexa = Boolean(dexaGuide);
   const isLiquidBiopsy = Boolean(liquidBiopsyGuide);
+  const isHealthCheckup = Boolean(healthCheckupGuide);
   const schemaJson = geneticGuide
     ? buildGeneticGuideSchema(geneticGuide)
     : allergyGuide
@@ -126,7 +146,9 @@ export default async function ComparisonGuidePage({
         ? buildNiptGuideSchema(niptGuide)
         : dexaGuide
           ? buildDexaGuideSchema(dexaGuide)
-          : buildLiquidBiopsyGuideSchema(liquidBiopsyGuide!);
+          : liquidBiopsyGuide
+            ? buildLiquidBiopsyGuideSchema(liquidBiopsyGuide)
+            : buildHealthCheckupGuideSchema(healthCheckupGuide!);
 
   const tableHeaders: [string, string, string, string] = isAllergy
     ? ['Clinical Dimension', 'Specific IgE Blood Test', 'Skin Prick Test (SPT)', 'Total Serum IgE']
@@ -136,7 +158,9 @@ export default async function ComparisonGuidePage({
         ? ['Clinical Dimension', 'DEXA Bone Scan (DXA)', 'Nuclear Tc-99m Bone Scan', 'QCT / Heel QUS']
         : isLiquidBiopsy
           ? ['Clinical Dimension', 'Liquid Biopsy NGS (ctDNA)', 'Tissue Biopsy NGS', 'Single-Gene PCR']
-          : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
+          : isHealthCheckup
+            ? ['Clinical Dimension', 'Full Body Checkup', 'Master Health Checkup', 'Executive Screening']
+            : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
 
   const tableRows: Array<{ label: string; col1: string; col2: string; col3: string }> = geneticGuide
     ? geneticGuide.comparisonRows.map((r) => ({ label: r.dimension, col1: r.ces, col2: r.wes, col3: r.wgs }))
@@ -161,12 +185,19 @@ export default async function ComparisonGuidePage({
               col2: r.nuclearBoneScan,
               col3: r.qctOrHeelQus,
             }))
-          : liquidBiopsyGuide!.comparisonRows.map((r) => ({
-              label: r.dimension,
-              col1: r.liquidBiopsy,
-              col2: r.tissueBiopsy,
-              col3: r.singleGenePcr,
-            }));
+          : liquidBiopsyGuide
+            ? liquidBiopsyGuide.comparisonRows.map((r) => ({
+                label: r.dimension,
+                col1: r.liquidBiopsy,
+                col2: r.tissueBiopsy,
+                col3: r.singleGenePcr,
+              }))
+            : healthCheckupGuide!.comparisonRows.map((r) => ({
+                label: r.dimension,
+                col1: r.fullBody,
+                col2: r.masterCheckup,
+                col3: r.executiveScreening,
+              }));
 
   return (
     <div
@@ -196,7 +227,9 @@ export default async function ComparisonGuidePage({
                   ? 'DEXA Scan vs Bone Scan vs QCT'
                   : isLiquidBiopsy
                     ? 'Liquid Biopsy vs Tissue Biopsy vs PCR'
-                    : 'WES vs CES vs WGS',
+                    : isHealthCheckup
+                      ? 'Full Body vs Master vs Executive Checkup'
+                      : 'WES vs CES vs WGS',
             url: `/guides/${guide.slug}`,
           },
         ]}
@@ -230,15 +263,17 @@ export default async function ComparisonGuidePage({
                   ? 'Side-by-Side Matrix: DEXA Bone Scan vs Nuclear Bone Scan vs QCT / Heel QUS'
                   : isLiquidBiopsy
                     ? 'Side-by-Side Matrix: Liquid Biopsy NGS vs Tissue Biopsy NGS vs Single-Gene PCR'
-                    : 'Side-by-Side Matrix: CES vs WES vs WGS'}
+                    : isHealthCheckup
+                      ? 'Side-by-Side Matrix: Full Body vs Master Health Checkup vs Executive Screening'
+                      : 'Side-by-Side Matrix: CES vs WES vs WGS'}
           </h2>
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
                 <tr className="bg-slate-900 text-white text-xs font-black uppercase tracking-wider">
                   <th className="p-4">{tableHeaders[0]}</th>
-                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy ? 'p-4 bg-purple-800' : 'p-4'}>{tableHeaders[1]}</th>
-                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy ? 'p-4' : 'p-4 bg-purple-800'}>{tableHeaders[2]}</th>
+                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup ? 'p-4 bg-purple-800' : 'p-4'}>{tableHeaders[1]}</th>
+                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup ? 'p-4' : 'p-4 bg-purple-800'}>{tableHeaders[2]}</th>
                   <th className="p-4">{tableHeaders[3]}</th>
                 </tr>
               </thead>
@@ -246,10 +281,10 @@ export default async function ComparisonGuidePage({
                 {tableRows.map((row, idx) => (
                   <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}>
                     <td className="p-4 font-extrabold text-slate-900">{row.label}</td>
-                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy ? 'p-4 font-semibold text-purple-950 bg-purple-50/60' : 'p-4 text-slate-700'}>
+                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup ? 'p-4 font-semibold text-purple-950 bg-purple-50/60' : 'p-4 text-slate-700'}>
                       {row.col1}
                     </td>
-                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy ? 'p-4 text-slate-700' : 'p-4 font-semibold text-purple-950 bg-purple-50/60'}>
+                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup ? 'p-4 text-slate-700' : 'p-4 font-semibold text-purple-950 bg-purple-50/60'}>
                       {row.col2}
                     </td>
                     <td className="p-4 text-slate-700">{row.col3}</td>
@@ -271,11 +306,13 @@ export default async function ComparisonGuidePage({
                   ? 'Which DEXA Scan Package Should You Choose?'
                   : isLiquidBiopsy
                     ? 'Which Liquid Biopsy NGS Test Should You Choose?'
-                    : 'Which Sequencing Test Should You Choose?'}
+                    : isHealthCheckup
+                      ? 'Which Health Checkup Package Should You Choose?'
+                      : 'Which Sequencing Test Should You Choose?'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {liquidBiopsyGuide
-              ? liquidBiopsyGuide.decisionCards.map((card, i) => (
+            {liquidBiopsyGuide || healthCheckupGuide
+              ? (liquidBiopsyGuide ?? healthCheckupGuide!).decisionCards.map((card, i) => (
                   <div
                     key={card.id}
                     className={`rounded-[2rem] border p-5 sm:p-6 flex flex-col gap-3 shadow-sm ${
@@ -368,6 +405,11 @@ export default async function ComparisonGuidePage({
                 <Dna className="w-5 h-5 text-purple-700" aria-hidden="true" />
                 Explore All 5 Liquid Biopsy NGS Pillars
               </>
+            ) : isHealthCheckup ? (
+              <>
+                <HeartPulse className="w-5 h-5 text-pink-600" aria-hidden="true" />
+                Explore All 9 Health Checkup &amp; Screening Pillars
+              </>
             ) : (
               <>
                 <Dna className="w-5 h-5 text-purple-700" aria-hidden="true" />
@@ -445,6 +487,24 @@ export default async function ComparisonGuidePage({
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
                   >
                     {p.label}
+                  </Link>
+                ))}
+              </>
+            ) : isHealthCheckup ? (
+              <>
+                <Link
+                  href={HEALTH_CHECKUP_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
+                >
+                  Health Checkups Hub
+                </Link>
+                {HEALTH_CHECKUP_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${HEALTH_CHECKUP_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
+                  >
+                    {p.name}
                   </Link>
                 ))}
               </>

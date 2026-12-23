@@ -34,14 +34,21 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
 
   switch (contentType) {
     case 'service':
-    case 'health-checkup-page':
       return cleanSlug ? [`/services/${cleanSlug}`] : ['/services'];
+    case 'health-checkup-page':
+      return cleanSlug
+        ? [`/services/health-checkups/${cleanSlug}`]
+        : ['/services/health-checkups'];
     case 'health-packages':
       return [
-        '/services/health-checkup',
-        '/services/full-body-check-up',
-        '/services/master-health-checkup',
+        '/services/health-checkups',
+        '/services/health-checkups/full-body-checkup',
+        '/services/health-checkups/master-health-checkup',
       ];
+    case 'health-checkup-silo':
+      return cleanSlug
+        ? [`/services/health-checkups/full-body-checkup/${cleanSlug}`, '/services/health-checkups']
+        : ['/services/health-checkups'];
     case 'nipt-tests':
       return ['/services/prenatal-testing', '/services/prenatal-testing/nipt-test'];
     case 'nipt-page':

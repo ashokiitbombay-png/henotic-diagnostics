@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, locationSlug } = body;
+    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, healthCheckupSilo, healthCheckupSlug, locationSlug } = body;
 
     // Security: Timing-safe secret verification
     const expectedSecret = process.env.REVALIDATION_SECRET;
@@ -187,7 +187,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Mode 7: Genetic Testing & WES 4-Level Silo Cascade ─────────────
-    if (geneticSilo === true || geneticTestSlug || (locationSlug && !allergySilo && !allergyTestSlug && !niptSilo && !niptTestSlug && !dexaSilo && !dexaScanSlug && !liquidBiopsySilo && !liquidBiopsySlug)) {
+    if (geneticSilo === true || geneticTestSlug || (locationSlug && !allergySilo && !allergyTestSlug && !niptSilo && !niptTestSlug && !dexaSilo && !dexaScanSlug && !liquidBiopsySilo && !liquidBiopsySlug && !healthCheckupSilo && !healthCheckupSlug)) {
       const targetPaths: string[] = ['/services/genetic-testing'];
       revalidateTag(CACHE_TAGS.wesTests, 'max');
       revalidateTag(CACHE_TAGS.geneticSilo, 'max');
@@ -330,6 +330,36 @@ export async function POST(request: NextRequest) {
         revalidated: true,
         mode: 'liquid-biopsy-silo-cascade',
         liquidBiopsySlug: liquidBiopsySlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 12: Health Checkups 4-Level Silo Cascade ─────────────────
+    if (healthCheckupSilo === true || healthCheckupSlug) {
+      const targetPaths: string[] = ['/services/health-checkups'];
+      revalidateTag(CACHE_TAGS.healthPackages, 'max');
+      revalidateTag(CACHE_TAGS.healthCheckupSilo, 'max');
+
+      if (healthCheckupSlug) {
+        revalidateTag(CACHE_TAGS.service(healthCheckupSlug), 'max');
+        targetPaths.push(`/services/health-checkups/${healthCheckupSlug}`);
+      }
+      if (healthCheckupSlug && locationSlug) {
+        const locPath = `/services/health-checkups/${healthCheckupSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/health-checkups', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'health-checkup-silo-cascade',
+        healthCheckupSlug: healthCheckupSlug || null,
         locationSlug: locationSlug || null,
         paths: targetPaths,
         edgePurge,

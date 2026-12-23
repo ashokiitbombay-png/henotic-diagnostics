@@ -1,0 +1,292 @@
+import { z } from 'zod';
+import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+
+export { normalizeIndianMobile };
+
+export const LEAD_WORKFLOW_STATUSES = [
+  'new',
+  'contacted',
+  'confirmed',
+  'sample_collected',
+  'completed',
+  'cancelled',
+] as const;
+
+export type LeadWorkflowStatus = (typeof LEAD_WORKFLOW_STATUSES)[number];
+
+export const LEAD_STAFF_ROLES = [
+  'admin',
+  'front_desk_coordinator',
+  'phlebotomy_dispatch',
+] as const;
+
+export type LeadStaffRole = (typeof LEAD_STAFF_ROLES)[number];
+
+export const LEAD_WORKFLOW_STATUS_LABELS: Record<LeadWorkflowStatus, string> = {
+  new: 'New Request',
+  contacted: 'Contacted',
+  confirmed: 'Confirmed',
+  sample_collected: 'Sample Collected',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+};
+
+export const ALLOWED_PRESCRIPTION_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+] as const;
+
+export const PRESCRIPTION_EXT_BY_MIME: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'application/pdf': 'pdf',
+};
+
+export const MAX_PRESCRIPTION_BYTES = 10 * 1024 * 1024; // 10 MB
+
+export const LEAD_BOOKING_CHANNELS = [
+  'patient_booking_form',
+  'booking_form',
+  'floating_bar',
+  'direct_modal',
+  'allergy_modal',
+  'liquid_biopsy_modal',
+  'wes_modal',
+  'dexa_modal',
+  'nipt_modal',
+  'health_checkup_modal',
+  'health_packages_modal',
+  'about_form',
+  'contact_form',
+  'partner_modal',
+  'booking_system',
+  'cost_estimator',
+  'razorpay_checkout',
+] as const;
+
+export const indianMobileSchema = z
+  .string()
+  .trim()
+  .min(1, 'Mobile number is required.')
+  .transform((val) => normalizeIndianMobile(val))
+  .refine((digits) => digits.length === 10, {
+    message: 'Please enter a valid 10-digit Indian mobile number.',
+  });
+
+export const indianPinCodeSchema = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((val) => {
+    if (typeof val !== 'string') return undefined;
+    const cleaned = val.trim().replace(/\s+/g, '');
+    return cleaned || undefined;
+  })
+  .refine((val) => !val || /^[1-9]\d{5}$/.test(val), {
+    message: 'Please enter a valid 6-digit Indian PIN code.',
+  });
+
+const optionalTrimmed = (max: number) =>
+  z
+    .union([z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((val) => {
+      if (typeof val !== 'string') return undefined;
+      const trimmed = val.trim();
+      return trimmed ? trimmed.slice(0, max) : undefined;
+    });
+
+export const leadSubmissionSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Patient name must be at least 2 characters.')
+    .max(120, 'Patient name cannot exceed 120 characters.'),
+  phone: indianMobileSchema,
+  email: z
+    .union([z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((val) => {
+      if (typeof val !== 'string') return undefined;
+      const trimmed = val.trim();
+      return trimmed ? trimmed.slice(0, 160) : undefined;
+    })
+    .refine((val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+      message: 'Please enter a valid email address.',
+    }),
+  service: z
+    .string()
+    .trim()
+    .min(2, 'Please select a diagnostic test or scan.')
+    .max(160),
+  serviceSlug: optionalTrimmed(160),
+  city: optionalTrimmed(120),
+  location: optionalTrimmed(160),
+  pincode: indianPinCodeSchema,
+  collectionType: optionalTrimmed(120),
+  date: z
+    .union([z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((val) => {
+      if (typeof val !== 'string') return undefined;
+      const trimmed = val.trim();
+      return trimmed ? trimmed.slice(0, 32) : undefined;
+    })
+    .refine(
+      (date) => {
+        if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return true;
+        const todayIst = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Kolkata',
+        }).format(new Date());
+        return date >= todayIst;
+      },
+      { message: 'Preferred booking date cannot be in the past.' },
+    ),
+  time: optionalTrimmed(60),
+  price: z
+    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((val) => {
+      if (val === null || val === undefined || val === '') return undefined;
+      const num = typeof val === 'number' ? val : Number(String(val).replace(/[^\d.]/g, ''));
+      return Number.isFinite(num) && num >= 0 && num <= 10_000_000 ? Math.round(num) : undefined;
+    }),
+  age: optionalTrimmed(10),
+  gender: optionalTrimmed(20),
+  notes: optionalTrimmed(500),
+  pageUrl: optionalTrimmed(600),
+  source: optionalTrimmed(200),
+  channel: z
+    .union([z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((val) => {
+      if (typeof val !== 'string') return 'patient_booking_form';
+      const trimmed = val.trim();
+      return (LEAD_BOOKING_CHANNELS as readonly string[]).includes(trimmed)
+        ? trimmed
+        : 'patient_booking_form';
+    }),
+  utmSource: optionalTrimmed(120),
+  utmMedium: optionalTrimmed(120),
+  utmCampaign: optionalTrimmed(160),
+  utmTerm: optionalTrimmed(160),
+  utmContent: optionalTrimmed(160),
+  gclid: optionalTrimmed(200),
+  fbclid: optionalTrimmed(200),
+  referrer: optionalTrimmed(400),
+  /** Honeypot anti-spam trap — must remain empty for genuine humans. */
+  website: optionalTrimmed(200),
+});
+
+export type ValidatedLeadSubmission = z.infer<typeof leadSubmissionSchema>;
+
+export const leadStatusUpdateSchema = z
+  .object({
+    workflowStatus: z.enum(LEAD_WORKFLOW_STATUSES).optional(),
+    assignedTo: optionalTrimmed(120),
+    assignedRole: z.enum(LEAD_STAFF_ROLES).optional(),
+    internalNotes: optionalTrimmed(1000),
+  })
+  .refine(
+    (obj) =>
+      obj.workflowStatus !== undefined ||
+      obj.assignedTo !== undefined ||
+      obj.assignedRole !== undefined ||
+      obj.internalNotes !== undefined,
+    { message: 'Provide at least one field to update.' },
+  );
+
+export type ValidatedLeadUpdate = z.infer<typeof leadStatusUpdateSchema>;
+
+export interface LeadSubmissionValidationResult {
+  success: boolean;
+  isHoneypotTriggered: boolean;
+  data?: ValidatedLeadSubmission;
+  errors?: Record<string, string>;
+}
+
+/**
+ * Validates an incoming patient booking submission using Zod.
+ * Checks the hidden `website` honeypot field before rejecting spam silently.
+ */
+export function validateLeadSubmission(input: unknown): LeadSubmissionValidationResult {
+  const raw = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
+  const honeypotValue =
+    typeof raw.website === 'string'
+      ? raw.website.trim()
+      : typeof raw.hp === 'string'
+        ? raw.hp.trim()
+        : '';
+
+  if (honeypotValue.length > 0) {
+    return { success: true, isHoneypotTriggered: true };
+  }
+
+  const normalizedInput = {
+    ...raw,
+    utmSource: raw.utmSource ?? raw.utm_source,
+    utmMedium: raw.utmMedium ?? raw.utm_medium,
+    utmCampaign: raw.utmCampaign ?? raw.utm_campaign,
+    utmTerm: raw.utmTerm ?? raw.utm_term,
+    utmContent: raw.utmContent ?? raw.utm_content,
+  };
+
+  const parsed = leadSubmissionSchema.safeParse(normalizedInput);
+  if (!parsed.success) {
+    const errors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] || 'form');
+      if (!errors[key]) {
+        errors[key] = issue.message;
+      }
+    }
+    return { success: false, isHoneypotTriggered: false, errors };
+  }
+
+  return {
+    success: true,
+    isHoneypotTriggered: false,
+    data: parsed.data,
+  };
+}
+
+export interface PrescriptionValidationResult {
+  valid: boolean;
+  error?: string;
+  extension?: string;
+}
+
+/**
+ * Validates an optional uploaded prescription file for MIME type and byte size.
+ */
+export function validatePrescriptionFile(file: {
+  name?: string;
+  type?: string;
+  size?: number;
+}): PrescriptionValidationResult {
+  const mime = (file.type || '').toLowerCase().trim();
+  const size = typeof file.size === 'number' ? file.size : 0;
+
+  if (size <= 0) {
+    return { valid: false, error: 'Prescription file is empty.' };
+  }
+  if (size > MAX_PRESCRIPTION_BYTES) {
+    return {
+      valid: false,
+      error: 'Prescription file exceeds the 10 MB maximum size limit.',
+    };
+  }
+  if (!(ALLOWED_PRESCRIPTION_MIME_TYPES as readonly string[]).includes(mime)) {
+    return {
+      valid: false,
+      error: 'Only JPEG, PNG, WEBP images or PDF prescription files are allowed.',
+    };
+  }
+
+  return {
+    valid: true,
+    extension: PRESCRIPTION_EXT_BY_MIME[mime] || 'bin',
+  };
+}
