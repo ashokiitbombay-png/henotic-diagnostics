@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Activity, Baby, Bone, Building2, Dna, FlaskConical, HeartPulse, Radio, CheckCircle2, Sparkles } from 'lucide-react';
+import { ArrowRight, Activity, Baby, Bone, Building2, Dna, FlaskConical, HeartPulse, Radio, Scan, CheckCircle2, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import {
   STATIC_GENETIC_GUIDES,
@@ -67,14 +67,46 @@ import {
   toAbsoluteDiagnosticImageUrl,
 } from '@/config/diagnostic-center';
 import {
+  PATHOLOGY_CORE_PILLAR_LINKS,
+  PATHOLOGY_SILO_BASE_PATH,
+  STATIC_PATHOLOGY_GUIDES,
+  getPathologyGuideBySlug,
+  toAbsolutePathologyImageUrl,
+} from '@/config/pathology-test';
+import {
+  BREAST_CORE_PILLAR_LINKS,
+  BREAST_SILO_BASE_PATH,
+  STATIC_BREAST_GUIDES,
+  getBreastGuideBySlug,
+  toAbsoluteBreastImageUrl,
+} from '@/config/breast-imaging';
+import {
+  FERTILITY_CORE_PILLAR_LINKS,
+  FERTILITY_SILO_BASE_PATH,
+  STATIC_FERTILITY_GUIDES,
+  getFertilityGuideBySlug,
+  toAbsoluteFertilityImageUrl,
+} from '@/config/womens-fertility';
+import {
+  MRI_CORE_PILLAR_LINKS,
+  MRI_SILO_BASE_PATH,
+  STATIC_MRI_GUIDES,
+  getMriGuideBySlug,
+  toAbsoluteMriImageUrl,
+} from '@/config/mri-services';
+import {
   buildAllergyGuideSchema,
+  buildBreastGuideSchema,
   buildDexaGuideSchema,
   buildDiagnosticGuideSchema,
   buildDopplerGuideSchema,
+  buildFertilityGuideSchema,
   buildGeneticGuideSchema,
   buildHealthCheckupGuideSchema,
+  buildMriGuideSchemaGraph,
   buildLiquidBiopsyGuideSchema,
   buildNiptGuideSchema,
+  buildPathologyGuideSchema,
   buildPregnancyGuideSchema,
   buildUltrasoundGuideSchema,
   safeJsonLd,
@@ -98,6 +130,10 @@ export async function generateStaticParams() {
     ...STATIC_PREGNANCY_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_DOPPLER_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_DIAGNOSTIC_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_PATHOLOGY_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_BREAST_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_FERTILITY_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_MRI_GUIDES.map((g) => ({ guideSlug: g.slug })),
   ];
 }
 
@@ -110,6 +146,10 @@ export async function generateMetadata({
   const pregnancyGuide = getPregnancyGuideBySlug(guideSlug);
   const dopplerGuide = getDopplerGuideBySlug(guideSlug);
   const diagnosticGuide = getDiagnosticGuideBySlug(guideSlug);
+  const pathologyGuide = getPathologyGuideBySlug(guideSlug);
+  const breastGuide = getBreastGuideBySlug(guideSlug);
+  const fertilityGuide = getFertilityGuideBySlug(guideSlug);
+  const mriGuide = getMriGuideBySlug(guideSlug);
   const guide =
     getStaticGeneticGuide(guideSlug) ??
     getStaticAllergyGuide(guideSlug) ??
@@ -120,7 +160,11 @@ export async function generateMetadata({
     getUltrasoundGuideBySlug(guideSlug) ??
     pregnancyGuide ??
     dopplerGuide ??
-    diagnosticGuide;
+    diagnosticGuide ??
+    pathologyGuide ??
+    breastGuide ??
+    fertilityGuide ??
+    mriGuide;
   if (!guide) notFound();
 
   const url = `${BASE_URL}/guides/${guide.slug}`;
@@ -130,7 +174,15 @@ export async function generateMetadata({
       ? toAbsoluteDopplerImageUrl(guide.heroImage)
       : diagnosticGuide
         ? toAbsoluteDiagnosticImageUrl(guide.heroImage)
-        : guide.heroImage;
+        : pathologyGuide
+          ? toAbsolutePathologyImageUrl(guide.heroImage)
+          : breastGuide
+            ? toAbsoluteBreastImageUrl(guide.heroImage)
+            : fertilityGuide
+              ? toAbsoluteFertilityImageUrl(guide.heroImage)
+              : mriGuide
+                ? toAbsoluteMriImageUrl(guide.heroImage)
+                : guide.heroImage;
   return {
     title: { absolute: guide.metaTitle },
     description: guide.metaDescription,
@@ -189,6 +241,22 @@ export default async function ComparisonGuidePage({
     geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide
       ? undefined
       : getDiagnosticGuideBySlug(guideSlug);
+  const pathologyGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide
+      ? undefined
+      : getPathologyGuideBySlug(guideSlug);
+  const breastGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide
+      ? undefined
+      : getBreastGuideBySlug(guideSlug);
+  const fertilityGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide
+      ? undefined
+      : getFertilityGuideBySlug(guideSlug);
+  const mriGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide
+      ? undefined
+      : getMriGuideBySlug(guideSlug);
   const guide =
     geneticGuide ??
     allergyGuide ??
@@ -199,7 +267,11 @@ export default async function ComparisonGuidePage({
     ultrasoundGuide ??
     pregnancyGuide ??
     dopplerGuide ??
-    diagnosticGuide;
+    diagnosticGuide ??
+    pathologyGuide ??
+    breastGuide ??
+    fertilityGuide ??
+    mriGuide;
   if (!guide) notFound();
 
   const isAllergy = Boolean(allergyGuide);
@@ -211,6 +283,10 @@ export default async function ComparisonGuidePage({
   const isPregnancy = Boolean(pregnancyGuide);
   const isDoppler = Boolean(dopplerGuide);
   const isDiagnostic = Boolean(diagnosticGuide);
+  const isPathology = Boolean(pathologyGuide);
+  const isBreast = Boolean(breastGuide);
+  const isFertility = Boolean(fertilityGuide);
+  const isMri = Boolean(mriGuide);
   const schemaJson = geneticGuide
     ? buildGeneticGuideSchema(geneticGuide)
     : allergyGuide
@@ -229,7 +305,15 @@ export default async function ComparisonGuidePage({
                   ? buildPregnancyGuideSchema(pregnancyGuide)
                   : dopplerGuide
                     ? buildDopplerGuideSchema(dopplerGuide)
-                    : buildDiagnosticGuideSchema(diagnosticGuide!);
+                    : diagnosticGuide
+                      ? buildDiagnosticGuideSchema(diagnosticGuide)
+                      : pathologyGuide
+                        ? buildPathologyGuideSchema(pathologyGuide)
+                        : breastGuide
+                          ? buildBreastGuideSchema(breastGuide)
+                          : fertilityGuide
+                            ? buildFertilityGuideSchema(fertilityGuide)
+                            : buildMriGuideSchemaGraph(mriGuide!);
 
   const tableHeaders: [string, string, string, string] = isAllergy
     ? ['Clinical Dimension', 'Specific IgE Blood Test', 'Skin Prick Test (SPT)', 'Total Serum IgE']
@@ -249,7 +333,15 @@ export default async function ComparisonGuidePage({
                   ? ['Clinical Dimension', 'Color Duplex Doppler', 'CT Angiography (CTA)', 'MR Angiography (MRA)']
                   : isDiagnostic
                     ? ['Clinical Dimension', 'Multi-Specialty Diagnostic Center', 'Automated Pathology Lab', 'Radiology & Imaging Center']
-                    : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
+                    : isPathology
+                      ? ['Clinical Dimension', 'Fasting Metabolic Panels', 'Non-Fasting Routine Tests', 'Acute Fever & Infection Panels']
+                      : isBreast
+                        ? ['Clinical Dimension', '2D Digital (FFDM)', '3D Mammography (DBT)', 'Sonomammography']
+                        : isFertility
+                          ? ['Clinical Dimension', 'Follicular Study (TVS)', 'Digital HSG (X-Ray)', 'SSG Test (Saline US)']
+                          : isMri
+                            ? ['Clinical Dimension', '3.0 Tesla Wide-Bore MRI', '1.5 Tesla MRI', 'Multi-Slice CT Scan']
+                          : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
 
   const tableRows: Array<{ label: string; col1: string; col2: string; col3: string }> = geneticGuide
     ? geneticGuide.comparisonRows.map((r) => ({ label: r.dimension, col1: r.ces, col2: r.wes, col3: r.wgs }))
@@ -309,12 +401,40 @@ export default async function ComparisonGuidePage({
                         col2: r.ctAngio,
                         col3: r.mrAngio,
                       }))
-                    : diagnosticGuide!.comparisonRows.map((r) => ({
-                        label: r.dimension,
-                        col1: r.diagnosticCenter,
-                        col2: r.pathologyLab,
-                        col3: r.radiologyCenter,
-                      }));
+                    : diagnosticGuide
+                      ? diagnosticGuide.comparisonRows.map((r) => ({
+                          label: r.dimension,
+                          col1: r.diagnosticCenter,
+                          col2: r.pathologyLab,
+                          col3: r.radiologyCenter,
+                        }))
+                    : pathologyGuide
+                      ? pathologyGuide.comparisonRows.map((r) => ({
+                          label: r.dimension,
+                          col1: r.fastingMetabolic,
+                          col2: r.nonFastingRoutine,
+                          col3: r.feverInfection,
+                        }))
+                    : breastGuide
+                      ? breastGuide.comparisonRows.map((r) => ({
+                          label: r.dimension,
+                          col1: r.ffdm2d,
+                          col2: r.dbt3d,
+                          col3: r.sonomammography,
+                        }))
+                      : fertilityGuide
+                        ? fertilityGuide.comparisonRows.map((r) => ({
+                            label: r.dimension,
+                            col1: r.follicularStudy,
+                            col2: r.hsgTest,
+                            col3: r.ssgTest,
+                          }))
+                        : mriGuide!.comparisonRows.map((r) => ({
+                            label: r.dimension,
+                            col1: r.mri3t,
+                            col2: r.mri15t,
+                            col3: r.ctScan,
+                          }));
 
   return (
     <div
@@ -354,7 +474,15 @@ export default async function ComparisonGuidePage({
                             ? 'Color Doppler vs CT Angiography vs MR Angiography'
                             : isDiagnostic
                               ? 'Diagnostic Center vs Pathology Lab vs Radiology Center'
-                              : 'WES vs CES vs WGS',
+                              : isPathology
+                                ? 'Fasting vs Non-Fasting Blood Tests vs Fever Panels'
+                                : isBreast
+                                  ? '2D Digital Mammography vs 3D DBT vs Sonomammography'
+                                  : isFertility
+                                    ? 'Follicular Study vs HSG Test vs SSG Test'
+                                    : isMri
+                                      ? '3T MRI vs 1.5T MRI vs CT Scan'
+                                      : 'WES vs CES vs WGS',
             url: `/guides/${guide.slug}`,
           },
         ]}
@@ -398,15 +526,23 @@ export default async function ComparisonGuidePage({
                             ? 'Side-by-Side Matrix: Color Duplex Doppler vs CT Angiography vs MR Angiography'
                             : isDiagnostic
                               ? 'Side-by-Side Matrix: Diagnostic Center vs Pathology Lab vs Radiology Center'
-                              : 'Side-by-Side Matrix: CES vs WES vs WGS'}
+                              : isPathology
+                                ? 'Side-by-Side Matrix: Fasting Metabolic vs Non-Fasting Routine vs Fever Panels'
+                                : isBreast
+                                  ? 'Side-by-Side Matrix: 2D Digital (FFDM) vs 3D DBT vs Sonomammography'
+                                  : isFertility
+                                    ? 'Side-by-Side Matrix: Follicular Study vs HSG Test vs SSG Test'
+                                    : isMri
+                                      ? 'Side-by-Side Matrix: 3T MRI vs 1.5T MRI vs CT Scan'
+                                      : 'Side-by-Side Matrix: CES vs WES vs WGS'}
           </h2>
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
                 <tr className="bg-slate-900 text-white text-xs font-black uppercase tracking-wider">
                   <th className="p-4">{tableHeaders[0]}</th>
-                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic ? 'p-4 bg-purple-800' : 'p-4'}>{tableHeaders[1]}</th>
-                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic ? 'p-4' : 'p-4 bg-purple-800'}>{tableHeaders[2]}</th>
+                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic || isMri ? 'p-4 bg-purple-800' : 'p-4'}>{tableHeaders[1]}</th>
+                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic || isMri ? 'p-4' : 'p-4 bg-purple-800'}>{tableHeaders[2]}</th>
                   <th className="p-4">{tableHeaders[3]}</th>
                 </tr>
               </thead>
@@ -414,10 +550,10 @@ export default async function ComparisonGuidePage({
                 {tableRows.map((row, idx) => (
                   <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}>
                     <td className="p-4 font-extrabold text-slate-900">{row.label}</td>
-                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic ? 'p-4 font-semibold text-purple-950 bg-purple-50/60' : 'p-4 text-slate-700'}>
+                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic || isMri ? 'p-4 font-semibold text-purple-950 bg-purple-50/60' : 'p-4 text-slate-700'}>
                       {row.col1}
                     </td>
-                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic ? 'p-4 text-slate-700' : 'p-4 font-semibold text-purple-950 bg-purple-50/60'}>
+                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic || isPathology || isMri ? 'p-4 text-slate-700' : 'p-4 font-semibold text-purple-950 bg-purple-50/60'}>
                       {row.col2}
                     </td>
                     <td className="p-4 text-slate-700">{row.col3}</td>
@@ -449,11 +585,19 @@ export default async function ComparisonGuidePage({
                             ? 'Which Vascular Imaging Modality Should You Choose?'
                             : isDiagnostic
                               ? 'Which Diagnostic Department Should You Choose?'
-                              : 'Which Sequencing Test Should You Choose?'}
+                              : isPathology
+                                ? 'Fasting vs Non-Fasting vs STAT Fever — Which Lab Path Fits?'
+                                : isBreast
+                                  ? 'Which Breast Imaging Scan Fits Your Age & Density?'
+                                  : isFertility
+                                    ? 'Which Fertility or Tubal Patency Scan Fits Your Cycle?'
+                                    : isMri
+                                      ? 'Which MRI or CT Modality Fits Your Diagnosis?'
+                                      : 'Which Sequencing Test Should You Choose?'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide
-              ? (liquidBiopsyGuide ?? healthCheckupGuide ?? ultrasoundGuide ?? pregnancyGuide ?? dopplerGuide ?? diagnosticGuide!).decisionCards.map((card, i) => (
+            {liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide || mriGuide
+              ? (liquidBiopsyGuide ?? healthCheckupGuide ?? ultrasoundGuide ?? pregnancyGuide ?? dopplerGuide ?? diagnosticGuide ?? pathologyGuide ?? breastGuide ?? fertilityGuide ?? mriGuide!).decisionCards.map((card, i) => (
                   <div
                     key={card.id}
                     className={`rounded-[2rem] border p-5 sm:p-6 flex flex-col gap-3 shadow-sm ${
@@ -572,6 +716,26 @@ export default async function ComparisonGuidePage({
               <>
                 <Building2 className="w-5 h-5 text-emerald-700" aria-hidden="true" />
                 Explore All 5 Diagnostic Services Pillars
+              </>
+            ) : isPathology ? (
+              <>
+                <FlaskConical className="w-5 h-5 text-[#9f1239]" aria-hidden="true" />
+                Explore All 11 Pathology &amp; Lab Tests Pillars
+              </>
+            ) : isBreast ? (
+              <>
+                <HeartPulse className="w-5 h-5 text-[#be185d]" aria-hidden="true" />
+                Explore All 5 Breast Imaging &amp; Mammography Pillars
+              </>
+            ) : isMri ? (
+              <>
+                <Scan className="w-5 h-5 text-[#0f4c81]" aria-hidden="true" />
+                Explore All 14 MRI Services &amp; 3T Imaging Pillars
+              </>
+            ) : isFertility ? (
+              <>
+                <HeartPulse className="w-5 h-5 text-[#115e59]" aria-hidden="true" />
+                Explore All 6 Women&apos;s Health &amp; Fertility Pillars
               </>
             ) : (
               <>
@@ -740,6 +904,78 @@ export default async function ComparisonGuidePage({
                     className="px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-extrabold text-emerald-900 transition"
                   >
                     {p.label}
+                  </Link>
+                ))}
+              </>
+            ) : isPathology ? (
+              <>
+                <Link
+                  href={PATHOLOGY_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-[#9f1239] transition"
+                >
+                  Pathology &amp; Lab Tests Hub
+                </Link>
+                {PATHOLOGY_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-extrabold text-[#881337] transition"
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </>
+            ) : isBreast ? (
+              <>
+                <Link
+                  href={BREAST_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-[#be185d] transition"
+                >
+                  Breast Imaging Hub
+                </Link>
+                {BREAST_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-[#fdf2f8] hover:bg-pink-100 border border-[#fbcfe8] text-xs font-extrabold text-[#831843] transition"
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </>
+            ) : isFertility ? (
+              <>
+                <Link
+                  href={FERTILITY_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-[#0f241e] text-white text-xs font-extrabold hover:bg-[#115e59] transition"
+                >
+                  Women&apos;s Fertility Hub
+                </Link>
+                {FERTILITY_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-[#f0fdfa] hover:bg-teal-100 border border-[#99f6e4] text-xs font-extrabold text-[#115e59] transition"
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </>
+            ) : isMri ? (
+              <>
+                <Link
+                  href={MRI_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-[#061428] text-[#f5e1b8] text-xs font-extrabold hover:bg-[#0f4c81] transition"
+                >
+                  MRI Services Hub
+                </Link>
+                {MRI_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-[#f1f6fc] hover:bg-blue-100 border border-[#0f4c81]/25 text-xs font-extrabold text-[#061428] transition"
+                  >
+                    {p.keyword}
                   </Link>
                 ))}
               </>

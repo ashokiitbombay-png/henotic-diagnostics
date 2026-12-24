@@ -45,8 +45,8 @@ const HUB_FAQS = [
 ];
 
 const RELATED_BONE_TESTS = [
-  { name: 'Vitamin D (25-OH) Test', href: '/services/vitamin-d-test', tag: 'Bone Biomarker' },
-  { name: 'Calcium Serum Test', href: '/services/blood-test', tag: 'Mineral Panel' },
+  { name: 'Vitamin D (25-OH) Test', href: '/services/pathology-lab-tests/vitamin-d-b12-iron-profile', tag: 'Bone Biomarker' },
+  { name: 'Calcium Serum Test', href: '/services/pathology-lab-tests/blood-test', tag: 'Mineral Panel' },
   { name: 'MRI Spine Scan', href: '/services/mri-spine', tag: '3T Imaging' },
   { name: 'Lumbar Spine MRI', href: '/services/lumbar-spine-mri', tag: 'Vertebral Eval' },
   { name: 'Senior Citizen Health Checkup', href: '/services/health-checkups/senior-citizen-health-checkup', tag: 'Preventive Care' },

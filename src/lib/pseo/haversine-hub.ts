@@ -82,6 +82,28 @@ import {
   type HealthCheckupSiblingLink,
 } from '@/config/health-checkup';
 import {
+  FERTILITY_SILO_BASE_PATH,
+  PRIMARY_FERTILITY_SLUG,
+  getAllCanonicalFertilityLocalities,
+  getCanonicalFertilityLocality,
+  getFertilityLocalitiesForShard,
+  getFertilityMacroRegion,
+  getFertilityMacroRegionForLocality,
+  type FertilityMacroRegion,
+  type FertilitySiblingLocation,
+} from '@/config/womens-fertility';
+import {
+  MRI_SILO_BASE_PATH,
+  PRIMARY_MRI_SLUG,
+  getAllCanonicalMriLocalities,
+  getMriLocalitiesByShard,
+  getMriLocationDetails,
+  getMriMacroRegion,
+  getMriMacroRegionForLocality,
+  type MriMacroRegion,
+  type MriSiblingLocation,
+} from '@/config/mri-services';
+import {
   PRIMARY_ULTRASOUND_SLUG,
   ULTRASOUND_SILO_BASE_PATH,
   getAllCanonicalUltrasoundLocalities,
@@ -114,6 +136,28 @@ import {
   type DopplerMacroRegion,
   type DopplerSiblingLocation,
 } from '@/config/doppler-scan';
+import {
+  PATHOLOGY_SILO_BASE_PATH,
+  PRIMARY_PATHOLOGY_SLUG,
+  getAllCanonicalPathologyLocalities,
+  getCanonicalPathologyLocality,
+  getPathologyLocalitiesForShard,
+  getPathologyMacroRegion,
+  getPathologyMacroRegionForLocality,
+  type PathologyMacroRegion,
+  type PathologySiblingLocation,
+} from '@/config/pathology-test';
+import {
+  BREAST_SILO_BASE_PATH,
+  PRIMARY_BREAST_SLUG,
+  getAllCanonicalBreastLocalities,
+  getBreastLocalitiesForShard,
+  getBreastMacroRegion,
+  getBreastMacroRegionForLocality,
+  getCanonicalBreastLocality,
+  type BreastMacroRegion,
+  type BreastSiblingLocation,
+} from '@/config/breast-imaging';
 
 export const HEALTH_CHECKUP_SAMPLE_PROTOCOL =
   '24/7 Fasting Home Blood & Urine Collection (8–12h Overnight Fast, Plain Water Allowed, 8–12h Digital MD Report)';
@@ -1674,6 +1718,622 @@ export function computeDiagnosticMacroHubLogistics(
     uniquePincodes,
     localities,
     scanProtocol: DIAGNOSTIC_HYBRID_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+const PATHOLOGY_COLD_CHAIN_PROTOCOL =
+  '24/7 doorstep cold-chain vacutainer pickup (2–8°C LIMS barcode) · Walk-in NABL/ISO 15189 lab desks';
+
+export interface PathologyHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  scanProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: PathologySiblingLocation[];
+}
+
+export interface PathologyMacroHubLogistics {
+  macroHub: PathologyMacroRegion;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  scanProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+export function computePathologyHubLogistics(
+  locationSlug: string,
+): PathologyHubLogistics | null {
+  const loc = getCanonicalPathologyLocality(locationSlug);
+  if (!loc) return null;
+
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, 'blood-test');
+  const macroHub = getPathologyMacroRegionForLocality(loc);
+
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(
+      loc.latitude,
+      loc.longitude,
+      KHARGHAR_HUB.latitude,
+      KHARGHAR_HUB.longitude,
+    ),
+  );
+
+  const coldChainEtaMinutes =
+    loc.region === 'navi-mumbai' && distanceToFlagshipKm <= 10
+      ? 'Home pickup: 30–60 min · Same-day MD report'
+      : loc.region === 'pune'
+        ? 'Home pickup: 45–75 min · Same-day MD report'
+        : loc.region === 'raigad'
+          ? 'Home pickup: 60–90 min · Same-day MD report'
+          : 'Home pickup: 30–60 min · Same-day MD report';
+
+  const corridorSummary =
+    loc.region.toLowerCase() === 'pune'
+      ? macroHub.corridorSummary
+      : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_PATHOLOGY_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+
+  const allLocalities = getAllCanonicalPathologyLocalities();
+  const candidates: PathologySiblingLocation[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      distanceKm: dist,
+      href: `${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+
+  return {
+    location: loc,
+    macroRegionSlug: macroHub.slug,
+    macroRegionName: macroHub.name,
+    nearestHubName:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubName
+        : resolved.hub.name,
+    nearestHubLocality:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubLocality
+        : resolved.hub.locality,
+    nearestHubPincode:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubPincode
+        : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    scanProtocol: PATHOLOGY_COLD_CHAIN_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+export function computePathologyMacroHubLogistics(
+  macroRegionSlug: string,
+): PathologyMacroHubLogistics | null {
+  const macroHub = getPathologyMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+
+  const localities = macroHub.isComposite
+    ? getAllCanonicalPathologyLocalities().filter((loc) =>
+        macroHub.legacyRegionKeys.includes(loc.region),
+      )
+    : getPathologyLocalitiesForShard(macroHub.slug);
+  const uniquePincodes = Array.from(
+    new Set(localities.map((l) => l.pincode).filter(Boolean)),
+  ).sort();
+
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    scanProtocol: PATHOLOGY_COLD_CHAIN_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+const BREAST_SUITE_PROTOCOL =
+  'In-center 100% female-led private suite · AERB low-dose ALARA · ACR BI-RADS 0–6 & Density A–D';
+
+export interface BreastHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  scanProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: BreastSiblingLocation[];
+}
+
+export interface BreastMacroHubLogistics {
+  macroHub: BreastMacroRegion;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  scanProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+export function computeBreastHubLogistics(
+  locationSlug: string,
+): BreastHubLogistics | null {
+  const loc = getCanonicalBreastLocality(locationSlug);
+  if (!loc) return null;
+
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_BREAST_SLUG);
+  const macroHub = getBreastMacroRegionForLocality(loc);
+
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(
+      loc.latitude,
+      loc.longitude,
+      KHARGHAR_HUB.latitude,
+      KHARGHAR_HUB.longitude,
+    ),
+  );
+
+  const coldChainEtaMinutes =
+    loc.region === 'navi-mumbai' && distanceToFlagshipKm <= 10
+      ? 'Flagship in-center suite · Same-day BI-RADS PDF (2–6 hrs)'
+      : 'In-center female-led suite · Same-day BI-RADS PDF';
+
+  const corridorSummary =
+    loc.region.toLowerCase() === 'pune'
+      ? macroHub.corridorSummary
+      : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_BREAST_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+
+  const allLocalities = getAllCanonicalBreastLocalities();
+  const candidates: BreastSiblingLocation[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      distanceKm: dist,
+      href: `${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+
+  return {
+    location: loc,
+    macroRegionSlug: macroHub.slug,
+    macroRegionName: macroHub.name,
+    nearestHubName:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubName
+        : resolved.hub.name,
+    nearestHubLocality:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubLocality
+        : resolved.hub.locality,
+    nearestHubPincode:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubPincode
+        : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    scanProtocol: BREAST_SUITE_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+export function computeBreastMacroHubLogistics(
+  macroRegionSlug: string,
+): BreastMacroHubLogistics | null {
+  const macroHub = getBreastMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+
+  const localities = macroHub.isComposite
+    ? getAllCanonicalBreastLocalities().filter((loc) =>
+        macroHub.legacyRegionKeys.includes(loc.region),
+      )
+    : getBreastLocalitiesForShard(macroHub.slug);
+  const uniquePincodes = Array.from(
+    new Set(localities.map((l) => l.pincode).filter(Boolean)),
+  ).sort();
+
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    scanProtocol: BREAST_SUITE_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+const FERTILITY_SUITE_PROTOCOL =
+  'In-center 100% female-led private suite · PCPNDT & AERB compliant · 15–30 min IVF/gynec PDF relay';
+
+export interface FertilityHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  scanProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: FertilitySiblingLocation[];
+}
+
+export interface FertilityMacroHubLogistics {
+  macroHub: FertilityMacroRegion;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  scanProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+export function computeFertilityHubLogistics(
+  locationSlug: string,
+): FertilityHubLogistics | null {
+  const loc = getCanonicalFertilityLocality(locationSlug);
+  if (!loc) return null;
+
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_FERTILITY_SLUG);
+  const macroHub = getFertilityMacroRegionForLocality(loc);
+
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(
+      loc.latitude,
+      loc.longitude,
+      KHARGHAR_HUB.latitude,
+      KHARGHAR_HUB.longitude,
+    ),
+  );
+
+  const coldChainEtaMinutes =
+    loc.region === 'navi-mumbai' && distanceToFlagshipKm <= 10
+      ? 'Flagship in-center suite · Instant 15–30 min WhatsApp relay'
+      : 'In-center female-led suite · 15–30 min PDF relay';
+
+  const corridorSummary =
+    loc.region.toLowerCase() === 'pune'
+      ? macroHub.corridorSummary
+      : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_FERTILITY_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+
+  const allLocalities = getAllCanonicalFertilityLocalities();
+  const candidates: FertilitySiblingLocation[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      distanceKm: dist,
+      href: `${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+
+  return {
+    location: loc,
+    macroRegionSlug: macroHub.slug,
+    macroRegionName: macroHub.name,
+    nearestHubName:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubName
+        : resolved.hub.name,
+    nearestHubLocality:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubLocality
+        : resolved.hub.locality,
+    nearestHubPincode:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubPincode
+        : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    scanProtocol: FERTILITY_SUITE_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+export function computeFertilityMacroHubLogistics(
+  macroRegionSlug: string,
+): FertilityMacroHubLogistics | null {
+  const macroHub = getFertilityMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+
+  const localities = macroHub.isComposite
+    ? getAllCanonicalFertilityLocalities().filter((loc) =>
+        macroHub.legacyRegionKeys.includes(loc.region),
+      )
+    : getFertilityLocalitiesForShard(macroHub.slug);
+  const uniquePincodes = Array.from(
+    new Set(localities.map((l) => l.pincode).filter(Boolean)),
+  ).sort();
+
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    scanProtocol: FERTILITY_SUITE_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+export const MRI_SUITE_PROTOCOL =
+  'In-center 3.0 Tesla wide-bore MRI · 0 mSv non-ionising magnetic field · Mandatory implant & renal safety screening';
+
+export interface MriHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  scanProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: MriSiblingLocation[];
+}
+
+export interface MriMacroHubLogistics {
+  macroHub: MriMacroRegion;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  scanProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+export function computeMriLocalityLogistics(
+  locationSlug: string,
+): MriHubLogistics | null {
+  const loc = getMriLocationDetails(locationSlug);
+  if (!loc) return null;
+
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_MRI_SLUG);
+  const macroHub = getMriMacroRegionForLocality(loc);
+
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(
+      loc.latitude,
+      loc.longitude,
+      KHARGHAR_HUB.latitude,
+      KHARGHAR_HUB.longitude,
+    ),
+  );
+
+  const coldChainEtaMinutes =
+    loc.region === 'navi-mumbai' && distanceToFlagshipKm <= 10
+      ? 'Flagship in-center 3.0T suite · Same-day DICOM & PDF relay'
+      : 'In-center 3.0T wide-bore suite · Same-day digital films & PDF';
+
+  const corridorSummary =
+    loc.region.toLowerCase() === 'pune'
+      ? macroHub.corridorSummary
+      : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_MRI_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+
+  const allLocalities = getAllCanonicalMriLocalities();
+  const candidates: MriSiblingLocation[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      distanceKm: dist,
+      href: `${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+
+  return {
+    location: loc,
+    macroRegionSlug: macroHub.slug,
+    macroRegionName: macroHub.name,
+    nearestHubName:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubName
+        : resolved.hub.name,
+    nearestHubLocality:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubLocality
+        : resolved.hub.locality,
+    nearestHubPincode:
+      loc.region.toLowerCase() === 'pune'
+        ? macroHub.dispatchHubPincode
+        : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    scanProtocol: MRI_SUITE_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+export function computeMriMacroHubLogistics(
+  macroRegionSlug: string,
+): MriMacroHubLogistics | null {
+  const macroHub = getMriMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+
+  const localities = macroHub.isComposite
+    ? getAllCanonicalMriLocalities().filter((loc) =>
+        macroHub.legacyRegionKeys.includes(loc.region),
+      )
+    : getMriLocalitiesByShard(macroHub.slug);
+  const uniquePincodes = Array.from(
+    new Set(localities.map((l) => l.pincode).filter(Boolean)),
+  ).sort();
+
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    scanProtocol: MRI_SUITE_PROTOCOL,
     nearestHubName: macroHub.dispatchHubName,
     nearestHubLocality: macroHub.dispatchHubLocality,
     nearestHubPincode: macroHub.dispatchHubPincode,

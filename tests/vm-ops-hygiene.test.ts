@@ -92,6 +92,14 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
       '/services/doppler-studies/color-doppler',
       '/services/diagnostic-services',
       '/services/diagnostic-services/diagnostic-center',
+      '/services/pathology-lab-tests',
+      '/services/pathology-lab-tests/blood-test',
+      '/services/breast-imaging',
+      '/services/breast-imaging/mammography',
+      '/services/womens-fertility',
+      '/services/womens-fertility/follicular-study',
+      '/services/mri-services',
+      '/services/mri-services/mri-scan',
     ];
     for (const p of expectedWarmPaths) {
       expect(deploySh, `deploy.sh should warm ${p}`).toContain(` ${p} `);

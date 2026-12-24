@@ -409,11 +409,11 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                     .map(locSlug => {
                       const locData = getLocationBySlug(locSlug);
                       const regionSlug = locData?.region || city.regions[0];
-                      const isIndexable = getL3IndexingDirective('mri-scan', regionSlug, locSlug).includeInSitemap;
+                      const isIndexable = getL3IndexingDirective('ct-scan', regionSlug, locSlug).includeInSitemap;
                       return isIndexable ? (
                         <Link
                           key={locSlug}
-                          href={`/services/mri-scan/${regionSlug}/${locSlug}`}
+                          href={`/services/mri-services/mri-scan/${locSlug}`}
                           prefetch={false}
                           className="group flex items-center justify-between gap-2 bg-white hover:bg-blue-50 rounded-xl px-4 py-3 border border-slate-100 hover:border-blue-200 transition-all duration-200 shadow-sm hover:shadow-md"
                         >
@@ -450,7 +450,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                 if (locs.length === 0) return null;
 
                 const indexableLocs = locs.filter(
-                  (loc) => getL3IndexingDirective('mri-scan', regionSlug, loc).includeInSitemap
+                  (loc) => getL3IndexingDirective('ct-scan', regionSlug, loc).includeInSitemap
                 );
 
                 return (
@@ -467,7 +467,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                       </div>
                       {indexableLocs.length === 0 && (
                         <Link
-                          href={`/services/mri-scan/${regionSlug}`}
+                          href={`/services/mri-services/mri-scan/${regionSlug === 'central-suburbs' ? 'central-suburbs-mumbai' : regionSlug === 'western-suburbs' ? 'western-suburbs-mumbai' : regionSlug === 'eastern-suburbs' ? 'eastern-suburbs-mumbai' : regionSlug}`}
                           prefetch={false}
                           className="text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3.5 py-2 rounded-xl transition"
                         >
@@ -478,11 +478,11 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                       {locs.map(loc => {
                         const locData = getLocationBySlug(loc, regionSlug);
-                        const isIndexable = getL3IndexingDirective('mri-scan', regionSlug, loc).includeInSitemap;
+                        const isIndexable = getL3IndexingDirective('ct-scan', regionSlug, loc).includeInSitemap;
                         return isIndexable ? (
                           <Link
                             key={loc}
-                            href={`/services/mri-scan/${regionSlug}/${loc}`}
+                            href={`/services/mri-services/mri-scan/${loc}`}
                             prefetch={false}
                             className="group flex items-center justify-between gap-2 bg-white hover:bg-blue-50 rounded-xl px-4 py-3 border border-slate-100 hover:border-blue-200 transition-all duration-200 shadow-sm hover:shadow-md"
                           >

@@ -45,14 +45,14 @@ const HUB_FAQS = [
 ];
 
 const RELATED_PATHOLOGY_TESTS = [
-  { name: 'CBC with AEC / Eosinophils', href: '/services/cbc-test', tag: 'Baseline Blood' },
-  { name: 'Complete Blood Tests', href: '/services/blood-test', tag: 'Pathology' },
+  { name: 'CBC with AEC / Eosinophils', href: '/services/pathology-lab-tests/cbc-test', tag: 'Baseline Blood' },
+  { name: 'Complete Blood Tests', href: '/services/pathology-lab-tests/blood-test', tag: 'Pathology' },
   { name: 'Full Body Health Checkup', href: '/services/health-checkups/full-body-checkup', tag: 'Preventive' },
-  { name: 'Thyroid Profile (T3/T4/TSH)', href: '/services/thyroid-test', tag: 'Endocrine' },
-  { name: 'Vitamin D (25-OH)', href: '/services/vitamin-d-test', tag: 'Immunity' },
-  { name: 'Vitamin B12 Test', href: '/services/vitamin-b12-test', tag: 'Wellness' },
+  { name: 'Thyroid Profile (T3/T4/TSH)', href: '/services/pathology-lab-tests/thyroid-test', tag: 'Endocrine' },
+  { name: 'Vitamin D (25-OH)', href: '/services/pathology-lab-tests/vitamin-d-b12-iron-profile', tag: 'Immunity' },
+  { name: 'Vitamin B12 Test', href: '/services/pathology-lab-tests/vitamin-d-b12-iron-profile', tag: 'Wellness' },
   { name: 'Gut Microbiome Sequencing', href: '/services/gut-microbiome-test', tag: 'Gut & Skin' },
-  { name: 'Home Blood Collection', href: '/services/home-blood-collection', tag: '24/7 Doorstep' },
+  { name: 'Home Blood Collection', href: '/services/pathology-lab-tests/blood-test', tag: '24/7 Doorstep' },
 ];
 
 export const metadata: Metadata = {

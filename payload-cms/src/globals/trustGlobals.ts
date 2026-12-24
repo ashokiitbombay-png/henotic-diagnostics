@@ -81,3 +81,39 @@ export const DiagnosticTrust: GlobalConfig = {
   hooks: { afterChange: [createGlobalRevalidateHook('diagnostic-trust')] },
   fields: trustFields,
 };
+
+export const PathologyTrust: GlobalConfig = {
+  slug: 'pathology-trust',
+  admin: { group: 'Pathology & Lab Tests' },
+  label: 'Pathology & Lab Tests Trust & E-E-A-T',
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('pathology-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const BreastTrust: GlobalConfig = {
+  slug: 'breast-trust',
+  admin: { group: 'Breast Imaging' },
+  label: 'Breast Imaging Trust & E-E-A-T',
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('breast-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const FertilityTrust: GlobalConfig = {
+  slug: 'fertility-trust',
+  admin: { group: "Women's Health & Fertility" },
+  label: "Women's Health & Fertility Trust & E-E-A-T",
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('fertility-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const MriTrust: GlobalConfig = {
+  slug: 'mri-trust',
+  admin: { group: 'MRI Services' },
+  label: 'MRI Services Trust & E-E-A-T',
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('mri-trust')] },
+  fields: buildTrustGlobalFields(false),
+};

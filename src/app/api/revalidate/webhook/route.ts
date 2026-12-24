@@ -96,6 +96,22 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
   'diagnostic-pages': 'diagnostic-page',
   'diagnostic-panels': 'diagnostic-services',
   'global:diagnostic-trust': 'diagnostic-services',
+  // Pathology & Lab Tests 4-level silo collections
+  'pathology-pages': 'pathology-page',
+  'pathology-panels': 'pathology-tests',
+  'global:pathology-trust': 'pathology-tests',
+  // Breast Imaging & 3D Mammography 4-level silo collections
+  'breast-pages': 'breast-page',
+  'breast-packages': 'breast-imaging',
+  'global:breast-trust': 'breast-imaging',
+  // Women's Health & Fertility Services 4-level silo collections
+  'fertility-pages': 'fertility-page',
+  'fertility-packages': 'fertility-services',
+  'global:fertility-trust': 'fertility-services',
+  // MRI Services & 3.0T Wide-Bore 4-level silo collections
+  'mri-pages': 'mri-page',
+  'mri-scans': 'mri-services',
+  'global:mri-trust': 'mri-services',
       'genetic-services': 'wes-page',
       locations: 'genetic-silo',
       regions: 'genetic-silo',
@@ -342,6 +358,46 @@ export async function POST(request: NextRequest) {
     } else if (contentType === 'doppler-silo') {
       revalidateTag(CACHE_TAGS.dopplerSilo, 'max');
       revalidateTag(CACHE_TAGS.location(slug), 'max');
+    } else if (contentType === 'diagnostic-services') {
+      revalidateTag(CACHE_TAGS.diagnosticServices, 'max');
+      revalidateTag(CACHE_TAGS.diagnosticSilo, 'max');
+    } else if (contentType === 'diagnostic-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.diagnosticServices, 'max');
+      revalidateTag(CACHE_TAGS.diagnosticSilo, 'max');
+    } else if (contentType === 'diagnostic-silo') {
+      revalidateTag(CACHE_TAGS.diagnosticSilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
+    } else if (contentType === 'pathology-tests') {
+      revalidateTag(CACHE_TAGS.pathologyTests, 'max');
+      revalidateTag(CACHE_TAGS.pathologySilo, 'max');
+    } else if (contentType === 'pathology-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.pathologyTests, 'max');
+      revalidateTag(CACHE_TAGS.pathologySilo, 'max');
+    } else if (contentType === 'pathology-silo') {
+      revalidateTag(CACHE_TAGS.pathologySilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
+    } else if (contentType === 'breast-imaging') {
+      revalidateTag(CACHE_TAGS.breastImaging, 'max');
+      revalidateTag(CACHE_TAGS.breastSilo, 'max');
+    } else if (contentType === 'breast-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.breastImaging, 'max');
+      revalidateTag(CACHE_TAGS.breastSilo, 'max');
+    } else if (contentType === 'breast-silo') {
+      revalidateTag(CACHE_TAGS.breastSilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
+    } else if (contentType === 'fertility-services') {
+      revalidateTag(CACHE_TAGS.fertilityServices, 'max');
+      revalidateTag(CACHE_TAGS.fertilitySilo, 'max');
+    } else if (contentType === 'fertility-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.fertilityServices, 'max');
+      revalidateTag(CACHE_TAGS.fertilitySilo, 'max');
+    } else if (contentType === 'fertility-silo') {
+      revalidateTag(CACHE_TAGS.fertilitySilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'nipt-tests') {
       revalidateTag(CACHE_TAGS.niptTests, 'max');
       revalidateTag(CACHE_TAGS.niptSilo, 'max');
@@ -391,6 +447,18 @@ export async function POST(request: NextRequest) {
       revalidateTag(CACHE_TAGS.geneticSilo, 'max');
     } else if (contentType === 'genetic-silo') {
       revalidateTag(CACHE_TAGS.geneticSilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
+    } else if (contentType === 'mri-services') {
+      revalidateTag(CACHE_TAGS.mriPages, 'max');
+      revalidateTag(CACHE_TAGS.mriTrust, 'max');
+      revalidateTag(CACHE_TAGS.mriSilo, 'max');
+    } else if (contentType === 'mri-page') {
+      revalidateTag(CACHE_TAGS.mriPage(slug), 'max');
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.mriPages, 'max');
+      revalidateTag(CACHE_TAGS.mriSilo, 'max');
+    } else if (contentType === 'mri-silo') {
+      revalidateTag(CACHE_TAGS.mriSilo, 'max');
       revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'post') {
       await wpCacheInvalidate('post', slug);

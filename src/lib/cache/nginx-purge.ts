@@ -89,6 +89,46 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
       return cleanSlug
         ? [`/services/diagnostic-services/diagnostic-center/${cleanSlug}`, '/services/diagnostic-services']
         : ['/services/diagnostic-services'];
+    case 'pathology-tests':
+      return ['/services/pathology-lab-tests', '/services/pathology-lab-tests/blood-test'];
+    case 'pathology-page':
+      return cleanSlug
+        ? [`/services/pathology-lab-tests/${cleanSlug}`]
+        : ['/services/pathology-lab-tests'];
+    case 'pathology-silo':
+      return cleanSlug
+        ? [`/services/pathology-lab-tests/blood-test/${cleanSlug}`, '/services/pathology-lab-tests']
+        : ['/services/pathology-lab-tests'];
+    case 'breast-imaging':
+      return ['/services/breast-imaging', '/services/breast-imaging/mammography'];
+    case 'breast-page':
+      return cleanSlug
+        ? [`/services/breast-imaging/${cleanSlug}`]
+        : ['/services/breast-imaging'];
+    case 'breast-silo':
+      return cleanSlug
+        ? [`/services/breast-imaging/mammography/${cleanSlug}`, '/services/breast-imaging']
+        : ['/services/breast-imaging'];
+    case 'fertility-services':
+      return ['/services/womens-fertility', '/services/womens-fertility/follicular-study'];
+    case 'fertility-page':
+      return cleanSlug
+        ? [`/services/womens-fertility/${cleanSlug}`]
+        : ['/services/womens-fertility'];
+    case 'fertility-silo':
+      return cleanSlug
+        ? [`/services/womens-fertility/follicular-study/${cleanSlug}`, '/services/womens-fertility']
+        : ['/services/womens-fertility'];
+    case 'mri-services':
+      return ['/services/mri-services', '/services/mri-services/mri-scan'];
+    case 'mri-page':
+      return cleanSlug
+        ? [`/services/mri-services/${cleanSlug}`]
+        : ['/services/mri-services'];
+    case 'mri-silo':
+      return cleanSlug
+        ? [`/services/mri-services/mri-scan/${cleanSlug}`, '/services/mri-services']
+        : ['/services/mri-services'];
     case 'nipt-tests':
       return ['/services/prenatal-testing', '/services/prenatal-testing/nipt-test'];
     case 'nipt-page':

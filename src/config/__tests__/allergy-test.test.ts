@@ -63,14 +63,14 @@ describe('Allergy Testing & Specific IgE 4-Level Physical Silo & Config Integrit
     expect(Object.keys(ALLERGY_LEGACY_REDIRECT_MAP)).toHaveLength(11);
   });
 
-  it('registers all 5 canonical pillars across services, allergy-testing category, pathology (24), pricing, faqs, home collection & partner category', () => {
+  it('registers all 5 canonical pillars across services, allergy-testing category, pathology (11 pillars), pricing, faqs, home collection & partner category', () => {
     const allergyCat = getCategoryById('allergy-testing');
     expect(allergyCat).toBeDefined();
     expect(allergyCat?.services).toEqual(EXPECTED_PILLAR_SLUGS);
 
     const pathologyCat = getCategoryById('pathology');
     expect(pathologyCat).toBeDefined();
-    expect(pathologyCat?.services).toHaveLength(24);
+    expect(pathologyCat?.services).toHaveLength(11);
     expect(pathologyCat?.services.some((s) => s.includes('allergy'))).toBe(false);
 
     for (const slug of EXPECTED_PILLAR_SLUGS) {

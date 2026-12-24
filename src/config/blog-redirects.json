@@ -11,7 +11,7 @@
   "preventive-health-checkup": "/services/health-checkups/full-body-checkup",
   "medical-imaging": "/services/diagnostic-services/medical-imaging-center",
   "breast-ultrasound-imaging": "/services/ultrasound-sonography/breast-axilla-ultrasound",
-  "sonomammography": "/services/sonomammography",
+  "sonomammography": "/services/breast-imaging/sonomammography",
   "stress-echo": "/services/stress-echo",
   "stress-test": "/services/stress-test",
   "upper-limb-doppler": "/services/doppler-studies/upper-limb-doppler",

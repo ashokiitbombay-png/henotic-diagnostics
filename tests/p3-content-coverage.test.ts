@@ -234,6 +234,8 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       'doppler-pages',
       'diagnostic-panels',
       'diagnostic-pages',
+      'mri-scans',
+      'mri-pages',
     ]) {
       expect(indexedCollections.has(slug), slug).toBe(true);
     }
@@ -245,6 +247,10 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-pregnancy.ts'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-doppler.ts'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-diagnostic.ts'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-pathology.ts'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-breast.ts'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-fertility.ts'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-mri.ts'))).toBe(true);
   });
 
   it('has zero legacy GCS bucket URLs in static booking and optimizer HTML portals', () => {
@@ -279,7 +285,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(manifest.location.some((l) => l.region === 'mumbai-suburban')).toBe(false);
   });
 
-  it('keeps llms.txt and llms-full.txt synchronized on 77,761 URLs, 9 authority sitemaps, all 10 4-level silo sitemaps, and pricing', () => {
+  it('keeps llms.txt and llms-full.txt synchronized on 61,964 URLs, 12 authority sitemaps, all 13 4-level silo sitemaps, and pricing', () => {
     expect(fs.existsSync(path.join(ROOT, 'public/llms.txt'))).toBe(false);
     expect(fs.existsSync(path.join(ROOT, 'public/llms-full.txt'))).toBe(false);
     const llms = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms.txt'), 'utf8');
@@ -289,8 +295,8 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       ['llms.txt', llms],
       ['llms-full.txt', llmsFull],
     ]) {
-      expect(body, label).toContain('77,761');
-      expect(body, label).toContain('9 authority sitemaps');
+      expect(body, label).toContain('50,111');
+      expect(body, label).toContain('13 authority sitemaps');
       expect(body, label).toContain('/services/allergy-testing');
       expect(body, label).toContain('/services/liquid-biopsy');
       expect(body, label).toContain('/api/schema/allergy-catalog');
@@ -314,6 +320,18 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       expect(body, label).toContain('/services/diagnostic-services');
       expect(body, label).toContain('/services/diagnostic-services/diagnostic-center');
       expect(body, label).toContain('/api/schema/diagnostic-services-catalog');
+      expect(body, label).toContain('/services/pathology-lab-tests');
+      expect(body, label).toContain('/services/pathology-lab-tests/blood-test');
+      expect(body, label).toContain('/api/schema/pathology-catalog');
+      expect(body, label).toContain('/services/breast-imaging');
+      expect(body, label).toContain('/services/breast-imaging/mammography');
+      expect(body, label).toContain('/api/schema/breast-imaging-catalog');
+      expect(body, label).toContain('/services/womens-fertility');
+      expect(body, label).toContain('/services/womens-fertility/follicular-study');
+      expect(body, label).toContain('/api/schema/womens-fertility-catalog');
+      expect(body, label).toContain('/services/mri-services');
+      expect(body, label).toContain('/services/mri-services/mri-scan');
+      expect(body, label).toContain('/api/schema/mri-catalog');
       expect(body, label).toContain('/services/genetic-testing');
       expect(body, label).toContain('/api/schema/wes-catalog');
     }

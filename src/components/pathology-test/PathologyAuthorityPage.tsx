@@ -1,0 +1,215 @@
+import type { ReactNode } from 'react';
+import type { Metadata } from 'next';
+import {
+  PATHOLOGY_HERO_SERP_IMAGE,
+  PATHOLOGY_SILO_BASE_PATH,
+  PRIMARY_PATHOLOGY_SLUG,
+  toAbsolutePathologyImageUrl,
+  type PathologyPageData,
+} from '@/config/pathology-test';
+import type { PathologyHubLogistics } from '@/lib/pseo/haversine-hub';
+import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
+import ServiceHero from '@/components/blocks/ServiceHero';
+import PatientBookingForm from '@/components/public/PatientBookingForm';
+import PathologySchema from './PathologySchema';
+import PathologyInteractiveSuite from './PathologyInteractiveSuite';
+import RelatedPathologyLinks from './RelatedPathologyLinks';
+import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
+
+const BASE_URL = 'https://www.henoticdiagnostics.com';
+const PAGE_BACKGROUND =
+  'radial-gradient(at 10% 18%, rgba(159,18,57,0.12) 0px, transparent 50%), radial-gradient(at 88% 12%, rgba(245,158,11,0.14) 0px, transparent 48%), radial-gradient(at 52% 68%, rgba(13,148,136,0.13) 0px, transparent 52%), linear-gradient(135deg, #fff1f2 0%, #f8fafc 38%, #f0fdfa 74%, #fffbeb 100%)';
+
+export interface BuildPathologyMetadataOptions {
+  canonicalUrl?: string;
+  index?: boolean;
+  extraOgImages?: Array<{
+    url: string;
+    width: number;
+    height: number;
+    alt: string;
+    type?: string;
+  }>;
+}
+
+export function buildPathologyMetadata(
+  data: PathologyPageData,
+  options?: BuildPathologyMetadataOptions,
+): Metadata {
+  const { routeSlug, page, locationContext } = data;
+  const canonicalUrl =
+    options?.canonicalUrl ||
+    (locationContext?.locationSlug
+      ? `${BASE_URL}${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${locationContext.locationSlug}`
+      : `${BASE_URL}${PATHOLOGY_SILO_BASE_PATH}/${routeSlug}`);
+
+  const primaryAbs = toAbsolutePathologyImageUrl(page.primaryImage.url);
+  const heroAbs = toAbsolutePathologyImageUrl(PATHOLOGY_HERO_SERP_IMAGE);
+
+  const primaryImage = {
+    url: primaryAbs,
+    width: page.primaryImage.width,
+    height: page.primaryImage.height,
+    alt: page.primaryImage.alt,
+    type: primaryAbs.endsWith('.jpg') ? 'image/jpeg' : 'image/webp',
+  };
+
+  return {
+    title: { absolute: page.metaTitle },
+    description: page.metaDescription,
+    keywords: [page.keyword, ...page.secondaryKeywords],
+    alternates: {
+      canonical: canonicalUrl,
+      languages: {
+        'en-IN': canonicalUrl,
+        'x-default': canonicalUrl,
+      },
+    },
+    robots: buildRobotsMetadata(options?.index ?? true),
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      siteName: 'Henotic Diagnostics',
+      url: canonicalUrl,
+      title: page.metaTitle,
+      description: page.metaDescription,
+      images: [
+        ...(options?.extraOgImages ?? []),
+        primaryImage,
+        {
+          url: heroAbs,
+          width: 1200,
+          height: 675,
+          alt: `${page.keyword} at Henotic Diagnostics`,
+          type: 'image/jpeg',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: page.metaTitle,
+      description: page.metaDescription,
+      images: [
+        options?.extraOgImages?.[0]?.url
+          ? { url: options.extraOgImages[0].url, alt: options.extraOgImages[0].alt }
+          : { url: primaryAbs, alt: page.primaryImage.alt },
+      ],
+    },
+    other: {
+      thumbnail: primaryAbs,
+    },
+  };
+}
+
+interface PathologyAuthorityPageProps {
+  data: PathologyPageData;
+  basePath?: string;
+  canonicalUrl?: string;
+  customBreadcrumbs?: Array<{ name: string; url: string }>;
+  logistics?: PathologyHubLogistics;
+  afterHeroSlot?: ReactNode;
+  afterSuiteSlot?: ReactNode;
+  showRegionDirectory?: boolean;
+}
+
+/**
+ * Full Pathology & Lab Tests Authority Page inside the 4-level physical silo.
+ * Intentionally renders a div wrapper (never a nested landmark main, reserved strictly for root layout.tsx).
+ * Partner rate cards are injected ONLY via `afterSuiteSlot` on L4 Macro-Hub & Locality pages.
+ */
+export default function PathologyAuthorityPage({
+  data,
+  basePath = PATHOLOGY_SILO_BASE_PATH,
+  canonicalUrl,
+  customBreadcrumbs,
+  logistics,
+  afterHeroSlot,
+  afterSuiteSlot,
+  showRegionDirectory = false,
+}: PathologyAuthorityPageProps) {
+  const { routeSlug, page, locationContext } = data;
+  const resolvedCanonical = canonicalUrl || `${BASE_URL}${basePath}/${routeSlug}`;
+
+  const uiBreadcrumbs = customBreadcrumbs ?? [
+    { name: 'Home', url: '/' },
+    { name: 'Services', url: '/services' },
+    { name: 'Pathology & Lab Tests', url: PATHOLOGY_SILO_BASE_PATH },
+    { name: page.keyword, url: `${basePath}/${routeSlug}` },
+  ];
+
+  const schemaBreadcrumbs: BreadcrumbItem[] = uiBreadcrumbs.map((c) => ({
+    name: c.name,
+    item: c.url.startsWith('http') ? c.url : `${BASE_URL}${c.url}`,
+  }));
+
+  return (
+    <div
+      id="pathology-landing-content"
+      className="min-h-screen text-slate-900 font-sans antialiased selection:bg-rose-200 selection:text-slate-950 mt-[80px] pb-12 sm:pb-16 overflow-x-hidden w-full"
+      style={{ background: PAGE_BACKGROUND }}
+      data-content-source={`page:${data.source.page};packages:${data.source.packages};trust:${data.source.trust}`}
+    >
+      <PathologySchema
+        data={data}
+        canonicalUrl={resolvedCanonical}
+        breadcrumbs={schemaBreadcrumbs}
+        logistics={logistics}
+      />
+
+      <ServiceHero
+        title={page.h1}
+        subtitle={page.heroSubtitle}
+        customBreadcrumbs={uiBreadcrumbs}
+        heroImageOverride={page.primaryImage.url}
+        hideBreadcrumbSchema
+      />
+
+      {afterHeroSlot}
+
+      <PathologyInteractiveSuite data={data} />
+
+      <section
+        id="book-pathology-test"
+        className="max-w-4xl mx-auto px-4 md:px-8 mt-12 scroll-mt-24"
+      >
+        <div className="rounded-[2rem] bg-white/95 border border-rose-200 p-5 sm:p-8 shadow-sm space-y-4">
+          <div className="text-center space-y-1">
+            <span className="text-xs font-black uppercase tracking-wider text-[#9f1239]">
+              24/7 Home Blood Collection &amp; Walk-In NABL Lab
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+              Book {page.keyword}
+              {locationContext?.locationName ? ` in ${locationContext.locationName}` : ''}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Sterile single-use vacutainers, barcode LIMS chain of custody, 2–8°C cold chain &amp; dual-verified MD Pathologist reports on WhatsApp.
+            </p>
+          </div>
+          <PatientBookingForm
+            mode="inline"
+            collectionMode="both"
+            defaultService={page.keyword}
+            defaultServiceSlug={routeSlug}
+            defaultCity={
+              locationContext?.locationName ||
+              locationContext?.regionName ||
+              'Navi Mumbai'
+            }
+            defaultLocation={locationContext?.locationName || ''}
+            defaultPincode={locationContext?.pincode || ''}
+            channel="pathology_silo_inline"
+          />
+        </div>
+      </section>
+
+      <RelatedPathologyLinks
+        currentSlug={routeSlug}
+        relatedSlugs={page.relatedSlugs}
+        locationContext={locationContext}
+        showRegionDirectory={showRegionDirectory}
+      />
+
+      {afterSuiteSlot}
+    </div>
+  );
+}

@@ -368,7 +368,7 @@ export const WES_GENETICS_ADDONS: WesGeneticsAddOn[] = [
     name: '24/7 Home EDTA Draw',
     purpose: 'Gentle pediatric & family blood collection',
     footer: 'Doorstep Service',
-    href: '/services/home-blood-collection',
+    href: '/services/pathology-lab-tests/blood-test',
   },
 ];
 
@@ -688,7 +688,7 @@ export const WES_INTERNAL_SERVICE_CLUSTERS: WesInternalCluster[] = [
     title: 'Diagnostic Imaging & Phenotype Workup',
     subtitle: 'Complementary MRI, metabolic PET-CT & targeted screening scans',
     links: [
-      { name: 'Whole Body MRI', href: '/services/whole-body-mri' },
+      { name: 'Whole Body MRI', href: '/services/mri-services/whole-body-mri' },
       { name: 'Oncology PET-CT', href: '/services/oncology-pet-ct' },
       { name: 'Whole Body PET-CT', href: '/services/whole-body-pet-ct' },
       { name: 'FDG PET-CT', href: '/services/fdg-pet-ct' },
@@ -698,7 +698,7 @@ export const WES_INTERNAL_SERVICE_CLUSTERS: WesInternalCluster[] = [
       { name: 'CT Guided Biopsy', href: '/services/ct-guided-biopsy' },
       { name: 'Ultrasound Guided Biopsy', href: '/services/guided-biopsy' },
       { name: 'Lung Cancer Screening CT', href: '/services/lung-cancer-screening-ct' },
-      { name: 'Breast Cancer Screening', href: '/services/breast-cancer-screening' },
+      { name: 'Breast Cancer Screening', href: '/services/breast-imaging/breast-cancer-screening' },
     ],
   },
   {
@@ -707,13 +707,13 @@ export const WES_INTERNAL_SERVICE_CLUSTERS: WesInternalCluster[] = [
     title: 'Metabolic Pathology & Home Collection',
     subtitle: 'Baseline biochemical screening & 24/7 EDTA home phlebotomy',
     links: [
-      { name: 'CBC Test', href: '/services/cbc-test' },
-      { name: 'Liver Function Test', href: '/services/liver-function-test' },
-      { name: 'Kidney Function Test', href: '/services/kidney-function-test' },
-      { name: 'Tumor Marker Test', href: '/services/tumor-marker-test' },
+      { name: 'CBC Test', href: '/services/pathology-lab-tests/cbc-test' },
+      { name: 'Liver Function Test', href: '/services/pathology-lab-tests/liver-function-test' },
+      { name: 'Kidney Function Test', href: '/services/pathology-lab-tests/kidney-function-test' },
+      { name: 'Tumor Marker Test', href: '/services/pathology-lab-tests/hormone-tumor-marker-test' },
       { name: 'Cancer Screening', href: '/services/health-checkups/cancer-screening' },
       { name: 'Master Health Checkup', href: '/services/health-checkups/master-health-checkup' },
-      { name: 'Home Blood Collection', href: '/services/home-blood-collection' },
+      { name: 'Home Blood Collection', href: '/services/pathology-lab-tests/blood-test' },
     ],
   },
 ];

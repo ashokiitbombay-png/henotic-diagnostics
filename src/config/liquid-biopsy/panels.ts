@@ -443,7 +443,7 @@ export const ONCOLOGY_ADDONS: LiquidBiopsyAddOn[] = [
     tagClass: 'bg-amber-50 text-amber-900 border-amber-200/80',
     dotClass: 'bg-amber-500',
     hoverBorder: 'hover:border-amber-400',
-    href: '/services/tumor-marker-test',
+    href: '/services/pathology-lab-tests/hormone-tumor-marker-test',
   },
   {
     code: '05',
@@ -457,7 +457,7 @@ export const ONCOLOGY_ADDONS: LiquidBiopsyAddOn[] = [
     tagClass: 'bg-rose-50 text-rose-900 border-rose-200/80',
     dotClass: 'bg-rose-500',
     hoverBorder: 'hover:border-rose-400',
-    href: '/services/cbc-test',
+    href: '/services/pathology-lab-tests/cbc-test',
   },
 ];
 
@@ -769,8 +769,8 @@ export const INTERNAL_SERVICE_CLUSTERS: LiquidBiopsyInternalCluster[] = [
       { name: 'CT Guided Biopsy', href: '/services/ct-guided-biopsy' },
       { name: 'Ultrasound Guided Biopsy', href: '/services/guided-biopsy' },
       { name: 'Lung Cancer Screening CT', href: '/services/lung-cancer-screening-ct' },
-      { name: 'Breast Cancer Screening', href: '/services/breast-cancer-screening' },
-      { name: 'Whole Body MRI', href: '/services/whole-body-mri' },
+      { name: 'Breast Cancer Screening', href: '/services/breast-imaging/breast-cancer-screening' },
+      { name: 'Whole Body MRI', href: '/services/mri-services/whole-body-mri' },
     ],
   },
   {
@@ -782,13 +782,13 @@ export const INTERNAL_SERVICE_CLUSTERS: LiquidBiopsyInternalCluster[] = [
     badgeClass: 'bg-pink-100 text-pink-900 border-pink-200',
     hoverClass: 'hover:border-pink-400 hover:bg-pink-50/70 hover:text-pink-950',
     links: [
-      { name: 'Tumor Marker Test', href: '/services/tumor-marker-test' },
-      { name: 'CBC Test', href: '/services/cbc-test' },
-      { name: 'Liver Function Test', href: '/services/liver-function-test' },
-      { name: 'Kidney Function Test', href: '/services/kidney-function-test' },
+      { name: 'Tumor Marker Test', href: '/services/pathology-lab-tests/hormone-tumor-marker-test' },
+      { name: 'CBC Test', href: '/services/pathology-lab-tests/cbc-test' },
+      { name: 'Liver Function Test', href: '/services/pathology-lab-tests/liver-function-test' },
+      { name: 'Kidney Function Test', href: '/services/pathology-lab-tests/kidney-function-test' },
       { name: 'Cancer Screening', href: '/services/health-checkups/cancer-screening' },
       { name: 'Master Health Checkup', href: '/services/health-checkups/master-health-checkup' },
-      { name: 'Home Blood Collection', href: '/services/home-blood-collection' },
+      { name: 'Home Blood Collection', href: '/services/pathology-lab-tests/blood-test' },
     ],
   },
 ];

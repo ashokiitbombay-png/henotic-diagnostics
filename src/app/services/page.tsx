@@ -3,14 +3,18 @@ import Link from "next/link";
 import { services } from "@/config/services";
 import ServicesSearchFilter from "@/components/features/ServicesSearchFilter";
 import ServiceHero from '@/components/blocks/ServiceHero';
-import { ALLERGY_SILO_REDIRECTED_SLUGS, DEXA_SILO_REDIRECTED_SLUGS, DIAGNOSTIC_SILO_REDIRECTED_SLUGS, DOPPLER_SILO_REDIRECTED_SLUGS, HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS, LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, NIPT_SILO_REDIRECTED_SLUGS, PREGNANCY_SILO_REDIRECTED_SLUGS, ULTRASOUND_SILO_REDIRECTED_SLUGS, isRedirectedServiceSlug } from "@/lib/seo/indexing-policy";
+import { ALLERGY_SILO_REDIRECTED_SLUGS, BREAST_SILO_REDIRECTED_SLUGS, DEXA_SILO_REDIRECTED_SLUGS, DIAGNOSTIC_SILO_REDIRECTED_SLUGS, DOPPLER_SILO_REDIRECTED_SLUGS, FERTILITY_SILO_REDIRECTED_SLUGS, HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS, LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, NIPT_SILO_REDIRECTED_SLUGS, PATHOLOGY_SILO_REDIRECTED_SLUGS, PREGNANCY_SILO_REDIRECTED_SLUGS, ULTRASOUND_SILO_REDIRECTED_SLUGS, isRedirectedServiceSlug } from "@/lib/seo/indexing-policy";
 import { isAllergyPillarSlug, ALLERGY_SILO_BASE_PATH } from "@/config/allergy-test";
+import { isBreastPillarSlug, BREAST_SILO_BASE_PATH } from "@/config/breast-imaging";
+import { isFertilityPillarSlug, FERTILITY_SILO_BASE_PATH } from "@/config/womens-fertility";
+import { isMriPillarSlug, MRI_SILO_BASE_PATH } from "@/config/mri-services";
 import { isDexaPillarSlug, DEXA_SILO_BASE_PATH } from "@/config/dexa-scan";
 import { isDiagnosticPillarSlug, DIAGNOSTIC_SILO_BASE_PATH } from "@/config/diagnostic-center";
 import { isDopplerPillarSlug, DOPPLER_SILO_BASE_PATH } from "@/config/doppler-scan";
 import { isHealthCheckupPillarSlug, HEALTH_CHECKUP_SILO_BASE_PATH } from "@/config/health-checkup";
 import { isLiquidBiopsyPillarSlug, LIQUID_BIOPSY_SILO_BASE_PATH } from "@/config/liquid-biopsy";
 import { isNiptPillarSlug, NIPT_SILO_BASE_PATH } from "@/config/nipt-test";
+import { isPathologyPillarSlug, PATHOLOGY_SILO_BASE_PATH } from "@/config/pathology-test";
 import { isPregnancyPillarSlug, PREGNANCY_SILO_BASE_PATH } from "@/config/pregnancy-scan";
 import { isUltrasoundPillarSlug, ULTRASOUND_SILO_BASE_PATH } from "@/config/ultrasound-scan";
 import { isWesPillarSlug } from "@/config/wes-test";
@@ -188,6 +192,10 @@ export default function ServicesIndexPage() {
         slug !== 'pregnancy-fetal-medicine' &&
         slug !== 'doppler-studies' &&
         slug !== 'diagnostic-services' &&
+        slug !== 'pathology-lab-tests' &&
+        slug !== 'breast-imaging' &&
+        slug !== 'womens-fertility' &&
+      slug !== 'mri-services' &&
         !(slug in ALLERGY_SILO_REDIRECTED_SLUGS && !isAllergyPillarSlug(slug)) &&
         !(slug in NIPT_SILO_REDIRECTED_SLUGS && !isNiptPillarSlug(slug)) &&
         !(slug in DEXA_SILO_REDIRECTED_SLUGS && !isDexaPillarSlug(slug)) &&
@@ -196,7 +204,10 @@ export default function ServicesIndexPage() {
         !(slug in ULTRASOUND_SILO_REDIRECTED_SLUGS && !isUltrasoundPillarSlug(slug)) &&
         !(slug in PREGNANCY_SILO_REDIRECTED_SLUGS && !isPregnancyPillarSlug(slug)) &&
         !(slug in DOPPLER_SILO_REDIRECTED_SLUGS && !isDopplerPillarSlug(slug)) &&
-        !(slug in DIAGNOSTIC_SILO_REDIRECTED_SLUGS && !isDiagnosticPillarSlug(slug)),
+        !(slug in DIAGNOSTIC_SILO_REDIRECTED_SLUGS && !isDiagnosticPillarSlug(slug)) &&
+        !(slug in PATHOLOGY_SILO_REDIRECTED_SLUGS && !isPathologyPillarSlug(slug)) &&
+        !(slug in BREAST_SILO_REDIRECTED_SLUGS && !isBreastPillarSlug(slug)) &&
+        !(slug in FERTILITY_SILO_REDIRECTED_SLUGS && !isFertilityPillarSlug(slug)),
     )
     .map(slug => {
       const title = getServiceTitle(slug);
@@ -222,7 +233,13 @@ export default function ServicesIndexPage() {
                         ? `${DOPPLER_SILO_BASE_PATH}/${slug}`
                         : isDiagnosticPillarSlug(slug)
                           ? `${DIAGNOSTIC_SILO_BASE_PATH}/${slug}`
-                          : `/services/${slug}`;
+                          : isPathologyPillarSlug(slug)
+                            ? `${PATHOLOGY_SILO_BASE_PATH}/${slug}`
+                            : isBreastPillarSlug(slug)
+                              ? `${BREAST_SILO_BASE_PATH}/${slug}`
+                              : isFertilityPillarSlug(slug)
+                                ? `${FERTILITY_SILO_BASE_PATH}/${slug}`
+                                : `/services/${slug}`;
 
       return {
         id: slug,

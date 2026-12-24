@@ -52,6 +52,10 @@
     "payload:seed:pregnancy": "tsx --env-file=.env.local scripts/payload-seed-pregnancy.ts",
     "payload:seed:doppler": "tsx --env-file=.env.local scripts/payload-seed-doppler.ts",
     "payload:seed:diagnostic": "tsx --env-file=.env.local scripts/payload-seed-diagnostic.ts",
+    "payload:seed:pathology": "tsx --env-file=.env.local scripts/payload-seed-pathology.ts",
+    "payload:seed:breast": "tsx --env-file=.env.local scripts/payload-seed-breast.ts",
+    "payload:seed:fertility": "tsx --env-file=.env.local scripts/payload-seed-fertility.ts",
+    "payload:seed:mri": "tsx scripts/payload-seed-mri.ts",
     "payload:seed:locations": "tsx --env-file=.env.local scripts/payload-seed-locations.ts",
     "env:audit": "tsx --env-file=.env.local scripts/env-audit.ts",
     "cache:clean-trashed": "tsx scripts/clear-trashed-cache.ts"

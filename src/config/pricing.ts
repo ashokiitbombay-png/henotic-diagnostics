@@ -25,6 +25,13 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'contrast-mri', serviceName: 'MRI with Contrast', henoticPrice: 10500, marketPrice: 15000, savings: 30, currency: 'INR', category: 'MRI' },
   { serviceSlug: 'mri-mrcp', serviceName: 'MRCP Scan', henoticPrice: 10500, marketPrice: 15000, savings: 30, currency: 'INR', category: 'MRI' },
   { serviceSlug: 'cardiac-mri', serviceName: 'Cardiac MRI', henoticPrice: 15000, marketPrice: 25000, savings: 40, currency: 'INR', category: 'MRI' },
+  { serviceSlug: 'mri-services', serviceName: '3.0T Wide-Bore MRI Services', henoticPrice: 7700, marketPrice: 10000, savings: 23, currency: 'INR', category: 'MRI' },
+  { serviceSlug: 'mri-head-neck-ent', serviceName: 'MRI Pituitary, Orbit, PNS & Neck', henoticPrice: 7700, marketPrice: 10000, savings: 23, currency: 'INR', category: 'MRI' },
+  { serviceSlug: 'mri-joints-msk', serviceName: 'MRI Joints & Musculoskeletal', henoticPrice: 7700, marketPrice: 10000, savings: 23, currency: 'INR', category: 'MRI' },
+  { serviceSlug: 'mri-abdomen-pelvis', serviceName: 'MRI Abdomen & Pelvis', henoticPrice: 7700, marketPrice: 10000, savings: 23, currency: 'INR', category: 'MRI' },
+  { serviceSlug: 'mri-angiography', serviceName: 'MRI Angiography (MRA / MRV)', henoticPrice: 8500, marketPrice: 11500, savings: 26, currency: 'INR', category: 'MRI' },
+  { serviceSlug: 'mri-prostate', serviceName: 'Multiparametric Prostate MRI', henoticPrice: 11500, marketPrice: 15000, savings: 23, currency: 'INR', category: 'MRI' },
+  { serviceSlug: 'breast-mri', serviceName: 'Bilateral Breast MRI', henoticPrice: 14500, marketPrice: 19000, savings: 24, currency: 'INR', category: 'MRI' },
 
   // ────────────────────────────────────
   // CT SCAN SERVICES (8)
@@ -152,6 +159,11 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'hba1c-test', serviceName: 'HbA1c (Glycated Hemoglobin)', henoticPrice: 350, marketPrice: 600, savings: 42, currency: 'INR', category: 'Blood Tests & Pathology' },
   { serviceSlug: 'vitamin-d-test', serviceName: 'Vitamin D Test (25-OH)', henoticPrice: 600, marketPrice: 1100, savings: 45, currency: 'INR', category: 'Blood Tests & Pathology' },
   { serviceSlug: 'vitamin-b12-test', serviceName: 'Vitamin B12 Test', henoticPrice: 550, marketPrice: 1000, savings: 45, currency: 'INR', category: 'Blood Tests & Pathology' },
+  { serviceSlug: 'blood-test', serviceName: 'Blood Test & Home Collection Lab', henoticPrice: 250, marketPrice: 500, savings: 50, currency: 'INR', category: 'Blood Tests & Pathology' },
+  { serviceSlug: 'vitamin-d-b12-iron-profile', serviceName: 'Vitamin D, B12 & Iron Profile', henoticPrice: 1499, marketPrice: 2800, savings: 46, currency: 'INR', category: 'Blood Tests & Pathology' },
+  { serviceSlug: 'urine-stool-microscopy-test', serviceName: 'Urine & Stool Microscopy Test', henoticPrice: 250, marketPrice: 500, savings: 50, currency: 'INR', category: 'Blood Tests & Pathology' },
+  { serviceSlug: 'hormone-tumor-marker-test', serviceName: 'Hormone & Tumor Marker Test', henoticPrice: 999, marketPrice: 1800, savings: 45, currency: 'INR', category: 'Blood Tests & Pathology' },
+  { serviceSlug: 'fever-infection-blood-test', serviceName: 'Fever & Infection Blood Test Panel', henoticPrice: 1299, marketPrice: 2400, savings: 46, currency: 'INR', category: 'Blood Tests & Pathology' },
 
   // ────────────────────────────────────
   // CARDIOLOGY DIAGNOSTICS (5)
@@ -167,6 +179,8 @@ export const SERVICE_PRICING: ServicePricing[] = [
   // ────────────────────────────────────
   { serviceSlug: 'mammography', serviceName: 'Digital Mammography', henoticPrice: 3000, marketPrice: 4500, savings: 33, currency: 'INR', category: 'Women\'s Imaging' },
   { serviceSlug: '3d-mammography', serviceName: '3D Mammography (Tomosynthesis)', henoticPrice: 2500, marketPrice: 4500, savings: 44, currency: 'INR', category: 'Women\'s Imaging' },
+  { serviceSlug: 'breast-cancer-screening', serviceName: 'Breast Cancer Screening (3D DBT + Sono)', henoticPrice: 4999, marketPrice: 7500, savings: 33, currency: 'INR', category: 'Women\'s Imaging' },
+  { serviceSlug: 'breast-diagnostics', serviceName: 'Breast Diagnostics (Triple Assessment)', henoticPrice: 5499, marketPrice: 8500, savings: 35, currency: 'INR', category: 'Women\'s Imaging' },
   { serviceSlug: 'follicular-study', serviceName: 'Follicular Study / Monitoring', henoticPrice: 600, marketPrice: 1200, savings: 50, currency: 'INR', category: 'Women\'s Imaging' },
 
   // ────────────────────────────────────
@@ -298,6 +312,8 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'hsg-test', serviceName: 'HSG Test (Hysterosalpingography)', henoticPrice: 3500, marketPrice: 5000, savings: 30, currency: 'INR', category: "Women's Imaging" },
   { serviceSlug: 'ssg-test', serviceName: 'SSG Test (Sonosalpingography)', henoticPrice: 3000, marketPrice: 4500, savings: 33, currency: 'INR', category: "Women's Imaging" },
   { serviceSlug: 'fertility-scan', serviceName: 'Pelvic Fertility Ultrasound Scan', henoticPrice: 1800, marketPrice: 2500, savings: 28, currency: 'INR', category: "Women's Imaging" },
+  { serviceSlug: 'gynecology-ultrasound', serviceName: 'Gynecology Pelvic Ultrasound (TAS/TVS)', henoticPrice: 1500, marketPrice: 2200, savings: 32, currency: 'INR', category: "Women's Imaging" },
+  { serviceSlug: 'reproductive-health-screening', serviceName: 'Reproductive Health Screening (Scan + Panel)', henoticPrice: 3499, marketPrice: 5200, savings: 33, currency: 'INR', category: "Women's Imaging" },
 
   // ────────────────────────────────────
   // INTERVENTIONAL DIAGNOSTICS (2)

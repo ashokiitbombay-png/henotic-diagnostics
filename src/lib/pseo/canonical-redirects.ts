@@ -57,6 +57,31 @@ import {
   PRIMARY_DIAGNOSTIC_SLUG,
   isDiagnosticPillarSlug,
 } from '@/config/diagnostic-center';
+import {
+  PATHOLOGY_LOCATION_ALIASES,
+  PATHOLOGY_SILO_BASE_PATH,
+  PRIMARY_PATHOLOGY_SLUG,
+  isPathologyPillarSlug,
+} from '@/config/pathology-test';
+import {
+  BREAST_LOCATION_ALIASES,
+  BREAST_SILO_BASE_PATH,
+  PRIMARY_BREAST_SLUG,
+  isBreastPillarSlug,
+} from '@/config/breast-imaging';
+import {
+  FERTILITY_REGION_ALIAS_MAP,
+  FERTILITY_SILO_BASE_PATH,
+  PRIMARY_FERTILITY_SLUG,
+  isFertilityPillarSlug,
+} from '@/config/womens-fertility';
+import {
+  MRI_LEGACY_REDIRECT_MAP,
+  MRI_REGION_ALIASES,
+  MRI_SILO_BASE_PATH,
+  PRIMARY_MRI_SLUG,
+  isMriPillarSlug,
+} from '@/config/mri-services';
 
 export {
   ALLERGY_SILO_BASE_PATH,
@@ -68,6 +93,9 @@ export {
   PREGNANCY_SILO_BASE_PATH,
   DOPPLER_SILO_BASE_PATH,
   DIAGNOSTIC_SILO_BASE_PATH,
+  PATHOLOGY_SILO_BASE_PATH,
+  BREAST_SILO_BASE_PATH,
+  MRI_SILO_BASE_PATH,
 };
 
 export const GENETIC_SILO_BASE_PATH = '/services/genetic-testing';
@@ -688,6 +716,254 @@ export function resolveDiagnosticSiloCanonical(
 
   return {
     canonicalUrl: `${origin}${DIAGNOSTIC_SILO_BASE_PATH}/${isDiagnosticPillarSlug(testSlug) ? testSlug : PRIMARY_DIAGNOSTIC_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 redirect rules for the Pathology & Lab Tests 4-level physical silo.
+ */
+export const PATHOLOGY_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(PATHOLOGY_LOCATION_ALIASES).map(([alias, canonical]) => ({
+  source: `${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${alias}`,
+  destination: `${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalPathologyLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return PATHOLOGY_LOCATION_ALIASES[s] ?? s;
+}
+
+export function isPathologyLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in PATHOLOGY_LOCATION_ALIASES;
+}
+
+/**
+ * Resolves the canonical URL for any route inside the 4-level Pathology & Lab Tests physical silo.
+ */
+export function resolvePathologySiloCanonical(
+  pathologySlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!pathologySlug) {
+    return { canonicalUrl: `${origin}${PATHOLOGY_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = pathologySlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${PATHOLOGY_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isPathologyLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalPathologyLocationSlug(rawLoc);
+    const dest = `${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${PATHOLOGY_SILO_BASE_PATH}/${isPathologyPillarSlug(testSlug) ? testSlug : PRIMARY_PATHOLOGY_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 redirect rules for the Breast Imaging 4-level physical silo.
+ */
+export const BREAST_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(BREAST_LOCATION_ALIASES).map(([alias, canonical]) => ({
+  source: `${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${alias}`,
+  destination: `${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalBreastLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return BREAST_LOCATION_ALIASES[s] ?? s;
+}
+
+export function isBreastLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in BREAST_LOCATION_ALIASES;
+}
+
+/**
+ * Resolves the canonical URL for any route inside the 4-level Breast Imaging physical silo.
+ */
+export function resolveBreastSiloCanonical(
+  breastSlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!breastSlug) {
+    return { canonicalUrl: `${origin}${BREAST_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = breastSlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${BREAST_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isBreastLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalBreastLocationSlug(rawLoc);
+    const dest = `${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${BREAST_SILO_BASE_PATH}/${isBreastPillarSlug(testSlug) ? testSlug : PRIMARY_BREAST_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 redirect rules for the Women's Health & Fertility 4-level physical silo.
+ */
+export const FERTILITY_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(FERTILITY_REGION_ALIAS_MAP).map(([alias, canonical]) => ({
+  source: `${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${alias}`,
+  destination: `${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalFertilityLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return FERTILITY_REGION_ALIAS_MAP[s] ?? s;
+}
+
+export function isFertilityLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in FERTILITY_REGION_ALIAS_MAP;
+}
+
+/**
+ * Resolves the canonical URL for any route inside the 4-level Women's Health & Fertility physical silo.
+ */
+export function resolveFertilitySiloCanonical(
+  fertilitySlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!fertilitySlug) {
+    return { canonicalUrl: `${origin}${FERTILITY_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = fertilitySlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${FERTILITY_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isFertilityLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalFertilityLocationSlug(rawLoc);
+    const dest = `${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${FERTILITY_SILO_BASE_PATH}/${isFertilityPillarSlug(testSlug) ? testSlug : PRIMARY_FERTILITY_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 redirect rules for the MRI Services 4-level physical silo.
+ */
+export const MRI_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(MRI_REGION_ALIASES).map(([alias, canonical]) => ({
+  source: `${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${alias}`,
+  destination: `${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalMriLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return MRI_REGION_ALIASES[s] ?? s;
+}
+
+export function isMriLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in MRI_REGION_ALIASES;
+}
+
+export function resolveLegacyMriRedirect(oldSlug: string): string | null {
+  return MRI_LEGACY_REDIRECT_MAP[oldSlug.toLowerCase()] ?? null;
+}
+
+export function resolveMriLocationRedirect(locationSlug: string): string | null {
+  const s = locationSlug.toLowerCase();
+  if (s in MRI_REGION_ALIASES) {
+    return `${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${MRI_REGION_ALIASES[s]}`;
+  }
+  return null;
+}
+
+/**
+ * Resolves the canonical URL for any route inside the 4-level MRI Services physical silo.
+ */
+export function resolveMriSiloCanonical(
+  mriSlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!mriSlug) {
+    return { canonicalUrl: `${origin}${MRI_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = mriSlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${MRI_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isMriLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalMriLocationSlug(rawLoc);
+    const dest = `${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${MRI_SILO_BASE_PATH}/${isMriPillarSlug(testSlug) ? testSlug : PRIMARY_MRI_SLUG}/${rawLoc}`,
     redirectTo: null,
   };
 }

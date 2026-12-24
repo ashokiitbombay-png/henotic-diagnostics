@@ -97,10 +97,10 @@ export default function EdgeToEdgeSearchBar() {
     if (!searchQuery.trim()) {
       // Default top suggestions when query is empty
       return [
-        { type: "service", title: "MRI Scan (3.0 Tesla)", subtitle: `Available in ${selectedLocation.displayName}`, url: `/services/mri-scan/${selectedLocation.region}/${selectedLocation.city}`, badge: "Diagnostic Imaging", icon: Orbit },
+        { type: "service", title: "MRI Scan (3.0 Tesla)", subtitle: `Available in ${selectedLocation.displayName}`, url: `/services/mri-services/mri-scan/${selectedLocation.region}/${selectedLocation.city}`, badge: "Diagnostic Imaging", icon: Orbit },
         { type: "service", title: "CT Scan (128-Slice)", subtitle: `Available in ${selectedLocation.displayName}`, url: `/services/ct-scan/${selectedLocation.region}/${selectedLocation.city}`, badge: "Radiology", icon: Orbit },
         { type: "service", title: "Full Body Checkup", subtitle: "Pathology & Health Screening", url: `/services/health-checkups/full-body-checkup/${selectedLocation.city}`, badge: "Checkup Package", icon: Droplets },
-        { type: "service", title: "Blood Test / Home Collection", subtitle: "Same-Day Digital Reports", url: `/services/blood-test/${selectedLocation.region}/${selectedLocation.city}`, badge: "Pathology", icon: Droplets },
+        { type: "service", title: "Blood Test / Home Collection", subtitle: "Same-Day Digital Reports", url: `/services/pathology-lab-tests/blood-test/${selectedLocation.city}`, badge: "Pathology", icon: Droplets },
         { type: "service", title: "2D Echo & ECG Test", subtitle: "Cardiology Diagnostic", url: `/services/2d-echo/${selectedLocation.region}/${selectedLocation.city}`, badge: "Cardiology", icon: Heart },
         { type: "service", title: "Pregnancy Sonography & Anomaly Scan", subtitle: "PCPNDT Certified Fetal Medicine", url: `/services/pregnancy-fetal-medicine/pregnancy-sonography/${selectedLocation.city}`, badge: "Fetal Medicine", icon: Baby },
         { type: "comparison", title: "3T MRI vs 1.5T MRI", subtitle: "Diagnostic Accuracy Comparison", url: "/compare/3t-mri-vs-15t-mri", badge: "Scan Comparison", icon: Scale },
@@ -418,13 +418,13 @@ export default function EdgeToEdgeSearchBar() {
             <span className="text-amber-400 font-extrabold flex items-center gap-1">
               <Sparkles size={12} /> Explore Sitemap:
             </span>
-            <a href="/services/mri-scan" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            <a href="/services/mri-services/mri-scan" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               🧲 3T MRI
             </a>
             <a href="/services/ct-scan" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               🔬 128-Slice CT
             </a>
-            <a href="/services/blood-test" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            <a href="/services/pathology-lab-tests/blood-test" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               🧪 Blood Tests
             </a>
             <a href="/services/ultrasound-sonography" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">

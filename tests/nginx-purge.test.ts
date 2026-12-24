@@ -88,6 +88,50 @@ describe('Nginx & Edge Cache Purge Helper', () => {
       '/services/diagnostic-services/diagnostic-center/kharghar',
       '/services/diagnostic-services',
     ]);
+    expect(resolvePathsForContent('pathology-tests', '')).toEqual([
+      '/services/pathology-lab-tests',
+      '/services/pathology-lab-tests/blood-test',
+    ]);
+    expect(resolvePathsForContent('pathology-page', 'cbc-test')).toEqual([
+      '/services/pathology-lab-tests/cbc-test',
+    ]);
+    expect(resolvePathsForContent('pathology-silo', 'kharghar')).toEqual([
+      '/services/pathology-lab-tests/blood-test/kharghar',
+      '/services/pathology-lab-tests',
+    ]);
+    expect(resolvePathsForContent('breast-imaging', '')).toEqual([
+      '/services/breast-imaging',
+      '/services/breast-imaging/mammography',
+    ]);
+    expect(resolvePathsForContent('breast-page', '3d-mammography')).toEqual([
+      '/services/breast-imaging/3d-mammography',
+    ]);
+    expect(resolvePathsForContent('breast-silo', 'kharghar')).toEqual([
+      '/services/breast-imaging/mammography/kharghar',
+      '/services/breast-imaging',
+    ]);
+    expect(resolvePathsForContent('fertility-services', '')).toEqual([
+      '/services/womens-fertility',
+      '/services/womens-fertility/follicular-study',
+    ]);
+    expect(resolvePathsForContent('fertility-page', 'ssg-test')).toEqual([
+      '/services/womens-fertility/ssg-test',
+    ]);
+    expect(resolvePathsForContent('fertility-silo', 'kharghar')).toEqual([
+      '/services/womens-fertility/follicular-study/kharghar',
+      '/services/womens-fertility',
+    ]);
+    expect(resolvePathsForContent('mri-services', '')).toEqual([
+      '/services/mri-services',
+      '/services/mri-services/mri-scan',
+    ]);
+    expect(resolvePathsForContent('mri-page', 'mri-brain')).toEqual([
+      '/services/mri-services/mri-brain',
+    ]);
+    expect(resolvePathsForContent('mri-silo', 'kharghar')).toEqual([
+      '/services/mri-services/mri-scan/kharghar',
+      '/services/mri-services',
+    ]);
     expect(resolvePathsForContent('nipt-page', 'nipt-test')).toEqual(['/services/prenatal-testing/nipt-test']);
     expect(resolvePathsForContent('dexa-page', 'dexa-bone-scan')).toEqual(['/services/bone-health/dexa-bone-scan']);
     expect(resolvePathsForContent('dexa-silo', 'kharghar')).toEqual([
