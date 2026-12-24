@@ -485,7 +485,7 @@ export function savePrescriptionFile(
 
   const safeExt = extension.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'bin';
   const filename = `${crypto.randomUUID()}.${safeExt}`;
-  const targetPath = path.join(prescriptionsDir, filename);
+  const targetPath = path.join(/*turbopackIgnore: true*/ prescriptionsDir, filename);
 
   fs.writeFileSync(/*turbopackIgnore: true*/ targetPath, buffer, { mode: 0o600 });
 
@@ -506,8 +506,8 @@ export function readPrescriptionFile(
   if (!filename || !SAFE_PRESCRIPTION_NAME_RE.test(filename)) return null;
 
   const { prescriptionsDir } = getLeadDataPaths();
-  const resolvedDir = path.resolve(prescriptionsDir);
-  const resolvedPath = path.resolve(prescriptionsDir, filename);
+  const resolvedDir = path.resolve(/*turbopackIgnore: true*/ prescriptionsDir);
+  const resolvedPath = path.resolve(/*turbopackIgnore: true*/ prescriptionsDir, filename);
 
   if (!resolvedPath.startsWith(resolvedDir + path.sep)) return null;
   if (!fs.existsSync(/*turbopackIgnore: true*/ resolvedPath)) return null;
