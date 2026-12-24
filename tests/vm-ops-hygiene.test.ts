@@ -97,4 +97,11 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
       expect(deploySh, `deploy.sh should warm ${p}`).toContain(` ${p} `);
     }
   });
+
+  it('excludes VM release symlinks (current and .live-releases) from root tsconfig.json', () => {
+    const tsconfig = JSON.parse(readRepoFile('tsconfig.json')) as { exclude?: string[] };
+    expect(tsconfig.exclude).toEqual(
+      expect.arrayContaining(['current', '.live-releases']),
+    );
+  });
 });
