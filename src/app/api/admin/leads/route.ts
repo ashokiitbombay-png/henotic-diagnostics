@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStoredLeads, getStoredPayments, getStoredInquiries } from '@/lib/leads/lead-service';
 import { timingSafeCompare } from '@/lib/webhook/security';
+import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,13 @@ export async function GET(request: NextRequest) {
   const expectedToken = process.env.ADMIN_EXPORT_TOKEN ||
     (process.env.NODE_ENV === 'development' ? 'henotic_admin_lead_export' : '');
 
-  if (!token || !expectedToken || !timingSafeCompare(token, expectedToken)) {
+  const headerAuthorized =
+    Boolean(token && expectedToken) && timingSafeCompare(token, expectedToken);
+  const sessionAuth = !headerAuthorized ? verifyAdminLeadRequest(request) : { authorized: false };
+  const authorized =
+    headerAuthorized || (sessionAuth.authorized && sessionAuth.role === 'admin');
+
+  if (!authorized) {
     return NextResponse.json(
       { error: 'Unauthorized lead export access' },
       { status: 401, headers: NO_STORE_HEADERS }

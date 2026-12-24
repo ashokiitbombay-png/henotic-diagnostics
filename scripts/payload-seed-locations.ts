@@ -21,7 +21,10 @@ if (!BASE) {
   console.log('ℹ PAYLOAD_CMS_URL is not configured. Running dry-run verification mode.');
 }
 
-const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+const headers: Record<string, string> = {
+  'Content-Type': 'application/json',
+  'X-Skip-Revalidate': '1',
+};
 if (API_KEY) headers.Authorization = `Bearer ${API_KEY}`;
 
 async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -31,8 +34,10 @@ async function api<T>(method: string, path: string, body?: unknown): Promise<T> 
 }
 
 async function findOne(collection: string, field: string, value: string): Promise<{ id: string } | null> {
-  const where = encodeURIComponent(JSON.stringify({ [field]: { equals: value } }));
-  const out = await api<{ docs: Array<{ id: string }> }>('GET', `/api/${collection}?where=${where}&limit=1&depth=0`);
+  const out = await api<{ docs: Array<{ id: string }> }>(
+    'GET',
+    `/api/${collection}?where[${encodeURIComponent(field)}][equals]=${encodeURIComponent(value)}&limit=1&depth=0`,
+  );
   return out.docs[0] ?? null;
 }
 

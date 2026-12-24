@@ -92,6 +92,31 @@ async function fetchWithRetry(
 // ── Core Client ──────────────────────────────────────────────────────────────
 
 /**
+ * Serializes a nested Payload `where` object into bracket-notation query params
+ * (e.g. `where[slug][equals]=full-body-checkup`) expected by Payload CMS v3 REST API.
+ */
+function appendWhereParams(
+  searchParams: URLSearchParams,
+  prefix: string,
+  value: unknown,
+): void {
+  if (value === undefined || value === null) return;
+  if (Array.isArray(value)) {
+    value.forEach((item, idx) => {
+      appendWhereParams(searchParams, `${prefix}[${idx}]`, item);
+    });
+    return;
+  }
+  if (typeof value === 'object') {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      appendWhereParams(searchParams, `${prefix}[${k}]`, v);
+    }
+    return;
+  }
+  searchParams.set(prefix, String(value));
+}
+
+/**
  * Build the full URL for a Payload REST API endpoint.
  */
 function buildUrl(collection: string, id?: string, params?: PayloadQueryParams): string {
@@ -104,7 +129,7 @@ function buildUrl(collection: string, id?: string, params?: PayloadQueryParams):
   if (params?.sort) url.searchParams.set('sort', params.sort);
   if (params?.depth !== undefined) url.searchParams.set('depth', String(params.depth));
   if (params?.where) {
-    url.searchParams.set('where', JSON.stringify(params.where));
+    appendWhereParams(url.searchParams, 'where', params.where);
   }
 
   return url.toString();

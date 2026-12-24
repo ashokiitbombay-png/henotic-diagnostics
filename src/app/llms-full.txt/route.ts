@@ -33,11 +33,39 @@ import {
   getAllHealthCheckup350Localities,
 } from '@/config/health-checkup';
 import {
+  PRIMARY_ULTRASOUND_SLUG,
+  ULTRASOUND_LOCATION_ALIASES,
+  ULTRASOUND_SILO_BASE_PATH,
+  getAllUltrasound350Localities,
+} from '@/config/ultrasound-scan';
+import {
+  PREGNANCY_LOCATION_ALIASES,
+  PREGNANCY_SILO_BASE_PATH,
+  PRIMARY_PREGNANCY_SLUG,
+  getAllCanonicalPregnancyLocalities,
+} from '@/config/pregnancy-scan';
+import {
+  DOPPLER_LOCATION_ALIASES,
+  DOPPLER_SILO_BASE_PATH,
+  PRIMARY_DOPPLER_SLUG,
+  getAllCanonicalDopplerLocalities,
+} from '@/config/doppler-scan';
+import {
+  DIAGNOSTIC_LOCATION_ALIASES,
+  DIAGNOSTIC_SILO_BASE_PATH,
+  PRIMARY_DIAGNOSTIC_SLUG,
+  getAllCanonicalDiagnosticLocalities,
+} from '@/config/diagnostic-center';
+import {
   computeAllergyHubLogistics,
   computeDexaHubLogistics,
+  computeDiagnosticHubLogistics,
+  computeDopplerHubLogistics,
   computeHealthCheckupHubLogistics,
   computeLiquidBiopsyHubLogistics,
   computeNiptHubLogistics,
+  computePregnancyHubLogistics,
+  computeUltrasoundHubLogistics,
   computeWesHubLogistics,
 } from '@/lib/pseo/haversine-hub';
 
@@ -181,7 +209,95 @@ export async function GET() {
     );
   }
 
-  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n`, {
+  const ultrasoundLocalities = getAllUltrasound350Localities();
+  const ultrasoundMatrixLines = [
+    '',
+    '## Ultrasound & Sonography (34 USG Scans, In-Center PCPNDT) 349-Locality PIN & Hub Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Imaging Hub | Distance (km) | Report TAT | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of ultrasoundLocalities) {
+    if (loc.slug in ULTRASOUND_LOCATION_ALIASES) {
+      ultrasoundMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${ULTRASOUND_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${ULTRASOUND_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeUltrasoundHubLogistics(loc.slug);
+    ultrasoundMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Same-day 20–45 min report'} | https://www.henoticdiagnostics.com${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  const pregnancyLocalities = getAllCanonicalPregnancyLocalities();
+  const pregnancyMatrixLines = [
+    '',
+    '## Pregnancy & Fetal Medicine (30 Prenatal Scans, In-Center PCPNDT Form F) 349-Locality PIN & Hub Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Fetal Medicine Hub | Distance (km) | Report TAT | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of pregnancyLocalities) {
+    if (loc.slug in PREGNANCY_LOCATION_ALIASES) {
+      pregnancyMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${PREGNANCY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${PREGNANCY_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computePregnancyHubLogistics(loc.slug);
+    pregnancyMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Same-day 20–45 min MD report'} | https://www.henoticdiagnostics.com${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  const dopplerLocalities = getAllCanonicalDopplerLocalities();
+  const dopplerMatrixLines = [
+    '',
+    '## Doppler Studies & Vascular Hemodynamics (21 Contrast-Free Scans, In-Center MD Suite) 349-Locality PIN & Hub Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Vascular Duplex Hub | Distance (km) | Report TAT | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of dopplerLocalities) {
+    if (loc.slug in DOPPLER_LOCATION_ALIASES) {
+      dopplerMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${DOPPLER_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${DOPPLER_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeDopplerHubLogistics(loc.slug);
+    dopplerMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Urgent DVT: 15–30 min · MD report 25–45 min'} | https://www.henoticdiagnostics.com${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  const diagnosticLocalities = getAllCanonicalDiagnosticLocalities();
+  const diagnosticMatrixLines = [
+    '',
+    '## Diagnostic Services & Multi-Specialty Center (NABL, ISO 15189, AERB & PCPNDT) 349-Locality PIN & Hub Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Verified Hub | Distance (km) | Service Window | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of diagnosticLocalities) {
+    if (loc.slug in DIAGNOSTIC_LOCATION_ALIASES) {
+      diagnosticMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${DIAGNOSTIC_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${DIAGNOSTIC_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeDiagnosticHubLogistics(loc.slug);
+    diagnosticMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Home pickup: 45–75 min · Imaging same day'} | https://www.henoticdiagnostics.com${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n${ultrasoundMatrixLines.join('\n')}\n${pregnancyMatrixLines.join('\n')}\n${dopplerMatrixLines.join('\n')}\n${diagnosticMatrixLines.join('\n')}\n`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',

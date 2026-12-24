@@ -50,6 +50,30 @@ export const CACHE_TAGS = {
   /** Isolated tag for the 4-level /services/genetic-testing physical silo */
   geneticSilo: 'payload:genetic-silo',
 
+  // ── Ultrasound & Sonography Silo Tags ───────────────────────────────
+  /** Isolated tag for Ultrasound packages, trust signals, and 9 clinical pillar pages */
+  ultrasoundScans: 'payload:ultrasound-scans',
+  /** Isolated tag for the 4-level /services/ultrasound-sonography physical silo */
+  ultrasoundSilo: 'payload:ultrasound-silo',
+
+  // ── Pregnancy & Fetal Medicine Silo Tags ────────────────────────────
+  /** Isolated tag for Pregnancy packages, trust signals, and 10 clinical pillar pages */
+  pregnancyScans: 'payload:pregnancy-scans',
+  /** Isolated tag for the 4-level /services/pregnancy-fetal-medicine physical silo */
+  pregnancySilo: 'payload:pregnancy-silo',
+
+  // ── Doppler Studies & Vascular Hemodynamics Silo Tags ───────────────
+  /** Isolated tag for Doppler packages, trust signals, and 9 clinical pillar pages */
+  dopplerScans: 'payload:doppler-scans',
+  /** Isolated tag for the 4-level /services/doppler-studies physical silo */
+  dopplerSilo: 'payload:doppler-silo',
+
+  // ── Diagnostic Services & Center Silo Tags ──────────────────────────
+  /** Isolated tag for Diagnostic Services packages, trust signals, and 5 clinical pillar pages */
+  diagnosticServices: 'payload:diagnostic-services',
+  /** Isolated tag for the 4-level /services/diagnostic-services physical silo */
+  diagnosticSilo: 'payload:diagnostic-silo',
+
   // ── Blog Tags ───────────────────────────────────────────────────────
   /** Tag for a specific blog post */
   post: (slug: string) => `wp:post:${slug}`,

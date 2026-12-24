@@ -52,8 +52,14 @@ if [[ "$NEED_NODE" == "true" ]]; then
 fi
 echo "Node.js version: $(node -v), npm version: $(npm -v)"
 
-echo "=== Step 4/9: Install & bootstrap PostgreSQL 16 (PGDG) ==="
-if ! dpkg -s postgresql-16 >/dev/null 2>&1; then
+echo "=== Step 4/9: Install & bootstrap PostgreSQL (Debian native or Ubuntu PGDG) ==="
+OS_ID="$(. /etc/os-release && printf '%s' "${ID:-ubuntu}")"
+if [[ "$OS_ID" == "debian" ]]; then
+  if ! command -v psql >/dev/null 2>&1; then
+    sudo apt-get update
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql postgresql-client
+  fi
+elif ! dpkg -s postgresql-16 >/dev/null 2>&1; then
   sudo install -d /usr/share/postgresql-common/pgdg
   sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
     https://www.postgresql.org/media/keys/ACCC4CF8.asc
@@ -155,7 +161,9 @@ ensure_cron_job() {
 }
 
 if command -v crontab >/dev/null 2>&1; then
-  ensure_cron_job "prune-isr-cache.sh" "15 * * * * ${APP_DIR}/deploy/gcp-vm/prune-isr-cache.sh >> /var/log/pm2/isr-prune.log 2>&1"
+  if [[ ! -f /etc/cron.d/henotic-prune-isr ]]; then
+    ensure_cron_job "prune-isr-cache.sh" "15 * * * * ${APP_DIR}/deploy/gcp-vm/prune-isr-cache.sh >> /var/log/pm2/isr-prune.log 2>&1"
+  fi
   ensure_cron_job "backup-leads.sh" "30 2 * * * ${APP_DIR}/deploy/gcp-vm/backup-leads.sh >> /var/log/pm2/backup-leads.log 2>&1"
   ensure_cron_job "backup-postgres.sh" "0 3 * * * ${APP_DIR}/deploy/gcp-vm/backup-postgres.sh >> /var/log/pm2/backup-postgres.log 2>&1"
 fi

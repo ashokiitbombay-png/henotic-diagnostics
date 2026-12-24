@@ -3,12 +3,16 @@ import Link from "next/link";
 import { services } from "@/config/services";
 import ServicesSearchFilter from "@/components/features/ServicesSearchFilter";
 import ServiceHero from '@/components/blocks/ServiceHero';
-import { ALLERGY_SILO_REDIRECTED_SLUGS, DEXA_SILO_REDIRECTED_SLUGS, HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS, LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, NIPT_SILO_REDIRECTED_SLUGS, isRedirectedServiceSlug } from "@/lib/seo/indexing-policy";
+import { ALLERGY_SILO_REDIRECTED_SLUGS, DEXA_SILO_REDIRECTED_SLUGS, DIAGNOSTIC_SILO_REDIRECTED_SLUGS, DOPPLER_SILO_REDIRECTED_SLUGS, HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS, LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS, NIPT_SILO_REDIRECTED_SLUGS, PREGNANCY_SILO_REDIRECTED_SLUGS, ULTRASOUND_SILO_REDIRECTED_SLUGS, isRedirectedServiceSlug } from "@/lib/seo/indexing-policy";
 import { isAllergyPillarSlug, ALLERGY_SILO_BASE_PATH } from "@/config/allergy-test";
 import { isDexaPillarSlug, DEXA_SILO_BASE_PATH } from "@/config/dexa-scan";
+import { isDiagnosticPillarSlug, DIAGNOSTIC_SILO_BASE_PATH } from "@/config/diagnostic-center";
+import { isDopplerPillarSlug, DOPPLER_SILO_BASE_PATH } from "@/config/doppler-scan";
 import { isHealthCheckupPillarSlug, HEALTH_CHECKUP_SILO_BASE_PATH } from "@/config/health-checkup";
 import { isLiquidBiopsyPillarSlug, LIQUID_BIOPSY_SILO_BASE_PATH } from "@/config/liquid-biopsy";
 import { isNiptPillarSlug, NIPT_SILO_BASE_PATH } from "@/config/nipt-test";
+import { isPregnancyPillarSlug, PREGNANCY_SILO_BASE_PATH } from "@/config/pregnancy-scan";
+import { isUltrasoundPillarSlug, ULTRASOUND_SILO_BASE_PATH } from "@/config/ultrasound-scan";
 import { isWesPillarSlug } from "@/config/wes-test";
 import { Metadata } from "next";
 
@@ -180,11 +184,19 @@ export default function ServicesIndexPage() {
         slug !== 'bone-health' &&
         slug !== 'liquid-biopsy' &&
         slug !== 'health-checkups' &&
+        slug !== 'ultrasound-sonography' &&
+        slug !== 'pregnancy-fetal-medicine' &&
+        slug !== 'doppler-studies' &&
+        slug !== 'diagnostic-services' &&
         !(slug in ALLERGY_SILO_REDIRECTED_SLUGS && !isAllergyPillarSlug(slug)) &&
         !(slug in NIPT_SILO_REDIRECTED_SLUGS && !isNiptPillarSlug(slug)) &&
         !(slug in DEXA_SILO_REDIRECTED_SLUGS && !isDexaPillarSlug(slug)) &&
         !(slug in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(slug)) &&
-        !(slug in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(slug)),
+        !(slug in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(slug)) &&
+        !(slug in ULTRASOUND_SILO_REDIRECTED_SLUGS && !isUltrasoundPillarSlug(slug)) &&
+        !(slug in PREGNANCY_SILO_REDIRECTED_SLUGS && !isPregnancyPillarSlug(slug)) &&
+        !(slug in DOPPLER_SILO_REDIRECTED_SLUGS && !isDopplerPillarSlug(slug)) &&
+        !(slug in DIAGNOSTIC_SILO_REDIRECTED_SLUGS && !isDiagnosticPillarSlug(slug)),
     )
     .map(slug => {
       const title = getServiceTitle(slug);
@@ -202,7 +214,15 @@ export default function ServicesIndexPage() {
                 ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${slug}`
                 : isHealthCheckupPillarSlug(slug)
                   ? `${HEALTH_CHECKUP_SILO_BASE_PATH}/${slug}`
-                  : `/services/${slug}`;
+                  : isUltrasoundPillarSlug(slug)
+                    ? `${ULTRASOUND_SILO_BASE_PATH}/${slug}`
+                    : isPregnancyPillarSlug(slug)
+                      ? `${PREGNANCY_SILO_BASE_PATH}/${slug}`
+                      : isDopplerPillarSlug(slug)
+                        ? `${DOPPLER_SILO_BASE_PATH}/${slug}`
+                        : isDiagnosticPillarSlug(slug)
+                          ? `${DIAGNOSTIC_SILO_BASE_PATH}/${slug}`
+                          : `/services/${slug}`;
 
       return {
         id: slug,
@@ -298,6 +318,30 @@ export default function ServicesIndexPage() {
               className="px-5 py-2.5 rounded-xl bg-indigo-400/20 border border-indigo-200/40 text-white font-bold text-sm hover:bg-indigo-400/30 transition-all"
             >
               Liquid Biopsy Hub →
+            </Link>
+            <Link
+              href="/services/ultrasound-sonography"
+              className="px-5 py-2.5 rounded-xl bg-sky-400/20 border border-sky-200/40 text-white font-bold text-sm hover:bg-sky-400/30 transition-all"
+            >
+              Ultrasound &amp; Sonography Hub →
+            </Link>
+            <Link
+              href="/services/pregnancy-fetal-medicine"
+              className="px-5 py-2.5 rounded-xl bg-rose-400/20 border border-rose-200/40 text-white font-bold text-sm hover:bg-rose-400/30 transition-all"
+            >
+              Pregnancy &amp; Fetal Medicine Hub →
+            </Link>
+            <Link
+              href="/services/doppler-studies"
+              className="px-5 py-2.5 rounded-xl bg-cyan-400/20 border border-cyan-200/40 text-white font-bold text-sm hover:bg-cyan-400/30 transition-all"
+            >
+              Doppler Studies Hub →
+            </Link>
+            <Link
+              href="/services/diagnostic-services"
+              className="px-5 py-2.5 rounded-xl bg-emerald-400/25 border border-emerald-200/40 text-white font-bold text-sm hover:bg-emerald-400/35 transition-all"
+            >
+              Diagnostic Services Hub →
             </Link>
           </div>
         </div>

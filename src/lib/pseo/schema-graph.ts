@@ -79,6 +79,73 @@ import {
   resolvePageTokens,
   type HealthCheckupGuideContent,
 } from '@/config/health-checkup';
+import {
+  ALL_SONOGRAPHY_SERVICES,
+  FEATURED_SONOGRAPHY_PACKAGES,
+  PRIMARY_ULTRASOUND_SLUG,
+  STATIC_ULTRASOUND_GUIDES,
+  STATIC_ULTRASOUND_PAGES,
+  STATIC_ULTRASOUND_TRUST_CONTENT,
+  ULTRASOUND_GOOGLE_MAPS_URL,
+  ULTRASOUND_HERO_SERP_IMAGE,
+  ULTRASOUND_MACRO_REGIONS,
+  ULTRASOUND_PHONE_DISPLAY,
+  ULTRASOUND_SILO_BASE_PATH,
+  type UltrasoundGuideContent,
+  type UltrasoundPageData,
+} from '@/config/ultrasound-scan';
+import type { UltrasoundHubLogistics } from './haversine-hub';
+import {
+  ALL_PREGNANCY_SERVICES,
+  FEATURED_OBSTETRIC_PACKAGES,
+  PREGNANCY_GOOGLE_MAPS_URL,
+  PREGNANCY_HERO_SERP_IMAGE,
+  PREGNANCY_MACRO_REGIONS,
+  PREGNANCY_PHONE_DISPLAY,
+  PREGNANCY_SILO_BASE_PATH,
+  PRIMARY_PREGNANCY_SLUG,
+  STATIC_PREGNANCY_GUIDES,
+  STATIC_PREGNANCY_PAGES,
+  STATIC_PREGNANCY_TRUST_CONTENT,
+  toAbsolutePregnancyImageUrl,
+  type PregnancyGuideContent,
+  type PregnancyPageData,
+} from '@/config/pregnancy-scan';
+import type { PregnancyHubLogistics } from './haversine-hub';
+import {
+  ALL_DOPPLER_SERVICES,
+  DOPPLER_GOOGLE_MAPS_URL,
+  DOPPLER_HERO_SERP_IMAGE,
+  DOPPLER_MACRO_REGIONS,
+  DOPPLER_PHONE_DISPLAY,
+  DOPPLER_SILO_BASE_PATH,
+  FEATURED_DOPPLER_PACKAGES,
+  PRIMARY_DOPPLER_SLUG,
+  STATIC_DOPPLER_GUIDES,
+  STATIC_DOPPLER_PAGES,
+  STATIC_DOPPLER_TRUST_CONTENT,
+  toAbsoluteDopplerImageUrl,
+  type DopplerGuideContent,
+  type DopplerPageData,
+} from '@/config/doppler-scan';
+import type { DopplerHubLogistics } from './haversine-hub';
+import {
+  ALL_DIAGNOSTIC_SERVICES,
+  DIAGNOSTIC_GOOGLE_MAPS_URL,
+  DIAGNOSTIC_HERO_SERP_IMAGE,
+  DIAGNOSTIC_MACRO_REGIONS,
+  DIAGNOSTIC_PHONE_DISPLAY,
+  DIAGNOSTIC_SILO_BASE_PATH,
+  FEATURED_DIAGNOSTIC_PACKAGES,
+  PRIMARY_DIAGNOSTIC_SLUG,
+  STATIC_DIAGNOSTIC_GUIDES,
+  STATIC_DIAGNOSTIC_PAGES,
+  STATIC_DIAGNOSTIC_TRUST_CONTENT,
+  toAbsoluteDiagnosticImageUrl,
+  type DiagnosticGuideContent,
+  type DiagnosticPageData,
+} from '@/config/diagnostic-center';
+import type { DiagnosticHubLogistics } from './haversine-hub';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const ORG_ID = `${BASE_URL}/#organization`;
@@ -1602,6 +1669,1488 @@ export function buildHealthCheckupCatalogSchemaJsonLd(): Record<string, unknown>
         name: 'Health Checkup Comparison Guides',
         numberOfItems: STATIC_HEALTH_CHECKUP_GUIDES.length,
         itemListElement: STATIC_HEALTH_CHECKUP_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for `/services/ultrasound-sonography` Category Hub.
+ */
+export function buildUltrasoundCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${ULTRASOUND_SILO_BASE_PATH}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Ultrasound & Sonography Hub (34 USG Scans) | Henotic Diagnostics',
+        description:
+          'PCPNDT-compliant Ultrasound & Sonography hub uniting 9 clinical pillars, 34 diagnostic & guided USG scans (₹1,200+), Color Doppler, ACR TI-RADS/BI-RADS reporting, and 9 regional Maharashtra macro-hubs.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: ULTRASOUND_HERO_SERP_IMAGE,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Ultrasound & Sonography', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core Ultrasound & Sonography Clinical Pillars',
+        numberOfItems: STATIC_ULTRASOUND_PAGES.length,
+        itemListElement: STATIC_ULTRASOUND_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for Ultrasound & Sonography L3 Pillars & L4 Hubs/Localities.
+ */
+export function buildUltrasoundPillarSchema(
+  data: UltrasoundPageData,
+  canonicalUrl: string,
+  breadcrumbs: BreadcrumbItem[],
+  logistics?: UltrasoundHubLogistics,
+): Record<string, unknown> {
+  const { page, packages, trust, locationContext } = data;
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}, Maharashtra, India`
+    : locationContext?.regionName
+      ? `${locationContext.regionName}, Maharashtra, India`
+      : 'Navi Mumbai, Mumbai, Thane, Pune & Raigad, Maharashtra, India';
+
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'MedicalWebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: page.metaTitle,
+      headline: page.h1,
+      description: page.metaDescription,
+      inLanguage: 'en-IN',
+      isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+      publisher: { '@id': ORG_ID },
+      primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+      image: [{ '@id': `${canonicalUrl}#primaryimage` }, ULTRASOUND_HERO_SERP_IMAGE],
+      breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+      about: { '@id': `${canonicalUrl}#medicaltest` },
+      mainEntity: { '@id': `${canonicalUrl}#packages` },
+      keywords: [page.keyword, ...page.secondaryKeywords].join(', '),
+      specialty: 'https://schema.org/Radiography',
+      lastReviewed: page.lastReviewed,
+      audience: {
+        '@type': 'MedicalAudience',
+        audienceType: 'Patients requiring diagnostic ultrasound, Doppler & image-guided procedures',
+        geographicArea: { '@type': 'AdministrativeArea', name: areaLabel },
+      },
+      reviewedBy: trust.doctors.map((d) => ({
+        '@type': 'Physician',
+        name: d.name,
+        medicalSpecialty: d.roleTitle,
+        identifier: d.registration,
+        image: d.image,
+      })),
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['#ultrasound-hero-h1', '#quick-answer'],
+      },
+    },
+    {
+      '@type': 'ImageObject',
+      '@id': `${canonicalUrl}#primaryimage`,
+      url: page.primaryImage.url,
+      contentUrl: page.primaryImage.url,
+      width: page.primaryImage.width,
+      height: page.primaryImage.height,
+      caption: page.primaryImage.caption,
+      description: page.primaryImage.alt,
+      inLanguage: 'en-IN',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: breadcrumbs.map((c, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: c.name,
+        item: c.item,
+      })),
+    },
+    {
+      '@type': 'MedicalTest',
+      '@id': `${canonicalUrl}#medicaltest`,
+      name: locationContext?.locationName
+        ? `${page.keyword} in ${locationContext.locationName}`
+        : page.keyword,
+      description: page.metaDescription,
+      url: canonicalUrl,
+      image: page.primaryImage.url,
+      usesDevice: {
+        '@type': 'MedicalDevice',
+        name: 'Calibrated Multi-Frequency Ultrasound System (2–18 MHz) with Color & Spectral Doppler',
+      },
+      recognizingAuthority: {
+        '@type': 'Organization',
+        name: 'PCPNDT Act / MoHFW India',
+      },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${canonicalUrl}#packages`,
+      name: `${page.keyword} Featured Packages`,
+      numberOfItems: packages.length,
+      itemListElement: packages.map((pkg, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: pkg.subtitle,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${canonicalUrl}#package-${pkg.id}`,
+        },
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: page.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ];
+
+  if (locationContext) {
+    graph.push({
+      '@type': 'MedicalClinic',
+      '@id': `${canonicalUrl}#clinic`,
+      name: `Henotic Diagnostics — ${locationContext.locationName || locationContext.regionName}`,
+      telephone: ULTRASOUND_PHONE_DISPLAY,
+      hasMap: ULTRASOUND_GOOGLE_MAPS_URL,
+      url: canonicalUrl,
+      areaServed: { '@type': 'Place', name: areaLabel },
+      ...(logistics
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: logistics.location.latitude,
+              longitude: logistics.location.longitude,
+            },
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: logistics.location.name,
+              addressRegion: 'Maharashtra',
+              postalCode: logistics.location.pincode,
+              addressCountry: 'IN',
+            },
+          }
+        : {}),
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: String(trust.googleRating.rating),
+        reviewCount: String(trust.googleRating.reviewCount),
+        bestRating: '5',
+      },
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for Ultrasound comparison guide (`/guides/[guideSlug]`).
+ */
+export function buildUltrasoundGuideSchema(
+  guide: UltrasoundGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Radiography',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: guide.heroImage,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_ULTRASOUND_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: guide.heroImage,
+        contentUrl: guide.heroImage,
+        width: 1200,
+        height: 630,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates machine-readable JSON-LD catalog served at `/api/schema/ultrasound-catalog`.
+ */
+export function buildUltrasoundCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/ultrasound-catalog`,
+    name: 'Henotic Diagnostics — Ultrasound & Sonography Catalog (34 USG Scans)',
+    description:
+      'Machine-readable JSON-LD catalog of 9 Ultrasound & Sonography clinical pillars, 34 diagnostic & guided USG scans, 4 transparent packages (₹1,650–₹3,500+), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+    url: `${BASE_URL}${ULTRASOUND_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Featured Ultrasound & Sonography Packages',
+        itemListElement: FEATURED_SONOGRAPHY_PACKAGES.map((pkg) => ({
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: pkg.subtitle,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}#package-${pkg.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Ultrasound & Sonography Clinical Pillars (9)',
+        numberOfItems: STATIC_ULTRASOUND_PAGES.length,
+        itemListElement: STATIC_ULTRASOUND_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${ULTRASOUND_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'All 34 Ultrasound & Sonography Scans',
+        numberOfItems: ALL_SONOGRAPHY_SERVICES.length,
+        itemListElement: ALL_SONOGRAPHY_SERVICES.map((svc, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: svc.name,
+          url: `${BASE_URL}${svc.href}`,
+          description: `${svc.summary} (${svc.priceRange}, TAT: ${svc.tat})`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Ultrasound Scan Macro-Hubs (9)',
+        numberOfItems: ULTRASOUND_MACRO_REGIONS.length,
+        itemListElement: ULTRASOUND_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Ultrasound Scan in ${r.name}`,
+          url: `${BASE_URL}${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Ultrasound & Imaging Comparison Guides',
+        numberOfItems: STATIC_ULTRASOUND_GUIDES.length,
+        itemListElement: STATIC_ULTRASOUND_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for the `/services/pregnancy-fetal-medicine` Category Silo Hub.
+ */
+export function buildPregnancyCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${PREGNANCY_SILO_BASE_PATH}`;
+  const heroAbs = toAbsolutePregnancyImageUrl(PREGNANCY_HERO_SERP_IMAGE);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Pregnancy & Fetal Medicine Hub (30 Prenatal Scans) | Henotic',
+        description:
+          'PCPNDT-compliant Pregnancy & Fetal Medicine hub covering 10 clinical pillars & 30 prenatal scans from ₹1,400: Early Viability, Dating, FMF NT Scan, Level 2 Anomaly, Growth, Cervical Length, Doppler, Fetal Echo, BPP & Twins.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: heroAbs,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Pregnancy & Fetal Medicine', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core Pregnancy & Fetal Medicine Pillars (10)',
+        numberOfItems: STATIC_PREGNANCY_PAGES.length,
+        itemListElement: STATIC_PREGNANCY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for Pregnancy & Fetal Medicine L3 Pillars & L4 Hubs/Localities.
+ * Always emits absolute HTTPS ImageObject URLs.
+ */
+export function buildPregnancyPillarSchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: PregnancyPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: PregnancyHubLogistics;
+}): Record<string, unknown> {
+  const { page, packages, trust, locationContext } = data;
+  const primaryImgAbs = toAbsolutePregnancyImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'MedicalWebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: page.metaTitle,
+      headline: page.h1,
+      description: page.metaDescription,
+      inLanguage: 'en-IN',
+      isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+      publisher: { '@id': ORG_ID },
+      primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+      breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+      lastReviewed: page.lastReviewed,
+      reviewedBy: trust.doctors.map((d) => ({
+        '@type': 'Physician',
+        name: d.name,
+        medicalSpecialty: 'Obstetric & Fetal Medicine Radiology',
+        description: `${d.degrees} (${d.registration})`,
+      })),
+      specialty: 'https://schema.org/Obstetric',
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['#service-hero-h1', '#quick-answer'],
+      },
+    },
+    {
+      '@type': 'ImageObject',
+      '@id': `${canonicalUrl}#primaryimage`,
+      url: primaryImgAbs,
+      contentUrl: primaryImgAbs,
+      width: page.primaryImage.width,
+      height: page.primaryImage.height,
+      caption: page.primaryImage.caption,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: breadcrumbs.map((c, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: c.name,
+        item: c.item,
+      })),
+    },
+    {
+      '@type': 'MedicalTest',
+      '@id': `${canonicalUrl}#medicaltest`,
+      name: locationContext?.locationName
+        ? `${page.keyword} in ${locationContext.locationName}`
+        : page.keyword,
+      description: page.metaDescription,
+      url: canonicalUrl,
+      image: primaryImgAbs,
+      usesDevice: {
+        '@type': 'MedicalDevice',
+        name: 'Calibrated GE Voluson / Philips EPIQ Obstetric Ultrasound & Spectral Doppler System',
+      },
+      recognizingAuthority: {
+        '@type': 'Organization',
+        name: 'PCPNDT Act / MoHFW India · ISUOG · FMF UK',
+      },
+    },
+    {
+      '@type': 'MedicalProcedure',
+      '@id': `${canonicalUrl}#procedure`,
+      name: page.keyword,
+      procedureType: 'https://schema.org/NoninvasiveProcedure',
+      bodyLocation: 'Gravid uterus, fetus, placenta & maternal cervix',
+      preparation: page.preparation.join(' '),
+      howPerformed: page.intro,
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${canonicalUrl}#packages`,
+      name: `${page.keyword} Featured Prenatal Packages`,
+      numberOfItems: packages.length,
+      itemListElement: packages.map((pkg, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: pkg.subtitle,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${canonicalUrl}#package-${pkg.id}`,
+        },
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: page.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ];
+
+  if (locationContext) {
+    graph.push({
+      '@type': 'MedicalClinic',
+      '@id': `${canonicalUrl}#clinic`,
+      name: `Henotic Diagnostics — ${locationContext.locationName || locationContext.regionName}`,
+      telephone: PREGNANCY_PHONE_DISPLAY,
+      hasMap: PREGNANCY_GOOGLE_MAPS_URL,
+      url: canonicalUrl,
+      areaServed: { '@type': 'Place', name: areaLabel },
+      ...(logistics
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: logistics.location.latitude,
+              longitude: logistics.location.longitude,
+            },
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: logistics.location.name,
+              addressRegion: 'Maharashtra',
+              postalCode: logistics.location.pincode,
+              addressCountry: 'IN',
+            },
+          }
+        : {}),
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: String(trust.googleRating.rating),
+        reviewCount: String(trust.googleRating.reviewCount),
+        bestRating: '5',
+      },
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for Pregnancy comparison guide (`/guides/[guideSlug]`).
+ */
+export function buildPregnancyGuideSchema(
+  guide: PregnancyGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsolutePregnancyImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Obstetric',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_PREGNANCY_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 630,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates machine-readable JSON-LD catalog served at `/api/schema/pregnancy-catalog`.
+ */
+export function buildPregnancyCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/pregnancy-catalog`,
+    name: 'Henotic Diagnostics — Pregnancy & Fetal Medicine Catalog (30 Prenatal Scans)',
+    description:
+      'Machine-readable JSON-LD catalog of 10 Pregnancy & Fetal Medicine clinical pillars, 30 PCPNDT-compliant prenatal scans, 4 transparent packages (₹2,200–₹3,500), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+    url: `${BASE_URL}${PREGNANCY_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Featured Obstetric & Fetal Medicine Packages',
+        itemListElement: FEATURED_OBSTETRIC_PACKAGES.map((pkg) => ({
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: pkg.subtitle,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}#package-${pkg.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Pregnancy & Fetal Medicine Clinical Pillars (10)',
+        numberOfItems: STATIC_PREGNANCY_PAGES.length,
+        itemListElement: STATIC_PREGNANCY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${PREGNANCY_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'All 30 Pregnancy & Fetal Medicine Scans',
+        numberOfItems: ALL_PREGNANCY_SERVICES.length,
+        itemListElement: ALL_PREGNANCY_SERVICES.map((svc, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: svc.name,
+          url: `${BASE_URL}${svc.href}`,
+          description: `${svc.summary} (${svc.priceRange}, Window: ${svc.gestationalWindow}, TAT: ${svc.tat})`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Pregnancy Sonography Macro-Hubs (9)',
+        numberOfItems: PREGNANCY_MACRO_REGIONS.length,
+        itemListElement: PREGNANCY_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Pregnancy Sonography in ${r.name}`,
+          url: `${BASE_URL}${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Pregnancy & Fetal Medicine Comparison Guides',
+        numberOfItems: STATIC_PREGNANCY_GUIDES.length,
+        itemListElement: STATIC_PREGNANCY_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for the Doppler Studies Category Hub
+ * (`/services/doppler-studies`).
+ */
+export function buildDopplerCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${DOPPLER_SILO_BASE_PATH}`;
+  const heroAbs = toAbsoluteDopplerImageUrl(DOPPLER_HERO_SERP_IMAGE);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Doppler Studies & Vascular Color Doppler Hub (21 Scans) | Henotic',
+        description:
+          'Contrast-free, radiation-free Doppler Studies hub covering 9 clinical pillars & 21 vascular/obstetric scans from ₹1,800: Carotid, Renal, PAD, Lower/Upper Limb, Venous Reflux, Urgent DVT & Obstetric Doppler.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: heroAbs,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Doppler Studies', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core Doppler Studies Clinical Pillars (9)',
+        numberOfItems: STATIC_DOPPLER_PAGES.length,
+        itemListElement: STATIC_DOPPLER_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for Doppler Studies L3 Pillars & L4 Hubs/Localities.
+ * Always emits absolute HTTPS ImageObject URLs.
+ */
+export function buildDopplerPillarSchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: DopplerPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: DopplerHubLogistics;
+}): Record<string, unknown> {
+  const { page, packages, trust, locationContext } = data;
+  const primaryImgAbs = toAbsoluteDopplerImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'MedicalWebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: page.metaTitle,
+      headline: page.h1,
+      description: page.metaDescription,
+      inLanguage: 'en-IN',
+      isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+      publisher: { '@id': ORG_ID },
+      primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+      breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+      lastReviewed: page.lastReviewed,
+      reviewedBy: trust.doctors.map((d) => ({
+        '@type': 'Physician',
+        name: d.name,
+        medicalSpecialty: 'Vascular & Diagnostic Radiology',
+        description: `${d.degrees} (${d.registration})`,
+      })),
+      specialty: 'https://schema.org/Radiography',
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['#service-hero-h1', '#quick-answer'],
+      },
+    },
+    {
+      '@type': 'ImageObject',
+      '@id': `${canonicalUrl}#primaryimage`,
+      url: primaryImgAbs,
+      contentUrl: primaryImgAbs,
+      width: page.primaryImage.width,
+      height: page.primaryImage.height,
+      caption: page.primaryImage.caption,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: breadcrumbs.map((c, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: c.name,
+        item: c.item,
+      })),
+    },
+    {
+      '@type': 'MedicalTest',
+      '@id': `${canonicalUrl}#medicaltest`,
+      name: locationContext?.locationName
+        ? `${page.keyword} in ${locationContext.locationName}`
+        : page.keyword,
+      description: page.metaDescription,
+      url: canonicalUrl,
+      image: primaryImgAbs,
+      usesDevice: {
+        '@type': 'MedicalDevice',
+        name: 'Calibrated Triplex Linear (5–12 MHz) & Curvilinear (2–5 MHz) Color & Spectral PW Doppler System',
+      },
+      recognizingAuthority: {
+        '@type': 'Organization',
+        name: 'SRU · ESVS · ISUOG · PCPNDT Act (Obstetric)',
+      },
+    },
+    {
+      '@type': 'MedicalProcedure',
+      '@id': `${canonicalUrl}#procedure`,
+      name: page.keyword,
+      procedureType: 'https://schema.org/NoninvasiveProcedure',
+      bodyLocation: 'Arterial, venous, visceral renal, carotid & fetoplacental vascular beds',
+      preparation: page.preparation.join(' '),
+      howPerformed: page.intro,
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${canonicalUrl}#packages`,
+      name: `${page.keyword} Featured Vascular & Obstetric Packages`,
+      numberOfItems: packages.length,
+      itemListElement: packages.map((pkg, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: pkg.subtitle,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${canonicalUrl}#package-${pkg.id}`,
+        },
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: page.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ];
+
+  if (locationContext) {
+    graph.push({
+      '@type': 'MedicalClinic',
+      '@id': `${canonicalUrl}#clinic`,
+      name: `Henotic Diagnostics — ${locationContext.locationName || locationContext.regionName}`,
+      telephone: DOPPLER_PHONE_DISPLAY,
+      hasMap: DOPPLER_GOOGLE_MAPS_URL,
+      url: canonicalUrl,
+      areaServed: { '@type': 'Place', name: areaLabel },
+      ...(logistics
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: logistics.location.latitude,
+              longitude: logistics.location.longitude,
+            },
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: logistics.location.name,
+              addressRegion: 'Maharashtra',
+              postalCode: logistics.location.pincode,
+              addressCountry: 'IN',
+            },
+          }
+        : {}),
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: String(trust.googleRating.rating),
+        reviewCount: String(trust.googleRating.reviewCount),
+        bestRating: '5',
+      },
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for Doppler comparison guide (`/guides/[guideSlug]`).
+ */
+export function buildDopplerGuideSchema(
+  guide: DopplerGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsoluteDopplerImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Radiography',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_DOPPLER_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 630,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates machine-readable JSON-LD catalog served at `/api/schema/doppler-catalog`.
+ */
+export function buildDopplerCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/doppler-catalog`,
+    name: 'Henotic Diagnostics — Doppler Studies & Vascular Hemodynamics Catalog (21 Scans)',
+    description:
+      'Machine-readable JSON-LD catalog of 9 Doppler Studies clinical pillars, 21 contrast-free vascular & obstetric Doppler scans, 4 transparent packages (₹2,200–₹2,800), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+    url: `${BASE_URL}${DOPPLER_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Featured Vascular & Obstetric Doppler Packages',
+        itemListElement: FEATURED_DOPPLER_PACKAGES.map((pkg) => ({
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: pkg.subtitle,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}#package-${pkg.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Doppler Studies Clinical Pillars (9)',
+        numberOfItems: STATIC_DOPPLER_PAGES.length,
+        itemListElement: STATIC_DOPPLER_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${DOPPLER_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'All 21 Doppler Studies & Vascular Color Doppler Scans',
+        numberOfItems: ALL_DOPPLER_SERVICES.length,
+        itemListElement: ALL_DOPPLER_SERVICES.map((svc, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: svc.name,
+          url: `${BASE_URL}${svc.href}`,
+          description: `${svc.summary} (${svc.priceRange}, Mode: ${svc.dopplerMode}, TAT: ${svc.tat})`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Color Doppler Macro-Hubs (9)',
+        numberOfItems: DOPPLER_MACRO_REGIONS.length,
+        itemListElement: DOPPLER_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Color Doppler in ${r.name}`,
+          url: `${BASE_URL}${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Doppler Studies Comparison Guides',
+        numberOfItems: STATIC_DOPPLER_GUIDES.length,
+        itemListElement: STATIC_DOPPLER_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+export function buildDiagnosticCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${DIAGNOSTIC_SILO_BASE_PATH}`;
+  const heroAbs = toAbsoluteDiagnosticImageUrl(DIAGNOSTIC_HERO_SERP_IMAGE);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Diagnostic Services & Multi-Specialty Center Hub | Henotic Diagnostics',
+        description:
+          'NABL, ISO 15189, CAP-aligned, AERB & PCPNDT Diagnostic Services hub uniting 5 clinical pillars: Diagnostic Center, Radiology Center, Medical Imaging Center, Pathology Lab & Diagnostic Lab.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: heroAbs,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Diagnostic Services', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core Diagnostic Services Clinical Pillars (5)',
+        numberOfItems: STATIC_DIAGNOSTIC_PAGES.length,
+        itemListElement: STATIC_DIAGNOSTIC_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildDiagnosticPillarSchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: DiagnosticPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: DiagnosticHubLogistics;
+}): Record<string, unknown> {
+  const { page, packages, trust, locationContext } = data;
+  const primaryImgAbs = toAbsoluteDiagnosticImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'MedicalWebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: page.metaTitle,
+      headline: page.h1,
+      description: page.metaDescription,
+      inLanguage: 'en-IN',
+      isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+      publisher: { '@id': ORG_ID },
+      primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+      breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+      lastReviewed: page.lastReviewed,
+      reviewedBy: trust.doctors.map((d) => ({
+        '@type': 'Physician',
+        name: d.name,
+        medicalSpecialty: d.role,
+        description: `${d.degrees} (${d.registration})`,
+      })),
+      specialty: 'https://schema.org/Diagnostic',
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['#service-hero-h1', '#quick-answer'],
+      },
+    },
+    {
+      '@type': 'ImageObject',
+      '@id': `${canonicalUrl}#primaryimage`,
+      url: primaryImgAbs,
+      contentUrl: primaryImgAbs,
+      width: page.primaryImage.width,
+      height: page.primaryImage.height,
+      caption: page.primaryImage.caption,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: breadcrumbs.map((c, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: c.name,
+        item: c.item,
+      })),
+    },
+    {
+      '@type': 'MedicalClinic',
+      '@id': `${canonicalUrl}#clinic`,
+      name: locationContext?.locationName
+        ? `Henotic Diagnostics — ${page.keyword} in ${locationContext.locationName}`
+        : `Henotic Diagnostics — ${page.keyword}`,
+      telephone: DIAGNOSTIC_PHONE_DISPLAY,
+      hasMap: DIAGNOSTIC_GOOGLE_MAPS_URL,
+      url: canonicalUrl,
+      image: primaryImgAbs,
+      priceRange: '₹150 - ₹90,000',
+      areaServed: { '@type': 'Place', name: areaLabel },
+      ...(logistics
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: logistics.location.latitude,
+              longitude: logistics.location.longitude,
+            },
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: logistics.location.name,
+              addressRegion: 'Maharashtra',
+              postalCode: logistics.location.pincode,
+              addressCountry: 'IN',
+            },
+          }
+        : {}),
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: String(trust.googleRating.rating),
+        reviewCount: String(trust.googleRating.reviewCount),
+        bestRating: '5',
+      },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${canonicalUrl}#packages`,
+      name: `${page.keyword} Featured Packages`,
+      numberOfItems: packages.length,
+      itemListElement: packages.map((pkg, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: pkg.subtitle,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${canonicalUrl}#package-${pkg.id}`,
+        },
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: page.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+export function buildDiagnosticGuideSchema(
+  guide: DiagnosticGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsoluteDiagnosticImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Diagnostic',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_DIAGNOSTIC_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 630,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildDiagnosticCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/diagnostic-services-catalog`,
+    name: 'Henotic Diagnostics — Diagnostic Services & Multi-Specialty Center Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 5 Diagnostic Services clinical pillars, 10 institutional service profiles, 4 packages, 9 Maharashtra regional macro-hubs, and clinical comparison guide.',
+    url: `${BASE_URL}${DIAGNOSTIC_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Featured Diagnostic Center Packages',
+        itemListElement: FEATURED_DIAGNOSTIC_PACKAGES.map((pkg) => ({
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: pkg.subtitle,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}#package-${pkg.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Diagnostic Services Clinical Pillars (5)',
+        numberOfItems: STATIC_DIAGNOSTIC_PAGES.length,
+        itemListElement: STATIC_DIAGNOSTIC_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${DIAGNOSTIC_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'All 10 Diagnostic Services Profiles',
+        numberOfItems: ALL_DIAGNOSTIC_SERVICES.length,
+        itemListElement: ALL_DIAGNOSTIC_SERVICES.map((svc, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: svc.name,
+          url: `${BASE_URL}${svc.href}`,
+          description: `${svc.summary} (${svc.priceRange}, TAT: ${svc.tat})`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Diagnostic Center Macro-Hubs (9)',
+        numberOfItems: DIAGNOSTIC_MACRO_REGIONS.length,
+        itemListElement: DIAGNOSTIC_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Diagnostic Center in ${r.name}`,
+          url: `${BASE_URL}${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Diagnostic Services Comparison Guides',
+        numberOfItems: STATIC_DIAGNOSTIC_GUIDES.length,
+        itemListElement: STATIC_DIAGNOSTIC_GUIDES.map((g, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
           name: g.keyword,

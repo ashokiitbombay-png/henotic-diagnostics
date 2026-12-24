@@ -80,6 +80,22 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
       'wes-pages': 'wes-page',
       'wes-panels': 'wes-tests',
       'global:wes-trust': 'wes-tests',
+      // Ultrasound & Sonography 4-level silo collections
+      'ultrasound-pages': 'ultrasound-page',
+      'ultrasound-panels': 'ultrasound-scans',
+      'global:ultrasound-trust': 'ultrasound-scans',
+      // Pregnancy & Fetal Medicine 4-level silo collections
+      'pregnancy-pages': 'pregnancy-page',
+      'pregnancy-panels': 'pregnancy-scans',
+      'global:pregnancy-trust': 'pregnancy-scans',
+      // Doppler Studies & Vascular Hemodynamics 4-level silo collections
+      'doppler-pages': 'doppler-page',
+      'doppler-panels': 'doppler-scans',
+      'global:doppler-trust': 'doppler-scans',
+  // Diagnostic Services & Center 4-level silo collections
+  'diagnostic-pages': 'diagnostic-page',
+  'diagnostic-panels': 'diagnostic-services',
+  'global:diagnostic-trust': 'diagnostic-services',
       'genetic-services': 'wes-page',
       locations: 'genetic-silo',
       regions: 'genetic-silo',
@@ -295,6 +311,36 @@ export async function POST(request: NextRequest) {
       revalidateTag(CACHE_TAGS.healthCheckupSilo, 'max');
     } else if (contentType === 'health-checkup-silo') {
       revalidateTag(CACHE_TAGS.healthCheckupSilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
+    } else if (contentType === 'ultrasound-scans') {
+      revalidateTag(CACHE_TAGS.ultrasoundScans, 'max');
+      revalidateTag(CACHE_TAGS.ultrasoundSilo, 'max');
+    } else if (contentType === 'ultrasound-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.ultrasoundScans, 'max');
+      revalidateTag(CACHE_TAGS.ultrasoundSilo, 'max');
+    } else if (contentType === 'ultrasound-silo') {
+      revalidateTag(CACHE_TAGS.ultrasoundSilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
+    } else if (contentType === 'pregnancy-scans') {
+      revalidateTag(CACHE_TAGS.pregnancyScans, 'max');
+      revalidateTag(CACHE_TAGS.pregnancySilo, 'max');
+    } else if (contentType === 'pregnancy-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.pregnancyScans, 'max');
+      revalidateTag(CACHE_TAGS.pregnancySilo, 'max');
+    } else if (contentType === 'pregnancy-silo') {
+      revalidateTag(CACHE_TAGS.pregnancySilo, 'max');
+      revalidateTag(CACHE_TAGS.location(slug), 'max');
+    } else if (contentType === 'doppler-scans') {
+      revalidateTag(CACHE_TAGS.dopplerScans, 'max');
+      revalidateTag(CACHE_TAGS.dopplerSilo, 'max');
+    } else if (contentType === 'doppler-page') {
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.dopplerScans, 'max');
+      revalidateTag(CACHE_TAGS.dopplerSilo, 'max');
+    } else if (contentType === 'doppler-silo') {
+      revalidateTag(CACHE_TAGS.dopplerSilo, 'max');
       revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'nipt-tests') {
       revalidateTag(CACHE_TAGS.niptTests, 'max');

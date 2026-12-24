@@ -34,7 +34,6 @@ export const REDIRECTED_SYNONYM_SERVICES: Record<string, string> = {
   '2d-echo-test': '2d-echo',
   'echo-test': '2d-echo',
   'echocardiography': '2d-echo',
-  'fetal-echo': 'fetal-echocardiography',
   'whole-body-pet-scan': 'whole-body-pet-ct',
   'pet-scan': 'pet-ct',
 };
@@ -283,6 +282,194 @@ export const HEALTH_CHECKUP_SILO_ONLY_SLUGS = new Set<string>([
 ]);
 
 /**
+ * All 34 legacy flat Ultrasound & Sonography `/services/*` slugs permanently 301-redirected
+ * into the 4-level `/services/ultrasound-sonography` physical silo.
+ */
+export const ULTRASOUND_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  ultrasound: '/services/ultrasound-sonography/ultrasound-scan',
+  sonography: '/services/ultrasound-sonography/ultrasound-scan',
+  'usg-scan': '/services/ultrasound-sonography/ultrasound-scan',
+  'whole-abdomen-ultrasound': '/services/ultrasound-sonography/whole-abdomen-ultrasound',
+  'whole-abdomen-sonography': '/services/ultrasound-sonography/whole-abdomen-ultrasound',
+  'abdominal-ultrasound': '/services/ultrasound-sonography/whole-abdomen-ultrasound',
+  'abdomen-pelvis-ultrasound': '/services/ultrasound-sonography/whole-abdomen-ultrasound',
+  'upper-abdomen-sonography': '/services/ultrasound-sonography/whole-abdomen-ultrasound',
+  'lower-abdomen-sonography': '/services/ultrasound-sonography/whole-abdomen-ultrasound',
+  'pelvic-ultrasound': '/services/ultrasound-sonography/pelvic-ultrasound',
+  'transvaginal-ultrasound': '/services/ultrasound-sonography/pelvic-ultrasound',
+  'transrectal-ultrasound': '/services/ultrasound-sonography/pelvic-ultrasound',
+  'kub-ultrasound': '/services/ultrasound-sonography/kub-kidney-prostate-ultrasound',
+  'kidney-ultrasound': '/services/ultrasound-sonography/kub-kidney-prostate-ultrasound',
+  'prostate-ultrasound': '/services/ultrasound-sonography/kub-kidney-prostate-ultrasound',
+  'scrotal-ultrasound': '/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound',
+  'testicular-ultrasound': '/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound',
+  'groin-ultrasound': '/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound',
+  'inguinal-ultrasound': '/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound',
+  'thyroid-ultrasound': '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound',
+  'neck-ultrasound': '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound',
+  'neck-sonography': '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound',
+  'parotid-ultrasound': '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound',
+  'salivary-gland-ultrasound': '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound',
+  'breast-ultrasound': '/services/ultrasound-sonography/breast-axilla-ultrasound',
+  'axilla-ultrasound': '/services/ultrasound-sonography/breast-axilla-ultrasound',
+  'musculoskeletal-ultrasound': '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound',
+  'soft-tissue-ultrasound': '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound',
+  'vascular-ultrasound': '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound',
+  'small-parts-ultrasound': '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound',
+  'guided-ultrasound': '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy',
+  'guided-fnac': '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy',
+  'guided-biopsy': '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy',
+  'ultrasound-guided-procedure': '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy',
+};
+
+/**
+ * Ultrasound & Sonography hub & canonical pillar slugs owned exclusively by the 4-level
+ * `/services/ultrasound-sonography` physical silo (excluded from legacy flat sitemaps).
+ */
+export const ULTRASOUND_SILO_ONLY_SLUGS = new Set<string>([
+  'ultrasound-sonography',
+  'ultrasound-scan',
+  'whole-abdomen-ultrasound',
+  'pelvic-ultrasound',
+  'kub-kidney-prostate-ultrasound',
+  'scrotal-groin-hernia-ultrasound',
+  'thyroid-neck-parotid-ultrasound',
+  'breast-axilla-ultrasound',
+  'msk-soft-tissue-vascular-ultrasound',
+  'ultrasound-guided-fnac-biopsy',
+]);
+
+/**
+ * All 31 legacy flat Pregnancy & Fetal Medicine `/services/*` slugs (30 requested + `fetal-echo`)
+ * permanently 301-redirected into the 4-level `/services/pregnancy-fetal-medicine` physical silo.
+ */
+export const PREGNANCY_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'pregnancy-sonography': '/services/pregnancy-fetal-medicine/pregnancy-sonography',
+  'obstetric-ultrasound': '/services/pregnancy-fetal-medicine/pregnancy-sonography',
+  'antenatal-scan': '/services/pregnancy-fetal-medicine/pregnancy-sonography',
+  'first-trimester-scan': '/services/pregnancy-fetal-medicine/pregnancy-sonography',
+  'second-trimester-scan': '/services/pregnancy-fetal-medicine/pregnancy-sonography',
+  'third-trimester-scan': '/services/pregnancy-fetal-medicine/pregnancy-sonography',
+  'early-pregnancy-scan': '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan',
+  'pregnancy-dating-scan': '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan',
+  'dating-scan': '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan',
+  'viability-scan': '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan',
+  'nt-scan': '/services/pregnancy-fetal-medicine/nt-scan',
+  'anomaly-scan': '/services/pregnancy-fetal-medicine/anomaly-level-2-scan',
+  'target-scan': '/services/pregnancy-fetal-medicine/anomaly-level-2-scan',
+  'targeted-anomaly-scan': '/services/pregnancy-fetal-medicine/anomaly-level-2-scan',
+  'level-2-scan': '/services/pregnancy-fetal-medicine/anomaly-level-2-scan',
+  'growth-scan': '/services/pregnancy-fetal-medicine/fetal-growth-wellbeing-scan',
+  'fetal-growth-scan': '/services/pregnancy-fetal-medicine/fetal-growth-wellbeing-scan',
+  'fetal-wellbeing-scan': '/services/pregnancy-fetal-medicine/fetal-growth-wellbeing-scan',
+  'fetal-weight-estimation': '/services/pregnancy-fetal-medicine/fetal-growth-wellbeing-scan',
+  'cervical-length-scan': '/services/pregnancy-fetal-medicine/cervical-length-scan',
+  'fetal-doppler': '/services/pregnancy-fetal-medicine/fetal-doppler-study',
+  'fetal-doppler-study': '/services/pregnancy-fetal-medicine/fetal-doppler-study',
+  'fetal-echocardiography': '/services/pregnancy-fetal-medicine/fetal-echocardiography',
+  'fetal-echo': '/services/pregnancy-fetal-medicine/fetal-echocardiography',
+  'biophysical-profile': '/services/pregnancy-fetal-medicine/biophysical-profile-bpp-scan',
+  'fetal-bpp': '/services/pregnancy-fetal-medicine/biophysical-profile-bpp-scan',
+  'bpp-scan': '/services/pregnancy-fetal-medicine/biophysical-profile-bpp-scan',
+  'high-risk-pregnancy-scan': '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan',
+  'multiple-pregnancy-scan': '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan',
+  'twin-pregnancy-scan': '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan',
+  'fetal-medicine-scan': '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan',
+};
+
+/**
+ * Pregnancy & Fetal Medicine hub & canonical pillar slugs owned exclusively by the 4-level
+ * `/services/pregnancy-fetal-medicine` physical silo (excluded from legacy flat sitemaps).
+ */
+export const PREGNANCY_SILO_ONLY_SLUGS = new Set<string>([
+  'pregnancy-fetal-medicine',
+  'pregnancy-sonography',
+  'early-pregnancy-dating-viability-scan',
+  'nt-scan',
+  'anomaly-level-2-scan',
+  'fetal-growth-wellbeing-scan',
+  'cervical-length-scan',
+  'fetal-doppler-study',
+  'fetal-echocardiography',
+  'biophysical-profile-bpp-scan',
+  'high-risk-twin-fetal-medicine-scan',
+]);
+
+/**
+ * Doppler Studies 4-level silo redirected legacy flat URLs (21 total slugs).
+ */
+export const DOPPLER_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'color-doppler': '/services/doppler-studies/color-doppler',
+  'doppler-scan': '/services/doppler-studies/color-doppler',
+  'vascular-doppler': '/services/doppler-studies/color-doppler',
+  'vascular-color-doppler': '/services/doppler-studies/color-doppler',
+  'carotid-doppler': '/services/doppler-studies/carotid-doppler',
+  'carotid-artery-doppler': '/services/doppler-studies/carotid-doppler',
+  'renal-doppler': '/services/doppler-studies/renal-doppler',
+  'arterial-doppler': '/services/doppler-studies/arterial-peripheral-doppler',
+  'peripheral-arterial-doppler': '/services/doppler-studies/arterial-peripheral-doppler',
+  'lower-limb-doppler': '/services/doppler-studies/lower-limb-doppler',
+  'upper-limb-doppler': '/services/doppler-studies/upper-limb-doppler',
+  'deep-vein-thrombosis-scan': '/services/doppler-studies/deep-vein-thrombosis-scan',
+  'dvt-doppler': '/services/doppler-studies/deep-vein-thrombosis-scan',
+  'venous-doppler': '/services/doppler-studies/venous-doppler-insufficiency',
+  'venous-insufficiency-scan': '/services/doppler-studies/venous-doppler-insufficiency',
+  'pregnancy-doppler': '/services/doppler-studies/pregnancy-obstetric-doppler',
+  'obstetric-doppler': '/services/doppler-studies/pregnancy-obstetric-doppler',
+  'uterine-artery-doppler': '/services/doppler-studies/pregnancy-obstetric-doppler',
+  'uterine-doppler': '/services/doppler-studies/pregnancy-obstetric-doppler',
+  'umbilical-artery-doppler': '/services/doppler-studies/pregnancy-obstetric-doppler',
+  'middle-cerebral-artery-doppler': '/services/doppler-studies/pregnancy-obstetric-doppler',
+};
+
+/**
+ * Doppler Studies hub & canonical pillar slugs owned exclusively by the 4-level
+ * `/services/doppler-studies` physical silo (excluded from legacy flat sitemaps).
+ */
+export const DOPPLER_SILO_ONLY_SLUGS = new Set<string>([
+  'doppler-studies',
+  'color-doppler',
+  'carotid-doppler',
+  'renal-doppler',
+  'arterial-peripheral-doppler',
+  'lower-limb-doppler',
+  'upper-limb-doppler',
+  'deep-vein-thrombosis-scan',
+  'venous-doppler-insufficiency',
+  'pregnancy-obstetric-doppler',
+]);
+
+/**
+ * All 9 legacy flat Diagnostic Services /services/* slugs permanently 301-redirected
+ * into the 4-level /services/diagnostic-services physical silo (excluding diagnostic-services
+ * itself, which IS the 200 OK Category Silo Hub).
+ */
+export const DIAGNOSTIC_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'diagnostic-center': '/services/diagnostic-services/diagnostic-center',
+  'medical-diagnostics': '/services/diagnostic-services/diagnostic-center',
+  'radiology-center': '/services/diagnostic-services/radiology-center',
+  'radiology-services': '/services/diagnostic-services/radiology-center',
+  'medical-imaging-center': '/services/diagnostic-services/medical-imaging-center',
+  'diagnostic-imaging': '/services/diagnostic-services/medical-imaging-center',
+  'medical-imaging': '/services/diagnostic-services/medical-imaging-center',
+  'pathology-lab': '/services/diagnostic-services/pathology-lab',
+  'diagnostic-lab': '/services/diagnostic-services/diagnostic-lab',
+};
+
+/**
+ * Diagnostic Services hub & canonical pillar slugs owned exclusively by the 4-level
+ * /services/diagnostic-services physical silo (excluded from legacy flat sitemaps).
+ */
+export const DIAGNOSTIC_SILO_ONLY_SLUGS = new Set<string>([
+  'diagnostic-services',
+  'diagnostic-center',
+  'radiology-center',
+  'medical-imaging-center',
+  'pathology-lab',
+  'diagnostic-lab',
+]);
+
+/**
  * Inpatient hospital surgical procedures that do not have L2/L3 neighborhood pages.
  */
 export const HOSPITAL_SURGICAL_SERVICES = new Set<string>([
@@ -328,25 +515,7 @@ export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
   'bone-scintigraphy': 'bone-scan',
   'thyroid-scintigraphy': 'thyroid-scan',
   'ec-renal-scan': 'ec-scan',
-  // Ultrasound & Pregnancy duplicates (11)
-  'usg-scan': 'ultrasound',
-  'whole-abdomen-sonography': 'whole-abdomen-ultrasound',
-  'neck-sonography': 'neck-ultrasound',
-  'pregnancy-dating-scan': 'dating-scan',
-  'target-scan': 'anomaly-scan',
-  'targeted-anomaly-scan': 'anomaly-scan',
-  'level-2-scan': 'anomaly-scan',
-  'fetal-growth-scan': 'growth-scan',
-  'fetal-doppler-study': 'fetal-doppler',
-  'bpp-scan': 'biophysical-profile',
-  'fetal-bpp': 'biophysical-profile',
-  // Doppler duplicates (5)
-  'doppler-scan': 'color-doppler',
-  'vascular-color-doppler': 'vascular-doppler',
-  'carotid-artery-doppler': 'carotid-doppler',
-  'uterine-doppler': 'uterine-artery-doppler',
-  'dvt-doppler': 'deep-vein-thrombosis-scan',
-  // Liver / FibroScan duplicates (3)
+  // Liver / FibroScan duplicates (Doppler duplicates moved into 4-level /services/doppler-studies silo)
   'fibroscan-test': 'fibroscan',
   'liver-fibroscan': 'fibroscan',
   'hepatic-elastography': 'liver-elastography',
@@ -765,6 +934,14 @@ export const CANONICAL_PRIMARY_SERVICES: string[] = services.filter(
     !LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(slug) &&
     !(slug in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS) &&
     !HEALTH_CHECKUP_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in ULTRASOUND_SILO_REDIRECTED_SLUGS) &&
+    !ULTRASOUND_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in PREGNANCY_SILO_REDIRECTED_SLUGS) &&
+    !PREGNANCY_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in DOPPLER_SILO_REDIRECTED_SLUGS) &&
+    !DOPPLER_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in DIAGNOSTIC_SILO_REDIRECTED_SLUGS) &&
+    !DIAGNOSTIC_SILO_ONLY_SLUGS.has(slug) &&
     !HOSPITAL_SURGICAL_SERVICES.has(slug) &&
     !(slug in CANONICAL_VARIANT_TO_PRIMARY)
 );
@@ -952,6 +1129,78 @@ export function getL1IndexingDirective(serviceSlug: string): IndexingDirective {
       reason: 'redirected-301-health-checkup-silo',
     };
   }
+  if (s === 'ultrasound-sonography') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/ultrasound-sonography`,
+      includeInSitemap: false,
+      reason: 'ultrasound-silo-category-hub',
+    };
+  }
+  if (s in ULTRASOUND_SILO_REDIRECTED_SLUGS || ULTRASOUND_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-ultrasound-silo',
+    };
+  }
+  if (s === 'pregnancy-fetal-medicine') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/pregnancy-fetal-medicine`,
+      includeInSitemap: false,
+      reason: 'pregnancy-silo-category-hub',
+    };
+  }
+  if (s in PREGNANCY_SILO_REDIRECTED_SLUGS || PREGNANCY_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-pregnancy-silo',
+    };
+  }
+  if (s === 'doppler-studies') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/doppler-studies`,
+      includeInSitemap: false,
+      reason: 'doppler-silo-category-hub',
+    };
+  }
+  if (s in DOPPLER_SILO_REDIRECTED_SLUGS || DOPPLER_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-doppler-silo',
+    };
+  }
+  if (s === 'diagnostic-services') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/diagnostic-services`,
+      includeInSitemap: false,
+      reason: 'diagnostic-silo-category-hub',
+    };
+  }
+  if (s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS || DIAGNOSTIC_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-diagnostic-silo',
+    };
+  }
   const exists = ALL_SERVICE_SET.has(s);
   if (!exists) {
     return {
@@ -998,6 +1247,14 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
     LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(s) ||
     s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS ||
     HEALTH_CHECKUP_SILO_ONLY_SLUGS.has(s) ||
+    s in ULTRASOUND_SILO_REDIRECTED_SLUGS ||
+    ULTRASOUND_SILO_ONLY_SLUGS.has(s) ||
+    s in PREGNANCY_SILO_REDIRECTED_SLUGS ||
+    PREGNANCY_SILO_ONLY_SLUGS.has(s) ||
+    s in DOPPLER_SILO_REDIRECTED_SLUGS ||
+    DOPPLER_SILO_ONLY_SLUGS.has(s) ||
+    s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS ||
+    DIAGNOSTIC_SILO_ONLY_SLUGS.has(s) ||
     HOSPITAL_SURGICAL_SERVICES.has(s)
   ) {
     return {
@@ -1078,6 +1335,14 @@ export function getL3IndexingDirective(
     LIQUID_BIOPSY_SILO_ONLY_SLUGS.has(s) ||
     s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS ||
     HEALTH_CHECKUP_SILO_ONLY_SLUGS.has(s) ||
+    s in ULTRASOUND_SILO_REDIRECTED_SLUGS ||
+    ULTRASOUND_SILO_ONLY_SLUGS.has(s) ||
+    s in PREGNANCY_SILO_REDIRECTED_SLUGS ||
+    PREGNANCY_SILO_ONLY_SLUGS.has(s) ||
+    s in DOPPLER_SILO_REDIRECTED_SLUGS ||
+    DOPPLER_SILO_ONLY_SLUGS.has(s) ||
+    s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS ||
+    DIAGNOSTIC_SILO_ONLY_SLUGS.has(s) ||
     HOSPITAL_SURGICAL_SERVICES.has(s)
   ) {
     return {

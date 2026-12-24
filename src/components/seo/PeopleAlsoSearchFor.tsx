@@ -34,13 +34,13 @@ const RELATED_SEARCHES: Record<string, Array<{ label: string; slug: string }>> =
   ],
   ultrasound: [
     { label: 'Abdominal Ultrasound', slug: 'abdominal-ultrasound' },
-    { label: 'Pregnancy Sonography', slug: 'pregnancy-sonography' },
+    { label: 'Pregnancy Sonography', slug: '/services/pregnancy-fetal-medicine/pregnancy-sonography' },
     { label: 'Thyroid Ultrasound', slug: 'thyroid-ultrasound' },
     { label: 'Breast Ultrasound', slug: 'breast-ultrasound' },
     { label: 'Pelvic Ultrasound', slug: 'pelvic-ultrasound' },
-    { label: 'Color Doppler', slug: 'color-doppler' },
-    { label: 'Anomaly Scan', slug: 'anomaly-scan' },
-    { label: 'NT Scan', slug: 'nt-scan' },
+    { label: 'Color Doppler', slug: '/services/doppler-studies/color-doppler' },
+    { label: 'Anomaly Scan', slug: '/services/pregnancy-fetal-medicine/anomaly-level-2-scan' },
+    { label: 'NT Scan', slug: '/services/pregnancy-fetal-medicine/nt-scan' },
   ],
   blood: [
     { label: 'CBC Test', slug: 'cbc-test' },

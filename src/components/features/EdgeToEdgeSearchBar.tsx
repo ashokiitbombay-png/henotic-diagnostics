@@ -102,7 +102,7 @@ export default function EdgeToEdgeSearchBar() {
         { type: "service", title: "Full Body Checkup", subtitle: "Pathology & Health Screening", url: `/services/health-checkups/full-body-checkup/${selectedLocation.city}`, badge: "Checkup Package", icon: Droplets },
         { type: "service", title: "Blood Test / Home Collection", subtitle: "Same-Day Digital Reports", url: `/services/blood-test/${selectedLocation.region}/${selectedLocation.city}`, badge: "Pathology", icon: Droplets },
         { type: "service", title: "2D Echo & ECG Test", subtitle: "Cardiology Diagnostic", url: `/services/2d-echo/${selectedLocation.region}/${selectedLocation.city}`, badge: "Cardiology", icon: Heart },
-        { type: "service", title: "Pregnancy Sonography & Anomaly Scan", subtitle: "PCPNDT Certified Fetal Medicine", url: `/services/pregnancy-sonography/${selectedLocation.region}/${selectedLocation.city}`, badge: "Fetal Medicine", icon: Baby },
+        { type: "service", title: "Pregnancy Sonography & Anomaly Scan", subtitle: "PCPNDT Certified Fetal Medicine", url: `/services/pregnancy-fetal-medicine/pregnancy-sonography/${selectedLocation.city}`, badge: "Fetal Medicine", icon: Baby },
         { type: "comparison", title: "3T MRI vs 1.5T MRI", subtitle: "Diagnostic Accuracy Comparison", url: "/compare/3t-mri-vs-15t-mri", badge: "Scan Comparison", icon: Scale },
         { type: "condition", title: "Back Pain & Spine Imaging", subtitle: "Recommended: Spine MRI", url: "/conditions/back-pain", badge: "Condition Guide", icon: Stethoscope }
       ];
@@ -427,7 +427,7 @@ export default function EdgeToEdgeSearchBar() {
             <a href="/services/blood-test" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               🧪 Blood Tests
             </a>
-            <a href="/services/ultrasound" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            <a href="/services/ultrasound-sonography" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               📡 4D Sonography
             </a>
             <a href="/services/2d-echo" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">

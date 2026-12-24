@@ -2,19 +2,24 @@ import { NextRequest, NextResponse } from 'next/server';
 import { AppointmentReminder } from '@/config/reminders';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
 import { verifyRemindersAuth } from '@/lib/reminders/auth';
+import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
 import {
   createReminderRecord,
   listReminders,
   updateReminderStatus,
 } from '@/lib/reminders/reminder-store';
 
-/** Verify header-only API key consistently across GET, POST, and DELETE reminder endpoints */
+/** Verify header-only API key (or unified admin HttpOnly session cookie) across reminder endpoints */
 function requireRemindersAuth(request: NextRequest): NextResponse | null {
   const auth = verifyRemindersAuth(request.headers);
   if (!auth.configured) {
     return NextResponse.json({ error: 'Reminder service not configured' }, { status: 503 });
   }
   if (!auth.authorized) {
+    const sessionAuth = verifyAdminLeadRequest(request);
+    if (sessionAuth.authorized && sessionAuth.role === 'admin') {
+      return null;
+    }
     return NextResponse.json(
       { error: 'Unauthorized. Valid API key required.' },
       { status: 401 }

@@ -22,32 +22,15 @@ interface LeadKpiSummaryBannerProps {
   adminToken?: string;
 }
 
-const SESSION_ADMIN_KEY = 'henotic_ops_admin_token';
-
-/**
- * Payload CMS `beforeDashboard` widget & `/admin` top KPI summary banner.
- * Streams real-time booking counts via SSE (`/api/leads/stream`).
- */
 export function LeadKpiSummaryBanner({ adminToken }: LeadKpiSummaryBannerProps) {
-  const [token, setToken] = useState(adminToken || '');
+  const token = adminToken || '';
   const [cookieAuthed, setCookieAuthed] = useState(false);
   const [stats, setStats] = useState<BannerStats | null>(null);
   const [liveConnected, setLiveConnected] = useState(false);
 
   useEffect(() => {
     let active = true;
-    if (adminToken) {
-      setToken(adminToken);
-    } else {
-      try {
-        const saved = sessionStorage.getItem(SESSION_ADMIN_KEY) || '';
-        if (saved) setToken(saved);
-      } catch {
-        // ignore storage access errors
-      }
-    }
-
-    fetch('/api/leads/session', { cache: 'no-store' })
+    fetch('/api/leads/session', { cache: 'no-store', credentials: 'same-origin' })
       .then((r) => r.json())
       .then((d) => {
         if (active && d?.authenticated) setCookieAuthed(true);
@@ -68,6 +51,7 @@ export function LeadKpiSummaryBanner({ adminToken }: LeadKpiSummaryBannerProps) 
       const res = await fetch('/api/leads/stats?range=7d&limit=1', {
         headers,
         cache: 'no-store',
+        credentials: 'same-origin',
       });
       if (!res.ok) return;
       const data = await res.json();

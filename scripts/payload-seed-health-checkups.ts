@@ -3,7 +3,7 @@
  *
  * Upserts:
  *   - 17 packages        → collection `health-packages`      (matched by `code`)
- *   - 26 authority pages → collection `health-checkup-pages` (matched by `slug`)
+ *   - 9 canonical Health Checkup clinical pillars → collection `health-checkup-pages` (matched by `slug`)
  *   - trust content      → global `health-checkup-trust`
  *
  * SAFE BY DEFAULT: runs as a dry run and only prints the planned operations.
@@ -31,7 +31,10 @@ if (!BASE) {
   process.exit(1);
 }
 
-const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+const headers: Record<string, string> = {
+  'Content-Type': 'application/json',
+  'X-Skip-Revalidate': '1',
+};
 if (API_KEY) headers.Authorization = `Bearer ${API_KEY}`;
 
 const rows = (items: string[]) => items.map((text) => ({ text }));
@@ -43,8 +46,10 @@ async function api<T>(method: string, path: string, body?: unknown): Promise<T> 
 }
 
 async function findOne(collection: string, field: string, value: string): Promise<{ id: string } | null> {
-  const where = encodeURIComponent(JSON.stringify({ [field]: { equals: value } }));
-  const out = await api<{ docs: Array<{ id: string }> }>('GET', `/api/${collection}?where=${where}&limit=1&depth=0`);
+  const out = await api<{ docs: Array<{ id: string }> }>(
+    'GET',
+    `/api/${collection}?where[${encodeURIComponent(field)}][equals]=${encodeURIComponent(value)}&limit=1&depth=0`,
+  );
   return out.docs[0] ?? null;
 }
 
@@ -102,6 +107,9 @@ async function main() {
       metaTitle: page.metaTitle,
       metaDescription: page.metaDescription,
       eyebrow: page.eyebrow,
+      ...(page.heroBadge ? { heroBadge: page.heroBadge } : {}),
+      ...(page.heroSubtitle ? { heroSubtitle: page.heroSubtitle } : {}),
+      ...(page.priceLabel ? { priceLabel: page.priceLabel } : {}),
       h1: page.h1,
       intro: page.intro,
       quickAnswer: page.quickAnswer,

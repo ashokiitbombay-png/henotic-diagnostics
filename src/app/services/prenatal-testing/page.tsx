@@ -45,10 +45,10 @@ const HUB_FAQS = [
 ];
 
 const RELATED_PRENATAL_TESTS = [
-  { name: 'Pregnancy Sonography', href: '/services/pregnancy-sonography', tag: 'Ultrasound' },
-  { name: 'NT / NB Scan (11–14 Weeks)', href: '/services/nt-scan', tag: 'First Trimester' },
-  { name: 'Level-2 Anomaly Scan', href: '/services/anomaly-scan', tag: 'TIFFA Scan' },
-  { name: 'Fetal Echocardiography', href: '/services/fetal-echocardiography', tag: 'Fetal Heart' },
+  { name: 'Pregnancy & Fetal Medicine Hub', href: '/services/pregnancy-fetal-medicine', tag: 'Obstetric Silo' },
+  { name: 'NT / NB Scan (11–14 Weeks)', href: '/services/pregnancy-fetal-medicine/nt-scan', tag: 'First Trimester' },
+  { name: 'Level-2 Anomaly Scan', href: '/services/pregnancy-fetal-medicine/anomaly-level-2-scan', tag: 'TIFFA Scan' },
+  { name: 'Fetal Echocardiography', href: '/services/pregnancy-fetal-medicine/fetal-echocardiography', tag: 'Fetal Heart' },
   { name: 'Genetic Testing & WES Hub', href: '/services/genetic-testing', tag: 'Genomics Silo' },
   { name: 'Prenatal Whole Exome (WES)', href: '/services/genetic-testing/prenatal-whole-exome-sequencing', tag: 'Diagnostic NGS' },
   { name: 'Karyotype Analysis', href: '/services/karyotype-test', tag: 'Cytogenetics' },

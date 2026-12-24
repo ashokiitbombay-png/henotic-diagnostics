@@ -9,6 +9,7 @@ import ServiceHero from '@/components/blocks/ServiceHero';
 import NiptSchema from './NiptSchema';
 import NiptInteractiveSuite from './NiptInteractiveSuite';
 import RelatedNiptLinks from './RelatedNiptLinks';
+import PatientBookingForm from '@/components/public/PatientBookingForm';
 import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import type { NiptHubLogistics } from '@/lib/pseo/haversine-hub';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
@@ -114,6 +115,12 @@ export default function NiptAuthorityPage({
   showRegionDirectory = false,
 }: NiptAuthorityPageProps) {
   const { routeSlug, page, trust, locationContext } = data;
+  const minPrice = data.panels.length
+    ? Math.min(...data.panels.map((p) => p.offerPrice))
+    : undefined;
+  const pickupRegionCopy = locationContext?.locationName
+    ? `${locationContext.locationName}${locationContext.regionName ? `, ${locationContext.regionName}` : ''}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane & Pune';
 
   const resolvedCanonical =
     canonicalUrl || `${BASE_URL}${basePath}/${routeSlug}`;
@@ -160,6 +167,21 @@ export default function NiptAuthorityPage({
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-10 sm:space-y-16">
         <NiptInteractiveSuite data={data} />
+
+        <section id="book-online" aria-label="Book diagnostic appointment" className="scroll-mt-28 max-w-4xl mx-auto">
+          <PatientBookingForm
+            mode="inline"
+            title={`Book ${page.keyword}${locationContext?.locationName ? ` in ${locationContext.locationName}` : ''}`}
+            subtitle={`Safe Streck-tube maternal blood collection at home across ${pickupRegionCopy}`}
+            defaultService={page.keyword}
+            defaultServiceSlug={routeSlug}
+            defaultCity={locationContext?.regionName}
+            defaultLocation={locationContext?.locationName}
+            defaultPincode={locationContext?.pincode}
+            defaultPrice={minPrice}
+            collectionMode="both"
+          />
+        </section>
 
         <RelatedNiptLinks
           currentSlug={routeSlug}

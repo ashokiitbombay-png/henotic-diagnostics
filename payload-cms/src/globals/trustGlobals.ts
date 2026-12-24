@@ -1,0 +1,83 @@
+import type { GlobalConfig } from 'payload';
+import { createGlobalRevalidateHook } from '../hooks/revalidateWebhook';
+import { buildTrustGlobalFields } from '../collections/shared';
+
+export const HealthCheckupTrust: GlobalConfig = {
+  slug: 'health-checkup-trust',
+  admin: { group: 'Health Checkups' },
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('health-checkup-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const NiptTrust: GlobalConfig = {
+  slug: 'nipt-trust',
+  admin: { group: 'Prenatal Testing (NIPT)' },
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('nipt-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const DexaTrust: GlobalConfig = {
+  slug: 'dexa-trust',
+  admin: { group: 'Bone Health & DEXA' },
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('dexa-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const AllergyTrust: GlobalConfig = {
+  slug: 'allergy-trust',
+  admin: { group: 'Allergy Testing' },
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('allergy-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const LiquidBiopsyTrust: GlobalConfig = {
+  slug: 'liquid-biopsy-trust',
+  admin: { group: 'Liquid Biopsy NGS' },
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('liquid-biopsy-trust')] },
+  fields: buildTrustGlobalFields(true),
+};
+
+export const WesTrust: GlobalConfig = {
+  slug: 'wes-trust',
+  admin: { group: 'Genetic Testing (WES)' },
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('wes-trust')] },
+  fields: buildTrustGlobalFields(true),
+};
+
+export const UltrasoundTrust: GlobalConfig = {
+  slug: 'ultrasound-trust',
+  admin: { group: 'Ultrasound & Sonography' },
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('ultrasound-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const PregnancyTrust: GlobalConfig = {
+  slug: 'pregnancy-trust',
+  admin: { group: 'Pregnancy & Fetal Medicine' },
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('pregnancy-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const DopplerTrust: GlobalConfig = {
+  slug: 'doppler-trust',
+  admin: { group: 'Doppler Studies' },
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('doppler-trust')] },
+  fields: buildTrustGlobalFields(false),
+};
+
+export const DiagnosticTrust: GlobalConfig = {
+  slug: 'diagnostic-trust',
+  admin: { group: 'Diagnostic Services' },
+  label: 'Diagnostic Services Trust & E-E-A-T',
+  hooks: { afterChange: [createGlobalRevalidateHook('diagnostic-trust')] },
+  fields: trustFields,
+};

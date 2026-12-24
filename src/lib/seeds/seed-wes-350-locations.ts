@@ -227,7 +227,7 @@ export function generateWesPostgresSql(): string {
     '  city TEXT NOT NULL,',
     '  region TEXT NOT NULL,',
     '  macro_region_slug TEXT NOT NULL,',
-    '  pincode VARCHAR(6) NOT NULL,',
+    '  pincode TEXT NOT NULL,',
     '  latitude DOUBLE PRECISION NOT NULL,',
     '  longitude DOUBLE PRECISION NOT NULL,',
     '  nearest_hub_name TEXT,',

@@ -285,7 +285,11 @@ if sudo -n true 2>/dev/null; then
 else
   bash "$APP_DIR/deploy/gcp-vm/prune-isr-cache.sh" || true
   if command -v crontab >/dev/null 2>&1; then
-    ensure_cron_job "prune-isr-cache.sh" "*/10 * * * * /var/www/henotic-diagnostics/deploy/gcp-vm/prune-isr-cache.sh >> /var/log/pm2/isr-prune.log 2>&1"
+    if [[ -f /etc/cron.d/henotic-prune-isr ]]; then
+      remove_cron_job "prune-isr-cache.sh"
+    else
+      ensure_cron_job "prune-isr-cache.sh" "*/10 * * * * /var/www/henotic-diagnostics/deploy/gcp-vm/prune-isr-cache.sh >> /var/log/pm2/isr-prune.log 2>&1"
+    fi
   fi
 fi
 
@@ -315,6 +319,18 @@ if [[ -f "$NGINX_SITE_FILE" ]] && sudo -n true 2>/dev/null; then
     echo "⚠️ Nginx config test failed after patch; restoring backup!" >&2
     sudo -n mv "${NGINX_SITE_FILE}.bak" "$NGINX_SITE_FILE" || true
   fi
+  for nginx_marker in \
+    'location = /api/leads/stream' \
+    'location ^~ /admin' \
+    'av[-_]?scan' \
+    'llms\.txt|llms-full\.txt' \
+    '127.0.0.1:8081'; do
+    if sudo -n grep -qF "$nginx_marker" "$NGINX_SITE_FILE"; then
+      echo "✅ Nginx directive verified: $nginx_marker"
+    else
+      echo "⚠️ Nginx directive drift detected (missing): $nginx_marker — reconcile with deploy/gcp-vm/nginx-henotic.conf" >&2
+    fi
+  done
 fi
 
 HAS_SUDO=false
@@ -390,7 +406,7 @@ if [[ -n "$SAMPLE_CSS_PATH" ]]; then
 fi
 
 echo "🔥 Warming loopback Nginx cache on key core & DEXA routes (8081 + 443)..."
-for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /llms.txt /llms-full.txt /city/mumbai /services/bone-health /services/bone-health/dexa-bone-scan /services/bone-health/osteoporosis-screening /services/bone-health/dexa-scan-body-fat /services/bone-health/dexa-bone-scan/mumbai /services/bone-health/dexa-bone-scan/navi-mumbai /services/bone-health/dexa-bone-scan/prabhadevi /services/mri-scan /services/health-checkups /services/health-checkups/full-body-checkup /services/health-checkups/master-health-checkup /services/health-checkups/full-body-checkup/mumbai /services/health-checkups/full-body-checkup/navi-mumbai /services/prenatal-testing /services/prenatal-testing/nipt-test /services/prenatal-testing/nipt-test/mumbai /services/prenatal-testing/nipt-test/navi-mumbai /services/allergy-testing /services/allergy-testing/allergy-blood-test /services/allergy-testing/comprehensive-allergy-panel /services/allergy-testing/allergy-blood-test/mumbai /services/allergy-testing/allergy-blood-test/navi-mumbai /services/liquid-biopsy /services/liquid-biopsy/liquid-biopsy-ngs /services/liquid-biopsy/comprehensive-liquid-biopsy-cgp /services/liquid-biopsy/ctdna-mrd-liquid-biopsy /services/liquid-biopsy/liquid-biopsy-ngs/mumbai /services/liquid-biopsy/liquid-biopsy-ngs/navi-mumbai /services/genetic-testing/whole-exome-sequencing/mumbai /services/genetic-testing/whole-exome-sequencing/south-mumbai /services/mri-scan/south-mumbai/prabhadevi /services/mri-scan/south-mumbai/dadar /services/mri-scan/south-mumbai/colaba /services/ct-scan/south-mumbai/prabhadevi /services/ct-scan/south-mumbai/dadar /services/ultrasound/south-mumbai/prabhadevi /services/ultrasound/south-mumbai/dadar /services/2d-echo/south-mumbai/dadar; do
+for warm_path in / /sitemap /services /about-us /contact /pricing /locations /doctors /llms.txt /llms-full.txt /city/mumbai /services/bone-health /services/bone-health/dexa-bone-scan /services/bone-health/osteoporosis-screening /services/bone-health/dexa-scan-body-fat /services/bone-health/dexa-bone-scan/mumbai /services/bone-health/dexa-bone-scan/navi-mumbai /services/bone-health/dexa-bone-scan/prabhadevi /services/mri-scan /services/health-checkups /services/health-checkups/full-body-checkup /services/health-checkups/master-health-checkup /services/health-checkups/full-body-checkup/mumbai /services/health-checkups/full-body-checkup/navi-mumbai /services/ultrasound-sonography /services/ultrasound-sonography/ultrasound-scan /services/ultrasound-sonography/ultrasound-scan/mumbai /services/ultrasound-sonography/ultrasound-scan/navi-mumbai /services/ultrasound-sonography/ultrasound-scan/kharghar /services/pregnancy-fetal-medicine /services/pregnancy-fetal-medicine/pregnancy-sonography /services/pregnancy-fetal-medicine/pregnancy-sonography/mumbai /services/pregnancy-fetal-medicine/pregnancy-sonography/navi-mumbai /services/pregnancy-fetal-medicine/pregnancy-sonography/kharghar /services/doppler-studies /services/doppler-studies/color-doppler /services/doppler-studies/color-doppler/mumbai /services/doppler-studies/color-doppler/navi-mumbai /services/doppler-studies/color-doppler/kharghar /services/diagnostic-services /services/diagnostic-services/diagnostic-center /services/diagnostic-services/diagnostic-center/mumbai /services/diagnostic-services/diagnostic-center/navi-mumbai /services/diagnostic-services/diagnostic-center/kharghar /services/prenatal-testing /services/prenatal-testing/nipt-test /services/prenatal-testing/nipt-test/mumbai /services/prenatal-testing/nipt-test/navi-mumbai /services/allergy-testing /services/allergy-testing/allergy-blood-test /services/allergy-testing/comprehensive-allergy-panel /services/allergy-testing/allergy-blood-test/mumbai /services/allergy-testing/allergy-blood-test/navi-mumbai /services/liquid-biopsy /services/liquid-biopsy/liquid-biopsy-ngs /services/liquid-biopsy/comprehensive-liquid-biopsy-cgp /services/liquid-biopsy/ctdna-mrd-liquid-biopsy /services/liquid-biopsy/liquid-biopsy-ngs/mumbai /services/liquid-biopsy/liquid-biopsy-ngs/navi-mumbai /services/genetic-testing /services/genetic-testing/whole-exome-sequencing /services/genetic-testing/whole-exome-sequencing/mumbai /services/genetic-testing/whole-exome-sequencing/south-mumbai /services/mri-scan/south-mumbai/prabhadevi /services/mri-scan/south-mumbai/dadar /services/mri-scan/south-mumbai/colaba /services/ct-scan/south-mumbai/prabhadevi /services/ct-scan/south-mumbai/dadar /services/2d-echo/south-mumbai/dadar; do
   curl -sf -o /dev/null --max-time 10 \
     -H "Host: www.henoticdiagnostics.com" \
     -H "X-Cache-Refresh: 1" \

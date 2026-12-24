@@ -19,6 +19,7 @@ import AwardsCoverflow from './AwardsCoverflow';
 import TestimonialsSlider from './TestimonialsSlider';
 import HealthCheckupFAQ from './HealthCheckupFAQ';
 import RelatedCheckupLinks from './RelatedCheckupLinks';
+import PatientBookingForm from '@/components/public/PatientBookingForm';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const PAGE_BACKGROUND = 'linear-gradient(135deg, #e3f0fc 0%, #edf3fd 25%, #f4effb 60%, #fbe4f3 100%)';
@@ -168,6 +169,22 @@ export default function HealthCheckupAuthorityPage({
         <AwardsCoverflow awards={trust.awards} />
         <TestimonialsSlider testimonials={trust.testimonials} googleRating={trust.googleRating} />
         <HealthCheckupFAQ faqs={page.faqs} keyword={page.keyword} />
+
+        <section id="book-online" aria-label="Book diagnostic appointment" className="scroll-mt-28 max-w-4xl mx-auto">
+          <PatientBookingForm
+            mode="inline"
+            title={`Book ${page.keyword}${data.locationContext?.locationName ? ` in ${data.locationContext.locationName}` : ''}`}
+            subtitle={`Free 24/7 home blood sample pickup across ${pickupRegionCopy} · Transparent pricing from ₹${formatINR(minPrice)}`}
+            defaultService={page.keyword}
+            defaultServiceSlug={page.slug}
+            defaultCity={data.locationContext?.regionName}
+            defaultLocation={data.locationContext?.locationName}
+            defaultPincode={data.locationContext?.pincode}
+            defaultPrice={minPrice}
+            collectionMode="both"
+          />
+        </section>
+
         <RelatedCheckupLinks
           currentSlug={page.slug}
           relatedSlugs={page.relatedSlugs}

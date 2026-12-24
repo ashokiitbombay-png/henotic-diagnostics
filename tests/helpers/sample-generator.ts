@@ -39,13 +39,30 @@ export function generatePseoTestSample(targetCount: number = 500): PseoTestUrl[]
   ];
   staticPaths.forEach(p => add(p, 'static'));
 
-  // 2. Canonical Indexable L1 Services (always include the 4 authority hub flagships + top services)
+  // 2. Canonical Indexable L1 Services + all six 4-level Silo Hubs, Primary Pillars & Kharghar Localities
+  const canonicalSiloUrls = [
+    '/services/health-checkups',
+    '/services/health-checkups/full-body-checkup',
+    '/services/health-checkups/full-body-checkup/kharghar',
+    '/services/genetic-testing',
+    '/services/genetic-testing/whole-exome-sequencing',
+    '/services/genetic-testing/whole-exome-sequencing/kharghar',
+    '/services/allergy-testing',
+    '/services/allergy-testing/allergy-blood-test',
+    '/services/allergy-testing/allergy-blood-test/kharghar',
+    '/services/prenatal-testing',
+    '/services/prenatal-testing/nipt-test',
+    '/services/prenatal-testing/nipt-test/kharghar',
+    '/services/bone-health',
+    '/services/bone-health/dexa-bone-scan',
+    '/services/bone-health/dexa-bone-scan/kharghar',
+    '/services/liquid-biopsy',
+    '/services/liquid-biopsy/liquid-biopsy-ngs',
+    '/services/liquid-biopsy/liquid-biopsy-ngs/kharghar',
+  ];
+  canonicalSiloUrls.forEach((u) => add(u, 'service'));
+
   const indexableServices = services.filter((s) => getL1IndexingDirective(s).includeInSitemap);
-  for (const authority of ['full-body-check-up', 'nipt-test', 'dexa-scan', 'allergy-test']) {
-    if (getL1IndexingDirective(authority).includeInSitemap) {
-      add(`/services/${authority}`, 'service');
-    }
-  }
   indexableServices.slice(0, 30).forEach(s => add(`/services/${s}`, 'service'));
 
   // 3. Category Hubs (all 19 categories)

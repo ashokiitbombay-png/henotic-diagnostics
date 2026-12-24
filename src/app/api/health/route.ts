@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
 import { timingSafeCompare } from '@/lib/webhook/security';
+import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,8 +89,11 @@ export async function GET(request?: NextRequest) {
   }
 
   const provided = request ? extractToken(request.headers) : '';
-  const authorized =
+  const headerAuthorized =
     Boolean(provided) && configuredTokens.some((expected) => timingSafeCompare(provided, expected));
+  const sessionAuth = !headerAuthorized && request ? verifyAdminLeadRequest(request) : { authorized: false };
+  const authorized =
+    headerAuthorized || (sessionAuth.authorized && sessionAuth.role === 'admin');
 
   if (!authorized) {
     return NextResponse.json(

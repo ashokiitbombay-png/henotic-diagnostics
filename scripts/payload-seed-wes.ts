@@ -18,7 +18,10 @@ const API_KEY = process.env.PAYLOAD_API_KEY;
 
 async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
   if (!BASE) throw new Error('PAYLOAD_CMS_URL is not set.');
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Skip-Revalidate': '1',
+  };
   if (API_KEY) headers.Authorization = `Bearer ${API_KEY}`;
   const res = await fetch(`${BASE}${path}`, {
     method,
@@ -31,8 +34,10 @@ async function api<T>(method: string, path: string, body?: unknown): Promise<T> 
 
 async function upsert(collection: string, field: string, value: string, data: Record<string, unknown>) {
   if (!APPLY) return;
-  const where = encodeURIComponent(JSON.stringify({ [field]: { equals: value } }));
-  const found = await api<{ docs: Array<{ id: string }> }>('GET', `/api/${collection}?where=${where}&limit=1&depth=0`);
+  const found = await api<{ docs: Array<{ id: string }> }>(
+    'GET',
+    `/api/${collection}?where[${encodeURIComponent(field)}][equals]=${encodeURIComponent(value)}&limit=1&depth=0`,
+  );
   if (found.docs[0]?.id) {
     await api('PATCH', `/api/${collection}/${found.docs[0].id}`, data);
   } else {

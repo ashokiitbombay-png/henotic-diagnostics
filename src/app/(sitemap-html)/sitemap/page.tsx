@@ -54,15 +54,51 @@ import {
   STATIC_HEALTH_CHECKUP_PAGES,
   isHealthCheckupPillarSlug,
 } from '@/config/health-checkup';
+import {
+  PRIMARY_ULTRASOUND_SLUG,
+  STATIC_ULTRASOUND_GUIDES,
+  STATIC_ULTRASOUND_PAGES,
+  ULTRASOUND_MACRO_REGIONS,
+  ULTRASOUND_SILO_BASE_PATH,
+  isUltrasoundPillarSlug,
+} from '@/config/ultrasound-scan';
+import {
+  PREGNANCY_MACRO_REGIONS,
+  PREGNANCY_SILO_BASE_PATH,
+  PRIMARY_PREGNANCY_SLUG,
+  STATIC_PREGNANCY_GUIDES,
+  STATIC_PREGNANCY_PAGES,
+  isPregnancyPillarSlug,
+} from '@/config/pregnancy-scan';
+import {
+  DOPPLER_MACRO_REGIONS,
+  DOPPLER_SILO_BASE_PATH,
+  PRIMARY_DOPPLER_SLUG,
+  STATIC_DOPPLER_GUIDES,
+  STATIC_DOPPLER_PAGES,
+  isDopplerPillarSlug,
+} from '@/config/doppler-scan';
+import {
+  DIAGNOSTIC_MACRO_REGIONS,
+  DIAGNOSTIC_SILO_BASE_PATH,
+  PRIMARY_DIAGNOSTIC_SLUG,
+  STATIC_DIAGNOSTIC_GUIDES,
+  STATIC_DIAGNOSTIC_PAGES,
+  isDiagnosticPillarSlug,
+} from '@/config/diagnostic-center';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import {
   ALLERGY_SILO_REDIRECTED_SLUGS,
   DEPRECATED_REGIONS,
   DEXA_SILO_REDIRECTED_SLUGS,
+  DIAGNOSTIC_SILO_REDIRECTED_SLUGS,
+  DOPPLER_SILO_REDIRECTED_SLUGS,
   DUPLICATE_RAIGAD_LOCATIONS,
   HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS,
   LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS,
   NIPT_SILO_REDIRECTED_SLUGS,
+  PREGNANCY_SILO_REDIRECTED_SLUGS,
+  ULTRASOUND_SILO_REDIRECTED_SLUGS,
   getL2IndexingDirective,
   getL3IndexingDirective,
   isRedirectedServiceSlug,
@@ -115,11 +151,19 @@ export default function HTMLSitemap() {
       s !== 'bone-health' &&
       s !== 'liquid-biopsy' &&
       s !== 'health-checkups' &&
+      s !== 'ultrasound-sonography' &&
+      s !== 'pregnancy-fetal-medicine' &&
+      s !== 'doppler-studies' &&
+      s !== 'diagnostic-services' &&
       !(s in ALLERGY_SILO_REDIRECTED_SLUGS && !isAllergyPillarSlug(s)) &&
       !(s in NIPT_SILO_REDIRECTED_SLUGS && !isNiptPillarSlug(s)) &&
       !(s in DEXA_SILO_REDIRECTED_SLUGS && !isDexaPillarSlug(s)) &&
       !(s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(s)) &&
-      !(s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(s)),
+      !(s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(s)) &&
+      !(s in ULTRASOUND_SILO_REDIRECTED_SLUGS && !isUltrasoundPillarSlug(s)) &&
+      !(s in PREGNANCY_SILO_REDIRECTED_SLUGS && !isPregnancyPillarSlug(s)) &&
+      !(s in DOPPLER_SILO_REDIRECTED_SLUGS && !isDopplerPillarSlug(s)) &&
+      !(s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS && !isDiagnosticPillarSlug(s)),
   );
   const regions = Object.entries(REGION_LOCATIONS)
     .filter(([region]) => !DEPRECATED_REGIONS.has(region))
@@ -177,6 +221,42 @@ export default function HTMLSitemap() {
             </a>
             <a href="/api/schema/health-checkups-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Health Checkups JSON-LD Catalog
+            </a>
+            <a href="/sitemap-ultrasound-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Ultrasound &amp; Sonography XML
+            </a>
+            <a href="/sitemaps/ultrasound-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Ultrasound Core XML
+            </a>
+            <a href="/api/schema/ultrasound-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Ultrasound JSON-LD Catalog
+            </a>
+            <a href="/sitemap-pregnancy-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Pregnancy &amp; Fetal Medicine XML
+            </a>
+            <a href="/sitemaps/pregnancy-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Pregnancy Core XML
+            </a>
+            <a href="/api/schema/pregnancy-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Pregnancy JSON-LD Catalog
+            </a>
+            <a href="/sitemap-doppler-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Doppler Studies XML
+            </a>
+            <a href="/sitemaps/doppler-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Doppler Core XML
+            </a>
+            <a href="/api/schema/doppler-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Doppler JSON-LD Catalog
+            </a>
+            <a href="/sitemap-diagnostic-services.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Diagnostic Services XML
+            </a>
+            <a href="/sitemaps/diagnostic-services-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Diagnostic Services Core XML
+            </a>
+            <a href="/api/schema/diagnostic-services-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Diagnostic Services JSON-LD Catalog
             </a>
             <a href="/sitemaps/liquid-biopsy-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Liquid Biopsy Silo Core XML
@@ -241,6 +321,14 @@ export default function HTMLSitemap() {
               { name: 'Liquid Biopsy vs Tissue Biopsy vs PCR Guide', href: '/guides/liquid-biopsy-vs-tissue-biopsy-vs-pcr' },
               { name: 'Health Checkups & Screening Hub', href: '/services/health-checkups' },
               { name: 'Full Body vs Master vs Executive Checkup Guide', href: '/guides/full-body-checkup-vs-master-health-checkup-vs-executive-screening' },
+              { name: 'Ultrasound & Sonography Hub', href: '/services/ultrasound-sonography' },
+              { name: 'Ultrasound vs Doppler vs CT & MRI Guide', href: '/guides/ultrasound-vs-sonography-vs-doppler-vs-ct-mri' },
+              { name: 'Pregnancy & Fetal Medicine Hub', href: '/services/pregnancy-fetal-medicine' },
+              { name: 'NT vs Anomaly vs Growth Doppler BPP Guide', href: '/guides/nt-scan-vs-level-2-anomaly-scan-vs-growth-doppler-bpp' },
+              { name: 'Doppler Studies & Color Doppler Hub', href: '/services/doppler-studies' },
+              { name: 'Color Doppler vs CTA vs MRA Guide', href: '/guides/color-doppler-vs-ct-angiography-vs-mr-angiography' },
+              { name: 'Diagnostic Services Hub', href: '/services/diagnostic-services' },
+              { name: 'Diagnostic Center vs Pathology vs Radiology Guide', href: '/guides/diagnostic-center-vs-pathology-lab-vs-radiology-center' },
               { name: 'Geographical Directory (350+ Areas)', href: '/locations' },
               { name: 'City Diagnostic Hubs', href: '/city' },
               { name: 'Doctors', href: '/doctors' },
@@ -616,6 +704,234 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
+        {/* Ultrasound & Sonography (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center"><BookOpen size={20} className="text-sky-700" /></div>
+            Ultrasound &amp; Sonography (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-sky-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-sky-800 mb-3">
+                Category Hub, Core Ultrasound Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={ULTRASOUND_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-900 hover:bg-sky-100 transition-all"
+                >
+                  Ultrasound &amp; Sonography Category Hub
+                </Link>
+                {STATIC_ULTRASOUND_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${ULTRASOUND_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-sky-100 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_ULTRASOUND_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-sky-800 mb-3">
+                Ultrasound Scan — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {ULTRASOUND_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700 transition-all text-center"
+                  >
+                    USG in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Pregnancy & Fetal Medicine (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center"><BookOpen size={20} className="text-rose-600" /></div>
+            Pregnancy &amp; Fetal Medicine (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-rose-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-rose-800 mb-3">
+                Category Hub, Core Prenatal Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={PREGNANCY_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900 hover:bg-rose-100 transition-all"
+                >
+                  Pregnancy &amp; Fetal Medicine Category Hub
+                </Link>
+                {STATIC_PREGNANCY_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${PREGNANCY_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_PREGNANCY_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-900 hover:bg-pink-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-rose-800 mb-3">
+                Pregnancy Sonography — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {PREGNANCY_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 transition-all text-center"
+                  >
+                    Pregnancy Scan in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Doppler Studies & Vascular Hemodynamics (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center"><BookOpen size={20} className="text-sky-700" /></div>
+            Doppler Studies &amp; Vascular Hemodynamics (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-sky-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-sky-800 mb-3">
+                Category Hub, Core Doppler Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={DOPPLER_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-900 hover:bg-sky-100 transition-all"
+                >
+                  Doppler Studies Category Hub
+                </Link>
+                {STATIC_DOPPLER_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${DOPPLER_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-sky-100 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_DOPPLER_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900 hover:bg-rose-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-sky-800 mb-3">
+                Color Doppler — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {DOPPLER_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700 transition-all text-center"
+                  >
+                    Doppler in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Diagnostic Services & Multi-Specialty Center (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center"><BookOpen size={20} className="text-emerald-700" /></div>
+            Diagnostic Services &amp; Multi-Specialty Center (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-emerald-800 mb-3">
+                Category Hub, Core Diagnostic Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={DIAGNOSTIC_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition-all"
+                >
+                  Diagnostic Services Category Hub
+                </Link>
+                {STATIC_DIAGNOSTIC_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${DIAGNOSTIC_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-emerald-100 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_DIAGNOSTIC_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-emerald-800 mb-3">
+                Diagnostic Center — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {DIAGNOSTIC_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition-all text-center"
+                  >
+                    Diagnostic Center in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Services by Category */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
@@ -627,7 +943,12 @@ export default function HTMLSitemap() {
               (s) =>
                 !isRedirectedServiceSlug(s) &&
                 !(s in LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS && !isLiquidBiopsyPillarSlug(s)) &&
-                !(s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(s)),
+                !(s in HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS && !isHealthCheckupPillarSlug(s)) &&
+                !(s in ULTRASOUND_SILO_REDIRECTED_SLUGS && !isUltrasoundPillarSlug(s)) &&
+                !(s in PREGNANCY_SILO_REDIRECTED_SLUGS && !isPregnancyPillarSlug(s)) &&
+                !(s in DOPPLER_SILO_REDIRECTED_SLUGS && !isDopplerPillarSlug(s)) &&
+                !(s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS && !isDiagnosticPillarSlug(s)) &&
+                s !== 'diagnostic-services',
             );
             if (slugs.length === 0) return null;
             return (
@@ -650,7 +971,15 @@ export default function HTMLSitemap() {
                                   ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${slug}`
                                   : isHealthCheckupPillarSlug(slug)
                                     ? `${HEALTH_CHECKUP_SILO_BASE_PATH}/${slug}`
-                                    : `/services/${slug}`
+                                    : isUltrasoundPillarSlug(slug)
+                                      ? `${ULTRASOUND_SILO_BASE_PATH}/${slug}`
+                                      : isPregnancyPillarSlug(slug)
+                                        ? `${PREGNANCY_SILO_BASE_PATH}/${slug}`
+                                        : isDopplerPillarSlug(slug)
+                                          ? `${DOPPLER_SILO_BASE_PATH}/${slug}`
+                                          : isDiagnosticPillarSlug(slug)
+                                            ? `${DIAGNOSTIC_SILO_BASE_PATH}/${slug}`
+                                            : `/services/${slug}`
                       }
                       className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate"
                       title={formatSlug(slug)}
@@ -750,6 +1079,54 @@ export default function HTMLSitemap() {
               <a href="/api/schema/health-checkups-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-700 hover:bg-pink-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>📊 Checkups Catalog</span>
                 <span className="text-[10px] text-pink-500 font-normal">JSON-LD API</span>
+              </a>
+              <a href="/sitemap-ultrasound-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-700 hover:bg-sky-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📡 Ultrasound</span>
+                <span className="text-[10px] text-sky-500 font-normal">Hub + 9 Pillars</span>
+              </a>
+              <a href="/sitemaps/ultrasound-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-xs font-bold text-cyan-700 hover:bg-cyan-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📡 Ultrasound Core</span>
+                <span className="text-[10px] text-cyan-600 font-normal">9 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/ultrasound-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 USG Catalog</span>
+                <span className="text-[10px] text-indigo-500 font-normal">JSON-LD API</span>
+              </a>
+              <a href="/sitemap-pregnancy-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🤰 Pregnancy</span>
+                <span className="text-[10px] text-rose-500 font-normal">Hub + 10 Pillars</span>
+              </a>
+              <a href="/sitemaps/pregnancy-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-700 hover:bg-pink-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🤰 Pregnancy Core</span>
+                <span className="text-[10px] text-pink-600 font-normal">10 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/pregnancy-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-700 hover:bg-fuchsia-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 Fetal Med API</span>
+                <span className="text-[10px] text-fuchsia-500 font-normal">JSON-LD API</span>
+              </a>
+              <a href="/sitemap-doppler-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-700 hover:bg-sky-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🩺 Doppler</span>
+                <span className="text-[10px] text-sky-500 font-normal">Hub + 9 Pillars</span>
+              </a>
+              <a href="/sitemaps/doppler-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🩺 Doppler Core</span>
+                <span className="text-[10px] text-blue-500 font-normal">9 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/doppler-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-xs font-bold text-cyan-700 hover:bg-cyan-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 Doppler API</span>
+                <span className="text-[10px] text-cyan-600 font-normal">JSON-LD API</span>
+              </a>
+              <a href="/sitemap-diagnostic-services.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🏥 Diagnostics</span>
+                <span className="text-[10px] text-emerald-600 font-normal">Hub + 5 Pillars</span>
+              </a>
+              <a href="/sitemaps/diagnostic-services-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-700 hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🏥 Dx Core</span>
+                <span className="text-[10px] text-teal-600 font-normal">5 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/diagnostic-services-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 Dx Catalog</span>
+                <span className="text-[10px] text-amber-600 font-normal">JSON-LD API</span>
               </a>
               <a href="/sitemap-allergy-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>🧪 Allergy Authority</span>

@@ -22,6 +22,11 @@ import { GET as getLeadByIdRoute, PATCH as patchLeadRoute } from '@/app/api/lead
 import { GET as exportCsvRoute } from '@/app/api/leads/export-csv/route';
 import { GET as getPrescriptionRoute } from '@/app/api/leads/prescriptions/[filename]/route';
 import { GET as streamLeadsRoute } from '@/app/api/leads/stream/route';
+import { GET as getHealthRoute } from '@/app/api/health/route';
+import { GET as getAdminLeadsRoute } from '@/app/api/admin/leads/route';
+import { GET as getRemindersRoute } from '@/app/api/reminders/route';
+import { POST as postBookingRoute } from '@/app/api/booking/route';
+import { subscribeLeadEvents } from '@/lib/leads/lead-events';
 import {
   GET as getSessionRoute,
   POST as postSessionRoute,
@@ -556,6 +561,253 @@ describe('Patient Booking & Lead Generation Analytics Dashboard', () => {
       const logoutCookie = logoutRes.headers.get('set-cookie') || '';
       expect(logoutCookie).toContain(`${LEAD_SESSION_COOKIE}=`);
       expect(logoutCookie.toLowerCase()).toContain('max-age=0');
+    });
+
+    it('authorizes /api/health?deep=1, /api/admin/leads, and /api/reminders via admin cookie only', async () => {
+      process.env.REMINDERS_API_KEY = 'test_reminders_secret_key_004';
+
+      const adminLogin = await postSessionRoute(
+        new Request('http://localhost:3000/api/leads/session', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ token: ADMIN_TOKEN }),
+        }),
+      );
+      expect(adminLogin.status).toBe(200);
+      const adminCookie = (adminLogin.headers.get('set-cookie') || '').split(';')[0];
+
+      const coordLogin = await postSessionRoute(
+        new Request('http://localhost:3000/api/leads/session', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ token: COORD_TOKEN }),
+        }),
+      );
+      expect(coordLogin.status).toBe(200);
+      const coordCookie = (coordLogin.headers.get('set-cookie') || '').split(';')[0];
+
+      // Admin HttpOnly cookie unlocks all unified operations endpoints
+      const healthAdmin = await getHealthRoute(
+        new NextRequest('http://localhost:3000/api/health?deep=1', {
+          headers: { cookie: adminCookie },
+        }),
+      );
+      expect(healthAdmin.status).toBe(200);
+
+      const leadsAdmin = await getAdminLeadsRoute(
+        new NextRequest('http://localhost:3000/api/admin/leads?type=leads', {
+          headers: { cookie: adminCookie },
+        }),
+      );
+      expect(leadsAdmin.status).toBe(200);
+
+      const csvAdmin = await getAdminLeadsRoute(
+        new NextRequest('http://localhost:3000/api/admin/leads?type=leads&format=csv', {
+          headers: { cookie: adminCookie },
+        }),
+      );
+      expect(csvAdmin.status).toBe(200);
+      expect(csvAdmin.headers.get('content-type')).toContain('text/csv');
+
+      const remindersAdmin = await getRemindersRoute(
+        new NextRequest('http://localhost:3000/api/reminders', {
+          headers: { cookie: adminCookie },
+        }),
+      );
+      expect(remindersAdmin.status).toBe(200);
+
+      // Coordinator cookie must be denied on all three admin-only endpoints
+      const healthCoord = await getHealthRoute(
+        new NextRequest('http://localhost:3000/api/health?deep=1', {
+          headers: { cookie: coordCookie },
+        }),
+      );
+      expect(healthCoord.status).toBe(401);
+
+      const leadsCoord = await getAdminLeadsRoute(
+        new NextRequest('http://localhost:3000/api/admin/leads?type=leads', {
+          headers: { cookie: coordCookie },
+        }),
+      );
+      expect(leadsCoord.status).toBe(401);
+
+      const remindersCoord = await getRemindersRoute(
+        new NextRequest('http://localhost:3000/api/reminders', {
+          headers: { cookie: coordCookie },
+        }),
+      );
+      expect(remindersCoord.status).toBe(401);
+    });
+  });
+
+  describe('Booking SSE propagation & 6-silo inline booking form wiring', () => {
+    it('publishes lead.created event when POST /api/booking succeeds', async () => {
+      const received: Array<{ type: string; phone?: string }> = [];
+      const unsubscribe = subscribeLeadEvents((evt) => {
+        received.push({ type: evt.type, phone: evt.lead?.phone });
+      });
+
+      try {
+        const res = await postBookingRoute(
+          new Request('http://localhost:3000/api/booking', {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              'x-forwarded-for': '203.0.113.55',
+            },
+            body: JSON.stringify({
+              name: 'Meera Deshmukh',
+              phone: '9876543210',
+              service: 'Whole Exome Sequencing',
+              location: 'Kharghar',
+              channel: 'booking_form',
+            }),
+          }),
+        );
+        expect(res.status).toBe(200);
+        const createdEvt = received.find((e) => e.type === 'lead.created');
+        expect(createdEvt).toBeDefined();
+        expect(createdEvt?.phone).toContain('9876543210');
+      } finally {
+        unsubscribe();
+      }
+    });
+
+    it('mounts PatientBookingForm across all six silo authority templates (with center mode for DEXA)', () => {
+      const templates: Array<{ relPath: string; expectCenterMode?: boolean }> = [
+        { relPath: 'src/components/health-checkup/HealthCheckupAuthorityPage.tsx' },
+        { relPath: 'src/components/wes-test/WesAuthorityPage.tsx' },
+        { relPath: 'src/components/allergy-test/AllergyAuthorityPage.tsx' },
+        { relPath: 'src/components/nipt-test/NiptAuthorityPage.tsx' },
+        { relPath: 'src/components/dexa-scan/DexaAuthorityPage.tsx', expectCenterMode: true },
+        { relPath: 'src/components/liquid-biopsy/LiquidBiopsyAuthorityPage.tsx' },
+      ];
+
+      for (const tpl of templates) {
+        const src = fs.readFileSync(path.join(process.cwd(), tpl.relPath), 'utf8');
+        expect(src, `${tpl.relPath} should import PatientBookingForm`).toContain(
+          "import PatientBookingForm from '@/components/public/PatientBookingForm'",
+        );
+        expect(src, `${tpl.relPath} should render <PatientBookingForm`).toContain(
+          '<PatientBookingForm',
+        );
+        if (tpl.expectCenterMode) {
+          expect(src, `${tpl.relPath} should enforce collectionMode="center"`).toContain(
+            'collectionMode="center"',
+          );
+        }
+      }
+    });
+
+    it('never persists raw ops tokens in sessionStorage inside /admin or LeadKpiSummaryBanner', () => {
+      for (const relPath of [
+        'src/app/admin/page.tsx',
+        'src/components/admin/LeadKpiSummaryBanner.tsx',
+      ]) {
+        const src = fs.readFileSync(path.join(process.cwd(), relPath), 'utf8');
+        expect(src, `${relPath} must not write tokens to sessionStorage`).not.toContain(
+          'sessionStorage.setItem',
+        );
+        expect(src, `${relPath} must use credentials: 'same-origin'`).toContain(
+          "credentials: 'same-origin'",
+        );
+      }
+    });
+
+    it('completes multipart PatientBookingForm submit -> SSE event -> single admin cookie read/export', async () => {
+      const received: Array<{ type: string; name?: string; service?: string }> = [];
+      const unsubscribe = subscribeLeadEvents((evt) => {
+        received.push({ type: evt.type, name: evt.lead?.name, service: evt.lead?.service });
+      });
+
+      try {
+        // Minimal valid 1x1 PNG bytes (magic header 89 50 4E 47 0D 0A 1A 0A)
+        const pngBytes = Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+          'base64',
+        );
+        const formData = new FormData();
+        formData.set('name', 'Rohan Kulkarni');
+        formData.set('phone', '9820445566');
+        formData.set('service', 'Full Body Checkup');
+        formData.set('serviceSlug', 'full-body-checkup');
+        formData.set('city', 'Kharghar');
+        formData.set('pincode', '410210');
+        formData.set('channel', 'patient_booking_form');
+        formData.set('utm_source', 'google');
+        formData.set('utm_campaign', 'phase2_test');
+        formData.set(
+          'prescription',
+          new File([pngBytes], 'rx-sample.png', { type: 'image/png' }),
+        );
+
+        const submitRes = await submitLead(
+          new NextRequest('http://localhost:3000/api/leads/submit', {
+            method: 'POST',
+            headers: { 'x-forwarded-for': '203.0.113.88' },
+            body: formData,
+          }),
+        );
+        expect(submitRes.status).toBe(201);
+        const submitJson = await submitRes.json();
+        expect(submitJson.success).toBe(true);
+        expect(received.some((e) => e.type === 'lead.created' && e.name === 'Rohan Kulkarni')).toBe(
+          true,
+        );
+
+        // Single admin cookie login
+        const loginRes = await postSessionRoute(
+          new Request('http://localhost:3000/api/leads/session', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ token: ADMIN_TOKEN }),
+          }),
+        );
+        expect(loginRes.status).toBe(200);
+        const adminCookie = (loginRes.headers.get('set-cookie') || '').split(';')[0];
+
+        // Read from both /api/leads/stats and /api/admin/leads using ONLY the cookie
+        const statsRes = await getLeadStats(
+          new NextRequest('http://localhost:3000/api/leads/stats?range=today', {
+            headers: { cookie: adminCookie },
+          }),
+        );
+        expect(statsRes.status).toBe(200);
+        const statsJson = await statsRes.json();
+        expect(
+          (statsJson.leads as Array<{ name: string }>).some((l) => l.name === 'Rohan Kulkarni'),
+        ).toBe(true);
+
+        const adminLeadsRes = await getAdminLeadsRoute(
+          new NextRequest('http://localhost:3000/api/admin/leads?type=leads', {
+            headers: { cookie: adminCookie },
+          }),
+        );
+        expect(adminLeadsRes.status).toBe(200);
+        const adminLeadsJson = await adminLeadsRes.json();
+        expect(
+          (adminLeadsJson.leads as Array<{ name: string }>).some((l) => l.name === 'Rohan Kulkarni'),
+        ).toBe(true);
+
+        // Export CSV from both endpoints using ONLY the cookie
+        const exportLeadsCsvRes = await exportCsvRoute(
+          new NextRequest('http://localhost:3000/api/leads/export-csv?range=today', {
+            headers: { cookie: adminCookie },
+          }),
+        );
+        expect(exportLeadsCsvRes.status).toBe(200);
+        expect(await exportLeadsCsvRes.text()).toContain('Rohan Kulkarni');
+
+        const adminCsvRes = await getAdminLeadsRoute(
+          new NextRequest('http://localhost:3000/api/admin/leads?type=leads&format=csv', {
+            headers: { cookie: adminCookie },
+          }),
+        );
+        expect(adminCsvRes.status).toBe(200);
+        expect(await adminCsvRes.text()).toContain('Rohan Kulkarni');
+      } finally {
+        unsubscribe();
+      }
     });
   });
 });

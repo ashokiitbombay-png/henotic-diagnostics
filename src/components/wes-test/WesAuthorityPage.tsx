@@ -5,6 +5,7 @@ import ServiceHero from '@/components/blocks/ServiceHero';
 import WesSchema from './WesSchema';
 import WesInteractiveSuite from './WesInteractiveSuite';
 import RelatedWesLinks from './RelatedWesLinks';
+import PatientBookingForm from '@/components/public/PatientBookingForm';
 import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import type { WesHubLogistics } from '@/lib/pseo/haversine-hub';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
@@ -102,6 +103,12 @@ export default function WesAuthorityPage({
   showRegionDirectory = false,
 }: WesAuthorityPageProps) {
   const { routeSlug, page, trust, locationContext } = data;
+  const minPrice = data.panels.length
+    ? Math.min(...data.panels.map((p) => p.offerPrice))
+    : undefined;
+  const pickupRegionCopy = locationContext?.locationName
+    ? `${locationContext.locationName}${locationContext.regionName ? `, ${locationContext.regionName}` : ''}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane & Pune';
 
   const resolvedCanonical =
     canonicalUrl ||
@@ -149,6 +156,21 @@ export default function WesAuthorityPage({
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-10 sm:space-y-16">
         <WesInteractiveSuite data={data} basePath={basePath} />
+
+        <section id="book-online" aria-label="Book diagnostic appointment" className="scroll-mt-28 max-w-4xl mx-auto">
+          <PatientBookingForm
+            mode="inline"
+            title={`Book ${page.keyword}${locationContext?.locationName ? ` in ${locationContext.locationName}` : ''}`}
+            subtitle={`Molecular genetics coordination & cold-chain home sample pickup across ${pickupRegionCopy}`}
+            defaultService={page.keyword}
+            defaultServiceSlug={routeSlug}
+            defaultCity={locationContext?.regionName}
+            defaultLocation={locationContext?.locationName}
+            defaultPincode={locationContext?.pincode}
+            defaultPrice={minPrice}
+            collectionMode="both"
+          />
+        </section>
 
         <RelatedWesLinks
           currentSlug={routeSlug}

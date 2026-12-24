@@ -336,7 +336,7 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
 
   // ─── COLOR DOPPLER & VASCULAR STUDIES (4 FAQs) ──
   {
-    servicePattern: 'color-doppler|doppler-scan|arterial-doppler|venous-doppler|vascular-doppler|vascular-color-doppler|carotid-doppler|carotid-artery-doppler|renal-doppler|uterine-artery-doppler|uterine-doppler|umbilical-artery-doppler|middle-cerebral-artery-doppler|lower-limb-doppler|upper-limb-doppler|peripheral-arterial-doppler|venous-insufficiency-scan|deep-vein-thrombosis-scan|dvt-doppler',
+    servicePattern: 'doppler-studies|arterial-peripheral-doppler|venous-doppler-insufficiency|pregnancy-obstetric-doppler|color-doppler|doppler-scan|arterial-doppler|venous-doppler|vascular-doppler|vascular-color-doppler|carotid-doppler|carotid-artery-doppler|renal-doppler|uterine-artery-doppler|uterine-doppler|umbilical-artery-doppler|middle-cerebral-artery-doppler|lower-limb-doppler|upper-limb-doppler|peripheral-arterial-doppler|venous-insufficiency-scan|deep-vein-thrombosis-scan|dvt-doppler',
     faqs: [
       {
         question: 'How much does a {service} cost at Henotic Diagnostics {location}?',
