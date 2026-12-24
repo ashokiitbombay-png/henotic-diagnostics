@@ -116,6 +116,13 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'breast-ultrasound', serviceName: 'Breast Ultrasound', henoticPrice: 2500, marketPrice: 3500, savings: 29, currency: 'INR', category: 'Ultrasound' },
   { serviceSlug: 'transvaginal-ultrasound', serviceName: 'Transvaginal Ultrasound', henoticPrice: 1800, marketPrice: 2500, savings: 28, currency: 'INR', category: 'Ultrasound' },
   { serviceSlug: 'musculoskeletal-ultrasound', serviceName: 'Musculoskeletal Ultrasound', henoticPrice: 1800, marketPrice: 2200, savings: 18, currency: 'INR', category: 'Ultrasound' },
+  { serviceSlug: 'ultrasound-scan', serviceName: 'Ultrasound Scan & Sonography', henoticPrice: 1200, marketPrice: 1800, savings: 33, currency: 'INR', category: 'Ultrasound' },
+  { serviceSlug: 'kub-kidney-prostate-ultrasound', serviceName: 'KUB, Kidney & Prostate Ultrasound', henoticPrice: 1500, marketPrice: 2200, savings: 32, currency: 'INR', category: 'Ultrasound' },
+  { serviceSlug: 'scrotal-groin-hernia-ultrasound', serviceName: 'Scrotal, Groin & Hernia Ultrasound', henoticPrice: 1800, marketPrice: 2600, savings: 31, currency: 'INR', category: 'Ultrasound' },
+  { serviceSlug: 'thyroid-neck-parotid-ultrasound', serviceName: 'Thyroid, Neck & Parotid Ultrasound', henoticPrice: 1650, marketPrice: 2400, savings: 31, currency: 'INR', category: 'Ultrasound' },
+  { serviceSlug: 'breast-axilla-ultrasound', serviceName: 'Breast & Axilla Ultrasound (BI-RADS)', henoticPrice: 1800, marketPrice: 2800, savings: 36, currency: 'INR', category: 'Ultrasound' },
+  { serviceSlug: 'msk-soft-tissue-vascular-ultrasound', serviceName: 'MSK, Soft Tissue & Vascular Ultrasound', henoticPrice: 2000, marketPrice: 3000, savings: 33, currency: 'INR', category: 'Ultrasound' },
+  { serviceSlug: 'ultrasound-guided-fnac-biopsy', serviceName: 'Ultrasound Guided FNAC & Biopsy', henoticPrice: 3500, marketPrice: 5000, savings: 30, currency: 'INR', category: 'Interventional Diagnostics' },
 
   // ────────────────────────────────────
   // PREGNANCY & FETAL SCANS (6)
@@ -126,6 +133,13 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'fetal-echocardiography', serviceName: 'Fetal Echocardiography', henoticPrice: 4500, marketPrice: 5500, savings: 18, currency: 'INR', category: 'Pregnancy & Fetal' },
   { serviceSlug: 'growth-scan', serviceName: 'Fetal Growth Scan', henoticPrice: 2500, marketPrice: 3500, savings: 29, currency: 'INR', category: 'Pregnancy & Fetal' },
   { serviceSlug: 'fetal-doppler', serviceName: 'Fetal Doppler Study', henoticPrice: 3500, marketPrice: 5500, savings: 36, currency: 'INR', category: 'Pregnancy & Fetal' },
+  { serviceSlug: 'early-pregnancy-dating-viability-scan', serviceName: 'Early Pregnancy, Dating & Viability Scan', henoticPrice: 1400, marketPrice: 2200, savings: 36, currency: 'INR', category: 'Pregnancy & Fetal' },
+  { serviceSlug: 'anomaly-level-2-scan', serviceName: 'Anomaly & Level 2 Scan (TIFFA)', henoticPrice: 2800, marketPrice: 4200, savings: 33, currency: 'INR', category: 'Pregnancy & Fetal' },
+  { serviceSlug: 'fetal-growth-wellbeing-scan', serviceName: 'Fetal Growth & Wellbeing Scan', henoticPrice: 1800, marketPrice: 2800, savings: 36, currency: 'INR', category: 'Pregnancy & Fetal' },
+  { serviceSlug: 'cervical-length-scan', serviceName: 'Cervical Length Scan (TVS)', henoticPrice: 1500, marketPrice: 2200, savings: 32, currency: 'INR', category: 'Pregnancy & Fetal' },
+  { serviceSlug: 'fetal-doppler-study', serviceName: 'Fetal Doppler Study (UA/MCA/CPR)', henoticPrice: 2200, marketPrice: 3500, savings: 37, currency: 'INR', category: 'Pregnancy & Fetal' },
+  { serviceSlug: 'biophysical-profile-bpp-scan', serviceName: 'Biophysical Profile & BPP Scan (8/8)', henoticPrice: 1800, marketPrice: 2800, savings: 36, currency: 'INR', category: 'Pregnancy & Fetal' },
+  { serviceSlug: 'high-risk-twin-fetal-medicine-scan', serviceName: 'High-Risk & Twin Pregnancy Scan', henoticPrice: 3000, marketPrice: 4800, savings: 38, currency: 'INR', category: 'Pregnancy & Fetal' },
 
   // ────────────────────────────────────
   // BLOOD TESTS & PATHOLOGY (8)
@@ -271,6 +285,10 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'lower-limb-doppler', serviceName: 'Lower Limb Color Doppler', henoticPrice: 3000, marketPrice: 4500, savings: 33, currency: 'INR', category: 'Doppler Studies' },
   { serviceSlug: 'upper-limb-doppler', serviceName: 'Upper Limb Color Doppler', henoticPrice: 2800, marketPrice: 4000, savings: 30, currency: 'INR', category: 'Doppler Studies' },
   { serviceSlug: 'dvt-doppler', serviceName: 'DVT Color Doppler Scan', henoticPrice: 2800, marketPrice: 4000, savings: 30, currency: 'INR', category: 'Doppler Studies' },
+  { serviceSlug: 'arterial-peripheral-doppler', serviceName: 'Arterial & Peripheral Arterial Doppler (PAD)', henoticPrice: 2400, marketPrice: 3600, savings: 33, currency: 'INR', category: 'Doppler Studies' },
+  { serviceSlug: 'venous-doppler-insufficiency', serviceName: 'Venous Doppler & Standing Reflux Scan', henoticPrice: 2600, marketPrice: 3800, savings: 32, currency: 'INR', category: 'Doppler Studies' },
+  { serviceSlug: 'deep-vein-thrombosis-scan', serviceName: 'Deep Vein Thrombosis (DVT) Compression Scan', henoticPrice: 2200, marketPrice: 3200, savings: 31, currency: 'INR', category: 'Doppler Studies' },
+  { serviceSlug: 'pregnancy-obstetric-doppler', serviceName: 'Obstetric Multi-Vessel Doppler (UtA/UA/MCA)', henoticPrice: 2400, marketPrice: 3600, savings: 33, currency: 'INR', category: 'Doppler Studies' },
 
   // ────────────────────────────────────
   // EXPANDED WOMEN'S & FERTILITY IMAGING (5)
@@ -363,6 +381,11 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'food-allergy-test', serviceName: 'Food Allergy Test (60+ Veg / 65+ Non-Veg IgE)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
   { serviceSlug: 'drug-allergy-test', serviceName: 'Drug Allergy Test (40+ Medicines & Antibiotics IgE)', henoticPrice: 7500, marketPrice: 9800, savings: 23, currency: 'INR', category: 'Pathology & Allergy Testing' },
   { serviceSlug: 'respiratory-inhalant-allergy-test', serviceName: 'Respiratory & Inhalant Allergy Test (Specific IgE)', henoticPrice: 7500, marketPrice: 9500, savings: 21, currency: 'INR', category: 'Pathology & Allergy Testing' },
+  { serviceSlug: 'diagnostic-center', serviceName: 'Multi-Specialty Diagnostic Center Package', henoticPrice: 1999, marketPrice: 4500, savings: 56, currency: 'INR', category: 'Diagnostic Services' },
+  { serviceSlug: 'radiology-center', serviceName: 'Radiology Center Imaging (USG/X-Ray)', henoticPrice: 1200, marketPrice: 1800, savings: 33, currency: 'INR', category: 'Diagnostic Services' },
+  { serviceSlug: 'medical-imaging-center', serviceName: 'Medical Imaging Center Suite (USG/X-Ray)', henoticPrice: 1200, marketPrice: 1800, savings: 33, currency: 'INR', category: 'Diagnostic Services' },
+  { serviceSlug: 'pathology-lab', serviceName: 'Pathology Lab Core Blood Panel', henoticPrice: 499, marketPrice: 1100, savings: 55, currency: 'INR', category: 'Diagnostic Services' },
+  { serviceSlug: 'diagnostic-lab', serviceName: 'Diagnostic Lab Preventive Blood Panel', henoticPrice: 499, marketPrice: 1100, savings: 55, currency: 'INR', category: 'Diagnostic Services' },
 ];
 
 // ────────────────────────────────────

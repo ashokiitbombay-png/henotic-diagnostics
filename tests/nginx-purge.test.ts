@@ -44,6 +44,50 @@ describe('Nginx & Edge Cache Purge Helper', () => {
       '/services/health-checkups/full-body-checkup/kharghar',
       '/services/health-checkups',
     ]);
+    expect(resolvePathsForContent('ultrasound-scans', '')).toEqual([
+      '/services/ultrasound-sonography',
+      '/services/ultrasound-sonography/ultrasound-scan',
+    ]);
+    expect(resolvePathsForContent('ultrasound-page', 'pelvic-ultrasound')).toEqual([
+      '/services/ultrasound-sonography/pelvic-ultrasound',
+    ]);
+    expect(resolvePathsForContent('ultrasound-silo', 'kharghar')).toEqual([
+      '/services/ultrasound-sonography/ultrasound-scan/kharghar',
+      '/services/ultrasound-sonography',
+    ]);
+    expect(resolvePathsForContent('pregnancy-scans', '')).toEqual([
+      '/services/pregnancy-fetal-medicine',
+      '/services/pregnancy-fetal-medicine/pregnancy-sonography',
+    ]);
+    expect(resolvePathsForContent('pregnancy-page', 'nt-scan')).toEqual([
+      '/services/pregnancy-fetal-medicine/nt-scan',
+    ]);
+    expect(resolvePathsForContent('pregnancy-silo', 'kharghar')).toEqual([
+      '/services/pregnancy-fetal-medicine/pregnancy-sonography/kharghar',
+      '/services/pregnancy-fetal-medicine',
+    ]);
+    expect(resolvePathsForContent('doppler-scans', '')).toEqual([
+      '/services/doppler-studies',
+      '/services/doppler-studies/color-doppler',
+    ]);
+    expect(resolvePathsForContent('doppler-page', 'carotid-doppler')).toEqual([
+      '/services/doppler-studies/carotid-doppler',
+    ]);
+    expect(resolvePathsForContent('doppler-silo', 'kharghar')).toEqual([
+      '/services/doppler-studies/color-doppler/kharghar',
+      '/services/doppler-studies',
+    ]);
+    expect(resolvePathsForContent('diagnostic-services', '')).toEqual([
+      '/services/diagnostic-services',
+      '/services/diagnostic-services/diagnostic-center',
+    ]);
+    expect(resolvePathsForContent('diagnostic-page', 'pathology-lab')).toEqual([
+      '/services/diagnostic-services/pathology-lab',
+    ]);
+    expect(resolvePathsForContent('diagnostic-silo', 'kharghar')).toEqual([
+      '/services/diagnostic-services/diagnostic-center/kharghar',
+      '/services/diagnostic-services',
+    ]);
     expect(resolvePathsForContent('nipt-page', 'nipt-test')).toEqual(['/services/prenatal-testing/nipt-test']);
     expect(resolvePathsForContent('dexa-page', 'dexa-bone-scan')).toEqual(['/services/bone-health/dexa-bone-scan']);
     expect(resolvePathsForContent('dexa-silo', 'kharghar')).toEqual([

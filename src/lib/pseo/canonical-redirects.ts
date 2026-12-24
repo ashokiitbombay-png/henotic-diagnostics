@@ -33,6 +33,30 @@ import {
   PRIMARY_HEALTH_CHECKUP_SLUG,
   isHealthCheckupPillarSlug,
 } from '@/config/health-checkup';
+import {
+  ULTRASOUND_LOCATION_ALIASES,
+  ULTRASOUND_SILO_BASE_PATH,
+  PRIMARY_ULTRASOUND_SLUG,
+  isUltrasoundPillarSlug,
+} from '@/config/ultrasound-scan';
+import {
+  PREGNANCY_LOCATION_ALIASES,
+  PREGNANCY_SILO_BASE_PATH,
+  PRIMARY_PREGNANCY_SLUG,
+  isPregnancyPillarSlug,
+} from '@/config/pregnancy-scan';
+import {
+  DOPPLER_LOCATION_ALIASES,
+  DOPPLER_SILO_BASE_PATH,
+  PRIMARY_DOPPLER_SLUG,
+  isDopplerPillarSlug,
+} from '@/config/doppler-scan';
+import {
+  DIAGNOSTIC_LOCATION_ALIASES,
+  DIAGNOSTIC_SILO_BASE_PATH,
+  PRIMARY_DIAGNOSTIC_SLUG,
+  isDiagnosticPillarSlug,
+} from '@/config/diagnostic-center';
 
 export {
   ALLERGY_SILO_BASE_PATH,
@@ -40,6 +64,10 @@ export {
   DEXA_SILO_BASE_PATH,
   LIQUID_BIOPSY_SILO_BASE_PATH,
   HEALTH_CHECKUP_SILO_BASE_PATH,
+  ULTRASOUND_SILO_BASE_PATH,
+  PREGNANCY_SILO_BASE_PATH,
+  DOPPLER_SILO_BASE_PATH,
+  DIAGNOSTIC_SILO_BASE_PATH,
 };
 
 export const GENETIC_SILO_BASE_PATH = '/services/genetic-testing';
@@ -424,6 +452,242 @@ export function resolveHealthCheckupSiloCanonical(
 
   return {
     canonicalUrl: `${origin}${HEALTH_CHECKUP_SILO_BASE_PATH}/${isHealthCheckupPillarSlug(testSlug) ? testSlug : PRIMARY_HEALTH_CHECKUP_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 redirect rules for the Ultrasound & Sonography 4-level physical silo.
+ */
+export const ULTRASOUND_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(ULTRASOUND_LOCATION_ALIASES).map(([alias, canonical]) => ({
+  source: `${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${alias}`,
+  destination: `${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalUltrasoundLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return ULTRASOUND_LOCATION_ALIASES[s] ?? s;
+}
+
+export function isUltrasoundLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in ULTRASOUND_LOCATION_ALIASES;
+}
+
+/**
+ * Resolves the canonical URL for any route inside the 4-level Ultrasound & Sonography physical silo.
+ */
+export function resolveUltrasoundSiloCanonical(
+  ultrasoundSlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!ultrasoundSlug) {
+    return { canonicalUrl: `${origin}${ULTRASOUND_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = ultrasoundSlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${ULTRASOUND_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isUltrasoundLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalUltrasoundLocationSlug(rawLoc);
+    const dest = `${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${ULTRASOUND_SILO_BASE_PATH}/${isUltrasoundPillarSlug(testSlug) ? testSlug : PRIMARY_ULTRASOUND_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 redirect rules for the Pregnancy & Fetal Medicine 4-level physical silo.
+ */
+export const PREGNANCY_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(PREGNANCY_LOCATION_ALIASES).map(([alias, canonical]) => ({
+  source: `${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${alias}`,
+  destination: `${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalPregnancyLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return PREGNANCY_LOCATION_ALIASES[s] ?? s;
+}
+
+export function isPregnancyLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in PREGNANCY_LOCATION_ALIASES;
+}
+
+/**
+ * Resolves the canonical URL for any route inside the 4-level Pregnancy & Fetal Medicine physical silo.
+ */
+export function resolvePregnancySiloCanonical(
+  pregnancySlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!pregnancySlug) {
+    return { canonicalUrl: `${origin}${PREGNANCY_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = pregnancySlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${PREGNANCY_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isPregnancyLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalPregnancyLocationSlug(rawLoc);
+    const dest = `${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${PREGNANCY_SILO_BASE_PATH}/${isPregnancyPillarSlug(testSlug) ? testSlug : PRIMARY_PREGNANCY_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 redirect rules for the Doppler Studies 4-level physical silo.
+ */
+export const DOPPLER_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(DOPPLER_LOCATION_ALIASES).map(([alias, canonical]) => ({
+  source: `${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${alias}`,
+  destination: `${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalDopplerLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return DOPPLER_LOCATION_ALIASES[s] ?? s;
+}
+
+export function isDopplerLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in DOPPLER_LOCATION_ALIASES;
+}
+
+/**
+ * Resolves the canonical URL for any route inside the 4-level Doppler Studies physical silo.
+ */
+export function resolveDopplerSiloCanonical(
+  dopplerSlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!dopplerSlug) {
+    return { canonicalUrl: `${origin}${DOPPLER_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = dopplerSlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${DOPPLER_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isDopplerLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalDopplerLocationSlug(rawLoc);
+    const dest = `${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${DOPPLER_SILO_BASE_PATH}/${isDopplerPillarSlug(testSlug) ? testSlug : PRIMARY_DOPPLER_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 redirect rules for the Diagnostic Services 4-level physical silo.
+ */
+export const DIAGNOSTIC_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(DIAGNOSTIC_LOCATION_ALIASES).map(([alias, canonical]) => ({
+  source: `${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${alias}`,
+  destination: `${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalDiagnosticLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return DIAGNOSTIC_LOCATION_ALIASES[s] ?? s;
+}
+
+export function isDiagnosticLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in DIAGNOSTIC_LOCATION_ALIASES;
+}
+
+/**
+ * Resolves the canonical URL for any route inside the 4-level Diagnostic Services physical silo.
+ */
+export function resolveDiagnosticSiloCanonical(
+  diagnosticSlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!diagnosticSlug) {
+    return { canonicalUrl: `${origin}${DIAGNOSTIC_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = diagnosticSlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${DIAGNOSTIC_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isDiagnosticLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalDiagnosticLocationSlug(rawLoc);
+    const dest = `${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${DIAGNOSTIC_SILO_BASE_PATH}/${isDiagnosticPillarSlug(testSlug) ? testSlug : PRIMARY_DIAGNOSTIC_SLUG}/${rawLoc}`,
     redirectTo: null,
   };
 }

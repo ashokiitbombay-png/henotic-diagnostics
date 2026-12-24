@@ -18,6 +18,9 @@ import {
   Search,
   CheckCircle2,
   AlertTriangle,
+  Eye,
+  EyeOff,
+  Loader2,
 } from 'lucide-react';
 
 type AdminTab = 'health' | 'leads' | 'payments' | 'inquiries' | 'reminders';
@@ -36,12 +39,15 @@ interface DeepHealthData {
   webhookSecretConfigured: boolean;
 }
 
-const SESSION_ADMIN_KEY = 'henotic_ops_admin_token';
-const SESSION_REM_KEY = 'henotic_ops_reminders_token';
+const LEGACY_SESSION_ADMIN_KEY = 'henotic_ops_admin_token';
+const LEGACY_SESSION_REM_KEY = 'henotic_ops_reminders_token';
 
 export default function AdminOperationsPage() {
   const [adminToken, setAdminToken] = useState('');
   const [remindersToken, setRemindersToken] = useState('');
+  const [showAdminToken, setShowAdminToken] = useState(false);
+  const [showRemindersToken, setShowRemindersToken] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('health');
   const [loading, setLoading] = useState(false);
@@ -55,51 +61,80 @@ export default function AdminOperationsPage() {
   const [reminders, setReminders] = useState<any[]>([]);
 
   useEffect(() => {
+    // Scrub any legacy raw tokens stored in sessionStorage by older builds
     try {
-      const savedAdmin = sessionStorage.getItem(SESSION_ADMIN_KEY) || '';
-      const savedRem = sessionStorage.getItem(SESSION_REM_KEY) || '';
-      if (savedAdmin) {
-        setAdminToken(savedAdmin);
-        setRemindersToken(savedRem);
-        setAuthenticated(true);
-      }
+      sessionStorage.removeItem(LEGACY_SESSION_ADMIN_KEY);
+      sessionStorage.removeItem(LEGACY_SESSION_REM_KEY);
     } catch {
       // sessionStorage unavailable
     }
+
+    let active = true;
+    fetch('/api/leads/session', { cache: 'no-store', credentials: 'same-origin' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        if (data?.authenticated && data?.role === 'admin') {
+          setAuthenticated(true);
+        }
+      })
+      .catch(() => {
+        // remain on sign-in screen
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const loadTabData = useCallback(
-    async (tab: AdminTab, token: string, remToken: string) => {
-      if (!token) return;
+    async (tab: AdminTab, remToken: string) => {
       setLoading(true);
       setError('');
 
       try {
         if (tab === 'health') {
           const res = await fetch('/api/health?deep=1', {
-            headers: { 'x-admin-token': token },
             cache: 'no-store',
+            credentials: 'same-origin',
           });
           const data = await res.json();
+          if (res.status === 401) {
+            setAuthenticated(false);
+            throw new Error('Session expired. Please sign in again.');
+          }
           if (!res.ok) throw new Error(data.error || `Health check failed (${res.status})`);
           setHealth(data);
         } else if (tab === 'leads' || tab === 'payments' || tab === 'inquiries') {
           const res = await fetch(`/api/admin/leads?type=${tab}`, {
-            headers: { 'x-admin-token': token },
             cache: 'no-store',
+            credentials: 'same-origin',
           });
           const data = await res.json();
+          if (res.status === 401) {
+            setAuthenticated(false);
+            throw new Error('Session expired. Please sign in again.');
+          }
           if (!res.ok) throw new Error(data.error || `Failed to load ${tab} (${res.status})`);
           if (tab === 'leads') setLeads(data.leads || []);
           if (tab === 'payments') setPayments(data.payments || []);
           if (tab === 'inquiries') setInquiries(data.inquiries || []);
         } else if (tab === 'reminders') {
-          const remKey = remToken || token;
+          const headers: Record<string, string> = {};
+          if (remToken) headers['x-api-key'] = remToken;
           const res = await fetch('/api/reminders', {
-            headers: { 'x-api-key': remKey },
+            headers,
             cache: 'no-store',
+            credentials: 'same-origin',
           });
           const data = await res.json();
+          if (res.status === 401) {
+            setAuthenticated(false);
+            throw new Error('Session expired or invalid Reminders API key. Please sign in again.');
+          }
           if (!res.ok) throw new Error(data.error || `Failed to load reminders (${res.status})`);
           setReminders(data.reminders || []);
         }
@@ -113,10 +148,10 @@ export default function AdminOperationsPage() {
   );
 
   useEffect(() => {
-    if (authenticated && adminToken) {
-      loadTabData(activeTab, adminToken, remindersToken);
+    if (authenticated) {
+      loadTabData(activeTab, remindersToken);
     }
-  }, [authenticated, activeTab, adminToken, remindersToken, loadTabData]);
+  }, [authenticated, activeTab, remindersToken, loadTabData]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,6 +167,7 @@ export default function AdminOperationsPage() {
       const sessionRes = await fetch('/api/leads/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ token: trimmedAdmin }),
       });
       const sessionData = await sessionRes.json().catch(() => null);
@@ -140,20 +176,17 @@ export default function AdminOperationsPage() {
         return;
       }
       if (sessionData.role !== 'admin') {
+        await fetch('/api/leads/session', { method: 'DELETE', credentials: 'same-origin' }).catch(
+          () => undefined
+        );
         setError(
           'This token belongs to a Coordinator or Phlebotomy role. Sign in at /admin/leads-dashboard instead.',
         );
         return;
       }
 
-      try {
-        sessionStorage.setItem(SESSION_ADMIN_KEY, trimmedAdmin);
-        if (trimmedRem) sessionStorage.setItem(SESSION_REM_KEY, trimmedRem);
-        else sessionStorage.removeItem(SESSION_REM_KEY);
-      } catch {
-        // ignore storage errors
-      }
-      setAdminToken(trimmedAdmin);
+      // Clear raw admin token from state/DOM; all subsequent calls use the HttpOnly cookie.
+      setAdminToken('');
       setRemindersToken(trimmedRem);
       setAuthenticated(true);
       setError('');
@@ -166,13 +199,13 @@ export default function AdminOperationsPage() {
 
   const handleSignOut = async () => {
     try {
-      await fetch('/api/leads/session', { method: 'DELETE' });
+      await fetch('/api/leads/session', { method: 'DELETE', credentials: 'same-origin' });
     } catch {
       // ignore network error
     }
     try {
-      sessionStorage.removeItem(SESSION_ADMIN_KEY);
-      sessionStorage.removeItem(SESSION_REM_KEY);
+      sessionStorage.removeItem(LEGACY_SESSION_ADMIN_KEY);
+      sessionStorage.removeItem(LEGACY_SESSION_REM_KEY);
     } catch {
       // ignore
     }
@@ -190,7 +223,7 @@ export default function AdminOperationsPage() {
   const handleCsvDownload = async (type: 'leads' | 'payments' | 'inquiries') => {
     try {
       const res = await fetch(`/api/admin/leads?type=${type}&format=csv`, {
-        headers: { 'x-admin-token': adminToken },
+        credentials: 'same-origin',
       });
       if (!res.ok) throw new Error(`Export failed (${res.status})`);
       const blob = await res.blob();
@@ -224,7 +257,7 @@ export default function AdminOperationsPage() {
   }, [activeTab, leads, payments, inquiries, reminders, search]);
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans mt-[80px] py-12 px-4 md:px-8">
+    <div className="min-h-screen bg-slate-50 font-sans mt-[80px] pt-14 sm:pt-16 pb-12 px-4 md:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
@@ -247,7 +280,7 @@ export default function AdminOperationsPage() {
               </Link>
               <button
                 type="button"
-                onClick={() => loadTabData(activeTab, adminToken, remindersToken)}
+                onClick={() => loadTabData(activeTab, remindersToken)}
                 disabled={loading}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-100 transition cursor-pointer"
               >
@@ -266,19 +299,24 @@ export default function AdminOperationsPage() {
           )}
         </div>
 
-        {!authenticated ? (
+        {checkingSession ? (
+          <div className="max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl p-10 flex flex-col items-center gap-3 text-slate-600">
+            <Loader2 size={24} className="animate-spin text-blue-600" />
+            <p className="text-sm font-bold">Checking active admin session...</p>
+          </div>
+        ) : !authenticated ? (
           <form
             onSubmit={handleSignIn}
             className="max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl p-8 space-y-5"
           >
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
                 <Lock size={20} />
               </div>
               <div>
                 <h2 className="text-lg font-black text-slate-900">Authenticate Session</h2>
                 <p className="text-xs text-slate-500 font-medium">
-                  Tokens are kept strictly in browser sessionStorage and sent via request headers only.
+                  Validated server-side and stored in a unified 8-hour HttpOnly signed session cookie shared with /admin/leads-dashboard.
                 </p>
               </div>
             </div>
@@ -290,41 +328,84 @@ export default function AdminOperationsPage() {
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Admin Export Token (`ADMIN_EXPORT_TOKEN`)
+              <label
+                htmlFor="ops-admin-token"
+                className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              >
+                Admin Export Token (ADMIN_EXPORT_TOKEN)
               </label>
-              <input
-                type="password"
-                value={adminToken}
-                onChange={(e) => setAdminToken(e.target.value)}
-                placeholder="Paste ADMIN_EXPORT_TOKEN"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-mono outline-none focus:border-blue-500 focus:bg-white"
-              />
+              <div className="relative">
+                <input
+                  id="ops-admin-token"
+                  type={showAdminToken ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={adminToken}
+                  onChange={(e) => setAdminToken(e.target.value)}
+                  placeholder="Paste ADMIN_EXPORT_TOKEN"
+                  className="w-full px-4 pr-11 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-mono outline-none focus:border-blue-500 focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAdminToken((prev) => !prev)}
+                  aria-label={showAdminToken ? 'Hide admin token' : 'Show admin token'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  {showAdminToken ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Reminders API Key (Optional `REMINDERS_API_KEY`)
+              <label
+                htmlFor="ops-reminders-token"
+                className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              >
+                Reminders API Key (Optional Override)
               </label>
-              <input
-                type="password"
-                value={remindersToken}
-                onChange={(e) => setRemindersToken(e.target.value)}
-                placeholder="Optional if inspecting /api/reminders"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-mono outline-none focus:border-blue-500 focus:bg-white"
-              />
+              <div className="relative">
+                <input
+                  id="ops-reminders-token"
+                  type={showRemindersToken ? 'text' : 'password'}
+                  autoComplete="off"
+                  value={remindersToken}
+                  onChange={(e) => setRemindersToken(e.target.value)}
+                  placeholder="Leave blank to use unified admin cookie"
+                  className="w-full px-4 pr-11 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-mono outline-none focus:border-blue-500 focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowRemindersToken((prev) => !prev)}
+                  aria-label={showRemindersToken ? 'Hide reminders API key' : 'Show reminders API key'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  {showRemindersToken ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              <p className="mt-1.5 text-[11px] text-slate-500">
+                Kept in memory only — never written to sessionStorage or localStorage.
+              </p>
             </div>
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-md transition cursor-pointer"
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-extrabold text-sm shadow-md transition cursor-pointer"
             >
-              Unlock Dashboard
+              {loading ? 'Verifying...' : 'Unlock Dashboard'}
             </button>
+
+            <div className="pt-2 text-center border-t border-slate-100">
+              <Link
+                href="/admin/leads-dashboard"
+                className="text-xs font-bold text-purple-700 hover:text-purple-900"
+              >
+                Coordinator or Phlebotomy Dispatch? Open Leads Analytics Login →
+              </Link>
+            </div>
           </form>
         ) : (
           <div className="space-y-6">
-            <LeadKpiSummaryBanner adminToken={adminToken} />
+            <LeadKpiSummaryBanner />
             {/* Navigation Tabs */}
             <div className="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
               {[

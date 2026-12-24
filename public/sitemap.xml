@@ -17,10 +17,6 @@
     <lastmod>2026-12-05</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://www.henoticdiagnostics.com/sitemaps/sitemap-tier1a-3.xml</loc>
-    <lastmod>2026-12-05</lastmod>
-  </sitemap>
-  <sitemap>
     <loc>https://www.henoticdiagnostics.com/sitemaps/sitemap-tier1b.xml</loc>
     <lastmod>2026-12-05</lastmod>
   </sitemap>
@@ -41,14 +37,6 @@
     <lastmod>2026-12-05</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://www.henoticdiagnostics.com/sitemaps/sitemap-tier2-5.xml</loc>
-    <lastmod>2026-12-05</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>https://www.henoticdiagnostics.com/sitemaps/sitemap-tier2-6.xml</loc>
-    <lastmod>2026-12-05</lastmod>
-  </sitemap>
-  <sitemap>
     <loc>https://www.henoticdiagnostics.com/sitemaps/sitemap-pune-1.xml</loc>
     <lastmod>2026-12-05</lastmod>
   </sitemap>
@@ -57,15 +45,27 @@
     <lastmod>2026-12-05</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://www.henoticdiagnostics.com/sitemaps/sitemap-pune-3.xml</loc>
-    <lastmod>2026-12-05</lastmod>
-  </sitemap>
-  <sitemap>
     <loc>https://www.henoticdiagnostics.com/sitemaps/sitemap-regional.xml</loc>
     <lastmod>2026-12-05</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://www.henoticdiagnostics.com/sitemap-health-checkups.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemap-ultrasound-scans.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemap-pregnancy-scans.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemap-doppler-scans.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemap-diagnostic-services.xml</loc>
     <lastmod>2026-12-05</lastmod>
   </sitemap>
   <sitemap>
@@ -298,6 +298,150 @@
   </sitemap>
   <sitemap>
     <loc>https://www.henoticdiagnostics.com/sitemaps/health-checkups-locations/raigad.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/ultrasound-core.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/south-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/central-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/western-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/eastern-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/navi-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/thane.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/pune.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/raigad.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/pregnancy-core.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/south-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/central-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/western-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/eastern-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/navi-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/thane.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/pune.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/raigad.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/doppler-core.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/doppler-locations/south-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/doppler-locations/central-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/doppler-locations/western-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/doppler-locations/eastern-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/doppler-locations/navi-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/doppler-locations/thane.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/doppler-locations/pune.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/doppler-locations/raigad.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-core.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/south-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/central-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/western-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/eastern-suburbs-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/navi-mumbai.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/thane.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/pune.xml</loc>
+    <lastmod>2026-12-05</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/raigad.xml</loc>
     <lastmod>2026-12-05</lastmod>
   </sitemap>
 </sitemapindex>

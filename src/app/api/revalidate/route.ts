@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, healthCheckupSilo, healthCheckupSlug, locationSlug } = body;
+    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, healthCheckupSilo, healthCheckupSlug, ultrasoundSilo, ultrasoundSlug, pregnancySilo, pregnancySlug, dopplerSilo, dopplerSlug, diagnosticSilo, diagnosticSlug, locationSlug } = body;
 
     // Security: Timing-safe secret verification
     const expectedSecret = process.env.REVALIDATION_SECRET;
@@ -360,6 +360,124 @@ export async function POST(request: NextRequest) {
         revalidated: true,
         mode: 'health-checkup-silo-cascade',
         healthCheckupSlug: healthCheckupSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 13: Ultrasound & Sonography 4-Level Silo Cascade ─────────
+    if (ultrasoundSilo === true || ultrasoundSlug) {
+      const targetPaths: string[] = ['/services/ultrasound-sonography'];
+      revalidateTag(CACHE_TAGS.ultrasoundScans, 'max');
+      revalidateTag(CACHE_TAGS.ultrasoundSilo, 'max');
+
+      if (ultrasoundSlug) {
+        revalidateTag(CACHE_TAGS.service(ultrasoundSlug), 'max');
+        targetPaths.push(`/services/ultrasound-sonography/${ultrasoundSlug}`);
+      }
+      if (ultrasoundSlug && locationSlug) {
+        const locPath = `/services/ultrasound-sonography/${ultrasoundSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/ultrasound-sonography', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'ultrasound-silo-cascade',
+        ultrasoundSlug: ultrasoundSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 14: Pregnancy & Fetal Medicine 4-Level Silo Cascade ──────
+    if (pregnancySilo === true || pregnancySlug) {
+      const targetPaths: string[] = ['/services/pregnancy-fetal-medicine'];
+      revalidateTag(CACHE_TAGS.pregnancyScans, 'max');
+      revalidateTag(CACHE_TAGS.pregnancySilo, 'max');
+
+      if (pregnancySlug) {
+        revalidateTag(CACHE_TAGS.service(pregnancySlug), 'max');
+        targetPaths.push(`/services/pregnancy-fetal-medicine/${pregnancySlug}`);
+      }
+      if (pregnancySlug && locationSlug) {
+        const locPath = `/services/pregnancy-fetal-medicine/${pregnancySlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/pregnancy-fetal-medicine', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'pregnancy-silo-cascade',
+        pregnancySlug: pregnancySlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 16: Diagnostic Services 4-Level Silo Cascade ──────────────
+    if (diagnosticSilo === true || diagnosticSlug) {
+      const targetPaths: string[] = ['/services/diagnostic-services'];
+      revalidateTag(CACHE_TAGS.diagnosticServices, 'max');
+      revalidateTag(CACHE_TAGS.diagnosticSilo, 'max');
+
+      if (diagnosticSlug) {
+        revalidateTag(CACHE_TAGS.service(diagnosticSlug), 'max');
+        targetPaths.push(`/services/diagnostic-services/${diagnosticSlug}`);
+      }
+      if (diagnosticSlug && locationSlug) {
+        const locPath = `/services/diagnostic-services/${diagnosticSlug}/${locationSlug}`;
+        revalidatePath(locPath);
+        targetPaths.push(locPath);
+      }
+      revalidatePath('/services/diagnostic-services', 'layout');
+      await purgeNginxAndEdgeCache(targetPaths);
+
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'diagnostic-silo-cascade',
+        diagnosticSlug: diagnosticSlug || null,
+        locationSlug: locationSlug || null,
+        purgedPaths: targetPaths,
+        timestamp: Date.now(),
+      });
+    }
+
+    // ── Mode 15: Doppler Studies 4-Level Silo Cascade ─────────────────
+    if (dopplerSilo === true || dopplerSlug) {
+      const targetPaths: string[] = ['/services/doppler-studies'];
+      revalidateTag(CACHE_TAGS.dopplerScans, 'max');
+      revalidateTag(CACHE_TAGS.dopplerSilo, 'max');
+
+      if (dopplerSlug) {
+        revalidateTag(CACHE_TAGS.service(dopplerSlug), 'max');
+        targetPaths.push(`/services/doppler-studies/${dopplerSlug}`);
+      }
+      if (dopplerSlug && locationSlug) {
+        const locPath = `/services/doppler-studies/${dopplerSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/doppler-studies', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'doppler-silo-cascade',
+        dopplerSlug: dopplerSlug || null,
         locationSlug: locationSlug || null,
         paths: targetPaths,
         edgePurge,

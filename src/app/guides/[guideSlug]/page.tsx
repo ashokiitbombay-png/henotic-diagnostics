@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Baby, Bone, Dna, FlaskConical, HeartPulse, CheckCircle2, Sparkles } from 'lucide-react';
+import { ArrowRight, Activity, Baby, Bone, Building2, Dna, FlaskConical, HeartPulse, Radio, CheckCircle2, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import {
   STATIC_GENETIC_GUIDES,
@@ -40,12 +40,43 @@ import {
   getHealthCheckupGuideBySlug,
 } from '@/config/health-checkup';
 import {
+  STATIC_ULTRASOUND_GUIDES,
+  ULTRASOUND_CORE_PILLAR_LINKS,
+  ULTRASOUND_SILO_BASE_PATH,
+  getUltrasoundGuideBySlug,
+} from '@/config/ultrasound-scan';
+import {
+  PREGNANCY_CORE_PILLAR_LINKS,
+  PREGNANCY_SILO_BASE_PATH,
+  STATIC_PREGNANCY_GUIDES,
+  getPregnancyGuideBySlug,
+  toAbsolutePregnancyImageUrl,
+} from '@/config/pregnancy-scan';
+import {
+  DOPPLER_CORE_PILLAR_LINKS,
+  DOPPLER_SILO_BASE_PATH,
+  STATIC_DOPPLER_GUIDES,
+  getDopplerGuideBySlug,
+  toAbsoluteDopplerImageUrl,
+} from '@/config/doppler-scan';
+import {
+  DIAGNOSTIC_CORE_PILLAR_LINKS,
+  DIAGNOSTIC_SILO_BASE_PATH,
+  STATIC_DIAGNOSTIC_GUIDES,
+  getDiagnosticGuideBySlug,
+  toAbsoluteDiagnosticImageUrl,
+} from '@/config/diagnostic-center';
+import {
   buildAllergyGuideSchema,
   buildDexaGuideSchema,
+  buildDiagnosticGuideSchema,
+  buildDopplerGuideSchema,
   buildGeneticGuideSchema,
   buildHealthCheckupGuideSchema,
   buildLiquidBiopsyGuideSchema,
   buildNiptGuideSchema,
+  buildPregnancyGuideSchema,
+  buildUltrasoundGuideSchema,
   safeJsonLd,
 } from '@/lib/pseo/schema-graph';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
@@ -63,6 +94,10 @@ export async function generateStaticParams() {
     ...STATIC_DEXA_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_LIQUID_BIOPSY_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_HEALTH_CHECKUP_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_ULTRASOUND_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_PREGNANCY_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_DOPPLER_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_DIAGNOSTIC_GUIDES.map((g) => ({ guideSlug: g.slug })),
   ];
 }
 
@@ -72,16 +107,30 @@ export async function generateMetadata({
   params: Promise<{ guideSlug: string }>;
 }): Promise<Metadata> {
   const { guideSlug } = await params;
+  const pregnancyGuide = getPregnancyGuideBySlug(guideSlug);
+  const dopplerGuide = getDopplerGuideBySlug(guideSlug);
+  const diagnosticGuide = getDiagnosticGuideBySlug(guideSlug);
   const guide =
     getStaticGeneticGuide(guideSlug) ??
     getStaticAllergyGuide(guideSlug) ??
     getStaticNiptGuide(guideSlug) ??
     getDexaGuide(guideSlug) ??
     getLiquidBiopsyGuideBySlug(guideSlug) ??
-    getHealthCheckupGuideBySlug(guideSlug);
+    getHealthCheckupGuideBySlug(guideSlug) ??
+    getUltrasoundGuideBySlug(guideSlug) ??
+    pregnancyGuide ??
+    dopplerGuide ??
+    diagnosticGuide;
   if (!guide) notFound();
 
   const url = `${BASE_URL}/guides/${guide.slug}`;
+  const ogImg = pregnancyGuide
+    ? toAbsolutePregnancyImageUrl(guide.heroImage)
+    : dopplerGuide
+      ? toAbsoluteDopplerImageUrl(guide.heroImage)
+      : diagnosticGuide
+        ? toAbsoluteDiagnosticImageUrl(guide.heroImage)
+        : guide.heroImage;
   return {
     title: { absolute: guide.metaTitle },
     description: guide.metaDescription,
@@ -94,13 +143,13 @@ export async function generateMetadata({
       url,
       title: guide.metaTitle,
       description: guide.metaDescription,
-      images: [{ url: guide.heroImage, width: 1200, height: 630, alt: guide.heroImageAlt }],
+      images: [{ url: ogImg, width: 1200, height: 630, alt: guide.heroImageAlt }],
     },
     twitter: {
       card: 'summary_large_image',
       title: guide.metaTitle,
       description: guide.metaDescription,
-      images: [guide.heroImage],
+      images: [ogImg],
     },
   };
 }
@@ -124,13 +173,33 @@ export default async function ComparisonGuidePage({
     geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide
       ? undefined
       : getHealthCheckupGuideBySlug(guideSlug);
+  const ultrasoundGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide
+      ? undefined
+      : getUltrasoundGuideBySlug(guideSlug);
+  const pregnancyGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide
+      ? undefined
+      : getPregnancyGuideBySlug(guideSlug);
+  const dopplerGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide
+      ? undefined
+      : getDopplerGuideBySlug(guideSlug);
+  const diagnosticGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide
+      ? undefined
+      : getDiagnosticGuideBySlug(guideSlug);
   const guide =
     geneticGuide ??
     allergyGuide ??
     niptGuide ??
     dexaGuide ??
     liquidBiopsyGuide ??
-    healthCheckupGuide;
+    healthCheckupGuide ??
+    ultrasoundGuide ??
+    pregnancyGuide ??
+    dopplerGuide ??
+    diagnosticGuide;
   if (!guide) notFound();
 
   const isAllergy = Boolean(allergyGuide);
@@ -138,6 +207,10 @@ export default async function ComparisonGuidePage({
   const isDexa = Boolean(dexaGuide);
   const isLiquidBiopsy = Boolean(liquidBiopsyGuide);
   const isHealthCheckup = Boolean(healthCheckupGuide);
+  const isUltrasound = Boolean(ultrasoundGuide);
+  const isPregnancy = Boolean(pregnancyGuide);
+  const isDoppler = Boolean(dopplerGuide);
+  const isDiagnostic = Boolean(diagnosticGuide);
   const schemaJson = geneticGuide
     ? buildGeneticGuideSchema(geneticGuide)
     : allergyGuide
@@ -148,7 +221,15 @@ export default async function ComparisonGuidePage({
           ? buildDexaGuideSchema(dexaGuide)
           : liquidBiopsyGuide
             ? buildLiquidBiopsyGuideSchema(liquidBiopsyGuide)
-            : buildHealthCheckupGuideSchema(healthCheckupGuide!);
+            : healthCheckupGuide
+              ? buildHealthCheckupGuideSchema(healthCheckupGuide)
+              : ultrasoundGuide
+                ? buildUltrasoundGuideSchema(ultrasoundGuide)
+                : pregnancyGuide
+                  ? buildPregnancyGuideSchema(pregnancyGuide)
+                  : dopplerGuide
+                    ? buildDopplerGuideSchema(dopplerGuide)
+                    : buildDiagnosticGuideSchema(diagnosticGuide!);
 
   const tableHeaders: [string, string, string, string] = isAllergy
     ? ['Clinical Dimension', 'Specific IgE Blood Test', 'Skin Prick Test (SPT)', 'Total Serum IgE']
@@ -160,7 +241,15 @@ export default async function ComparisonGuidePage({
           ? ['Clinical Dimension', 'Liquid Biopsy NGS (ctDNA)', 'Tissue Biopsy NGS', 'Single-Gene PCR']
           : isHealthCheckup
             ? ['Clinical Dimension', 'Full Body Checkup', 'Master Health Checkup', 'Executive Screening']
-            : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
+            : isUltrasound
+              ? ['Clinical Dimension', 'Ultrasound / Sonography', 'Color & Spectral Doppler', 'CT Scan / 3T MRI']
+              : isPregnancy
+                ? ['Clinical Dimension', 'NT Scan & Dating (6–13+6w)', 'Level 2 Anomaly (18–22w)', 'Growth + Doppler + BPP (28–40w)']
+                : isDoppler
+                  ? ['Clinical Dimension', 'Color Duplex Doppler', 'CT Angiography (CTA)', 'MR Angiography (MRA)']
+                  : isDiagnostic
+                    ? ['Clinical Dimension', 'Multi-Specialty Diagnostic Center', 'Automated Pathology Lab', 'Radiology & Imaging Center']
+                    : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
 
   const tableRows: Array<{ label: string; col1: string; col2: string; col3: string }> = geneticGuide
     ? geneticGuide.comparisonRows.map((r) => ({ label: r.dimension, col1: r.ces, col2: r.wes, col3: r.wgs }))
@@ -192,12 +281,40 @@ export default async function ComparisonGuidePage({
                 col2: r.tissueBiopsy,
                 col3: r.singleGenePcr,
               }))
-            : healthCheckupGuide!.comparisonRows.map((r) => ({
-                label: r.dimension,
-                col1: r.fullBody,
-                col2: r.masterCheckup,
-                col3: r.executiveScreening,
-              }));
+            : healthCheckupGuide
+              ? healthCheckupGuide.comparisonRows.map((r) => ({
+                  label: r.dimension,
+                  col1: r.fullBody,
+                  col2: r.masterCheckup,
+                  col3: r.executiveScreening,
+                }))
+              : ultrasoundGuide
+                ? ultrasoundGuide.comparisonRows.map((r) => ({
+                    label: r.dimension,
+                    col1: r.ultrasound,
+                    col2: r.doppler,
+                    col3: r.ctMri,
+                  }))
+                : pregnancyGuide
+                  ? pregnancyGuide.comparisonRows.map((r) => ({
+                      label: r.dimension,
+                      col1: r.ntDating,
+                      col2: r.level2Anomaly,
+                      col3: r.growthDopplerBpp,
+                    }))
+                  : dopplerGuide
+                    ? dopplerGuide.comparisonRows.map((r) => ({
+                        label: r.dimension,
+                        col1: r.colorDoppler,
+                        col2: r.ctAngio,
+                        col3: r.mrAngio,
+                      }))
+                    : diagnosticGuide!.comparisonRows.map((r) => ({
+                        label: r.dimension,
+                        col1: r.diagnosticCenter,
+                        col2: r.pathologyLab,
+                        col3: r.radiologyCenter,
+                      }));
 
   return (
     <div
@@ -229,7 +346,15 @@ export default async function ComparisonGuidePage({
                     ? 'Liquid Biopsy vs Tissue Biopsy vs PCR'
                     : isHealthCheckup
                       ? 'Full Body vs Master vs Executive Checkup'
-                      : 'WES vs CES vs WGS',
+                      : isUltrasound
+                        ? 'Ultrasound vs Doppler vs CT & MRI'
+                        : isPregnancy
+                          ? 'NT Scan vs Level 2 Anomaly vs Growth Doppler BPP'
+                          : isDoppler
+                            ? 'Color Doppler vs CT Angiography vs MR Angiography'
+                            : isDiagnostic
+                              ? 'Diagnostic Center vs Pathology Lab vs Radiology Center'
+                              : 'WES vs CES vs WGS',
             url: `/guides/${guide.slug}`,
           },
         ]}
@@ -265,15 +390,23 @@ export default async function ComparisonGuidePage({
                     ? 'Side-by-Side Matrix: Liquid Biopsy NGS vs Tissue Biopsy NGS vs Single-Gene PCR'
                     : isHealthCheckup
                       ? 'Side-by-Side Matrix: Full Body vs Master Health Checkup vs Executive Screening'
-                      : 'Side-by-Side Matrix: CES vs WES vs WGS'}
+                      : isUltrasound
+                        ? 'Side-by-Side Matrix: Ultrasound / Sonography vs Color Doppler vs CT & 3T MRI'
+                        : isPregnancy
+                          ? 'Side-by-Side Matrix: NT Scan & Dating vs Level 2 Anomaly vs Growth + Doppler + BPP'
+                          : isDoppler
+                            ? 'Side-by-Side Matrix: Color Duplex Doppler vs CT Angiography vs MR Angiography'
+                            : isDiagnostic
+                              ? 'Side-by-Side Matrix: Diagnostic Center vs Pathology Lab vs Radiology Center'
+                              : 'Side-by-Side Matrix: CES vs WES vs WGS'}
           </h2>
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
                 <tr className="bg-slate-900 text-white text-xs font-black uppercase tracking-wider">
                   <th className="p-4">{tableHeaders[0]}</th>
-                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup ? 'p-4 bg-purple-800' : 'p-4'}>{tableHeaders[1]}</th>
-                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup ? 'p-4' : 'p-4 bg-purple-800'}>{tableHeaders[2]}</th>
+                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic ? 'p-4 bg-purple-800' : 'p-4'}>{tableHeaders[1]}</th>
+                  <th className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic ? 'p-4' : 'p-4 bg-purple-800'}>{tableHeaders[2]}</th>
                   <th className="p-4">{tableHeaders[3]}</th>
                 </tr>
               </thead>
@@ -281,10 +414,10 @@ export default async function ComparisonGuidePage({
                 {tableRows.map((row, idx) => (
                   <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}>
                     <td className="p-4 font-extrabold text-slate-900">{row.label}</td>
-                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup ? 'p-4 font-semibold text-purple-950 bg-purple-50/60' : 'p-4 text-slate-700'}>
+                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic ? 'p-4 font-semibold text-purple-950 bg-purple-50/60' : 'p-4 text-slate-700'}>
                       {row.col1}
                     </td>
-                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup ? 'p-4 text-slate-700' : 'p-4 font-semibold text-purple-950 bg-purple-50/60'}>
+                    <td className={isAllergy || isNipt || isDexa || isLiquidBiopsy || isHealthCheckup || isUltrasound || isPregnancy || isDoppler || isDiagnostic ? 'p-4 text-slate-700' : 'p-4 font-semibold text-purple-950 bg-purple-50/60'}>
                       {row.col2}
                     </td>
                     <td className="p-4 text-slate-700">{row.col3}</td>
@@ -308,11 +441,19 @@ export default async function ComparisonGuidePage({
                     ? 'Which Liquid Biopsy NGS Test Should You Choose?'
                     : isHealthCheckup
                       ? 'Which Health Checkup Package Should You Choose?'
-                      : 'Which Sequencing Test Should You Choose?'}
+                      : isUltrasound
+                        ? 'Which Ultrasound Scan Should You Choose?'
+                        : isPregnancy
+                          ? 'Which Pregnancy Scan Matches Your Trimester?'
+                          : isDoppler
+                            ? 'Which Vascular Imaging Modality Should You Choose?'
+                            : isDiagnostic
+                              ? 'Which Diagnostic Department Should You Choose?'
+                              : 'Which Sequencing Test Should You Choose?'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {liquidBiopsyGuide || healthCheckupGuide
-              ? (liquidBiopsyGuide ?? healthCheckupGuide!).decisionCards.map((card, i) => (
+            {liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide
+              ? (liquidBiopsyGuide ?? healthCheckupGuide ?? ultrasoundGuide ?? pregnancyGuide ?? dopplerGuide ?? diagnosticGuide!).decisionCards.map((card, i) => (
                   <div
                     key={card.id}
                     className={`rounded-[2rem] border p-5 sm:p-6 flex flex-col gap-3 shadow-sm ${
@@ -360,14 +501,16 @@ export default async function ComparisonGuidePage({
         </section>
 
         {/* Deep-Dive Editorial Sections */}
-        <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-10 shadow-sm space-y-6">
-          {guide.sections.map((sec, idx) => (
-            <article key={idx} className="space-y-2 pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-950">{sec.heading}</h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{sec.body}</p>
-            </article>
-          ))}
-        </section>
+        {'sections' in guide && Array.isArray(guide.sections) && guide.sections.length > 0 && (
+          <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-10 shadow-sm space-y-6">
+            {guide.sections.map((sec, idx) => (
+              <article key={idx} className="space-y-2 pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-950">{sec.heading}</h2>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{sec.body}</p>
+              </article>
+            ))}
+          </section>
+        )}
 
         {/* FAQs */}
         <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-8 shadow-sm space-y-4">
@@ -409,6 +552,26 @@ export default async function ComparisonGuidePage({
               <>
                 <HeartPulse className="w-5 h-5 text-pink-600" aria-hidden="true" />
                 Explore All 9 Health Checkup &amp; Screening Pillars
+              </>
+            ) : isUltrasound ? (
+              <>
+                <Radio className="w-5 h-5 text-sky-700" aria-hidden="true" />
+                Explore All 9 Ultrasound &amp; Sonography Pillars
+              </>
+            ) : isPregnancy ? (
+              <>
+                <Baby className="w-5 h-5 text-rose-600" aria-hidden="true" />
+                Explore All 10 Pregnancy &amp; Fetal Medicine Pillars
+              </>
+            ) : isDoppler ? (
+              <>
+                <Activity className="w-5 h-5 text-rose-600" aria-hidden="true" />
+                Explore All 9 Doppler Studies &amp; Vascular Pillars
+              </>
+            ) : isDiagnostic ? (
+              <>
+                <Building2 className="w-5 h-5 text-emerald-700" aria-hidden="true" />
+                Explore All 5 Diagnostic Services Pillars
               </>
             ) : (
               <>
@@ -505,6 +668,78 @@ export default async function ComparisonGuidePage({
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
                   >
                     {p.name}
+                  </Link>
+                ))}
+              </>
+            ) : isUltrasound ? (
+              <>
+                <Link
+                  href={ULTRASOUND_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
+                >
+                  Ultrasound &amp; Sonography Hub
+                </Link>
+                {ULTRASOUND_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </>
+            ) : isPregnancy ? (
+              <>
+                <Link
+                  href={PREGNANCY_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-rose-800 transition"
+                >
+                  Pregnancy &amp; Fetal Medicine Hub
+                </Link>
+                {PREGNANCY_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-extrabold text-rose-900 transition"
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </>
+            ) : isDoppler ? (
+              <>
+                <Link
+                  href={DOPPLER_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-blue-900 transition"
+                >
+                  Doppler Studies Hub
+                </Link>
+                {DOPPLER_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-extrabold text-blue-900 transition"
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </>
+            ) : isDiagnostic ? (
+              <>
+                <Link
+                  href={DIAGNOSTIC_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-emerald-900 transition"
+                >
+                  Diagnostic Services Hub
+                </Link>
+                {DIAGNOSTIC_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-extrabold text-emerald-900 transition"
+                  >
+                    {p.label}
                   </Link>
                 ))}
               </>

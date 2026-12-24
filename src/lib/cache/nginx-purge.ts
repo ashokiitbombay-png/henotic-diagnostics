@@ -49,6 +49,46 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
       return cleanSlug
         ? [`/services/health-checkups/full-body-checkup/${cleanSlug}`, '/services/health-checkups']
         : ['/services/health-checkups'];
+    case 'ultrasound-scans':
+      return ['/services/ultrasound-sonography', '/services/ultrasound-sonography/ultrasound-scan'];
+    case 'ultrasound-page':
+      return cleanSlug
+        ? [`/services/ultrasound-sonography/${cleanSlug}`]
+        : ['/services/ultrasound-sonography'];
+    case 'ultrasound-silo':
+      return cleanSlug
+        ? [`/services/ultrasound-sonography/ultrasound-scan/${cleanSlug}`, '/services/ultrasound-sonography']
+        : ['/services/ultrasound-sonography'];
+    case 'pregnancy-scans':
+      return ['/services/pregnancy-fetal-medicine', '/services/pregnancy-fetal-medicine/pregnancy-sonography'];
+    case 'pregnancy-page':
+      return cleanSlug
+        ? [`/services/pregnancy-fetal-medicine/${cleanSlug}`]
+        : ['/services/pregnancy-fetal-medicine'];
+    case 'pregnancy-silo':
+      return cleanSlug
+        ? [`/services/pregnancy-fetal-medicine/pregnancy-sonography/${cleanSlug}`, '/services/pregnancy-fetal-medicine']
+        : ['/services/pregnancy-fetal-medicine'];
+    case 'doppler-scans':
+      return ['/services/doppler-studies', '/services/doppler-studies/color-doppler'];
+    case 'doppler-page':
+      return cleanSlug
+        ? [`/services/doppler-studies/${cleanSlug}`]
+        : ['/services/doppler-studies'];
+    case 'doppler-silo':
+      return cleanSlug
+        ? [`/services/doppler-studies/color-doppler/${cleanSlug}`, '/services/doppler-studies']
+        : ['/services/doppler-studies'];
+    case 'diagnostic-services':
+      return ['/services/diagnostic-services', '/services/diagnostic-services/diagnostic-center'];
+    case 'diagnostic-page':
+      return cleanSlug
+        ? [`/services/diagnostic-services/${cleanSlug}`]
+        : ['/services/diagnostic-services'];
+    case 'diagnostic-silo':
+      return cleanSlug
+        ? [`/services/diagnostic-services/diagnostic-center/${cleanSlug}`, '/services/diagnostic-services']
+        : ['/services/diagnostic-services'];
     case 'nipt-tests':
       return ['/services/prenatal-testing', '/services/prenatal-testing/nipt-test'];
     case 'nipt-page':

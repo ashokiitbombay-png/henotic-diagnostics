@@ -600,6 +600,492 @@ const nextConfig = {
       ...healthCheckupLegacyL1Redirects,
     ];
 
+    // 0f. Ultrasound & Sonography 4-level physical silo consolidation -> 1-hop 301
+    // (MUST precede regionLocationRedirects and serviceRewrites)
+    const OLD_ULTRASOUND_SLUGS =
+      ':oldUltrasound(ultrasound|sonography|usg-scan|whole-abdomen-ultrasound|whole-abdomen-sonography|abdominal-ultrasound|abdomen-pelvis-ultrasound|upper-abdomen-sonography|lower-abdomen-sonography|pelvic-ultrasound|transvaginal-ultrasound|transrectal-ultrasound|kub-ultrasound|kidney-ultrasound|prostate-ultrasound|scrotal-ultrasound|testicular-ultrasound|groin-ultrasound|inguinal-ultrasound|thyroid-ultrasound|neck-ultrasound|neck-sonography|parotid-ultrasound|salivary-gland-ultrasound|breast-ultrasound|axilla-ultrasound|musculoskeletal-ultrasound|soft-tissue-ultrasound|vascular-ultrasound|small-parts-ultrasound|guided-ultrasound|guided-fnac|guided-biopsy|ultrasound-guided-procedure)';
+
+    const ultrasoundSiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const ultrasoundLegacyRegionKeys =
+      'mumbai|south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+
+    const ultrasoundLegacyRegionToMacroPairs = [
+      ['mumbai', 'mumbai'],
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const ultrasoundHubLegacyCombinedL3Redirects = ultrasoundSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/ultrasound-sonography/:region(${ultrasoundLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/ultrasound-sonography/ultrasound-scan/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+
+    const ultrasoundHubLegacyL3Redirects = [
+      {
+        source: `/services/ultrasound-sonography/:region(${ultrasoundLegacyRegionKeys})/:location`,
+        destination: '/services/ultrasound-sonography/ultrasound-scan/:location',
+        statusCode: 301,
+      },
+    ];
+
+    const ultrasoundHubLegacyL2Redirects = ultrasoundLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/ultrasound-sonography/${legacyRegion}`,
+        destination: `/services/ultrasound-sonography/ultrasound-scan/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+
+    const ultrasoundLegacyCombinedL3Redirects = ultrasoundSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/${OLD_ULTRASOUND_SLUGS}/:region(${ultrasoundLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/ultrasound-sonography/ultrasound-scan/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+
+    const ultrasoundLegacyL3Redirects = [
+      {
+        source: `/services/${OLD_ULTRASOUND_SLUGS}/:region(${ultrasoundLegacyRegionKeys})/:location`,
+        destination: '/services/ultrasound-sonography/ultrasound-scan/:location',
+        statusCode: 301,
+      },
+    ];
+
+    const ultrasoundLegacyL2Redirects = ultrasoundLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${OLD_ULTRASOUND_SLUGS}/${legacyRegion}`,
+        destination: `/services/ultrasound-sonography/ultrasound-scan/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+
+    const ultrasoundSiloAliasRedirects = ultrasoundSiloAliasPairs.map(
+      ([alias, canonical]) => ({
+        source: `/services/ultrasound-sonography/ultrasound-scan/${alias}`,
+        destination: `/services/ultrasound-sonography/ultrasound-scan/${canonical}`,
+        statusCode: 301,
+      }),
+    );
+
+    const ultrasoundLegacyL1Redirects = [
+      ['ultrasound', '/services/ultrasound-sonography/ultrasound-scan'],
+      ['sonography', '/services/ultrasound-sonography/ultrasound-scan'],
+      ['usg-scan', '/services/ultrasound-sonography/ultrasound-scan'],
+      ['ultrasound-scan', '/services/ultrasound-sonography/ultrasound-scan'],
+      ['whole-abdomen-ultrasound', '/services/ultrasound-sonography/whole-abdomen-ultrasound'],
+      ['whole-abdomen-sonography', '/services/ultrasound-sonography/whole-abdomen-ultrasound'],
+      ['abdominal-ultrasound', '/services/ultrasound-sonography/whole-abdomen-ultrasound'],
+      ['abdomen-pelvis-ultrasound', '/services/ultrasound-sonography/whole-abdomen-ultrasound'],
+      ['upper-abdomen-sonography', '/services/ultrasound-sonography/whole-abdomen-ultrasound'],
+      ['lower-abdomen-sonography', '/services/ultrasound-sonography/whole-abdomen-ultrasound'],
+      ['pelvic-ultrasound', '/services/ultrasound-sonography/pelvic-ultrasound'],
+      ['transvaginal-ultrasound', '/services/ultrasound-sonography/pelvic-ultrasound'],
+      ['transrectal-ultrasound', '/services/ultrasound-sonography/pelvic-ultrasound'],
+      ['kub-ultrasound', '/services/ultrasound-sonography/kub-kidney-prostate-ultrasound'],
+      ['kidney-ultrasound', '/services/ultrasound-sonography/kub-kidney-prostate-ultrasound'],
+      ['prostate-ultrasound', '/services/ultrasound-sonography/kub-kidney-prostate-ultrasound'],
+      ['kub-kidney-prostate-ultrasound', '/services/ultrasound-sonography/kub-kidney-prostate-ultrasound'],
+      ['scrotal-ultrasound', '/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound'],
+      ['testicular-ultrasound', '/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound'],
+      ['groin-ultrasound', '/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound'],
+      ['inguinal-ultrasound', '/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound'],
+      ['scrotal-groin-hernia-ultrasound', '/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound'],
+      ['thyroid-ultrasound', '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound'],
+      ['neck-ultrasound', '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound'],
+      ['neck-sonography', '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound'],
+      ['parotid-ultrasound', '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound'],
+      ['salivary-gland-ultrasound', '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound'],
+      ['thyroid-neck-parotid-ultrasound', '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound'],
+      ['breast-ultrasound', '/services/ultrasound-sonography/breast-axilla-ultrasound'],
+      ['axilla-ultrasound', '/services/ultrasound-sonography/breast-axilla-ultrasound'],
+      ['breast-axilla-ultrasound', '/services/ultrasound-sonography/breast-axilla-ultrasound'],
+      ['musculoskeletal-ultrasound', '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound'],
+      ['soft-tissue-ultrasound', '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound'],
+      ['vascular-ultrasound', '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound'],
+      ['small-parts-ultrasound', '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound'],
+      ['msk-soft-tissue-vascular-ultrasound', '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound'],
+      ['guided-ultrasound', '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy'],
+      ['guided-fnac', '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy'],
+      ['guided-biopsy', '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy'],
+      ['ultrasound-guided-procedure', '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy'],
+      ['ultrasound-guided-fnac-biopsy', '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const ultrasoundSiloRedirects = [
+      ...ultrasoundHubLegacyCombinedL3Redirects,
+      ...ultrasoundHubLegacyL3Redirects,
+      ...ultrasoundHubLegacyL2Redirects,
+      ...ultrasoundLegacyCombinedL3Redirects,
+      ...ultrasoundLegacyL3Redirects,
+      ...ultrasoundLegacyL2Redirects,
+      ...ultrasoundSiloAliasRedirects,
+      ...ultrasoundLegacyL1Redirects,
+    ];
+
+    // 0g. Pregnancy & Fetal Medicine 4-level physical silo consolidation -> 1-hop 301
+    const OLD_PREGNANCY_SLUGS =
+      ':oldPregnancy(pregnancy-sonography|obstetric-ultrasound|early-pregnancy-scan|pregnancy-dating-scan|dating-scan|viability-scan|first-trimester-scan|second-trimester-scan|third-trimester-scan|nt-scan|anomaly-scan|target-scan|targeted-anomaly-scan|level-2-scan|growth-scan|fetal-growth-scan|fetal-wellbeing-scan|fetal-weight-estimation|cervical-length-scan|fetal-doppler|fetal-doppler-study|fetal-echocardiography|fetal-echo|fetal-bpp|biophysical-profile|bpp-scan|high-risk-pregnancy-scan|multiple-pregnancy-scan|twin-pregnancy-scan|antenatal-scan|fetal-medicine-scan)';
+    const pregnancySiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+    const pregnancyLegacyRegionKeys =
+      'south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+    const pregnancyLegacyRegionToMacroPairs = [
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const pregnancyHubLegacyCombinedL3Redirects = pregnancySiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/pregnancy-fetal-medicine/:region(${pregnancyLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/pregnancy-fetal-medicine/pregnancy-sonography/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const pregnancyHubLegacyL3Redirects = [
+      {
+        source: `/services/pregnancy-fetal-medicine/:region(${pregnancyLegacyRegionKeys})/:location`,
+        destination: '/services/pregnancy-fetal-medicine/pregnancy-sonography/:location',
+        statusCode: 301,
+      },
+    ];
+    const pregnancyHubLegacyL2Redirects = pregnancyLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/pregnancy-fetal-medicine/${legacyRegion}`,
+        destination: `/services/pregnancy-fetal-medicine/pregnancy-sonography/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const pregnancyLegacyCombinedL3Redirects = pregnancySiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/${OLD_PREGNANCY_SLUGS}/:region(${pregnancyLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/pregnancy-fetal-medicine/pregnancy-sonography/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const pregnancyLegacyL3Redirects = [
+      {
+        source: `/services/${OLD_PREGNANCY_SLUGS}/:region(${pregnancyLegacyRegionKeys})/:location`,
+        destination: '/services/pregnancy-fetal-medicine/pregnancy-sonography/:location',
+        statusCode: 301,
+      },
+    ];
+    const pregnancyLegacyL2Redirects = pregnancyLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${OLD_PREGNANCY_SLUGS}/${legacyRegion}`,
+        destination: `/services/pregnancy-fetal-medicine/pregnancy-sonography/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const pregnancySiloAliasRedirects = pregnancySiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/pregnancy-fetal-medicine/pregnancy-sonography/${alias}`,
+      destination: `/services/pregnancy-fetal-medicine/pregnancy-sonography/${canonical}`,
+      statusCode: 301,
+    }));
+    const pregnancyLegacyL1Redirects = [
+      ['pregnancy-sonography', '/services/pregnancy-fetal-medicine/pregnancy-sonography'],
+      ['obstetric-ultrasound', '/services/pregnancy-fetal-medicine/pregnancy-sonography'],
+      ['antenatal-scan', '/services/pregnancy-fetal-medicine/pregnancy-sonography'],
+      ['first-trimester-scan', '/services/pregnancy-fetal-medicine/pregnancy-sonography'],
+      ['second-trimester-scan', '/services/pregnancy-fetal-medicine/pregnancy-sonography'],
+      ['third-trimester-scan', '/services/pregnancy-fetal-medicine/pregnancy-sonography'],
+      ['early-pregnancy-scan', '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan'],
+      ['pregnancy-dating-scan', '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan'],
+      ['dating-scan', '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan'],
+      ['viability-scan', '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan'],
+      ['early-pregnancy-dating-viability-scan', '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan'],
+      ['nt-scan', '/services/pregnancy-fetal-medicine/nt-scan'],
+      ['anomaly-scan', '/services/pregnancy-fetal-medicine/anomaly-level-2-scan'],
+      ['target-scan', '/services/pregnancy-fetal-medicine/anomaly-level-2-scan'],
+      ['targeted-anomaly-scan', '/services/pregnancy-fetal-medicine/anomaly-level-2-scan'],
+      ['level-2-scan', '/services/pregnancy-fetal-medicine/anomaly-level-2-scan'],
+      ['anomaly-level-2-scan', '/services/pregnancy-fetal-medicine/anomaly-level-2-scan'],
+      ['growth-scan', '/services/pregnancy-fetal-medicine/fetal-growth-wellbeing-scan'],
+      ['fetal-growth-scan', '/services/pregnancy-fetal-medicine/fetal-growth-wellbeing-scan'],
+      ['fetal-wellbeing-scan', '/services/pregnancy-fetal-medicine/fetal-growth-wellbeing-scan'],
+      ['fetal-weight-estimation', '/services/pregnancy-fetal-medicine/fetal-growth-wellbeing-scan'],
+      ['fetal-growth-wellbeing-scan', '/services/pregnancy-fetal-medicine/fetal-growth-wellbeing-scan'],
+      ['cervical-length-scan', '/services/pregnancy-fetal-medicine/cervical-length-scan'],
+      ['fetal-doppler', '/services/pregnancy-fetal-medicine/fetal-doppler-study'],
+      ['fetal-doppler-study', '/services/pregnancy-fetal-medicine/fetal-doppler-study'],
+      ['fetal-echocardiography', '/services/pregnancy-fetal-medicine/fetal-echocardiography'],
+      ['fetal-echo', '/services/pregnancy-fetal-medicine/fetal-echocardiography'],
+      ['biophysical-profile', '/services/pregnancy-fetal-medicine/biophysical-profile-bpp-scan'],
+      ['fetal-bpp', '/services/pregnancy-fetal-medicine/biophysical-profile-bpp-scan'],
+      ['bpp-scan', '/services/pregnancy-fetal-medicine/biophysical-profile-bpp-scan'],
+      ['biophysical-profile-bpp-scan', '/services/pregnancy-fetal-medicine/biophysical-profile-bpp-scan'],
+      ['high-risk-pregnancy-scan', '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan'],
+      ['multiple-pregnancy-scan', '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan'],
+      ['twin-pregnancy-scan', '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan'],
+      ['fetal-medicine-scan', '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan'],
+      ['high-risk-twin-fetal-medicine-scan', '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const pregnancySiloRedirects = [
+      ...pregnancyHubLegacyCombinedL3Redirects,
+      ...pregnancyHubLegacyL3Redirects,
+      ...pregnancyHubLegacyL2Redirects,
+      ...pregnancyLegacyCombinedL3Redirects,
+      ...pregnancyLegacyL3Redirects,
+      ...pregnancyLegacyL2Redirects,
+      ...pregnancySiloAliasRedirects,
+      ...pregnancyLegacyL1Redirects,
+    ];
+
+    // 0h. Doppler Studies 4-level physical silo consolidation -> 1-hop 301
+    // (MUST precede surgicalRedirects, regionLocationRedirects, and serviceRewrites)
+    const OLD_DOPPLER_SLUGS =
+      ':oldDoppler(color-doppler|doppler-scan|pregnancy-doppler|obstetric-doppler|arterial-doppler|venous-doppler|vascular-doppler|vascular-color-doppler|carotid-doppler|carotid-artery-doppler|renal-doppler|uterine-artery-doppler|uterine-doppler|umbilical-artery-doppler|middle-cerebral-artery-doppler|lower-limb-doppler|upper-limb-doppler|peripheral-arterial-doppler|venous-insufficiency-scan|deep-vein-thrombosis-scan|dvt-doppler)';
+
+    const dopplerSiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const dopplerLegacyRegionKeys =
+      'mumbai|south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+
+    const dopplerLegacyRegionToMacroPairs = [
+      ['mumbai', 'mumbai'],
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const dopplerHubLegacyCombinedL3Redirects = dopplerSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/doppler-studies/:region(${dopplerLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/doppler-studies/color-doppler/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const dopplerHubLegacyL3Redirects = [
+      {
+        source: `/services/doppler-studies/:region(${dopplerLegacyRegionKeys})/:location`,
+        destination: '/services/doppler-studies/color-doppler/:location',
+        statusCode: 301,
+      },
+    ];
+    const dopplerHubLegacyL2Redirects = dopplerLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/doppler-studies/${legacyRegion}`,
+        destination: `/services/doppler-studies/color-doppler/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const dopplerLegacyCombinedL3Redirects = dopplerSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/${OLD_DOPPLER_SLUGS}/:region(${dopplerLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/doppler-studies/color-doppler/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const dopplerLegacyL3Redirects = [
+      {
+        source: `/services/${OLD_DOPPLER_SLUGS}/:region(${dopplerLegacyRegionKeys})/:location`,
+        destination: '/services/doppler-studies/color-doppler/:location',
+        statusCode: 301,
+      },
+    ];
+    const dopplerLegacyL2Redirects = dopplerLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${OLD_DOPPLER_SLUGS}/${legacyRegion}`,
+        destination: `/services/doppler-studies/color-doppler/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const dopplerSiloAliasRedirects = dopplerSiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/doppler-studies/color-doppler/${alias}`,
+      destination: `/services/doppler-studies/color-doppler/${canonical}`,
+      statusCode: 301,
+    }));
+    const dopplerLegacyL1Redirects = [
+      ['color-doppler', '/services/doppler-studies/color-doppler'],
+      ['doppler-scan', '/services/doppler-studies/color-doppler'],
+      ['vascular-doppler', '/services/doppler-studies/color-doppler'],
+      ['vascular-color-doppler', '/services/doppler-studies/color-doppler'],
+      ['carotid-doppler', '/services/doppler-studies/carotid-doppler'],
+      ['carotid-artery-doppler', '/services/doppler-studies/carotid-doppler'],
+      ['renal-doppler', '/services/doppler-studies/renal-doppler'],
+      ['arterial-doppler', '/services/doppler-studies/arterial-peripheral-doppler'],
+      ['peripheral-arterial-doppler', '/services/doppler-studies/arterial-peripheral-doppler'],
+      ['arterial-peripheral-doppler', '/services/doppler-studies/arterial-peripheral-doppler'],
+      ['lower-limb-doppler', '/services/doppler-studies/lower-limb-doppler'],
+      ['upper-limb-doppler', '/services/doppler-studies/upper-limb-doppler'],
+      ['deep-vein-thrombosis-scan', '/services/doppler-studies/deep-vein-thrombosis-scan'],
+      ['dvt-doppler', '/services/doppler-studies/deep-vein-thrombosis-scan'],
+      ['venous-doppler', '/services/doppler-studies/venous-doppler-insufficiency'],
+      ['venous-insufficiency-scan', '/services/doppler-studies/venous-doppler-insufficiency'],
+      ['venous-doppler-insufficiency', '/services/doppler-studies/venous-doppler-insufficiency'],
+      ['pregnancy-doppler', '/services/doppler-studies/pregnancy-obstetric-doppler'],
+      ['obstetric-doppler', '/services/doppler-studies/pregnancy-obstetric-doppler'],
+      ['uterine-artery-doppler', '/services/doppler-studies/pregnancy-obstetric-doppler'],
+      ['uterine-doppler', '/services/doppler-studies/pregnancy-obstetric-doppler'],
+      ['umbilical-artery-doppler', '/services/doppler-studies/pregnancy-obstetric-doppler'],
+      ['middle-cerebral-artery-doppler', '/services/doppler-studies/pregnancy-obstetric-doppler'],
+      ['pregnancy-obstetric-doppler', '/services/doppler-studies/pregnancy-obstetric-doppler'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const dopplerSiloRedirects = [
+      ...dopplerHubLegacyCombinedL3Redirects,
+      ...dopplerHubLegacyL3Redirects,
+      ...dopplerHubLegacyL2Redirects,
+      ...dopplerLegacyCombinedL3Redirects,
+      ...dopplerLegacyL3Redirects,
+      ...dopplerLegacyL2Redirects,
+      ...dopplerSiloAliasRedirects,
+      ...dopplerLegacyL1Redirects,
+    ];
+
+    // 0i. Diagnostic Services & Center 4-level physical silo consolidation -> 1-hop 301
+    // NOTE: /services/diagnostic-services (bare L1) is the 200 OK Category Silo Hub — do NOT redirect it!
+    const OLD_DIAGNOSTIC_SLUGS =
+      ':oldDiagnostic(diagnostic-center|medical-diagnostics|radiology-center|radiology-services|medical-imaging-center|diagnostic-imaging|medical-imaging|pathology-lab|diagnostic-lab)';
+    const diagnosticLegacyRegionKeys =
+      'south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+    const diagnosticSiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+    const diagnosticLegacyRegionToMacroPairs = [
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const diagnosticHubLegacyCombinedL3Redirects = diagnosticSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/diagnostic-services/:region(${diagnosticLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/diagnostic-services/diagnostic-center/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const diagnosticHubLegacyL3Redirects = [
+      {
+        source: `/services/diagnostic-services/:region(${diagnosticLegacyRegionKeys})/:location`,
+        destination: '/services/diagnostic-services/diagnostic-center/:location',
+        statusCode: 301,
+      },
+    ];
+    const diagnosticHubLegacyL2Redirects = diagnosticLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/diagnostic-services/${legacyRegion}`,
+        destination: `/services/diagnostic-services/diagnostic-center/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const diagnosticLegacyCombinedL3Redirects = diagnosticSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/${OLD_DIAGNOSTIC_SLUGS}/:region(${diagnosticLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/diagnostic-services/diagnostic-center/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const diagnosticLegacyL3Redirects = [
+      {
+        source: `/services/${OLD_DIAGNOSTIC_SLUGS}/:region(${diagnosticLegacyRegionKeys})/:location`,
+        destination: '/services/diagnostic-services/diagnostic-center/:location',
+        statusCode: 301,
+      },
+    ];
+    const diagnosticLegacyL2Redirects = diagnosticLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${OLD_DIAGNOSTIC_SLUGS}/${legacyRegion}`,
+        destination: `/services/diagnostic-services/diagnostic-center/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const diagnosticSiloAliasRedirects = diagnosticSiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/diagnostic-services/diagnostic-center/${alias}`,
+      destination: `/services/diagnostic-services/diagnostic-center/${canonical}`,
+      statusCode: 301,
+    }));
+    const diagnosticLegacyL1Redirects = [
+      ['diagnostic-center', '/services/diagnostic-services/diagnostic-center'],
+      ['medical-diagnostics', '/services/diagnostic-services/diagnostic-center'],
+      ['radiology-center', '/services/diagnostic-services/radiology-center'],
+      ['radiology-services', '/services/diagnostic-services/radiology-center'],
+      ['medical-imaging-center', '/services/diagnostic-services/medical-imaging-center'],
+      ['diagnostic-imaging', '/services/diagnostic-services/medical-imaging-center'],
+      ['medical-imaging', '/services/diagnostic-services/medical-imaging-center'],
+      ['pathology-lab', '/services/diagnostic-services/pathology-lab'],
+      ['diagnostic-lab', '/services/diagnostic-services/diagnostic-lab'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const diagnosticSiloRedirects = [
+      ...diagnosticHubLegacyCombinedL3Redirects,
+      ...diagnosticHubLegacyL3Redirects,
+      ...diagnosticHubLegacyL2Redirects,
+      ...diagnosticLegacyCombinedL3Redirects,
+      ...diagnosticLegacyL3Redirects,
+      ...diagnosticLegacyL2Redirects,
+      ...diagnosticSiloAliasRedirects,
+      ...diagnosticLegacyL1Redirects,
+    ];
+
     // 1. Inpatient hospital surgical procedures: L2 & L3 redirect in 1 hop directly to main L1 guide
     const surgicalRedirects = ['angioplasty', 'tavr', 'cardiac-catheterization'].map((slug) => ({
       source: `/services/${slug}/:path+`,
@@ -614,7 +1100,6 @@ const nextConfig = {
       ['2d-echo-test', '2d-echo'],
       ['echo-test', '2d-echo'],
       ['echocardiography', '2d-echo'],
-      ['fetal-echo', 'fetal-echocardiography'],
       ['whole-body-pet-scan', 'whole-body-pet-ct'],
       ['pet-scan', 'pet-ct'],
     ];
@@ -695,6 +1180,10 @@ const nextConfig = {
       ...liquidBiopsySiloRedirects,
       ...dexaSiloRedirects,
       ...healthCheckupSiloRedirects,
+      ...ultrasoundSiloRedirects,
+      ...pregnancySiloRedirects,
+      ...dopplerSiloRedirects,
+      ...diagnosticSiloRedirects,
       ...surgicalRedirects,
       ...combinedRedirects,
       ...regionLocationRedirects,

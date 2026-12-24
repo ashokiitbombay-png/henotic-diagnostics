@@ -1,0 +1,413 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  Award,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  ShieldCheck,
+  Star,
+} from 'lucide-react';
+import type {
+  PregnancyAward,
+  PregnancyCertificate,
+  PregnancyFaqItem,
+  PregnancyTrustContent,
+} from '@/config/pregnancy-scan';
+
+interface PregnancyTrustSectionsProps {
+  trust: PregnancyTrustContent;
+  faqs: PregnancyFaqItem[];
+  onSelectCert: (cert: PregnancyCertificate) => void;
+  onSelectAward: (award: PregnancyAward) => void;
+}
+
+export default function PregnancyTrustSections({
+  trust,
+  faqs,
+  onSelectCert,
+  onSelectAward,
+}: PregnancyTrustSectionsProps) {
+  const [suiteIdx, setSuiteIdx] = useState(0);
+  const [certIdx, setCertIdx] = useState(0);
+  const [openFaq, setOpenFaq] = useState<number>(0);
+
+  const stages = trust.infrastructure;
+  const certs = trust.certificates;
+
+  const prevSuite = () => setSuiteIdx((i) => (i - 1 + stages.length) % stages.length);
+  const nextSuite = () => setSuiteIdx((i) => (i + 1) % stages.length);
+  const prevCert = () => setCertIdx((i) => (i - 1 + certs.length) % certs.length);
+  const nextCert = () => setCertIdx((i) => (i + 1) % certs.length);
+
+  return (
+    <div className="space-y-12">
+      {/* 1. 6-Stage Maternal-Fetal Imaging Suite Moving Carousel */}
+      {stages.length > 0 && (
+        <section className="rounded-[2rem] bg-white/95 border border-purple-200/80 p-5 sm:p-8 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <span className="text-xs font-black uppercase tracking-wider text-rose-700">
+                Maternal-Fetal Imaging Suite · 6 Clinical Stations
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+                Inside Our Calm, PCPNDT-Compliant Fetal Medicine Wing
+              </h2>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={prevSuite}
+                aria-label="Previous suite station"
+                className="w-10 h-10 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 flex items-center justify-center text-purple-900 cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={nextSuite}
+                aria-label="Next suite station"
+                className="w-10 h-10 rounded-full bg-purple-900 hover:bg-purple-800 text-white flex items-center justify-center cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-purple-100 aspect-[16/10] bg-slate-900 relative">
+              <img
+                src={stages[suiteIdx].image}
+                alt={stages[suiteIdx].title}
+                className="w-full h-full object-cover"
+              />
+              <span className="absolute top-3 left-3 rounded-full bg-slate-950/80 text-white text-[11px] font-black px-3 py-1 backdrop-blur-sm">
+                Station {stages[suiteIdx].step} · {stages[suiteIdx].tag}
+              </span>
+            </div>
+            <div className="lg:col-span-5 space-y-4">
+              <h3 className="text-xl sm:text-2xl font-black text-slate-950">
+                {stages[suiteIdx].title}
+              </h3>
+              <p className="text-sm text-slate-700 leading-relaxed">{stages[suiteIdx].subtitle}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {stages.map((s, idx) => (
+                  <button
+                    key={s.step}
+                    type="button"
+                    onClick={() => setSuiteIdx(idx)}
+                    className={`rounded-xl border px-2.5 py-2 text-left transition cursor-pointer ${
+                      idx === suiteIdx
+                        ? 'bg-purple-900 text-white border-purple-900'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-300'
+                    }`}
+                  >
+                    <span className="text-[10px] font-black opacity-80 block">{s.step}</span>
+                    <span className="text-[11px] font-bold block truncate">{s.tag}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-center gap-2">
+            {stages.map((s, idx) => (
+              <button
+                key={s.step}
+                type="button"
+                aria-label={`View station ${s.step}`}
+                onClick={() => setSuiteIdx(idx)}
+                className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                  idx === suiteIdx ? 'w-8 bg-purple-800' : 'w-2.5 bg-purple-200 hover:bg-purple-300'
+                }`}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 2. Senior Medical Specialists */}
+      <section className="space-y-5">
+        <div className="space-y-1">
+          <span className="text-xs font-black uppercase tracking-wider text-purple-800">
+            Clinical Governance &amp; E-E-A-T Leadership
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+            MD Radiologists &amp; Pathologists Leading Fetal Medicine
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {trust.doctors.map((doc) => (
+            <article
+              key={doc.id}
+              className="rounded-[2rem] bg-white/95 border border-purple-200/80 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row gap-5"
+            >
+              <img
+                src={doc.image}
+                alt={doc.name}
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover object-top border border-purple-100 shrink-0"
+              />
+              <div className="space-y-2">
+                <div>
+                  <span className="text-[11px] font-black uppercase tracking-wider text-rose-700">
+                    {doc.experienceBadge} · {doc.location}
+                  </span>
+                  <h3 className="text-lg font-black text-slate-950">{doc.name}</h3>
+                  <p className="text-xs font-bold text-purple-800">{doc.roleTitle}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {doc.degrees} · MMC {doc.registration}
+                  </p>
+                </div>
+                <p className="text-xs text-slate-700 leading-relaxed">{doc.bio}</p>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {doc.focus.map((f) => (
+                    <span
+                      key={f}
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200"
+                    >
+                      {f}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Accreditations & Certificates Carousel */}
+      {certs.length > 0 && (
+        <section className="rounded-[2rem] bg-white/95 border border-purple-200/80 p-5 sm:p-8 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <span className="text-xs font-black uppercase tracking-wider text-purple-800 inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-700" />
+                Accreditations &amp; Quality Certificates
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+                NABL, CAP-Aligned &amp; ISO 9001:2015 Certified Standards
+              </h2>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={prevCert}
+                aria-label="Previous certificate"
+                className="w-9 h-9 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 flex items-center justify-center text-purple-900 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={nextCert}
+                aria-label="Next certificate"
+                className="w-9 h-9 rounded-full bg-purple-900 text-white flex items-center justify-center cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {certs.map((cert, idx) => (
+              <button
+                key={cert.id}
+                type="button"
+                onClick={() => onSelectCert(cert)}
+                className={`text-left rounded-2xl border p-4 transition flex flex-col gap-3 cursor-pointer ${
+                  idx === certIdx
+                    ? 'bg-purple-50/80 border-purple-400 shadow-md'
+                    : 'bg-slate-50/60 border-slate-200 hover:border-purple-300'
+                }`}
+              >
+                <div className="aspect-[4/3] rounded-xl overflow-hidden bg-white border border-slate-200 p-2">
+                  <img
+                    src={cert.certImage}
+                    alt={cert.name}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-black text-slate-950">{cert.name}</h3>
+                  <p className="text-xs text-slate-600 line-clamp-2">{cert.desc}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+          <div className="flex justify-center gap-2">
+            {certs.map((c, idx) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-label={`Highlight ${c.name}`}
+                onClick={() => setCertIdx(idx)}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === certIdx ? 'w-7 bg-purple-800' : 'w-2 bg-purple-200'
+                }`}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 4. Awards & Recognition */}
+      {trust.awards.length > 0 && (
+        <section className="space-y-5">
+          <div className="space-y-1">
+            <span className="text-xs font-black uppercase tracking-wider text-rose-700 inline-flex items-center gap-1.5">
+              <Award className="w-4 h-4" />
+              National Healthcare Recognition
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+              Awards &amp; Clinical Excellence Honours
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            {trust.awards.map((award) => (
+              <button
+                key={award.id}
+                type="button"
+                onClick={() => onSelectAward(award)}
+                className="rounded-2xl bg-white/95 border border-purple-100 hover:border-purple-400 p-3 text-left shadow-sm transition flex flex-col gap-2 cursor-pointer"
+              >
+                <div className="aspect-square rounded-xl overflow-hidden bg-slate-50 border border-slate-100">
+                  <img
+                    src={award.image}
+                    alt={award.title}
+                    className="w-full h-full object-contain p-2"
+                  />
+                </div>
+                <div>
+                  <span className="text-[10px] font-black text-purple-700 block">{award.year}</span>
+                  <span className="text-xs font-black text-slate-900 line-clamp-2">{award.title}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 5. Verified Maternal Testimonials */}
+      {trust.testimonials.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span className="text-xs font-black uppercase tracking-wider text-purple-800">
+                Patient Stories · {trust.googleRating.rating}/5 ({trust.googleRating.reviewCount}+ Reviews)
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+                Trusted by Expectant Families Across Maharashtra
+              </h2>
+            </div>
+            <a
+              href={trust.googleRating.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-800 hover:text-rose-700"
+            >
+              View Google Reviews <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {trust.testimonials.map((t) => (
+              <article
+                key={t.id}
+                className="rounded-2xl bg-white/95 border border-purple-100 p-5 shadow-sm flex flex-col gap-3"
+              >
+                <div className="flex items-center gap-1 text-amber-500">
+                  {Array.from({ length: t.rating }).map((_, i) => (
+                    <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                  ))}
+                </div>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed flex-1">
+                  &ldquo;{t.quote}&rdquo;
+                </p>
+                <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
+                  <img
+                    src={t.image}
+                    alt={t.name}
+                    className="w-10 h-10 rounded-full object-cover border border-purple-100"
+                  />
+                  <div>
+                    <p className="text-xs font-black text-slate-900">{t.name}</p>
+                    <p className="text-[11px] text-purple-800 font-semibold">{t.service}</p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 6. FAQs Accordion */}
+      {faqs.length > 0 && (
+        <section className="rounded-[2rem] bg-white/95 border border-purple-200/80 p-5 sm:p-8 shadow-sm space-y-5">
+          <div className="space-y-1">
+            <span className="text-xs font-black uppercase tracking-wider text-purple-800">
+              Frequently Asked Questions
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+              Clinical, Timing, Prep &amp; PCPNDT Questions Answered
+            </h2>
+          </div>
+          <div className="space-y-2.5">
+            {faqs.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={faq.question}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left cursor-pointer"
+                  >
+                    <span className="text-xs sm:text-sm font-black text-slate-900">
+                      {faq.question}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-purple-700 shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-4 sm:px-5 pb-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      {faq.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 7. Authoritative Guidelines */}
+      {trust.references.length > 0 && (
+        <section className="space-y-3">
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
+            Clinical References &amp; Statutory Guidelines
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {trust.references.map((ref) => (
+              <a
+                key={ref.code}
+                href={ref.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-2xl bg-white/95 border border-slate-200 hover:border-purple-400 p-4 transition flex flex-col gap-1"
+              >
+                <span className="text-[10px] font-black text-rose-700">{ref.code} · {ref.org}</span>
+                <span className="text-xs font-bold text-slate-900 leading-snug">{ref.title}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

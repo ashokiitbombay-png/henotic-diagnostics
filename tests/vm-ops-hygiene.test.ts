@@ -1,0 +1,100 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it, expect } from 'vitest';
+
+const readRepoFile = (relPath: string) =>
+  fs.readFileSync(path.join(process.cwd(), relPath), 'utf8');
+
+describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
+  const nginxConf = readRepoFile('deploy/gcp-vm/nginx-henotic.conf');
+  const deploySh = readRepoFile('deploy/gcp-vm/deploy.sh');
+
+  it('configures SSE streaming unbuffered BEFORE /api/ in nginx-henotic.conf', () => {
+    const streamIdx = nginxConf.indexOf('location = /api/leads/stream {');
+    const apiIdx = nginxConf.indexOf('location ^~ /api/ {');
+    expect(streamIdx).toBeGreaterThan(-1);
+    expect(apiIdx).toBeGreaterThan(streamIdx);
+
+    const streamBlock = nginxConf.slice(streamIdx, apiIdx);
+    expect(streamBlock).toContain('proxy_buffering off;');
+    expect(streamBlock).toContain('proxy_cache off;');
+    expect(streamBlock).toContain('chunked_transfer_encoding off;');
+    expect(streamBlock).toContain('add_header X-Accel-Buffering "no" always;');
+  });
+
+  it('keeps /admin and /cms uncached with X-Robots-Tag noindex, nofollow', () => {
+    const adminIdx = nginxConf.indexOf('location ^~ /admin {');
+    expect(adminIdx).toBeGreaterThan(-1);
+    const adminBlock = nginxConf.slice(adminIdx, adminIdx + 700);
+    expect(adminBlock).toContain('proxy_cache off;');
+    expect(adminBlock).toContain('add_header X-Robots-Tag "noindex, nofollow" always;');
+
+    const cmsIdx = nginxConf.indexOf('location ^~ /cms {');
+    expect(cmsIdx).toBeGreaterThan(-1);
+    const cmsBlock = nginxConf.slice(cmsIdx, cmsIdx + 700);
+    expect(cmsBlock).toContain('proxy_pass http://127.0.0.1:3001;');
+    expect(cmsBlock).toContain('proxy_cache off;');
+    expect(cmsBlock).toContain('add_header X-Robots-Tag "noindex, nofollow" always;');
+  });
+
+  it('returns 410 Gone for retired partner routes in both apex and primary server blocks', () => {
+    const matches = nginxConf.match(/location ~\* \(\^\|\/\|-\|_\)av\[-_\]\?scan\(\$\|\/\|-\|_\) \{/g) || [];
+    expect(matches.length).toBeGreaterThanOrEqual(2);
+    expect(nginxConf).toContain('return 410 "Gone: This listing has been permanently removed.\\n";');
+  });
+
+  it('disables cache for llms.txt / llms-full.txt, sets Vary header, and defines loopback 8081', () => {
+    const llmsIdx = nginxConf.indexOf('location ~ ^/(llms\\.txt|llms-full\\.txt)$ {');
+    expect(llmsIdx).toBeGreaterThan(-1);
+    const llmsBlock = nginxConf.slice(llmsIdx, llmsIdx + 500);
+    expect(llmsBlock).toContain('proxy_cache off;');
+
+    expect(nginxConf).toContain('listen 127.0.0.1:8081;');
+    expect(nginxConf).toContain('proxy_hide_header Vary;');
+    expect(nginxConf).toContain('add_header Vary "Accept-Encoding" always;');
+  });
+
+  it('prevents deploy.sh from overwriting live Nginx TLS config or duplicating prune cron', () => {
+    expect(deploySh).not.toMatch(/cp\s+[^\n]*nginx-henotic\.conf\s+[^\n]*sites-available/);
+    expect(deploySh).toContain('if [[ -f /etc/cron.d/henotic-prune-isr ]]; then');
+    expect(deploySh).toContain('remove_cron_job "prune-isr-cache.sh"');
+
+    for (const marker of [
+      'location = /api/leads/stream',
+      'location ^~ /admin',
+      'av[-_]?scan',
+      'llms\\.txt|llms-full\\.txt',
+      '127.0.0.1:8081',
+    ]) {
+      expect(deploySh).toContain(marker);
+    }
+  });
+
+  it('warms Hub and Primary Pillar routes for all six 4-level silos in deploy.sh', () => {
+    const expectedWarmPaths = [
+      '/services/health-checkups',
+      '/services/health-checkups/full-body-checkup',
+      '/services/genetic-testing',
+      '/services/genetic-testing/whole-exome-sequencing',
+      '/services/allergy-testing',
+      '/services/allergy-testing/allergy-blood-test',
+      '/services/prenatal-testing',
+      '/services/prenatal-testing/nipt-test',
+      '/services/bone-health',
+      '/services/bone-health/dexa-bone-scan',
+      '/services/liquid-biopsy',
+      '/services/liquid-biopsy/liquid-biopsy-ngs',
+      '/services/ultrasound-sonography',
+      '/services/ultrasound-sonography/ultrasound-scan',
+      '/services/pregnancy-fetal-medicine',
+      '/services/pregnancy-fetal-medicine/pregnancy-sonography',
+      '/services/doppler-studies',
+      '/services/doppler-studies/color-doppler',
+      '/services/diagnostic-services',
+      '/services/diagnostic-services/diagnostic-center',
+    ];
+    for (const p of expectedWarmPaths) {
+      expect(deploySh, `deploy.sh should warm ${p}`).toContain(` ${p} `);
+    }
+  });
+});

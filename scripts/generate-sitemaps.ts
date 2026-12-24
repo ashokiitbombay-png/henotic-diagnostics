@@ -111,6 +111,18 @@ async function writeSitemapIndex(
       `  <sitemap>\n    <loc>${BASE_URL}/sitemap-health-checkups.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
     );
     stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemap-ultrasound-scans.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemap-pregnancy-scans.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemap-doppler-scans.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemap-diagnostic-services.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    stream.write(
       `  <sitemap>\n    <loc>${BASE_URL}/sitemap-nipt-tests.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
     );
     stream.write(
@@ -227,6 +239,74 @@ async function writeSitemapIndex(
     ]) {
       stream.write(
         `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/health-checkups-locations/${hcRegion}.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+      );
+    }
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/ultrasound-core.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    for (const usRegion of [
+      'south-mumbai',
+      'central-suburbs-mumbai',
+      'western-suburbs-mumbai',
+      'eastern-suburbs-mumbai',
+      'navi-mumbai',
+      'thane',
+      'pune',
+      'raigad',
+    ]) {
+      stream.write(
+        `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/ultrasound-locations/${usRegion}.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+      );
+    }
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/pregnancy-core.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    for (const pregRegion of [
+      'south-mumbai',
+      'central-suburbs-mumbai',
+      'western-suburbs-mumbai',
+      'eastern-suburbs-mumbai',
+      'navi-mumbai',
+      'thane',
+      'pune',
+      'raigad',
+    ]) {
+      stream.write(
+        `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/pregnancy-locations/${pregRegion}.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+      );
+    }
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/doppler-core.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    for (const dopplerRegion of [
+      'south-mumbai',
+      'central-suburbs-mumbai',
+      'western-suburbs-mumbai',
+      'eastern-suburbs-mumbai',
+      'navi-mumbai',
+      'thane',
+      'pune',
+      'raigad',
+    ]) {
+      stream.write(
+        `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/doppler-locations/${dopplerRegion}.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+      );
+    }
+    stream.write(
+      `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/diagnostic-services-core.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
+    );
+    for (const dxRegion of [
+      'south-mumbai',
+      'central-suburbs-mumbai',
+      'western-suburbs-mumbai',
+      'eastern-suburbs-mumbai',
+      'navi-mumbai',
+      'thane',
+      'pune',
+      'raigad',
+    ]) {
+      stream.write(
+        `  <sitemap>\n    <loc>${BASE_URL}/sitemaps/diagnostic-services-locations/${dxRegion}.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`
       );
     }
 
@@ -477,7 +557,7 @@ async function main() {
     puneUrls.length +
     regionalUrls.length;
   const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-  console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 5 authority sitemaps + 9 genetic silo sitemaps + 9 allergy silo sitemaps + 9 prenatal silo sitemaps + 9 bone-health silo sitemaps + 9 liquid-biopsy silo sitemaps + 9 health-checkups silo sitemaps).`);
+  console.log(`Master sitemap.xml updated (${writtenFiles.length} tiered files + 9 authority sitemaps + 9 genetic silo sitemaps + 9 allergy silo sitemaps + 9 prenatal silo sitemaps + 9 bone-health silo sitemaps + 9 liquid-biopsy silo sitemaps + 9 health-checkups silo sitemaps + 9 ultrasound silo sitemaps + 9 pregnancy silo sitemaps + 9 doppler silo sitemaps + 9 diagnostic-services silo sitemaps).`);
   console.log(
     `Totals: core=${coreUrls.length}, hubs=${hubUrls.length}, tier1a=${tier1aUrls.length}, tier1b=${tier1bUrls.length}, tier2=${tier2Urls.length}, pune=${puneUrls.length}, regional=${regionalUrls.length}, TOTAL=${totalUrls.toLocaleString()} in ${duration}s`
   );

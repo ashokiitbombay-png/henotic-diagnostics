@@ -37,6 +37,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:pseo": "playwright test tests/pseo-regression.spec.ts",
+    "test:e2e:silos": "playwright test tests/six-silos-admin-e2e.spec.ts",
     "test:dataloader": "vitest run tests/dataloader.test.ts",
     "test:cache-tags": "vitest run tests/cache-tags.test.ts",
     "payload:preflight": "tsx --env-file=.env.local scripts/payload-preflight.ts",
@@ -47,6 +48,10 @@
     "payload:seed:allergy": "tsx --env-file=.env.local scripts/payload-seed-allergy.ts",
     "payload:seed:liquid-biopsy": "tsx --env-file=.env.local scripts/payload-seed-liquid-biopsy.ts",
     "payload:seed:wes": "tsx --env-file=.env.local scripts/payload-seed-wes.ts",
+    "payload:seed:ultrasound": "tsx --env-file=.env.local scripts/payload-seed-ultrasound.ts",
+    "payload:seed:pregnancy": "tsx --env-file=.env.local scripts/payload-seed-pregnancy.ts",
+    "payload:seed:doppler": "tsx --env-file=.env.local scripts/payload-seed-doppler.ts",
+    "payload:seed:diagnostic": "tsx --env-file=.env.local scripts/payload-seed-diagnostic.ts",
     "payload:seed:locations": "tsx --env-file=.env.local scripts/payload-seed-locations.ts",
     "env:audit": "tsx --env-file=.env.local scripts/env-audit.ts",
     "cache:clean-trashed": "tsx scripts/clear-trashed-cache.ts"

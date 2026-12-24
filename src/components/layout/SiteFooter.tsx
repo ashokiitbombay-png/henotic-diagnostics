@@ -4,6 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { siteConfig } from "@/config/site";
 import { routesConfig } from "@/config/routes";
+import FooterHeadquartersCards from "./FooterHeadquartersCards";
 
 const NewsletterSignup = dynamic(() => import('@/components/ui/NewsletterSignup'), { ssr: false });
 
@@ -11,112 +12,9 @@ export default function SiteFooter() {
   return (
     <footer className="relative text-white font-sans pt-10 pb-20 sm:pt-12 sm:pb-12 lg:pt-14 lg:pb-10 overflow-hidden bg-header-footer-gradient">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-20">
-        {/* SECTION 1: NAP, MAP & BRAND */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-8 pb-7 sm:pb-8 lg:pb-10 border-b border-white/20">
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            <Link
-              href={routesConfig.home}
-              className="bg-white/10 border border-white/20 rounded-2xl sm:rounded-3xl p-4 sm:p-5 backdrop-blur-md flex items-center justify-center lg:justify-start shadow-lg hover:bg-white/15 transition-colors"
-            >
-              <img
-                src={siteConfig.logoUrl}
-                alt={siteConfig.name}
-                width={320}
-                height={80}
-                loading="lazy"
-                className="w-52 sm:w-64 lg:w-72 h-auto object-contain"
-              />
-            </Link>
-
-            <div className="bg-white/10 border border-white/20 rounded-2xl sm:rounded-3xl p-5 sm:p-6 backdrop-blur-md flex-1 flex flex-col justify-between shadow-lg">
-              <div>
-                <h4 className="sf-h">Headquarters &amp; Flagship Center</h4>
-
-                <address className="text-white/90 text-[13px] sm:text-sm leading-relaxed mb-4 sm:mb-5 pl-3.5 sm:pl-4 border-l-2 border-white/40 not-italic">
-                  <strong className="text-lg text-white block mb-1.5">{siteConfig.name}</strong>
-                  Second floor, Millennium Empire, Business Park,<br />
-                  Plot No 47, D Mart Rd, Sector 15, Kharghar,<br />
-                  Panvel, Navi Mumbai, Maharashtra 410210
-                </address>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5 text-xs sm:text-sm font-semibold">
-                <a
-                  href={siteConfig.contact.phonePrimaryRaw}
-                  className="min-h-[44px] flex items-center justify-between gap-2 text-white bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-3 rounded-xl transition"
-                >
-                  <span>Call {siteConfig.contact.phonePrimary}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-                <div className="min-h-[44px] flex items-center justify-center sm:justify-start text-white/95 bg-black/15 border border-white/15 px-4 py-3 rounded-xl">
-                  24×7 Open • 365 Days
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 flex flex-col gap-4">
-            <div className="bg-white/10 border border-white/20 rounded-2xl sm:rounded-3xl p-4 sm:p-5 backdrop-blur-md shadow-lg">
-              <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[112px_1fr] gap-x-3.5 gap-y-3 sm:gap-x-5 sm:gap-y-2.5 items-center">
-                <img
-                  width={112}
-                  height={112}
-                  src="https://cdn.henoticdiagnostics.com/Front%20Office/henotic-diagnostics-name-plate.webp"
-                  alt="Henotic Diagnostics Facility"
-                  className="row-span-1 sm:row-span-2 w-16 h-16 sm:w-28 sm:h-28 object-cover rounded-xl sm:rounded-2xl border border-white/20"
-                  loading="lazy"
-                />
-                <div className="min-w-0 self-center sm:self-end">
-                  <h5 className="font-bold text-base sm:text-lg mb-0.5 sm:mb-1 leading-snug">
-                    Highly Rated on Google
-                  </h5>
-                  <p className="text-xs text-white/80 max-w-sm leading-relaxed">
-                    Experience world-class diagnostic imaging and pathology in Navi Mumbai.
-                  </p>
-                </div>
-                <div className="col-span-2 sm:col-span-1 sm:col-start-2 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:self-start">
-                  <a
-                    href="https://share.google/yRA62stKchzN8uOVe"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="min-h-[38px] flex items-center justify-center rounded-xl text-xs bg-white text-blue-900 px-4 py-2 font-bold hover:bg-blue-50 transition"
-                  >
-                    View Profile
-                  </a>
-                  <a
-                    href="https://share.google/IcBtvtVjwozCBFMPp"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="min-h-[38px] flex items-center justify-center rounded-xl text-xs bg-black/20 text-white px-4 py-2 font-bold border border-white/20 hover:bg-white/15 transition"
-                  >
-                    Reviews
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/10 border border-white/20 rounded-2xl sm:rounded-3xl p-2 backdrop-blur-md shadow-lg relative overflow-hidden h-[200px] sm:h-[240px] lg:h-auto lg:min-h-[240px] lg:flex-1">
-              <iframe
-                title="Henotic Diagnostics Google Map Location"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3771.4687576643887!2d73.07795039999999!3d19.043116999999995!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c3812919666b%3A0xa377f33beeed1944!2sHenotic%20Diagnostics!5e0!3m2!1sen!2sin!4v1786048629791!5m2!1sen!2sin"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="rounded-xl sm:rounded-2xl w-full h-full"
-              />
-              <a
-                href="https://maps.app.goo.gl/Ex2RG9afjvuEJp7y5"
-                target="_blank"
-                rel="noreferrer"
-                className="absolute bottom-4 left-4 bg-black/80 text-white text-xs font-bold px-4 py-2 rounded-full border border-white/15 hover:bg-black transition"
-              >
-                Directions →
-              </a>
-            </div>
-          </div>
+        {/* SECTION 1: DEEP-3D GLASS CORPORATE HEADQUARTERS, FLAGSHIP RATE CARDS & MAP */}
+        <div className="pb-7 sm:pb-8 lg:pb-10 border-b border-white/20">
+          <FooterHeadquartersCards />
         </div>
 
         {/* SECTION 2: ARCHITECTURE LINKS */}
