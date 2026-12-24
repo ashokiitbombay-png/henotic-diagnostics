@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, healthCheckupSilo, healthCheckupSlug, ultrasoundSilo, ultrasoundSlug, pregnancySilo, pregnancySlug, dopplerSilo, dopplerSlug, diagnosticSilo, diagnosticSlug, locationSlug } = body;
+    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, healthCheckupSilo, healthCheckupSlug, ultrasoundSilo, ultrasoundSlug, pregnancySilo, pregnancySlug, dopplerSilo, dopplerSlug, diagnosticSilo, diagnosticSlug, pathologySilo, pathologySlug, breastSilo, breastSlug, fertilitySilo, fertilitySlug, mriSilo, mriSlug, locationSlug } = body;
 
     // Security: Timing-safe secret verification
     const expectedSecret = process.env.REVALIDATION_SECRET;
@@ -187,7 +187,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Mode 7: Genetic Testing & WES 4-Level Silo Cascade ─────────────
-    if (geneticSilo === true || geneticTestSlug || (locationSlug && !allergySilo && !allergyTestSlug && !niptSilo && !niptTestSlug && !dexaSilo && !dexaScanSlug && !liquidBiopsySilo && !liquidBiopsySlug && !healthCheckupSilo && !healthCheckupSlug)) {
+    if (geneticSilo === true || geneticTestSlug || (locationSlug && !allergySilo && !allergyTestSlug && !niptSilo && !niptTestSlug && !dexaSilo && !dexaScanSlug && !liquidBiopsySilo && !liquidBiopsySlug && !healthCheckupSilo && !healthCheckupSlug && !ultrasoundSilo && !ultrasoundSlug && !pregnancySilo && !pregnancySlug && !dopplerSilo && !dopplerSlug && !diagnosticSilo && !diagnosticSlug && !pathologySilo && !pathologySlug && !breastSilo && !breastSlug && !fertilitySilo && !fertilitySlug && !mriSilo && !mriSlug)) {
       const targetPaths: string[] = ['/services/genetic-testing'];
       revalidateTag(CACHE_TAGS.wesTests, 'max');
       revalidateTag(CACHE_TAGS.geneticSilo, 'max');
@@ -478,6 +478,128 @@ export async function POST(request: NextRequest) {
         revalidated: true,
         mode: 'doppler-silo-cascade',
         dopplerSlug: dopplerSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 17: Pathology & Lab Tests 4-Level Silo Cascade ───────────
+    if (pathologySilo === true || pathologySlug) {
+      const targetPaths: string[] = ['/services/pathology-lab-tests'];
+      revalidateTag(CACHE_TAGS.pathologyTests, 'max');
+      revalidateTag(CACHE_TAGS.pathologySilo, 'max');
+
+      if (pathologySlug) {
+        revalidateTag(CACHE_TAGS.service(pathologySlug), 'max');
+        targetPaths.push(`/services/pathology-lab-tests/${pathologySlug}`);
+      }
+      if (pathologySlug && locationSlug) {
+        const locPath = `/services/pathology-lab-tests/${pathologySlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/pathology-lab-tests', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'pathology-silo-cascade',
+        pathologySlug: pathologySlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 18: Breast Imaging & 3D Mammography 4-Level Silo Cascade ──
+    if (breastSilo === true || breastSlug) {
+      const targetPaths: string[] = ['/services/breast-imaging'];
+      revalidateTag(CACHE_TAGS.breastImaging, 'max');
+      revalidateTag(CACHE_TAGS.breastSilo, 'max');
+
+      if (breastSlug) {
+        revalidateTag(CACHE_TAGS.service(breastSlug), 'max');
+        targetPaths.push(`/services/breast-imaging/${breastSlug}`);
+      }
+      if (breastSlug && locationSlug) {
+        const locPath = `/services/breast-imaging/${breastSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/breast-imaging', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'breast-silo-cascade',
+        breastSlug: breastSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 19: Women's Health & Fertility Services 4-Level Silo Cascade ──
+    if (fertilitySilo === true || fertilitySlug) {
+      const targetPaths: string[] = ['/services/womens-fertility'];
+      revalidateTag(CACHE_TAGS.fertilityServices, 'max');
+      revalidateTag(CACHE_TAGS.fertilitySilo, 'max');
+
+      if (fertilitySlug) {
+        revalidateTag(CACHE_TAGS.service(fertilitySlug), 'max');
+        targetPaths.push(`/services/womens-fertility/${fertilitySlug}`);
+      }
+      if (fertilitySlug && locationSlug) {
+        const locPath = `/services/womens-fertility/${fertilitySlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/womens-fertility', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'fertility-silo-cascade',
+        fertilitySlug: fertilitySlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 20: MRI Services 4-Level Silo Cascade ─────────────────────
+    if (mriSilo === true || mriSlug) {
+      const targetPaths: string[] = ['/services/mri-services'];
+      revalidateTag(CACHE_TAGS.mriPages, 'max');
+      revalidateTag(CACHE_TAGS.mriTrust, 'max');
+      revalidateTag(CACHE_TAGS.mriSilo, 'max');
+
+      if (mriSlug) {
+        revalidateTag(CACHE_TAGS.mriPage(mriSlug), 'max');
+        revalidateTag(CACHE_TAGS.service(mriSlug), 'max');
+        targetPaths.push(`/services/mri-services/${mriSlug}`);
+      }
+      if (mriSlug && locationSlug) {
+        const locPath = `/services/mri-services/${mriSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/mri-services', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'mri-silo-cascade',
+        mriSlug: mriSlug || null,
         locationSlug: locationSlug || null,
         paths: targetPaths,
         edgePurge,

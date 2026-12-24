@@ -44,7 +44,8 @@ const HUB_FAQS = [
 const COMPLEMENTARY_IMAGING = [
   { name: 'Pregnancy & Fetal Medicine', href: '/services/pregnancy-fetal-medicine', tag: 'Obstetric' },
   { name: 'Color Doppler Studies', href: '/services/doppler-studies', tag: 'Vascular Flow' },
-  { name: 'Digital Mammography', href: '/services/mammography', tag: "Women's Health" },
+  { name: 'Digital Mammography', href: '/services/breast-imaging/mammography', tag: "Women's Health" },
+  { name: "Women's Health & Fertility", href: '/services/womens-fertility', tag: 'Follicular & SSG' },
   { name: 'Liver FibroScan', href: '/services/fibroscan', tag: 'Elastography' },
   { name: 'Bone Health & DEXA Hub', href: '/services/bone-health', tag: 'Bone Density' },
   { name: '3T MRI Scan', href: '/services/mri-scan', tag: 'Cross-Sectional' },

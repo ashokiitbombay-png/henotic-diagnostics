@@ -942,6 +942,235 @@ export interface PayloadDopplerTrust {
   testimonials?: Array<{ name: string; service?: string; quote: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; rating?: number }>;
 }
 
+export interface PayloadPathologyPanel {
+  id: string;
+  code: string;
+  badgeNumber?: string;
+  topPillLabel?: string;
+  title: string;
+  subtitle?: string;
+  tat?: string;
+  fastingNote?: string;
+  recommendedFor?: string;
+  pricing: PayloadPricing;
+  discountLabel?: string;
+  image?: PayloadMediaUpload | string | null;
+  imageUrl?: string;
+  imageAlt?: string;
+  popular?: boolean;
+  parameters?: Array<{ param: string; detail: string }>;
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export interface PayloadPathologyPage {
+  id: string;
+  slug: string;
+  keyword?: string;
+  secondaryKeywords?: PayloadTextRow[];
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  heroSubtitle?: string;
+  eyebrow?: string;
+  intro?: string;
+  quickAnswer?: string;
+  primaryImage?: {
+    media?: PayloadMediaUpload | string | null;
+    url?: string;
+    alt?: string;
+    caption?: string;
+    width?: number;
+    height?: number;
+  };
+  featuredPanelCodes?: PayloadTextRow[];
+  whoShouldBook?: PayloadTextRow[];
+  sections?: Array<{ heading: string; body: string }>;
+  faqs?: Array<{ question: string; answer: string }>;
+  relatedSlugs?: PayloadTextRow[];
+  lastReviewed?: string;
+  isActive?: boolean;
+}
+
+export interface PayloadPathologyTrust {
+  googleRating?: { rating?: number; reviewCount?: number; profileUrl?: string; mapsUrl?: string };
+  infrastructure?: Array<{ title: string; subtitle?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; tag?: string }>;
+  doctors?: Array<{ name: string; roleTitle?: string; degrees?: string; registration?: string; bio?: string; focus?: PayloadTextRow[]; image?: PayloadMediaUpload | string | null; imageUrl?: string }>;
+  certificates?: Array<{ certId?: string; name: string; authority?: string; logo?: PayloadMediaUpload | string | null; logoUrl?: string; certImage?: PayloadMediaUpload | string | null; certImageUrl?: string; desc?: string }>;
+  awards?: Array<{ awardId?: string; title: string; category?: string; year?: string; organization?: string; description?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; badgeLabel?: string; accentGlow?: string }>;
+  testimonials?: Array<{ name: string; service?: string; quote: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; rating?: number }>;
+}
+
+export interface PayloadBreastPanel {
+  id: string;
+  code: string;
+  badgeNumber?: string;
+  topPillLabel?: string;
+  title: string;
+  subtitle?: string;
+  tat?: string;
+  recommendedFor?: string;
+  pricing: PayloadPricing;
+  discountLabel?: string;
+  image?: PayloadMediaUpload | string | null;
+  imageUrl?: string;
+  imageAlt?: string;
+  popular?: boolean;
+  parameters?: Array<{ param: string; detail: string }>;
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export interface PayloadBreastPage {
+  id: string;
+  slug: string;
+  keyword?: string;
+  secondaryKeywords?: PayloadTextRow[];
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  heroSubtitle?: string;
+  eyebrow?: string;
+  intro?: string;
+  quickAnswer?: string;
+  primaryImage?: {
+    media?: PayloadMediaUpload | string | null;
+    url?: string;
+    alt?: string;
+    caption?: string;
+    width?: number;
+    height?: number;
+  };
+  featuredPanelCodes?: PayloadTextRow[];
+  whoShouldBook?: PayloadTextRow[];
+  sections?: Array<{ heading: string; body: string }>;
+  faqs?: Array<{ question: string; answer: string }>;
+  relatedSlugs?: PayloadTextRow[];
+  lastReviewed?: string;
+  isActive?: boolean;
+}
+
+export interface PayloadBreastTrust {
+  googleRating?: { rating?: number; reviewCount?: number; profileUrl?: string; mapsUrl?: string };
+  infrastructure?: Array<{ title: string; subtitle?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; tag?: string }>;
+  doctors?: Array<{ name: string; roleTitle?: string; degrees?: string; registration?: string; bio?: string; focus?: PayloadTextRow[]; image?: PayloadMediaUpload | string | null; imageUrl?: string }>;
+  certificates?: Array<{ certId?: string; name: string; authority?: string; logo?: PayloadMediaUpload | string | null; logoUrl?: string; certImage?: PayloadMediaUpload | string | null; certImageUrl?: string; desc?: string }>;
+  awards?: Array<{ awardId?: string; title: string; category?: string; year?: string; organization?: string; description?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; badgeLabel?: string; accentGlow?: string }>;
+  testimonials?: Array<{ name: string; service?: string; quote: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; rating?: number }>;
+}
+
+export interface PayloadFertilityPanel {
+  id: string;
+  code: string;
+  badgeNumber?: string;
+  topPillLabel?: string;
+  title: string;
+  subtitle?: string;
+  tat?: string;
+  recommendedFor?: string;
+  pricing: PayloadPricing;
+  discountLabel?: string;
+  image?: PayloadMediaUpload | string | null;
+  imageUrl?: string;
+  imageAlt?: string;
+  popular?: boolean;
+  parameters?: Array<{ param: string; detail: string }>;
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export interface PayloadFertilityPage {
+  id: string;
+  slug: string;
+  keyword?: string;
+  secondaryKeywords?: PayloadTextRow[];
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  heroSubtitle?: string;
+  eyebrow?: string;
+  intro?: string;
+  quickAnswer?: string;
+  primaryImage?: {
+    media?: PayloadMediaUpload | string | null;
+    url?: string;
+    alt?: string;
+    caption?: string;
+    width?: number;
+    height?: number;
+  };
+  featuredPanelCodes?: PayloadTextRow[];
+  whoShouldBook?: PayloadTextRow[];
+  sections?: Array<{ heading: string; body: string }>;
+  faqs?: Array<{ question: string; answer: string }>;
+  relatedSlugs?: PayloadTextRow[];
+  lastReviewed?: string;
+  isActive?: boolean;
+}
+
+export interface PayloadFertilityTrust {
+  googleRating?: { rating?: number; reviewCount?: number; profileUrl?: string; mapsUrl?: string };
+  infrastructure?: Array<{ title: string; subtitle?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; tag?: string }>;
+  doctors?: Array<{ name: string; roleTitle?: string; degrees?: string; registration?: string; bio?: string; focus?: PayloadTextRow[]; image?: PayloadMediaUpload | string | null; imageUrl?: string }>;
+  certificates?: Array<{ certId?: string; name: string; authority?: string; logo?: PayloadMediaUpload | string | null; logoUrl?: string; certImage?: PayloadMediaUpload | string | null; certImageUrl?: string; desc?: string }>;
+  awards?: Array<{ awardId?: string; title: string; category?: string; year?: string; organization?: string; description?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; badgeLabel?: string; accentGlow?: string }>;
+  testimonials?: Array<{ name: string; service?: string; quote: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; rating?: number }>;
+}
+
+// ── MRI Services & 3.0T Wide-Bore Authority Content ─────────────────────
+export interface PayloadMriScan {
+  id: string;
+  code: string;
+  badgeNumber?: string;
+  topPillLabel?: string;
+  title: string;
+  subtitle?: string;
+  shortTag?: string;
+  category?: string;
+  protocol?: string;
+  recommendedFor?: string;
+  pricing: PayloadPricing;
+  popular?: boolean;
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export interface PayloadMriPage {
+  id: string;
+  slug: string;
+  keyword?: string;
+  secondaryKeywords?: PayloadTextRow[];
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  heroSubtitle?: string;
+  eyebrow?: string;
+  intro?: string;
+  quickAnswer?: string;
+  primaryImage?: {
+    media?: PayloadMediaUpload | string | null;
+    url?: string;
+    alt?: string;
+    caption?: string;
+    width?: number;
+    height?: number;
+  };
+  whoShouldBook?: PayloadTextRow[];
+  sections?: Array<{ heading: string; body: string }>;
+  faqs?: Array<{ question: string; answer: string }>;
+  relatedSlugs?: PayloadTextRow[];
+  lastReviewed?: string;
+  isActive?: boolean;
+}
+
+export interface PayloadMriTrust {
+  googleRating?: { rating?: number; reviewCount?: number; profileUrl?: string; mapsUrl?: string };
+  infrastructure?: Array<{ title: string; subtitle?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; tag?: string }>;
+  doctors?: Array<{ name: string; degrees?: string; registration?: string; bio?: string; focus?: PayloadTextRow[]; image?: PayloadMediaUpload | string | null; imageUrl?: string }>;
+  certificates?: Array<{ certId?: string; name: string; authority?: string; logo?: PayloadMediaUpload | string | null; logoUrl?: string; certImage?: PayloadMediaUpload | string | null; certImageUrl?: string; desc?: string }>;
+  awards?: Array<{ awardId?: string; title: string; category?: string; year?: string; organization?: string; description?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string }>;
+}
+
 /** Payload global slug → document type mapping */
 export interface PayloadGlobalMap {
   'health-checkup-trust': PayloadHealthCheckupTrust;
@@ -954,6 +1183,10 @@ export interface PayloadGlobalMap {
   'pregnancy-trust': PayloadPregnancyTrust;
   'doppler-trust': PayloadDopplerTrust;
   'diagnostic-trust': PayloadDiagnosticTrust;
+  'pathology-trust': PayloadPathologyTrust;
+  'breast-trust': PayloadBreastTrust;
+  'fertility-trust': PayloadFertilityTrust;
+  'mri-trust': PayloadMriTrust;
 }
 
 export type PayloadGlobalSlug = keyof PayloadGlobalMap;
@@ -1005,6 +1238,14 @@ export interface PayloadCollectionMap {
   'doppler-pages': PayloadDopplerPage;
   'diagnostic-panels': PayloadDiagnosticPanel;
   'diagnostic-pages': PayloadDiagnosticPage;
+  'pathology-panels': PayloadPathologyPanel;
+  'pathology-pages': PayloadPathologyPage;
+  'breast-packages': PayloadBreastPanel;
+  'breast-pages': PayloadBreastPage;
+  'fertility-packages': PayloadFertilityPanel;
+  'fertility-pages': PayloadFertilityPage;
+  'mri-scans': PayloadMriScan;
+  'mri-pages': PayloadMriPage;
   'booking-leads': Record<string, unknown>;
   'prescription-uploads': PayloadMediaUpload;
 }

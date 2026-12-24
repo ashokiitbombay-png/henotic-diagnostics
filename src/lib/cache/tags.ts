@@ -74,6 +74,30 @@ export const CACHE_TAGS = {
   /** Isolated tag for the 4-level /services/diagnostic-services physical silo */
   diagnosticSilo: 'payload:diagnostic-silo',
 
+  // ── Pathology & Lab Tests Silo Tags ─────────────────────────────────
+  /** Isolated tag for Pathology packages, trust signals, and 11 clinical pillar pages */
+  pathologyTests: 'payload:pathology-tests',
+  /** Isolated tag for the 4-level /services/pathology-lab-tests physical silo */
+  pathologySilo: 'payload:pathology-silo',
+
+  // ── Breast Imaging & 3D Mammography Silo Tags ───────────────────────
+  /** Isolated tag for Breast Imaging packages, trust signals, and 5 clinical pillar pages */
+  breastImaging: 'payload:breast-imaging',
+  /** Isolated tag for the 4-level /services/breast-imaging physical silo */
+  breastSilo: 'payload:breast-silo',
+
+  // ── Women's Health & Fertility Services Silo Tags ───────────────────
+  /** Isolated tag for Women's Health & Fertility packages, trust signals, and 6 clinical pillar pages */
+  fertilityServices: 'payload:fertility-services',
+  /** Isolated tag for the 4-level /services/womens-fertility physical silo */
+  fertilitySilo: 'payload:fertility-silo',
+
+  // ── MRI Services & 3.0T Wide-Bore Silo Tags ─────────────────────────
+  mriPages: 'payload:mri-pages',
+  mriPage: (slug: string) => `payload:mri-page:${slug}`,
+  mriTrust: 'payload:mri-trust',
+  mriSilo: 'payload:mri-silo',
+
   // ── Blog Tags ───────────────────────────────────────────────────────
   /** Tag for a specific blog post */
   post: (slug: string) => `wp:post:${slug}`,

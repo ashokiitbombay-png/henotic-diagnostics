@@ -1086,6 +1086,501 @@ const nextConfig = {
       ...diagnosticLegacyL1Redirects,
     ];
 
+    // 0j. Pathology & Lab Tests 4-level physical silo consolidation -> 1-hop 301
+    // NOTE: /services/pathology-lab-tests (bare L1) is the 200 OK Category Silo Hub — do NOT redirect it!
+    const OLD_PATHOLOGY_SLUGS =
+      ':oldPathology(blood-test|lab-test|pathology-test|home-blood-collection|cbc-test|lipid-profile|thyroid-test|thyroid-profile|liver-function-test|kidney-function-test|hba1c-test|diabetes-test|vitamin-d-test|vitamin-b12-test|iron-profile|urine-test|stool-test|hormone-test|tumor-marker-test|infection-test|covid-test|dengue-test|malaria-test|typhoid-test)';
+    const pathologyLegacyRegionKeys =
+      'south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+    const pathologySiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+    const pathologyLegacyRegionToMacroPairs = [
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const pathologyHubLegacyCombinedL3Redirects = pathologySiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/pathology-lab-tests/:region(${pathologyLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/pathology-lab-tests/blood-test/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const pathologyHubLegacyL3Redirects = [
+      {
+        source: `/services/pathology-lab-tests/:region(${pathologyLegacyRegionKeys})/:location`,
+        destination: '/services/pathology-lab-tests/blood-test/:location',
+        statusCode: 301,
+      },
+    ];
+    const pathologyHubLegacyL2Redirects = pathologyLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/pathology-lab-tests/${legacyRegion}`,
+        destination: `/services/pathology-lab-tests/blood-test/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const pathologyLegacyCombinedL3Redirects = pathologySiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/${OLD_PATHOLOGY_SLUGS}/:region(${pathologyLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/pathology-lab-tests/blood-test/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const pathologyLegacyL3Redirects = [
+      {
+        source: `/services/${OLD_PATHOLOGY_SLUGS}/:region(${pathologyLegacyRegionKeys})/:location`,
+        destination: '/services/pathology-lab-tests/blood-test/:location',
+        statusCode: 301,
+      },
+    ];
+    const pathologyLegacyL2Redirects = pathologyLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${OLD_PATHOLOGY_SLUGS}/${legacyRegion}`,
+        destination: `/services/pathology-lab-tests/blood-test/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const pathologySiloAliasRedirects = pathologySiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/pathology-lab-tests/blood-test/${alias}`,
+      destination: `/services/pathology-lab-tests/blood-test/${canonical}`,
+      statusCode: 301,
+    }));
+    const pathologyLegacyL1Redirects = [
+      ['blood-test', '/services/pathology-lab-tests/blood-test'],
+      ['lab-test', '/services/pathology-lab-tests/blood-test'],
+      ['pathology-test', '/services/pathology-lab-tests/blood-test'],
+      ['home-blood-collection', '/services/pathology-lab-tests/blood-test'],
+      ['cbc-test', '/services/pathology-lab-tests/cbc-test'],
+      ['lipid-profile', '/services/pathology-lab-tests/lipid-profile'],
+      ['thyroid-test', '/services/pathology-lab-tests/thyroid-test'],
+      ['thyroid-profile', '/services/pathology-lab-tests/thyroid-test'],
+      ['liver-function-test', '/services/pathology-lab-tests/liver-function-test'],
+      ['kidney-function-test', '/services/pathology-lab-tests/kidney-function-test'],
+      ['hba1c-test', '/services/pathology-lab-tests/hba1c-test'],
+      ['diabetes-test', '/services/pathology-lab-tests/hba1c-test'],
+      ['vitamin-d-test', '/services/pathology-lab-tests/vitamin-d-b12-iron-profile'],
+      ['vitamin-b12-test', '/services/pathology-lab-tests/vitamin-d-b12-iron-profile'],
+      ['iron-profile', '/services/pathology-lab-tests/vitamin-d-b12-iron-profile'],
+      ['urine-test', '/services/pathology-lab-tests/urine-stool-microscopy-test'],
+      ['stool-test', '/services/pathology-lab-tests/urine-stool-microscopy-test'],
+      ['hormone-test', '/services/pathology-lab-tests/hormone-tumor-marker-test'],
+      ['tumor-marker-test', '/services/pathology-lab-tests/hormone-tumor-marker-test'],
+      ['infection-test', '/services/pathology-lab-tests/fever-infection-blood-test'],
+      ['covid-test', '/services/pathology-lab-tests/fever-infection-blood-test'],
+      ['dengue-test', '/services/pathology-lab-tests/fever-infection-blood-test'],
+      ['malaria-test', '/services/pathology-lab-tests/fever-infection-blood-test'],
+      ['typhoid-test', '/services/pathology-lab-tests/fever-infection-blood-test'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const pathologySiloRedirects = [
+      ...pathologyHubLegacyCombinedL3Redirects,
+      ...pathologyHubLegacyL3Redirects,
+      ...pathologyHubLegacyL2Redirects,
+      ...pathologyLegacyCombinedL3Redirects,
+      ...pathologyLegacyL3Redirects,
+      ...pathologyLegacyL2Redirects,
+      ...pathologySiloAliasRedirects,
+      ...pathologyLegacyL1Redirects,
+    ];
+
+    // 0k. Breast Imaging & 3D Mammography 4-level physical silo consolidation -> 1-hop 301
+    // NOTE: /services/breast-imaging (bare L1) is the 200 OK Category Silo Hub — do NOT redirect it!
+    const OLD_BREAST_SLUGS =
+      ':oldBreast(mammography|digital-mammography|3d-mammography|digital-breast-tomosynthesis|3d-breast-imaging|sonomammography|breast-cancer-screening|breast-screening|breast-diagnostics)';
+    const breastLegacyRegionKeys =
+      'south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+    const breastSiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'thane'],
+    ];
+    const breastLegacyRegionToMacroPairs = [
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const breastHubLegacyCombinedL3Redirects = breastSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/breast-imaging/:region(${breastLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/breast-imaging/mammography/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const breastHubLegacyL3Redirects = [
+      {
+        source: `/services/breast-imaging/:region(${breastLegacyRegionKeys})/:location`,
+        destination: '/services/breast-imaging/mammography/:location',
+        statusCode: 301,
+      },
+    ];
+    const breastHubLegacyL2Redirects = breastLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/breast-imaging/${legacyRegion}`,
+        destination: `/services/breast-imaging/mammography/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const breastLegacyCombinedL3Redirects = breastSiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/${OLD_BREAST_SLUGS}/:region(${breastLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/breast-imaging/mammography/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const breastLegacyL3Redirects = [
+      {
+        source: `/services/${OLD_BREAST_SLUGS}/:region(${breastLegacyRegionKeys})/:location`,
+        destination: '/services/breast-imaging/mammography/:location',
+        statusCode: 301,
+      },
+    ];
+    const breastLegacyL2Redirects = breastLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${OLD_BREAST_SLUGS}/${legacyRegion}`,
+        destination: `/services/breast-imaging/mammography/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const breastSiloAliasRedirects = breastSiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/breast-imaging/mammography/${alias}`,
+      destination: `/services/breast-imaging/mammography/${canonical}`,
+      statusCode: 301,
+    }));
+    const breastLegacyL1Redirects = [
+      ['mammography', '/services/breast-imaging/mammography'],
+      ['digital-mammography', '/services/breast-imaging/mammography'],
+      ['3d-mammography', '/services/breast-imaging/3d-mammography'],
+      ['digital-breast-tomosynthesis', '/services/breast-imaging/3d-mammography'],
+      ['3d-breast-imaging', '/services/breast-imaging/3d-mammography'],
+      ['sonomammography', '/services/breast-imaging/sonomammography'],
+      ['breast-cancer-screening', '/services/breast-imaging/breast-cancer-screening'],
+      ['breast-screening', '/services/breast-imaging/breast-cancer-screening'],
+      ['breast-diagnostics', '/services/breast-imaging/breast-diagnostics'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const breastSiloRedirects = [
+      ...breastHubLegacyCombinedL3Redirects,
+      ...breastHubLegacyL3Redirects,
+      ...breastHubLegacyL2Redirects,
+      ...breastLegacyCombinedL3Redirects,
+      ...breastLegacyL3Redirects,
+      ...breastLegacyL2Redirects,
+      ...breastSiloAliasRedirects,
+      ...breastLegacyL1Redirects,
+    ];
+
+    // 0l. Women's Health & Fertility Services 4-level physical silo consolidation -> 1-hop 301
+    // NOTE: /services/womens-fertility (bare L1) is the 200 OK Category Silo Hub — do NOT redirect it!
+    const OLD_FERTILITY_SLUGS =
+      ':oldFertility(follicular-study|fertility-scan|fertility-assessment|fertility-monitoring|ovulation-study|ovulation-monitoring|reproductive-health-screening|gynecology-ultrasound|pelvic-scan-for-fertility|hsg-test|ssg-test)';
+    const fertilityLegacyRegionKeys =
+      'south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+    const fertilitySiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['south-central-mumbai', 'south-mumbai'],
+    ];
+    const fertilityLegacyRegionToMacroPairs = [
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'thane'],
+    ];
+
+    const fertilityHubLegacyCombinedL3Redirects = fertilitySiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/womens-fertility/:region(${fertilityLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/womens-fertility/follicular-study/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const fertilityHubLegacyL3Redirects = [
+      {
+        source: `/services/womens-fertility/:region(${fertilityLegacyRegionKeys})/:location`,
+        destination: '/services/womens-fertility/follicular-study/:location',
+        statusCode: 301,
+      },
+    ];
+    const fertilityHubLegacyL2Redirects = fertilityLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/womens-fertility/${legacyRegion}`,
+        destination: `/services/womens-fertility/follicular-study/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const fertilityLegacyCombinedL3Redirects = fertilitySiloAliasPairs.map(
+      ([oldLoc, destLoc]) => ({
+        source: `/services/${OLD_FERTILITY_SLUGS}/:region(${fertilityLegacyRegionKeys})/${oldLoc}`,
+        destination: `/services/womens-fertility/follicular-study/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const fertilityLegacyL3Redirects = [
+      {
+        source: `/services/${OLD_FERTILITY_SLUGS}/:region(${fertilityLegacyRegionKeys})/:location`,
+        destination: '/services/womens-fertility/follicular-study/:location',
+        statusCode: 301,
+      },
+    ];
+    const fertilityLegacyL2Redirects = fertilityLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${OLD_FERTILITY_SLUGS}/${legacyRegion}`,
+        destination: `/services/womens-fertility/follicular-study/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const fertilitySiloAliasRedirects = fertilitySiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/womens-fertility/follicular-study/${alias}`,
+      destination: `/services/womens-fertility/follicular-study/${canonical}`,
+      statusCode: 301,
+    }));
+    const fertilityVariantAliasRedirects = [
+      ['ovulation-study', '/services/womens-fertility/follicular-study'],
+      ['ovulation-monitoring', '/services/womens-fertility/follicular-study'],
+      ['fertility-monitoring', '/services/womens-fertility/follicular-study'],
+      ['fertility-assessment', '/services/womens-fertility/fertility-scan'],
+      ['pelvic-scan-for-fertility', '/services/womens-fertility/fertility-scan'],
+    ].map(([alias, destination]) => ({
+      source: `/services/womens-fertility/${alias}`,
+      destination,
+      statusCode: 301,
+    }));
+    const fertilityLegacyL1Redirects = [
+      ['follicular-study', '/services/womens-fertility/follicular-study'],
+      ['ovulation-study', '/services/womens-fertility/follicular-study'],
+      ['ovulation-monitoring', '/services/womens-fertility/follicular-study'],
+      ['fertility-monitoring', '/services/womens-fertility/follicular-study'],
+      ['fertility-scan', '/services/womens-fertility/fertility-scan'],
+      ['fertility-assessment', '/services/womens-fertility/fertility-scan'],
+      ['pelvic-scan-for-fertility', '/services/womens-fertility/fertility-scan'],
+      ['gynecology-ultrasound', '/services/womens-fertility/gynecology-ultrasound'],
+      ['reproductive-health-screening', '/services/womens-fertility/reproductive-health-screening'],
+      ['hsg-test', '/services/womens-fertility/hsg-test'],
+      ['ssg-test', '/services/womens-fertility/ssg-test'],
+    ].map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const fertilitySiloRedirects = [
+      ...fertilityHubLegacyCombinedL3Redirects,
+      ...fertilityHubLegacyL3Redirects,
+      ...fertilityHubLegacyL2Redirects,
+      ...fertilityLegacyCombinedL3Redirects,
+      ...fertilityLegacyL3Redirects,
+      ...fertilityLegacyL2Redirects,
+      ...fertilitySiloAliasRedirects,
+      ...fertilityVariantAliasRedirects,
+      ...fertilityLegacyL1Redirects,
+    ];
+
+    // 0m. MRI Services 4-level physical silo consolidation -> 1-hop 301
+    // NOTE: /services/mri-services (bare L1) is the 200 OK Category Silo Hub — do NOT redirect it!
+    const OLD_MRI_SLUGS =
+      ':oldMri(mri-scan|mri-brain|brain-mri|mri-spine|spine-mri|cervical-spine-mri|lumbar-spine-mri|whole-spine-mri|mri-neck|mri-shoulder|shoulder-mri|mri-elbow|mri-wrist|mri-hand|mri-hip|mri-thigh|mri-knee|knee-mri|mri-ankle|mri-foot|mri-joint|pelvis-mri|abdominal-mri|mri-whole-abdomen|breast-mri|cardiac-mri|mri-pituitary|mri-orbit|mri-face|mri-paranasal-sinus|mri-prostate|mri-enterography|mri-mrcp|mrcp-scan|mr-angiography|mri-angiography|whole-body-mri|contrast-mri|mri-brain-screening)';
+    const mriLegacyRegionKeys =
+      'south-mumbai|central-suburbs|western-suburbs|eastern-suburbs|navi-mumbai|thane|pune|raigad|mumbai-suburban';
+    const mriSiloAliasPairs = [
+      ['pune-city', 'pune'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['mumbai-suburban', 'western-suburbs-mumbai'],
+    ];
+    const mriLegacyRegionToMacroPairs = [
+      ['south-mumbai', 'south-mumbai'],
+      ['central-suburbs', 'central-suburbs-mumbai'],
+      ['western-suburbs', 'western-suburbs-mumbai'],
+      ['eastern-suburbs', 'eastern-suburbs-mumbai'],
+      ['navi-mumbai', 'navi-mumbai'],
+      ['thane', 'thane'],
+      ['pune', 'pune'],
+      ['raigad', 'raigad'],
+      ['mumbai-suburban', 'western-suburbs-mumbai'],
+    ];
+    const mriLegacyLocationRewrites = [
+      ['mumbai-suburban', 'mira-bhayandar', 'mira-road'],
+      ['western-suburbs', 'mira-bhayandar', 'mira-road'],
+      ['mumbai-suburban', 'mumbra', 'mumbra'],
+      ['mumbai-suburban', 'diva', 'diva'],
+      ['mumbai-suburban', 'shahapur', 'shahapur'],
+      ['mumbai-suburban', 'wada', 'wada'],
+      ['mumbai-suburban', 'bhiwandi-town', 'bhiwandi'],
+      ['mumbai-suburban', 'thane-city', 'thane-west'],
+      ['mumbai-suburban', 'navi-mumbai-east', 'vashi'],
+      ['raigad', 'old-panvel', 'old-panvel'],
+      ['raigad', 'khandeshwar', 'khandeshwar'],
+      ['raigad', 'karanjade', 'karanjade'],
+    ];
+
+    const mriHubLegacySpecialL3Redirects = mriLegacyLocationRewrites.map(
+      ([oldReg, oldLoc, destLoc]) => ({
+        source: `/services/mri-services/${oldReg}/${oldLoc}`,
+        destination: `/services/mri-services/mri-scan/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const mriHubLegacyCombinedL3Redirects = mriSiloAliasPairs.map(([oldLoc, destLoc]) => ({
+      source: `/services/mri-services/:region(${mriLegacyRegionKeys})/${oldLoc}`,
+      destination: `/services/mri-services/mri-scan/${destLoc}`,
+      statusCode: 301,
+    }));
+    const mriHubLegacyL3Redirects = [
+      {
+        source: `/services/mri-services/:region(${mriLegacyRegionKeys})/:location`,
+        destination: '/services/mri-services/mri-scan/:location',
+        statusCode: 301,
+      },
+    ];
+    const mriHubLegacyL2Redirects = mriLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/mri-services/${legacyRegion}`,
+        destination: `/services/mri-services/mri-scan/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const mriLegacySpecialL3Redirects = mriLegacyLocationRewrites.map(
+      ([oldReg, oldLoc, destLoc]) => ({
+        source: `/services/${OLD_MRI_SLUGS}/${oldReg}/${oldLoc}`,
+        destination: `/services/mri-services/mri-scan/${destLoc}`,
+        statusCode: 301,
+      }),
+    );
+    const mriLegacyCombinedL3Redirects = mriSiloAliasPairs.map(([oldLoc, destLoc]) => ({
+      source: `/services/${OLD_MRI_SLUGS}/:region(${mriLegacyRegionKeys})/${oldLoc}`,
+      destination: `/services/mri-services/mri-scan/${destLoc}`,
+      statusCode: 301,
+    }));
+    const mriLegacyL3Redirects = [
+      {
+        source: `/services/${OLD_MRI_SLUGS}/:region(${mriLegacyRegionKeys})/:location`,
+        destination: '/services/mri-services/mri-scan/:location',
+        statusCode: 301,
+      },
+    ];
+    const mriLegacyL2Redirects = mriLegacyRegionToMacroPairs.map(
+      ([legacyRegion, macroHub]) => ({
+        source: `/services/${OLD_MRI_SLUGS}/${legacyRegion}`,
+        destination: `/services/mri-services/mri-scan/${macroHub}`,
+        statusCode: 301,
+      }),
+    );
+    const mriSiloAliasRedirects = mriSiloAliasPairs.map(([alias, canonical]) => ({
+      source: `/services/mri-services/mri-scan/${alias}`,
+      destination: `/services/mri-services/mri-scan/${canonical}`,
+      statusCode: 301,
+    }));
+    const mriLegacyPairs = [
+      ['mri-scan', '/services/mri-services/mri-scan'],
+      ['contrast-mri', '/services/mri-services/mri-scan'],
+      ['mri-brain', '/services/mri-services/mri-brain'],
+      ['brain-mri', '/services/mri-services/mri-brain'],
+      ['mri-brain-screening', '/services/mri-services/mri-brain'],
+      ['mri-spine', '/services/mri-services/mri-spine'],
+      ['spine-mri', '/services/mri-services/mri-spine'],
+      ['cervical-spine-mri', '/services/mri-services/mri-spine'],
+      ['lumbar-spine-mri', '/services/mri-services/mri-spine'],
+      ['whole-spine-mri', '/services/mri-services/mri-spine'],
+      ['mri-neck', '/services/mri-services/mri-head-neck-ent'],
+      ['mri-pituitary', '/services/mri-services/mri-head-neck-ent'],
+      ['mri-orbit', '/services/mri-services/mri-head-neck-ent'],
+      ['mri-face', '/services/mri-services/mri-head-neck-ent'],
+      ['mri-paranasal-sinus', '/services/mri-services/mri-head-neck-ent'],
+      ['mri-knee', '/services/mri-services/mri-knee'],
+      ['knee-mri', '/services/mri-services/mri-knee'],
+      ['mri-shoulder', '/services/mri-services/mri-shoulder'],
+      ['shoulder-mri', '/services/mri-services/mri-shoulder'],
+      ['mri-joint', '/services/mri-services/mri-joints-msk'],
+      ['mri-hip', '/services/mri-services/mri-joints-msk'],
+      ['mri-thigh', '/services/mri-services/mri-joints-msk'],
+      ['mri-ankle', '/services/mri-services/mri-joints-msk'],
+      ['mri-foot', '/services/mri-services/mri-joints-msk'],
+      ['mri-elbow', '/services/mri-services/mri-joints-msk'],
+      ['mri-wrist', '/services/mri-services/mri-joints-msk'],
+      ['mri-hand', '/services/mri-services/mri-joints-msk'],
+      ['abdominal-mri', '/services/mri-services/mri-abdomen-pelvis'],
+      ['mri-whole-abdomen', '/services/mri-services/mri-abdomen-pelvis'],
+      ['pelvis-mri', '/services/mri-services/mri-abdomen-pelvis'],
+      ['mri-enterography', '/services/mri-services/mri-abdomen-pelvis'],
+      ['mri-mrcp', '/services/mri-services/mri-mrcp'],
+      ['mrcp-scan', '/services/mri-services/mri-mrcp'],
+      ['mri-angiography', '/services/mri-services/mri-angiography'],
+      ['mr-angiography', '/services/mri-services/mri-angiography'],
+      ['cardiac-mri', '/services/mri-services/cardiac-mri'],
+      ['mri-prostate', '/services/mri-services/mri-prostate'],
+      ['breast-mri', '/services/mri-services/breast-mri'],
+      ['whole-body-mri', '/services/mri-services/whole-body-mri'],
+    ];
+    const mriCanonicalSet = new Set([
+      'mri-scan', 'mri-brain', 'mri-spine', 'mri-head-neck-ent', 'mri-knee',
+      'mri-shoulder', 'mri-joints-msk', 'mri-abdomen-pelvis', 'mri-mrcp',
+      'mri-angiography', 'cardiac-mri', 'mri-prostate', 'breast-mri', 'whole-body-mri',
+    ]);
+    const mriVariantAliasRedirects = mriLegacyPairs
+      .filter(([slug]) => !mriCanonicalSet.has(slug))
+      .map(([alias, destination]) => ({
+        source: `/services/mri-services/${alias}`,
+        destination,
+        statusCode: 301,
+      }));
+    const mriLegacyL1Redirects = mriLegacyPairs.map(([oldSlug, destination]) => ({
+      source: `/services/${oldSlug}`,
+      destination,
+      statusCode: 301,
+    }));
+
+    const mriSiloRedirects = [
+      ...mriHubLegacySpecialL3Redirects,
+      ...mriHubLegacyCombinedL3Redirects,
+      ...mriHubLegacyL3Redirects,
+      ...mriHubLegacyL2Redirects,
+      ...mriLegacySpecialL3Redirects,
+      ...mriLegacyCombinedL3Redirects,
+      ...mriLegacyL3Redirects,
+      ...mriLegacyL2Redirects,
+      ...mriSiloAliasRedirects,
+      ...mriVariantAliasRedirects,
+      ...mriLegacyL1Redirects,
+    ];
+
     // 1. Inpatient hospital surgical procedures: L2 & L3 redirect in 1 hop directly to main L1 guide
     const surgicalRedirects = ['angioplasty', 'tavr', 'cardiac-catheterization'].map((slug) => ({
       source: `/services/${slug}/:path+`,
@@ -1184,6 +1679,10 @@ const nextConfig = {
       ...pregnancySiloRedirects,
       ...dopplerSiloRedirects,
       ...diagnosticSiloRedirects,
+      ...pathologySiloRedirects,
+      ...breastSiloRedirects,
+      ...fertilitySiloRedirects,
+      ...mriSiloRedirects,
       ...surgicalRedirects,
       ...combinedRedirects,
       ...regionLocationRedirects,

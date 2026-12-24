@@ -94,7 +94,76 @@ import {
   type UltrasoundGuideContent,
   type UltrasoundPageData,
 } from '@/config/ultrasound-scan';
-import type { UltrasoundHubLogistics } from './haversine-hub';
+import type {
+  BreastHubLogistics,
+  FertilityHubLogistics,
+  PathologyHubLogistics,
+  MriHubLogistics,
+  UltrasoundHubLogistics,
+} from './haversine-hub';
+import {
+  MRI_COMPARISON_GUIDE,
+  MRI_GOOGLE_MAPS_URL,
+  MRI_HERO_SERP_IMAGE,
+  MRI_MACRO_HUBS,
+  MRI_PHONE_DISPLAY,
+  MRI_SCAN_CATALOG,
+  MRI_SILO_BASE_PATH,
+  PRIMARY_MRI_SLUG,
+  STATIC_MRI_PAGES,
+  STATIC_MRI_TRUST_CONTENT,
+  toAbsoluteMriImageUrl,
+  type MriGuideContent,
+  type MriPageData,
+} from '@/config/mri-services';
+import {
+  ALL_FERTILITY_SERVICES,
+  FERTILITY_CARE_PACKAGES,
+  FERTILITY_GOOGLE_MAPS_URL,
+  FERTILITY_HERO_SERP_IMAGE,
+  FERTILITY_MACRO_REGIONS,
+  FERTILITY_PHONE_DISPLAY,
+  FERTILITY_SILO_BASE_PATH,
+  PRIMARY_FERTILITY_SLUG,
+  STATIC_FERTILITY_GUIDES,
+  STATIC_FERTILITY_PAGES,
+  STATIC_FERTILITY_TRUST_CONTENT,
+  toAbsoluteFertilityImageUrl,
+  type FertilityGuideContent,
+  type FertilityPageData,
+} from '@/config/womens-fertility';
+import {
+  ALL_BREAST_SERVICES,
+  BREAST_CARE_PACKAGES,
+  BREAST_GOOGLE_MAPS_URL,
+  BREAST_HERO_SERP_IMAGE,
+  BREAST_MACRO_REGIONS,
+  BREAST_PHONE_DISPLAY,
+  BREAST_SILO_BASE_PATH,
+  PRIMARY_BREAST_SLUG,
+  STATIC_BREAST_GUIDES,
+  STATIC_BREAST_PAGES,
+  STATIC_BREAST_TRUST_CONTENT,
+  toAbsoluteBreastImageUrl,
+  type BreastGuideContent,
+  type BreastPageData,
+} from '@/config/breast-imaging';
+import {
+  ALL_PATHOLOGY_SERVICES,
+  FEATURED_LAB_PACKAGES,
+  PATHOLOGY_GOOGLE_MAPS_URL,
+  PATHOLOGY_HERO_SERP_IMAGE,
+  PATHOLOGY_MACRO_REGIONS,
+  PATHOLOGY_PHONE_DISPLAY,
+  PATHOLOGY_SILO_BASE_PATH,
+  PRIMARY_PATHOLOGY_SLUG,
+  STATIC_PATHOLOGY_GUIDES,
+  STATIC_PATHOLOGY_PAGES,
+  STATIC_PATHOLOGY_TRUST_CONTENT,
+  toAbsolutePathologyImageUrl,
+  type PathologyGuideContent,
+  type PathologyPageData,
+} from '@/config/pathology-test';
 import {
   ALL_PREGNANCY_SERVICES,
   FEATURED_OBSTETRIC_PACKAGES,
@@ -3156,6 +3225,1386 @@ export function buildDiagnosticCatalogSchemaJsonLd(): Record<string, unknown> {
           name: g.keyword,
           url: `${BASE_URL}/guides/${g.slug}`,
         })),
+      },
+    ],
+  };
+}
+
+export function buildPathologyCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${PATHOLOGY_SILO_BASE_PATH}`;
+  const heroAbs = toAbsolutePathologyImageUrl(PATHOLOGY_HERO_SERP_IMAGE);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Pathology & Lab Tests Hub | NABL Blood Tests | Henotic Diagnostics',
+        description:
+          'NABL, ISO 15189:2022 & CAP-aligned Pathology & Lab Tests hub uniting 11 clinical pillars and 24 blood, urine, stool, hormone & fever tests with 24/7 home blood collection.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: heroAbs,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Pathology & Lab Tests', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core Pathology & Lab Tests Clinical Pillars (11)',
+        numberOfItems: STATIC_PATHOLOGY_PAGES.length,
+        itemListElement: STATIC_PATHOLOGY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildPathologyPillarSchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: PathologyPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: PathologyHubLogistics;
+}): Record<string, unknown> {
+  const { page, packages, trust, locationContext } = data;
+  const primaryImgAbs = toAbsolutePathologyImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'MedicalWebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: page.metaTitle,
+      headline: page.h1,
+      description: page.metaDescription,
+      inLanguage: 'en-IN',
+      isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+      publisher: { '@id': ORG_ID },
+      primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+      breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+      lastReviewed: page.lastReviewed,
+      reviewedBy: trust.doctors.map((d) => ({
+        '@type': 'Physician',
+        name: d.name,
+        medicalSpecialty: d.role,
+        description: `${d.degrees} (${d.registration})`,
+      })),
+      specialty: 'https://schema.org/Pathology',
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['#service-hero-h1', '#quick-answer'],
+      },
+    },
+    {
+      '@type': 'ImageObject',
+      '@id': `${canonicalUrl}#primaryimage`,
+      url: primaryImgAbs,
+      contentUrl: primaryImgAbs,
+      width: page.primaryImage.width,
+      height: page.primaryImage.height,
+      caption: page.primaryImage.caption,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: breadcrumbs.map((c, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: c.name,
+        item: c.item,
+      })),
+    },
+    {
+      '@type': 'MedicalClinic',
+      '@id': `${canonicalUrl}#clinic`,
+      name: locationContext?.locationName
+        ? `Henotic Diagnostics — ${page.keyword} in ${locationContext.locationName}`
+        : `Henotic Diagnostics — ${page.keyword}`,
+      telephone: PATHOLOGY_PHONE_DISPLAY,
+      hasMap: PATHOLOGY_GOOGLE_MAPS_URL,
+      url: canonicalUrl,
+      image: primaryImgAbs,
+      priceRange: '₹150 - ₹4,500',
+      areaServed: { '@type': 'Place', name: areaLabel },
+      ...(logistics
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: logistics.location.latitude,
+              longitude: logistics.location.longitude,
+            },
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: logistics.location.name,
+              addressRegion: 'Maharashtra',
+              postalCode: logistics.location.pincode,
+              addressCountry: 'IN',
+            },
+          }
+        : {}),
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: String(trust.googleRating.rating),
+        reviewCount: String(trust.googleRating.reviewCount),
+        bestRating: '5',
+      },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${canonicalUrl}#packages`,
+      name: `${page.keyword} Featured Lab Packages`,
+      numberOfItems: packages.length,
+      itemListElement: packages.map((pkg, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: `${pkg.params} — ${pkg.idealFor}`,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${canonicalUrl}#package-${pkg.id}`,
+        },
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: page.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+export function buildPathologyGuideSchema(
+  guide: PathologyGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsolutePathologyImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Pathology',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_PATHOLOGY_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 675,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildPathologyCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/pathology-catalog`,
+    name: 'Henotic Diagnostics — Pathology & Lab Tests Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 11 Pathology & Lab Tests clinical pillars, 24 blood/urine/stool/hormone/fever test profiles, 4 featured lab packages, 9 Maharashtra regional macro-hubs, and 14-dimension fasting comparison guide.',
+    url: `${BASE_URL}${PATHOLOGY_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Featured Pathology Lab Packages',
+        itemListElement: FEATURED_LAB_PACKAGES.map((pkg) => ({
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: `${pkg.params} — ${pkg.idealFor}`,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}#package-${pkg.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Pathology & Lab Tests Clinical Pillars (11)',
+        numberOfItems: STATIC_PATHOLOGY_PAGES.length,
+        itemListElement: STATIC_PATHOLOGY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${PATHOLOGY_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'All 24 Pathology & Lab Test Profiles',
+        numberOfItems: ALL_PATHOLOGY_SERVICES.length,
+        itemListElement: ALL_PATHOLOGY_SERVICES.map((svc, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: svc.name,
+          url: `${BASE_URL}${svc.href}`,
+          description: `${svc.shortDesc} (${svc.priceHint}, TAT: ${svc.turnaroundTime})`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Pathology Macro-Hubs (9)',
+        numberOfItems: PATHOLOGY_MACRO_REGIONS.length,
+        itemListElement: PATHOLOGY_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Blood Test & Pathology in ${r.name}`,
+          url: `${BASE_URL}${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Pathology & Lab Tests Comparison Guides',
+        numberOfItems: STATIC_PATHOLOGY_GUIDES.length,
+        itemListElement: STATIC_PATHOLOGY_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Generates Schema.org `@graph` JSON-LD for the `/services/breast-imaging` Category Silo Hub.
+ */
+export function buildBreastCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${BREAST_SILO_BASE_PATH}`;
+  const heroAbs = toAbsoluteBreastImageUrl(BREAST_HERO_SERP_IMAGE);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Breast Imaging, 3D Mammography & Sonomammography Hub | Henotic Diagnostics',
+        description:
+          '100% female-led AERB low-dose Breast Imaging hub featuring 5 non-cannibalizing clinical pillars, 4 screening packages (₹1,699–₹5,499), ACR BI-RADS 0–6 explorer, and 9 regional Maharashtra macro-hubs.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: heroAbs,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Breast Imaging', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core Breast Imaging Clinical Pillars',
+        numberOfItems: STATIC_BREAST_PAGES.length,
+        itemListElement: STATIC_BREAST_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildBreastPillarSchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: BreastPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: BreastHubLogistics;
+}): Record<string, unknown> {
+  const { page, packages, trust, locationContext } = data;
+  const primaryImgAbs = toAbsoluteBreastImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'MedicalWebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: page.metaTitle,
+      headline: page.h1,
+      description: page.metaDescription,
+      inLanguage: 'en-IN',
+      isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+      publisher: { '@id': ORG_ID },
+      primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+      breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+      lastReviewed: page.lastReviewed,
+      reviewedBy: trust.doctors.map((d) => ({
+        '@type': 'Physician',
+        name: d.name,
+        medicalSpecialty: d.role,
+        description: `${d.degrees} (${d.registration})`,
+      })),
+      specialty: 'https://schema.org/Radiology',
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['#service-hero-h1', '#quick-answer'],
+      },
+    },
+    {
+      '@type': 'ImageObject',
+      '@id': `${canonicalUrl}#primaryimage`,
+      url: primaryImgAbs,
+      contentUrl: primaryImgAbs,
+      width: page.primaryImage.width,
+      height: page.primaryImage.height,
+      caption: page.primaryImage.caption,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: breadcrumbs.map((c, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: c.name,
+        item: c.item,
+      })),
+    },
+    {
+      '@type': 'MedicalClinic',
+      '@id': `${canonicalUrl}#clinic`,
+      name: locationContext?.locationName
+        ? `Henotic Diagnostics — ${page.keyword} in ${locationContext.locationName}`
+        : `Henotic Diagnostics — ${page.keyword}`,
+      telephone: BREAST_PHONE_DISPLAY,
+      hasMap: BREAST_GOOGLE_MAPS_URL,
+      url: canonicalUrl,
+      image: primaryImgAbs,
+      priceRange: '₹1,400 - ₹5,800',
+      areaServed: { '@type': 'Place', name: areaLabel },
+      ...(logistics
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: logistics.location.latitude,
+              longitude: logistics.location.longitude,
+            },
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: logistics.location.name,
+              addressRegion: 'Maharashtra',
+              postalCode: logistics.location.pincode,
+              addressCountry: 'IN',
+            },
+          }
+        : {}),
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: String(trust.googleRating.rating),
+        reviewCount: String(trust.googleRating.reviewCount),
+        bestRating: '5',
+      },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${canonicalUrl}#packages`,
+      name: `${page.keyword} Featured Screening Packages`,
+      numberOfItems: packages.length,
+      itemListElement: packages.map((pkg, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: `${pkg.modality} — ${pkg.idealFor}`,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${canonicalUrl}#package-${pkg.id}`,
+        },
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: page.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+export function buildBreastGuideSchema(
+  guide: BreastGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsoluteBreastImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Radiology',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_BREAST_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 675,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildBreastCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/breast-imaging-catalog`,
+    name: 'Henotic Diagnostics — Breast Imaging & 3D Mammography Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 5 female-led Breast Imaging clinical pillars, 10 Mammography/DBT/Sonomammography services, 4 curated screening packages, 9 Maharashtra regional macro-hubs, and 14-dimension 2D vs 3D DBT vs Sonomammography comparison guide.',
+    url: `${BASE_URL}${BREAST_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Curated Women’s Breast Screening Packages',
+        itemListElement: BREAST_CARE_PACKAGES.map((pkg) => ({
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: `${pkg.modality} — ${pkg.idealFor}`,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}#package-${pkg.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core Breast Imaging Clinical Pillars (5)',
+        numberOfItems: STATIC_BREAST_PAGES.length,
+        itemListElement: STATIC_BREAST_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${BREAST_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'All 10 Breast Imaging & Mammography Services',
+        numberOfItems: ALL_BREAST_SERVICES.length,
+        itemListElement: ALL_BREAST_SERVICES.map((svc, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: svc.name,
+          url: `${BASE_URL}${svc.href}`,
+          description: `${svc.shortDesc} (${svc.priceHint}, TAT: ${svc.reportTurnaround})`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Breast Imaging Macro-Hubs (9)',
+        numberOfItems: BREAST_MACRO_REGIONS.length,
+        itemListElement: BREAST_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Digital Mammography & 3D DBT in ${r.name}`,
+          url: `${BASE_URL}${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Breast Imaging Comparison Guides',
+        numberOfItems: STATIC_BREAST_GUIDES.length,
+        itemListElement: STATIC_BREAST_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+export function buildFertilityCategoryHubSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${FERTILITY_SILO_BASE_PATH}`;
+  const heroAbs = toAbsoluteFertilityImageUrl(FERTILITY_HERO_SERP_IMAGE);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: "Women's Health & Fertility Services — Follicular Study, HSG & SSG | Henotic",
+        description:
+          "100% female-led, PCPNDT & AERB-compliant Women's Health & Fertility hub uniting 6 clinical pillars across 11 services: Follicular Study, Ovulation Monitoring, Fertility Scan, Gynecology Ultrasound, Reproductive Health Screening, Digital HSG & radiation-free SSG.",
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: heroAbs,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: "Women's Health & Fertility", item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: "Core Women's Health & Fertility Clinical Pillars",
+        numberOfItems: STATIC_FERTILITY_PAGES.length,
+        itemListElement: STATIC_FERTILITY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildFertilityPillarSchema({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: FertilityPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: FertilityHubLogistics;
+}): Record<string, unknown> {
+  const { page, packages, trust, locationContext } = data;
+  const primaryImgAbs = toAbsoluteFertilityImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'MedicalWebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: page.metaTitle,
+      headline: page.h1,
+      description: page.metaDescription,
+      inLanguage: 'en-IN',
+      isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+      publisher: { '@id': ORG_ID },
+      primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+      breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+      lastReviewed: page.lastReviewed,
+      reviewedBy: trust.doctors.map((d) => ({
+        '@type': 'Physician',
+        name: d.name,
+        medicalSpecialty: d.role,
+        description: `${d.degrees} (${d.registration})`,
+      })),
+      specialty: 'https://schema.org/Gynecologic',
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['#service-hero-h1', '#quick-answer'],
+      },
+    },
+    {
+      '@type': 'ImageObject',
+      '@id': `${canonicalUrl}#primaryimage`,
+      url: primaryImgAbs,
+      contentUrl: primaryImgAbs,
+      width: page.primaryImage.width,
+      height: page.primaryImage.height,
+      caption: page.primaryImage.caption,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: breadcrumbs.map((c, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: c.name,
+        item: c.item,
+      })),
+    },
+    {
+      '@type': 'MedicalClinic',
+      '@id': `${canonicalUrl}#clinic`,
+      name: locationContext?.locationName
+        ? `Henotic Diagnostics — ${page.keyword} in ${locationContext.locationName}`
+        : `Henotic Diagnostics — ${page.keyword}`,
+      telephone: FERTILITY_PHONE_DISPLAY,
+      hasMap: FERTILITY_GOOGLE_MAPS_URL,
+      url: canonicalUrl,
+      image: primaryImgAbs,
+      priceRange: '₹700 - ₹4,999',
+      areaServed: { '@type': 'Place', name: areaLabel },
+      ...(logistics
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: logistics.location.latitude,
+              longitude: logistics.location.longitude,
+            },
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: logistics.location.name,
+              addressRegion: 'Maharashtra',
+              postalCode: logistics.location.pincode,
+              addressCountry: 'IN',
+            },
+          }
+        : {}),
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: String(trust.googleRating.rating),
+        reviewCount: String(trust.googleRating.reviewCount),
+        bestRating: '5',
+      },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${canonicalUrl}#packages`,
+      name: `${page.keyword} Featured Care Packages`,
+      numberOfItems: packages.length,
+      itemListElement: packages.map((pkg, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: `${pkg.method} — ${pkg.idealFor}`,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${canonicalUrl}#package-${pkg.id}`,
+        },
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: page.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+export function buildFertilityGuideSchema(
+  guide: FertilityGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsoluteFertilityImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Gynecologic',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_FERTILITY_TRUST_CONTENT.doctors.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 675,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildFertilityCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/womens-fertility-catalog`,
+    name: "Henotic Diagnostics — Women's Health & Fertility Catalog",
+    description:
+      "Machine-readable JSON-LD catalog of 6 female-led Women's Health & Fertility clinical pillars, 11 Follicular/Ovulation/Fertility/Gynecology/HSG/SSG services, 4 curated cycle & wellness packages, 9 Maharashtra regional macro-hubs, and 14-dimension Follicular Study vs HSG vs SSG comparison guide.",
+    url: `${BASE_URL}${FERTILITY_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: "Curated Women's Health & Fertility Care Packages",
+        itemListElement: FERTILITY_CARE_PACKAGES.map((pkg) => ({
+          '@type': 'Offer',
+          sku: pkg.code,
+          name: pkg.title,
+          description: `${pkg.method} — ${pkg.idealFor}`,
+          price: pkg.offerPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}#package-${pkg.id}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: "Core Women's Health & Fertility Clinical Pillars (6)",
+        numberOfItems: STATIC_FERTILITY_PAGES.length,
+        itemListElement: STATIC_FERTILITY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${FERTILITY_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: "All 11 Women's Health & Fertility Services",
+        numberOfItems: ALL_FERTILITY_SERVICES.length,
+        itemListElement: ALL_FERTILITY_SERVICES.map((svc, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: svc.name,
+          url: `${BASE_URL}${svc.href}`,
+          description: `${svc.shortDesc} (${svc.priceHint}, TAT: ${svc.reportTurnaround})`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: "Regional Women's Health & Fertility Macro-Hubs (9)",
+        numberOfItems: FERTILITY_MACRO_REGIONS.length,
+        itemListElement: FERTILITY_MACRO_REGIONS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Follicular Study & Fertility Scans in ${r.name}`,
+          url: `${BASE_URL}${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: "Women's Fertility Comparison Guides",
+        numberOfItems: STATIC_FERTILITY_GUIDES.length,
+        itemListElement: STATIC_FERTILITY_GUIDES.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.keyword,
+          url: `${BASE_URL}/guides/${g.slug}`,
+        })),
+      },
+    ],
+  };
+}
+
+export function buildMriCategoryHubSchemaGraph(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${MRI_SILO_BASE_PATH}`;
+  const heroAbs = toAbsoluteMriImageUrl(MRI_HERO_SERP_IMAGE);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'MRI Services (3.0T Wide-Bore) — 14 Clinical Pillars & 92 Official Scans | Henotic',
+        description:
+          'Explore Henotic Diagnostics 3.0 Tesla wide-bore MRI Services hub uniting 14 clinical pillars across 39 MRI searches and 92 official examinations from ₹7,700 (MRP ₹10,000 · 23% OFF).',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: heroAbs,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'MRI Services', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core MRI Services Clinical Pillars (14)',
+        numberOfItems: STATIC_MRI_PAGES.length,
+        itemListElement: STATIC_MRI_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildMriPillarSchemaGraph({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: MriPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: MriHubLogistics;
+}): Record<string, unknown> {
+  const { page, catalog, trust, locationContext } = data;
+  const primaryImgAbs = toAbsoluteMriImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+
+  const highlightedSet = new Set(page.highlightedScanNames);
+  const featuredOffers = catalog.filter((item) => highlightedSet.has(item.name));
+  const offerList = featuredOffers.length ? featuredOffers : catalog.slice(0, 8);
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: page.metaTitle,
+        headline: page.h1,
+        description: page.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+        breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+        lastReviewed: page.lastReviewed,
+        reviewedBy: trust.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+          description: `${d.degrees} (${d.registration})`,
+        })),
+        specialty: 'https://schema.org/Radiography',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${canonicalUrl}#primaryimage`,
+        url: primaryImgAbs,
+        contentUrl: primaryImgAbs,
+        width: page.primaryImage.width,
+        height: page.primaryImage.height,
+        caption: page.primaryImage.caption,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonicalUrl}#breadcrumb`,
+        itemListElement: breadcrumbs.map((c, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: c.name,
+          item: c.item,
+        })),
+      },
+      {
+        '@type': 'DiagnosticLab',
+        '@id': `${canonicalUrl}#lab`,
+        name: locationContext?.locationName
+          ? `Henotic Diagnostics — ${page.keyword} in ${locationContext.locationName}`
+          : `Henotic Diagnostics — ${page.keyword}`,
+        telephone: `+91${MRI_PHONE_DISPLAY.replace(/^0/, '')}`,
+        hasMap: MRI_GOOGLE_MAPS_URL,
+        url: canonicalUrl,
+        image: primaryImgAbs,
+        priceRange: '₹2,500 - ₹27,000',
+        areaServed: { '@type': 'Place', name: areaLabel },
+        ...(logistics
+          ? {
+              geo: {
+                '@type': 'GeoCoordinates',
+                latitude: logistics.location.latitude,
+                longitude: logistics.location.longitude,
+              },
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: logistics.location.name,
+                addressRegion: 'Maharashtra',
+                postalCode: logistics.location.pincode,
+                addressCountry: 'IN',
+              },
+            }
+          : {}),
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: String(trust.googleRating.rating),
+          reviewCount: String(trust.googleRating.reviewCount),
+          bestRating: '5',
+        },
+      },
+      {
+        '@type': 'MedicalProcedure',
+        '@id': `${canonicalUrl}#procedure`,
+        name: page.keyword,
+        procedureType: 'https://schema.org/NoninvasiveProcedure',
+        howPerformed:
+          'Non-ionising 3.0 Tesla magnetic field and radiofrequency sequences performed in-center after mandatory implant and renal safety screening.',
+        provider: { '@id': `${canonicalUrl}#lab` },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${canonicalUrl}#offers`,
+        name: `${page.keyword} Official Tariff Rates`,
+        numberOfItems: offerList.length,
+        itemListElement: offerList.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Offer',
+            name: item.name,
+            description: item.detail,
+            price: item.price,
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+            url: `${canonicalUrl}#mri-scan-list`,
+          },
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: page.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildMriLocationSchemaGraph(params: {
+  data: MriPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: MriHubLogistics;
+}): Record<string, unknown> {
+  return buildMriPillarSchemaGraph(params);
+}
+
+export function buildMriGuideSchemaGraph(
+  guide: MriGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsoluteMriImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Radiography',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_MRI_TRUST_CONTENT.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 675,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildMriCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/mri-catalog`,
+    name: 'Henotic Diagnostics — 3.0T MRI Services & 92-Scan Official Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 14 canonical MRI Services clinical pillars, 92 official Plain/Contrast/Protocol/Screening MRI examinations (₹2,500–₹27,000), 9 Maharashtra macro-hubs, and the 3T vs 1.5T vs CT Scan comparison guide.',
+    url: `${BASE_URL}${MRI_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Official 92-Examination MRI Tariff Directory',
+        numberOfItems: MRI_SCAN_CATALOG.length,
+        itemListElement: MRI_SCAN_CATALOG.map((item) => ({
+          '@type': 'Offer',
+          name: item.name,
+          category: item.category,
+          description: item.detail,
+          price: item.price,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}#mri-scan-list`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core MRI Services Clinical Pillars (14)',
+        numberOfItems: STATIC_MRI_PAGES.length,
+        itemListElement: STATIC_MRI_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${MRI_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional MRI Services Macro-Hubs (9)',
+        numberOfItems: MRI_MACRO_HUBS.length,
+        itemListElement: MRI_MACRO_HUBS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `3.0T MRI Scan in ${r.name}`,
+          url: `${BASE_URL}${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'MRI Comparison Guides',
+        numberOfItems: 1,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: MRI_COMPARISON_GUIDE.keyword,
+            url: `${BASE_URL}/guides/${MRI_COMPARISON_GUIDE.slug}`,
+          },
+        ],
       },
     ],
   };

@@ -8,14 +8,22 @@ import { PRIMARY_ULTRASOUND_SLUG } from '@/config/ultrasound-scan';
 import { PRIMARY_PREGNANCY_SLUG } from '@/config/pregnancy-scan';
 import { PRIMARY_DOPPLER_SLUG } from '@/config/doppler-scan';
 import { PRIMARY_DIAGNOSTIC_SLUG } from '@/config/diagnostic-center';
+import { PRIMARY_PATHOLOGY_SLUG } from '@/config/pathology-test';
+import { PRIMARY_BREAST_SLUG } from '@/config/breast-imaging';
+import { PRIMARY_FERTILITY_SLUG } from '@/config/womens-fertility';
+import { PRIMARY_MRI_SLUG } from '@/config/mri-services';
 import {
   isAllergyLocationAlias,
+  isBreastLocationAlias,
   isDexaLocationAlias,
+  isFertilityLocationAlias,
+  isMriLocationAlias,
   isHealthCheckupLocationAlias,
   isLiquidBiopsyLocationAlias,
   isNiptLocationAlias,
   isDiagnosticLocationAlias,
   isDopplerLocationAlias,
+  isPathologyLocationAlias,
   isPregnancyLocationAlias,
   isUltrasoundLocationAlias,
   isWesLocationAlias,
@@ -1028,6 +1036,397 @@ export function evaluateDiagnosticDoorwayGuard(
 
   if (!hasValidGeo) reasons.push('missing-valid-geo-or-pin');
   if (!hasVerifiedLogistics) reasons.push('missing-diagnostic-hub-logistics');
+  if (!hasCompleteMetadata) reasons.push('incomplete-seo-aeo-metadata');
+  if (!hasLocalGraphRichness) reasons.push('thin-local-graph');
+
+  return {
+    score,
+    maxScore: 100,
+    isIndexable,
+    robots: isIndexable ? 'index, follow' : 'noindex, follow',
+    reasons,
+    checks,
+  };
+}
+
+export interface PathologyDoorwayInput {
+  pathologySlug: string;
+  locationSlug?: string;
+  isMacroHub?: boolean;
+  latitude?: number;
+  longitude?: number;
+  pincode?: string;
+  coveredPincodeCount?: number;
+  distanceToNearestHubKm?: number | null;
+  coldChainEta?: string;
+  corridorSummary?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  quickAnswer?: string;
+  faqCount?: number;
+  nearestSiblingCount?: number;
+  microNeighborhoodCount?: number;
+  exactPincodePartnersCount?: number;
+  macroLocalityCount?: number;
+}
+
+/**
+ * Uniqueness & completeness gate preventing thin/doorway pages and blocking
+ * variant x locality multiplication across /services/pathology-lab-tests.
+ */
+export function evaluatePathologyDoorwayGuard(
+  input: PathologyDoorwayInput,
+): WesDoorwayResult {
+  const testSlug = (input.pathologySlug || '').toLowerCase();
+  const locSlug = (input.locationSlug || '').toLowerCase();
+  const reasons: string[] = [];
+
+  const isAlias = Boolean(locSlug && isPathologyLocationAlias(locSlug));
+  const isDisallowedVariantLocation = Boolean(
+    locSlug && testSlug !== PRIMARY_PATHOLOGY_SLUG,
+  );
+
+  if (isAlias) reasons.push(`alias-redirect-slug:${locSlug}`);
+  if (isDisallowedVariantLocation) {
+    reasons.push(`variant-location-multiplication-blocked:${testSlug}/${locSlug}`);
+  }
+
+  const hasValidGeo = input.isMacroHub
+    ? (input.coveredPincodeCount ?? 0) >= 5
+    : typeof input.latitude === 'number' &&
+      typeof input.longitude === 'number' &&
+      !Number.isNaN(input.latitude) &&
+      !Number.isNaN(input.longitude) &&
+      Boolean(input.pincode && VALID_PIN_RE.test(input.pincode));
+
+  const isCanonicalSlug = !isAlias && !isDisallowedVariantLocation;
+
+  const hasVerifiedLogistics =
+    Boolean(input.coldChainEta?.trim()) &&
+    Boolean(input.corridorSummary?.trim()) &&
+    (input.isMacroHub || typeof input.distanceToNearestHubKm === 'number');
+
+  const quickAnswerWords = (input.quickAnswer || '').trim().split(/\s+/).filter(Boolean).length;
+  const hasCompleteMetadata =
+    Boolean(input.h1?.trim()) &&
+    Boolean(input.metaTitle && input.metaTitle.length > 10 && input.metaTitle.length <= 70) &&
+    Boolean(input.metaDescription && input.metaDescription.length >= 90) &&
+    quickAnswerWords >= 25 &&
+    (input.faqCount ?? 0) >= 6;
+
+  const hasLocalGraphRichness = input.isMacroHub
+    ? (input.macroLocalityCount ?? 0) >= 5
+    : (input.nearestSiblingCount ?? 0) >= 3 &&
+      ((input.microNeighborhoodCount ?? 0) >= 1 ||
+        (input.exactPincodePartnersCount ?? 0) >= 1 ||
+        (input.nearestSiblingCount ?? 0) >= 5);
+
+  const checks: WesDoorwayCheck[] = [
+    { id: 'geo-pin', label: 'Valid Geo & PIN Coverage', passed: hasValidGeo, points: hasValidGeo ? 20 : 0, maxPoints: 20 },
+    { id: 'canonical', label: 'Canonical Non-Alias Slug', passed: isCanonicalSlug, points: isCanonicalSlug ? 20 : 0, maxPoints: 20 },
+    { id: 'logistics', label: 'Verified Cold-Chain Hub & Home Pickup', passed: hasVerifiedLogistics, points: hasVerifiedLogistics ? 20 : 0, maxPoints: 20 },
+    { id: 'metadata', label: 'Complete SEO & AEO Content', passed: hasCompleteMetadata, points: hasCompleteMetadata ? 20 : 0, maxPoints: 20 },
+    { id: 'graph', label: 'Internal Sibling / Local Graph', passed: hasLocalGraphRichness, points: hasLocalGraphRichness ? 20 : 0, maxPoints: 20 },
+  ];
+
+  const score = checks.reduce((sum, c) => sum + c.points, 0);
+  const isIndexable = score >= 80 && !isAlias && !isDisallowedVariantLocation;
+
+  return {
+    score,
+    maxScore: 100,
+    isIndexable,
+    robots: isIndexable ? 'index, follow' : 'noindex, follow',
+    reasons,
+    checks,
+  };
+}
+
+export interface BreastDoorwayInput {
+  breastSlug: string;
+  locationSlug?: string;
+  isMacroHub?: boolean;
+  latitude?: number;
+  longitude?: number;
+  pincode?: string;
+  coveredPincodeCount?: number;
+  distanceToNearestHubKm?: number | null;
+  coldChainEta?: string;
+  corridorSummary?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  quickAnswer?: string;
+  faqCount?: number;
+  nearestSiblingCount?: number;
+  microNeighborhoodCount?: number;
+  exactPincodePartnersCount?: number;
+  macroLocalityCount?: number;
+}
+
+/**
+ * Uniqueness & completeness gate preventing thin/doorway pages and blocking
+ * variant x locality multiplication across /services/breast-imaging.
+ */
+export function evaluateBreastDoorwayGuard(
+  input: BreastDoorwayInput,
+): WesDoorwayResult {
+  const testSlug = (input.breastSlug || '').toLowerCase();
+  const locSlug = (input.locationSlug || '').toLowerCase();
+  const reasons: string[] = [];
+
+  const isAlias = Boolean(locSlug && isBreastLocationAlias(locSlug));
+  const isDisallowedVariantLocation = Boolean(
+    locSlug && testSlug !== PRIMARY_BREAST_SLUG,
+  );
+
+  if (isAlias) reasons.push(`alias-redirect-slug:${locSlug}`);
+  if (isDisallowedVariantLocation) {
+    reasons.push(`variant-location-multiplication-blocked:${testSlug}/${locSlug}`);
+  }
+
+  const hasValidGeo = input.isMacroHub
+    ? (input.coveredPincodeCount ?? 0) >= 5
+    : typeof input.latitude === 'number' &&
+      typeof input.longitude === 'number' &&
+      !Number.isNaN(input.latitude) &&
+      !Number.isNaN(input.longitude) &&
+      Boolean(input.pincode && VALID_PIN_RE.test(input.pincode));
+
+  const isCanonicalSlug = !isAlias && !isDisallowedVariantLocation;
+
+  const hasVerifiedLogistics =
+    Boolean(input.coldChainEta?.trim()) &&
+    Boolean(input.corridorSummary?.trim()) &&
+    (input.isMacroHub || typeof input.distanceToNearestHubKm === 'number');
+
+  const quickAnswerWords = (input.quickAnswer || '').trim().split(/\s+/).filter(Boolean).length;
+  const hasCompleteMetadata =
+    Boolean(input.h1?.trim()) &&
+    Boolean(input.metaTitle && input.metaTitle.length > 10 && input.metaTitle.length <= 70) &&
+    Boolean(input.metaDescription && input.metaDescription.length >= 90) &&
+    quickAnswerWords >= 25 &&
+    (input.faqCount ?? 0) >= 6;
+
+  const hasLocalGraphRichness = input.isMacroHub
+    ? (input.macroLocalityCount ?? 0) >= 5
+    : (input.nearestSiblingCount ?? 0) >= 3 &&
+      ((input.microNeighborhoodCount ?? 0) >= 1 ||
+        (input.exactPincodePartnersCount ?? 0) >= 1 ||
+        (input.nearestSiblingCount ?? 0) >= 5);
+
+  const checks: WesDoorwayCheck[] = [
+    { id: 'geo-pin', label: 'Valid Geo & PIN Coverage', passed: hasValidGeo, points: hasValidGeo ? 20 : 0, maxPoints: 20 },
+    { id: 'canonical', label: 'Canonical Non-Alias Slug', passed: isCanonicalSlug, points: isCanonicalSlug ? 20 : 0, maxPoints: 20 },
+    { id: 'logistics', label: 'Verified In-Center Female Suite Access', passed: hasVerifiedLogistics, points: hasVerifiedLogistics ? 20 : 0, maxPoints: 20 },
+    { id: 'metadata', label: 'Complete SEO & AEO Content', passed: hasCompleteMetadata, points: hasCompleteMetadata ? 20 : 0, maxPoints: 20 },
+    { id: 'graph', label: 'Internal Sibling / Local Graph', passed: hasLocalGraphRichness, points: hasLocalGraphRichness ? 20 : 0, maxPoints: 20 },
+  ];
+
+  const score = checks.reduce((sum, c) => sum + c.points, 0);
+  const isIndexable = score >= 80 && !isAlias && !isDisallowedVariantLocation;
+
+  if (!hasValidGeo) reasons.push('missing-valid-geo-or-pin');
+  if (!hasVerifiedLogistics) reasons.push('missing-breast-suite-logistics');
+  if (!hasCompleteMetadata) reasons.push('incomplete-seo-aeo-metadata');
+  if (!hasLocalGraphRichness) reasons.push('thin-local-graph');
+
+  return {
+    score,
+    maxScore: 100,
+    isIndexable,
+    robots: isIndexable ? 'index, follow' : 'noindex, follow',
+    reasons,
+    checks,
+  };
+}
+
+export interface FertilityDoorwayInput {
+  fertilitySlug: string;
+  locationSlug?: string;
+  isMacroHub?: boolean;
+  latitude?: number;
+  longitude?: number;
+  pincode?: string;
+  coveredPincodeCount?: number;
+  distanceToNearestHubKm?: number | null;
+  coldChainEta?: string;
+  corridorSummary?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  quickAnswer?: string;
+  faqCount?: number;
+  nearestSiblingCount?: number;
+  microNeighborhoodCount?: number;
+  exactPincodePartnersCount?: number;
+  macroLocalityCount?: number;
+}
+
+/**
+ * Uniqueness & completeness gate preventing thin/doorway pages and blocking
+ * variant x locality multiplication across /services/womens-fertility.
+ */
+export function evaluateFertilityDoorwayGuard(
+  input: FertilityDoorwayInput,
+): WesDoorwayResult {
+  const testSlug = (input.fertilitySlug || '').toLowerCase();
+  const locSlug = (input.locationSlug || '').toLowerCase();
+  const reasons: string[] = [];
+
+  const isAlias = Boolean(locSlug && isFertilityLocationAlias(locSlug));
+  const isDisallowedVariantLocation = Boolean(
+    locSlug && testSlug !== PRIMARY_FERTILITY_SLUG,
+  );
+
+  if (isAlias) reasons.push(`alias-redirect-slug:${locSlug}`);
+  if (isDisallowedVariantLocation) {
+    reasons.push(`variant-location-multiplication-blocked:${testSlug}/${locSlug}`);
+  }
+
+  const hasValidGeo = input.isMacroHub
+    ? (input.coveredPincodeCount ?? 0) >= 5
+    : typeof input.latitude === 'number' &&
+      typeof input.longitude === 'number' &&
+      !Number.isNaN(input.latitude) &&
+      !Number.isNaN(input.longitude) &&
+      Boolean(input.pincode && VALID_PIN_RE.test(input.pincode));
+
+  const isCanonicalSlug = !isAlias && !isDisallowedVariantLocation;
+
+  const hasVerifiedLogistics =
+    Boolean(input.coldChainEta?.trim()) &&
+    Boolean(input.corridorSummary?.trim()) &&
+    (input.isMacroHub || typeof input.distanceToNearestHubKm === 'number');
+
+  const quickAnswerWords = (input.quickAnswer || '').trim().split(/\s+/).filter(Boolean).length;
+  const hasCompleteMetadata =
+    Boolean(input.h1?.trim()) &&
+    Boolean(input.metaTitle && input.metaTitle.length > 10 && input.metaTitle.length <= 70) &&
+    Boolean(input.metaDescription && input.metaDescription.length >= 90) &&
+    quickAnswerWords >= 25 &&
+    (input.faqCount ?? 0) >= 6;
+
+  const hasLocalGraphRichness = input.isMacroHub
+    ? (input.macroLocalityCount ?? 0) >= 5
+    : (input.nearestSiblingCount ?? 0) >= 3 &&
+      ((input.microNeighborhoodCount ?? 0) >= 1 ||
+        (input.exactPincodePartnersCount ?? 0) >= 1 ||
+        (input.nearestSiblingCount ?? 0) >= 5);
+
+  const checks: WesDoorwayCheck[] = [
+    { id: 'geo-pin', label: 'Valid Geo & PIN Coverage', passed: hasValidGeo, points: hasValidGeo ? 20 : 0, maxPoints: 20 },
+    { id: 'canonical', label: 'Canonical Non-Alias Slug', passed: isCanonicalSlug, points: isCanonicalSlug ? 20 : 0, maxPoints: 20 },
+    { id: 'logistics', label: 'Verified In-Center Female Suite Access', passed: hasVerifiedLogistics, points: hasVerifiedLogistics ? 20 : 0, maxPoints: 20 },
+    { id: 'metadata', label: 'Complete SEO & AEO Content', passed: hasCompleteMetadata, points: hasCompleteMetadata ? 20 : 0, maxPoints: 20 },
+    { id: 'graph', label: 'Internal Sibling / Local Graph', passed: hasLocalGraphRichness, points: hasLocalGraphRichness ? 20 : 0, maxPoints: 20 },
+  ];
+
+  const score = checks.reduce((sum, c) => sum + c.points, 0);
+  const isIndexable = score >= 80 && !isAlias && !isDisallowedVariantLocation;
+
+  if (!hasValidGeo) reasons.push('missing-valid-geo-or-pin');
+  if (!hasVerifiedLogistics) reasons.push('missing-fertility-suite-logistics');
+  if (!hasCompleteMetadata) reasons.push('incomplete-seo-aeo-metadata');
+  if (!hasLocalGraphRichness) reasons.push('thin-local-graph');
+
+  return {
+    score,
+    maxScore: 100,
+    isIndexable,
+    robots: isIndexable ? 'index, follow' : 'noindex, follow',
+    reasons,
+    checks,
+  };
+}
+
+export interface MriDoorwayInput {
+  mriSlug: string;
+  locationSlug?: string;
+  isMacroHub?: boolean;
+  latitude?: number;
+  longitude?: number;
+  pincode?: string;
+  coveredPincodeCount?: number;
+  distanceToNearestHubKm?: number | null;
+  coldChainEta?: string;
+  corridorSummary?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  quickAnswer?: string;
+  faqCount?: number;
+  nearestSiblingCount?: number;
+  microNeighborhoodCount?: number;
+  exactPincodePartnersCount?: number;
+  macroLocalityCount?: number;
+}
+
+/**
+ * Uniqueness & completeness gate preventing thin/doorway pages and blocking
+ * variant x locality multiplication across /services/mri-services.
+ */
+export function evaluateMriLocationGate(
+  input: MriDoorwayInput,
+): WesDoorwayResult {
+  const testSlug = (input.mriSlug || '').toLowerCase();
+  const locSlug = (input.locationSlug || '').toLowerCase();
+  const reasons: string[] = [];
+
+  const isAlias = Boolean(locSlug && isMriLocationAlias(locSlug));
+  const isDisallowedVariantLocation = Boolean(
+    locSlug && testSlug !== PRIMARY_MRI_SLUG,
+  );
+
+  if (isAlias) reasons.push(`alias-redirect-slug:${locSlug}`);
+  if (isDisallowedVariantLocation) {
+    reasons.push(`variant-location-multiplication-blocked:${testSlug}/${locSlug}`);
+  }
+
+  const hasValidGeo = input.isMacroHub
+    ? (input.coveredPincodeCount ?? 0) >= 5
+    : typeof input.latitude === 'number' &&
+      typeof input.longitude === 'number' &&
+      !Number.isNaN(input.latitude) &&
+      !Number.isNaN(input.longitude) &&
+      Boolean(input.pincode && VALID_PIN_RE.test(input.pincode));
+
+  const isCanonicalSlug = !isAlias && !isDisallowedVariantLocation;
+
+  const hasVerifiedLogistics =
+    Boolean(input.coldChainEta?.trim()) &&
+    Boolean(input.corridorSummary?.trim()) &&
+    (input.isMacroHub || typeof input.distanceToNearestHubKm === 'number');
+
+  const quickAnswerWords = (input.quickAnswer || '').trim().split(/\s+/).filter(Boolean).length;
+  const hasCompleteMetadata =
+    Boolean(input.h1?.trim()) &&
+    Boolean(input.metaTitle && input.metaTitle.length > 10 && input.metaTitle.length <= 70) &&
+    Boolean(input.metaDescription && input.metaDescription.length >= 90) &&
+    quickAnswerWords >= 25 &&
+    (input.faqCount ?? 0) >= 6;
+
+  const hasLocalGraphRichness = input.isMacroHub
+    ? (input.macroLocalityCount ?? 0) >= 5
+    : (input.nearestSiblingCount ?? 0) >= 3 &&
+      ((input.microNeighborhoodCount ?? 0) >= 1 ||
+        (input.exactPincodePartnersCount ?? 0) >= 1 ||
+        (input.nearestSiblingCount ?? 0) >= 5);
+
+  const checks: WesDoorwayCheck[] = [
+    { id: 'geo-pin', label: 'Valid Geo & PIN Coverage', passed: hasValidGeo, points: hasValidGeo ? 20 : 0, maxPoints: 20 },
+    { id: 'canonical', label: 'Canonical Non-Alias Slug', passed: isCanonicalSlug, points: isCanonicalSlug ? 20 : 0, maxPoints: 20 },
+    { id: 'logistics', label: 'Verified In-Center 3.0T MRI Suite Access', passed: hasVerifiedLogistics, points: hasVerifiedLogistics ? 20 : 0, maxPoints: 20 },
+    { id: 'metadata', label: 'Complete SEO & AEO Content', passed: hasCompleteMetadata, points: hasCompleteMetadata ? 20 : 0, maxPoints: 20 },
+    { id: 'graph', label: 'Internal Sibling / Local Graph', passed: hasLocalGraphRichness, points: hasLocalGraphRichness ? 20 : 0, maxPoints: 20 },
+  ];
+
+  const score = checks.reduce((sum, c) => sum + c.points, 0);
+  const isIndexable = score >= 80 && !isAlias && !isDisallowedVariantLocation;
+
+  if (!hasValidGeo) reasons.push('missing-valid-geo-or-pin');
+  if (!hasVerifiedLogistics) reasons.push('missing-mri-suite-logistics');
   if (!hasCompleteMetadata) reasons.push('incomplete-seo-aeo-metadata');
   if (!hasLocalGraphRichness) reasons.push('thin-local-graph');
 

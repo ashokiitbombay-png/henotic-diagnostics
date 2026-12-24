@@ -256,7 +256,7 @@ export default function GlobalSearchModal() {
       if (searchResults[selectedIndex]) {
         handleSelect(searchResults[selectedIndex].url);
       } else if (query.trim()) {
-        handleSelect(`/services/mri-scan/${activeLocation.region}/${activeLocation.city}`);
+        handleSelect(`/services/mri-services/mri-scan/${activeLocation.city}`);
       }
     }
   };

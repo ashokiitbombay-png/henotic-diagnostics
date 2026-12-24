@@ -470,6 +470,187 @@ export const DIAGNOSTIC_SILO_ONLY_SLUGS = new Set<string>([
 ]);
 
 /**
+ * All 24 legacy flat Pathology & Lab Tests /services/* slugs permanently 301-redirected
+ * into the 4-level /services/pathology-lab-tests physical silo.
+ */
+export const PATHOLOGY_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'blood-test': '/services/pathology-lab-tests/blood-test',
+  'lab-test': '/services/pathology-lab-tests/blood-test',
+  'pathology-test': '/services/pathology-lab-tests/blood-test',
+  'home-blood-collection': '/services/pathology-lab-tests/blood-test',
+  'cbc-test': '/services/pathology-lab-tests/cbc-test',
+  'lipid-profile': '/services/pathology-lab-tests/lipid-profile',
+  'thyroid-test': '/services/pathology-lab-tests/thyroid-test',
+  'thyroid-profile': '/services/pathology-lab-tests/thyroid-test',
+  'liver-function-test': '/services/pathology-lab-tests/liver-function-test',
+  'kidney-function-test': '/services/pathology-lab-tests/kidney-function-test',
+  'hba1c-test': '/services/pathology-lab-tests/hba1c-test',
+  'diabetes-test': '/services/pathology-lab-tests/hba1c-test',
+  'vitamin-d-test': '/services/pathology-lab-tests/vitamin-d-b12-iron-profile',
+  'vitamin-b12-test': '/services/pathology-lab-tests/vitamin-d-b12-iron-profile',
+  'iron-profile': '/services/pathology-lab-tests/vitamin-d-b12-iron-profile',
+  'urine-test': '/services/pathology-lab-tests/urine-stool-microscopy-test',
+  'stool-test': '/services/pathology-lab-tests/urine-stool-microscopy-test',
+  'hormone-test': '/services/pathology-lab-tests/hormone-tumor-marker-test',
+  'tumor-marker-test': '/services/pathology-lab-tests/hormone-tumor-marker-test',
+  'infection-test': '/services/pathology-lab-tests/fever-infection-blood-test',
+  'covid-test': '/services/pathology-lab-tests/fever-infection-blood-test',
+  'dengue-test': '/services/pathology-lab-tests/fever-infection-blood-test',
+  'malaria-test': '/services/pathology-lab-tests/fever-infection-blood-test',
+  'typhoid-test': '/services/pathology-lab-tests/fever-infection-blood-test',
+};
+
+/**
+ * Pathology & Lab Tests hub & 11 canonical pillar slugs owned exclusively by the 4-level
+ * /services/pathology-lab-tests physical silo (excluded from legacy flat sitemaps).
+ */
+export const PATHOLOGY_SILO_ONLY_SLUGS = new Set<string>([
+  'pathology-lab-tests',
+  'blood-test',
+  'cbc-test',
+  'lipid-profile',
+  'thyroid-test',
+  'liver-function-test',
+  'kidney-function-test',
+  'hba1c-test',
+  'vitamin-d-b12-iron-profile',
+  'urine-stool-microscopy-test',
+  'hormone-tumor-marker-test',
+  'fever-infection-blood-test',
+]);
+
+/**
+ * All 9 legacy flat Breast Imaging /services/* slugs permanently 301-redirected
+ * into the 4-level /services/breast-imaging physical silo (excluding breast-imaging
+ * itself, which IS the 200 OK Category Silo Hub).
+ */
+export const BREAST_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  mammography: '/services/breast-imaging/mammography',
+  'digital-mammography': '/services/breast-imaging/mammography',
+  '3d-mammography': '/services/breast-imaging/3d-mammography',
+  'digital-breast-tomosynthesis': '/services/breast-imaging/3d-mammography',
+  '3d-breast-imaging': '/services/breast-imaging/3d-mammography',
+  sonomammography: '/services/breast-imaging/sonomammography',
+  'breast-cancer-screening': '/services/breast-imaging/breast-cancer-screening',
+  'breast-screening': '/services/breast-imaging/breast-cancer-screening',
+  'breast-diagnostics': '/services/breast-imaging/breast-diagnostics',
+};
+
+/**
+ * Breast Imaging hub & 5 canonical pillar slugs owned exclusively by the 4-level
+ * /services/breast-imaging physical silo (excluded from legacy flat sitemaps).
+ */
+export const BREAST_SILO_ONLY_SLUGS = new Set<string>([
+  'breast-imaging',
+  'mammography',
+  '3d-mammography',
+  'sonomammography',
+  'breast-cancer-screening',
+  'breast-diagnostics',
+]);
+
+/**
+ * All 11 legacy flat Women's Health & Fertility /services/* slugs permanently 301-redirected
+ * into the 4-level /services/womens-fertility physical silo (excluding womens-fertility
+ * itself, which IS the 200 OK Category Silo Hub).
+ */
+export const FERTILITY_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'follicular-study': '/services/womens-fertility/follicular-study',
+  'ovulation-study': '/services/womens-fertility/follicular-study',
+  'ovulation-monitoring': '/services/womens-fertility/follicular-study',
+  'fertility-monitoring': '/services/womens-fertility/follicular-study',
+  'fertility-scan': '/services/womens-fertility/fertility-scan',
+  'fertility-assessment': '/services/womens-fertility/fertility-scan',
+  'pelvic-scan-for-fertility': '/services/womens-fertility/fertility-scan',
+  'gynecology-ultrasound': '/services/womens-fertility/gynecology-ultrasound',
+  'reproductive-health-screening': '/services/womens-fertility/reproductive-health-screening',
+  'hsg-test': '/services/womens-fertility/hsg-test',
+  'ssg-test': '/services/womens-fertility/ssg-test',
+};
+
+/**
+ * Women's Health & Fertility hub & 6 canonical pillar slugs owned exclusively by the 4-level
+ * /services/womens-fertility physical silo (excluded from legacy flat sitemaps).
+ */
+export const FERTILITY_SILO_ONLY_SLUGS = new Set<string>([
+  'womens-fertility',
+  'follicular-study',
+  'fertility-scan',
+  'gynecology-ultrasound',
+  'reproductive-health-screening',
+  'hsg-test',
+  'ssg-test',
+]);
+
+/**
+ * All 39 legacy flat MRI /services/* slugs permanently 301-redirected
+ * into the 4-level /services/mri-services physical silo.
+ */
+export const MRI_SILO_REDIRECTED_SLUGS: Record<string, string> = {
+  'mri-scan': '/services/mri-services/mri-scan',
+  'contrast-mri': '/services/mri-services/mri-scan',
+  'mri-brain': '/services/mri-services/mri-brain',
+  'brain-mri': '/services/mri-services/mri-brain',
+  'mri-brain-screening': '/services/mri-services/mri-brain',
+  'mri-spine': '/services/mri-services/mri-spine',
+  'spine-mri': '/services/mri-services/mri-spine',
+  'cervical-spine-mri': '/services/mri-services/mri-spine',
+  'lumbar-spine-mri': '/services/mri-services/mri-spine',
+  'whole-spine-mri': '/services/mri-services/mri-spine',
+  'mri-neck': '/services/mri-services/mri-head-neck-ent',
+  'mri-pituitary': '/services/mri-services/mri-head-neck-ent',
+  'mri-orbit': '/services/mri-services/mri-head-neck-ent',
+  'mri-face': '/services/mri-services/mri-head-neck-ent',
+  'mri-paranasal-sinus': '/services/mri-services/mri-head-neck-ent',
+  'mri-knee': '/services/mri-services/mri-knee',
+  'knee-mri': '/services/mri-services/mri-knee',
+  'mri-shoulder': '/services/mri-services/mri-shoulder',
+  'shoulder-mri': '/services/mri-services/mri-shoulder',
+  'mri-joint': '/services/mri-services/mri-joints-msk',
+  'mri-hip': '/services/mri-services/mri-joints-msk',
+  'mri-thigh': '/services/mri-services/mri-joints-msk',
+  'mri-ankle': '/services/mri-services/mri-joints-msk',
+  'mri-foot': '/services/mri-services/mri-joints-msk',
+  'mri-elbow': '/services/mri-services/mri-joints-msk',
+  'mri-wrist': '/services/mri-services/mri-joints-msk',
+  'mri-hand': '/services/mri-services/mri-joints-msk',
+  'abdominal-mri': '/services/mri-services/mri-abdomen-pelvis',
+  'mri-whole-abdomen': '/services/mri-services/mri-abdomen-pelvis',
+  'pelvis-mri': '/services/mri-services/mri-abdomen-pelvis',
+  'mri-enterography': '/services/mri-services/mri-abdomen-pelvis',
+  'mri-mrcp': '/services/mri-services/mri-mrcp',
+  'mrcp-scan': '/services/mri-services/mri-mrcp',
+  'mri-angiography': '/services/mri-services/mri-angiography',
+  'mr-angiography': '/services/mri-services/mri-angiography',
+  'cardiac-mri': '/services/mri-services/cardiac-mri',
+  'mri-prostate': '/services/mri-services/mri-prostate',
+  'breast-mri': '/services/mri-services/breast-mri',
+  'whole-body-mri': '/services/mri-services/whole-body-mri',
+};
+
+/**
+ * MRI Services hub & 14 canonical pillar slugs owned exclusively by the 4-level
+ * /services/mri-services physical silo (excluded from legacy flat sitemaps).
+ */
+export const MRI_SILO_ONLY_SLUGS = new Set<string>([
+  'mri-services',
+  'mri-scan',
+  'mri-brain',
+  'mri-spine',
+  'mri-head-neck-ent',
+  'mri-knee',
+  'mri-shoulder',
+  'mri-joints-msk',
+  'mri-abdomen-pelvis',
+  'mri-mrcp',
+  'mri-angiography',
+  'cardiac-mri',
+  'mri-prostate',
+  'breast-mri',
+  'whole-body-mri',
+]);
+
+/**
  * Inpatient hospital surgical procedures that do not have L2/L3 neighborhood pages.
  */
 export const HOSPITAL_SURGICAL_SERVICES = new Set<string>([
@@ -498,13 +679,7 @@ export const DEPRECATED_REGIONS = new Set<string>(['mumbai-suburban']);
  * and are excluded from XML sitemaps and internal links.
  */
 export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
-  // MRI exact permutations & suffix duplicates (6)
-  'brain-mri': 'mri-brain',
-  'spine-mri': 'mri-spine',
-  'shoulder-mri': 'mri-shoulder',
-  'knee-mri': 'mri-knee',
-  'mrcp-scan': 'mri-mrcp',
-  'mr-angiography': 'mri-angiography',
+  // (MRI duplicates moved into 4-level /services/mri-services silo)
   // CT exact permutations & suffix duplicates (2)
   'brain-ct-scan': 'ct-brain',
   'ct-coronary-angiography': 'coronary-ct-angiography',
@@ -519,8 +694,7 @@ export const CANONICAL_VARIANT_TO_PRIMARY: Record<string, string> = {
   'fibroscan-test': 'fibroscan',
   'liver-fibroscan': 'fibroscan',
   'hepatic-elastography': 'liver-elastography',
-  // Pathology duplicate (health checkup duplicates moved into 4-level /services/health-checkups silo)
-  'thyroid-profile': 'thyroid-test',
+  // (Pathology thyroid-profile moved into 4-level /services/pathology-lab-tests silo)
   // Genetics duplicates (5)
   'genetic-counselling-service': 'genetic-counselling',
   'chromosomal-testing': 'chromosomal-analysis',
@@ -942,6 +1116,14 @@ export const CANONICAL_PRIMARY_SERVICES: string[] = services.filter(
     !DOPPLER_SILO_ONLY_SLUGS.has(slug) &&
     !(slug in DIAGNOSTIC_SILO_REDIRECTED_SLUGS) &&
     !DIAGNOSTIC_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in PATHOLOGY_SILO_REDIRECTED_SLUGS) &&
+    !PATHOLOGY_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in BREAST_SILO_REDIRECTED_SLUGS) &&
+    !BREAST_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in FERTILITY_SILO_REDIRECTED_SLUGS) &&
+    !FERTILITY_SILO_ONLY_SLUGS.has(slug) &&
+    !(slug in MRI_SILO_REDIRECTED_SLUGS) &&
+    !MRI_SILO_ONLY_SLUGS.has(slug) &&
     !HOSPITAL_SURGICAL_SERVICES.has(slug) &&
     !(slug in CANONICAL_VARIANT_TO_PRIMARY)
 );
@@ -1201,6 +1383,78 @@ export function getL1IndexingDirective(serviceSlug: string): IndexingDirective {
       reason: 'redirected-301-diagnostic-silo',
     };
   }
+  if (s === 'pathology-lab-tests') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/pathology-lab-tests`,
+      includeInSitemap: false,
+      reason: 'pathology-silo-category-hub',
+    };
+  }
+  if (s in PATHOLOGY_SILO_REDIRECTED_SLUGS || PATHOLOGY_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-pathology-silo',
+    };
+  }
+  if (s === 'breast-imaging') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/breast-imaging`,
+      includeInSitemap: false,
+      reason: 'breast-silo-category-hub',
+    };
+  }
+  if (s in BREAST_SILO_REDIRECTED_SLUGS || BREAST_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-breast-silo',
+    };
+  }
+  if (s === 'womens-fertility') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/womens-fertility`,
+      includeInSitemap: false,
+      reason: 'fertility-silo-category-hub',
+    };
+  }
+  if (s in FERTILITY_SILO_REDIRECTED_SLUGS || FERTILITY_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-fertility-silo',
+    };
+  }
+  if (s === 'mri-services') {
+    return {
+      index: true,
+      follow: true,
+      canonicalUrl: `${BASE_URL}/services/mri-services`,
+      includeInSitemap: false,
+      reason: 'mri-silo-category-hub',
+    };
+  }
+  if (s in MRI_SILO_REDIRECTED_SLUGS || MRI_SILO_ONLY_SLUGS.has(s)) {
+    return {
+      index: false,
+      follow: true,
+      canonicalUrl: selfUrl,
+      includeInSitemap: false,
+      reason: 'redirected-301-mri-silo',
+    };
+  }
   const exists = ALL_SERVICE_SET.has(s);
   if (!exists) {
     return {
@@ -1255,6 +1509,14 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
     DOPPLER_SILO_ONLY_SLUGS.has(s) ||
     s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS ||
     DIAGNOSTIC_SILO_ONLY_SLUGS.has(s) ||
+    s in PATHOLOGY_SILO_REDIRECTED_SLUGS ||
+    PATHOLOGY_SILO_ONLY_SLUGS.has(s) ||
+    s in BREAST_SILO_REDIRECTED_SLUGS ||
+    BREAST_SILO_ONLY_SLUGS.has(s) ||
+    s in FERTILITY_SILO_REDIRECTED_SLUGS ||
+    FERTILITY_SILO_ONLY_SLUGS.has(s) ||
+    s in MRI_SILO_REDIRECTED_SLUGS ||
+    MRI_SILO_ONLY_SLUGS.has(s) ||
     HOSPITAL_SURGICAL_SERVICES.has(s)
   ) {
     return {
@@ -1343,6 +1605,14 @@ export function getL3IndexingDirective(
     DOPPLER_SILO_ONLY_SLUGS.has(s) ||
     s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS ||
     DIAGNOSTIC_SILO_ONLY_SLUGS.has(s) ||
+    s in PATHOLOGY_SILO_REDIRECTED_SLUGS ||
+    PATHOLOGY_SILO_ONLY_SLUGS.has(s) ||
+    s in BREAST_SILO_REDIRECTED_SLUGS ||
+    BREAST_SILO_ONLY_SLUGS.has(s) ||
+    s in FERTILITY_SILO_REDIRECTED_SLUGS ||
+    FERTILITY_SILO_ONLY_SLUGS.has(s) ||
+    s in MRI_SILO_REDIRECTED_SLUGS ||
+    MRI_SILO_ONLY_SLUGS.has(s) ||
     HOSPITAL_SURGICAL_SERVICES.has(s)
   ) {
     return {

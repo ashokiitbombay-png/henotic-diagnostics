@@ -66,10 +66,10 @@ const EXTENDED_HUBS = [
 ];
 
 const MUMBAI_CORRIDORS = [
-  { name: "South Mumbai", href: "/services/mri-scan/south-mumbai" },
-  { name: "Central Suburbs", href: "/services/mri-scan/central-suburbs" },
-  { name: "Western Suburbs", href: "/services/mri-scan/western-suburbs" },
-  { name: "Eastern Suburbs", href: "/services/mri-scan/eastern-suburbs" },
+  { name: "South Mumbai", href: "/services/mri-services/mri-scan/south-mumbai" },
+  { name: "Central Suburbs", href: "/services/mri-services/mri-scan/central-suburbs-mumbai" },
+  { name: "Western Suburbs", href: "/services/mri-services/mri-scan/western-suburbs-mumbai" },
+  { name: "Eastern Suburbs", href: "/services/mri-services/mri-scan/eastern-suburbs-mumbai" },
 ];
 
 const SERVICE_DEPARTMENTS = [
@@ -85,7 +85,7 @@ const SERVICE_DEPARTMENTS = [
   { name: "Liquid Biopsy NGS", href: "/services/liquid-biopsy" },
   { name: "Cardiology", href: "/services/category/cardiology" },
   { name: "Breast Imaging", href: "/services/category/breast-imaging" },
-  { name: "Women's & Fertility", href: "/services/category/womens-fertility" },
+  { name: "Women's & Fertility", href: "/services/womens-fertility" },
   { name: "Liver & FibroScan", href: "/services/category/liver" },
   { name: "Genetic & NIPT", href: "/services/category/genetics" },
   { name: "Genomic Sequencing", href: "/services/category/genomic-sequencing" },
@@ -95,13 +95,14 @@ const SERVICE_DEPARTMENTS = [
 ];
 
 const FLAGSHIP_TESTS = [
-  { name: "3.0T MRI Scan", href: "/services/mri-scan" },
+  { name: "3.0T MRI Scan", href: "/services/mri-services/mri-scan" },
   { name: "128-Slice CT Scan", href: "/services/ct-scan" },
   { name: "Whole Body PET-CT", href: "/services/pet-ct" },
   { name: "Ultrasound & USG", href: "/services/ultrasound-sonography" },
   { name: "Pregnancy Sonography", href: "/services/pregnancy-fetal-medicine/pregnancy-sonography" },
   { name: "Color Doppler", href: "/services/doppler-studies/color-doppler" },
-  { name: "Digital Mammography", href: "/services/mammography" },
+  { name: "Digital Mammography", href: "/services/breast-imaging/mammography" },
+  { name: "Follicular Study & Fertility", href: "/services/womens-fertility/follicular-study" },
   { name: "HRCT Chest Scan", href: "/services/hrct-chest" },
   { name: "2D Echocardiography", href: "/services/2d-echo" },
   { name: "Liver FibroScan", href: "/services/fibroscan" },
@@ -113,8 +114,8 @@ const FLAGSHIP_TESTS = [
   { name: "Allergy Blood Test (IgE)", href: "/services/allergy-testing/allergy-blood-test" },
   { name: "Full Body Checkup", href: "/services/health-checkups/full-body-checkup" },
   { name: "Health Checkup Packages", href: "/services/health-checkups" },
-  { name: "Pathology Blood Tests", href: "/services/blood-test" },
-  { name: "Thyroid Profile", href: "/services/thyroid-test" },
+  { name: "Pathology Blood Tests", href: "/services/pathology-lab-tests/blood-test" },
+  { name: "Thyroid Profile", href: "/services/pathology-lab-tests/thyroid-test" },
 ];
 
 const DIRECT_ACCESS_LINKS = [

@@ -51,7 +51,7 @@ const RELATED_ONCOLOGY_LINKS = [
   { name: 'Whole Body PET-CT', href: '/services/whole-body-pet-ct', tag: 'FDG Imaging' },
   { name: 'PSMA PET Scan', href: '/services/psma-pet-scan', tag: 'Prostate Cancer' },
   { name: 'CT Guided Biopsy', href: '/services/ct-guided-biopsy', tag: 'Tissue Reflex' },
-  { name: 'Tumor Marker Test', href: '/services/tumor-marker-test', tag: 'Blood Biomarker' },
+  { name: 'Tumor Marker Test', href: '/services/pathology-lab-tests/hormone-tumor-marker-test', tag: 'Blood Biomarker' },
   { name: 'Genetic Counselling', href: '/services/genetic-counselling', tag: 'MD Support' },
 ];
 

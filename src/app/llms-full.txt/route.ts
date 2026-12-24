@@ -57,13 +57,41 @@ import {
   getAllCanonicalDiagnosticLocalities,
 } from '@/config/diagnostic-center';
 import {
+  PATHOLOGY_LOCATION_ALIASES,
+  PATHOLOGY_SILO_BASE_PATH,
+  PRIMARY_PATHOLOGY_SLUG,
+  getAllCanonicalPathologyLocalities,
+} from '@/config/pathology-test';
+import {
+  BREAST_LOCATION_ALIASES,
+  BREAST_SILO_BASE_PATH,
+  PRIMARY_BREAST_SLUG,
+  getAllCanonicalBreastLocalities,
+} from '@/config/breast-imaging';
+import {
+  FERTILITY_REGION_ALIAS_MAP,
+  FERTILITY_SILO_BASE_PATH,
+  PRIMARY_FERTILITY_SLUG,
+  getAllCanonicalFertilityLocalities,
+} from '@/config/womens-fertility';
+import {
+  MRI_REGION_ALIASES,
+  MRI_SILO_BASE_PATH,
+  PRIMARY_MRI_SLUG,
+  getAllCanonicalMriLocalities,
+} from '@/config/mri-services';
+import {
   computeAllergyHubLogistics,
+  computeBreastHubLogistics,
   computeDexaHubLogistics,
   computeDiagnosticHubLogistics,
   computeDopplerHubLogistics,
+  computeFertilityHubLogistics,
   computeHealthCheckupHubLogistics,
+  computeMriLocalityLogistics,
   computeLiquidBiopsyHubLogistics,
   computeNiptHubLogistics,
+  computePathologyHubLogistics,
   computePregnancyHubLogistics,
   computeUltrasoundHubLogistics,
   computeWesHubLogistics,
@@ -297,7 +325,94 @@ export async function GET() {
     );
   }
 
-  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n${ultrasoundMatrixLines.join('\n')}\n${pregnancyMatrixLines.join('\n')}\n${dopplerMatrixLines.join('\n')}\n${diagnosticMatrixLines.join('\n')}\n`, {
+  const pathologyLocalities = getAllCanonicalPathologyLocalities();
+  const pathologyMatrixLines = [
+    '',
+    '## Pathology & Lab Tests (NABL, ISO 15189:2022 & 24/7 Home Blood Collection) 349-Locality PIN & Cold-Chain Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Verified Lab Hub | Distance (km) | Service Window | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of pathologyLocalities) {
+    if (loc.slug in PATHOLOGY_LOCATION_ALIASES) {
+      pathologyMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${PATHOLOGY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${PATHOLOGY_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computePathologyHubLogistics(loc.slug);
+    pathologyMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Home pickup: 30–60 min · Same-day MD report'} | https://www.henoticdiagnostics.com${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  const breastLocalities = getAllCanonicalBreastLocalities();
+  const breastMatrixLines = [
+    '',
+    '## Breast Imaging (Female-Led 3D Mammography, DBT & Sonomammography) 349-Locality PIN & Suite Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Verified Suite Hub | Distance (km) | Service Window | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of breastLocalities) {
+    if (loc.slug in BREAST_LOCATION_ALIASES) {
+      breastMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${BREAST_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${BREAST_LOCATION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeBreastHubLogistics(loc.slug);
+    breastMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'In-center female-led suite · Same-day BI-RADS PDF'} | https://www.henoticdiagnostics.com${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  const fertilityLocalities = getAllCanonicalFertilityLocalities();
+  const fertilityMatrixLines = [
+    '',
+    "## Women's Health & Fertility (Follicular Study, AFC, Gynecology USG, HSG & SSG) 349-Locality PIN & Suite Matrix",
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Verified Suite Hub | Distance (km) | Service Window | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+
+  for (const loc of fertilityLocalities) {
+    if (loc.slug in FERTILITY_REGION_ALIAS_MAP) {
+      fertilityMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${FERTILITY_REGION_ALIAS_MAP[loc.slug]} | — | — | https://www.henoticdiagnostics.com${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${FERTILITY_REGION_ALIAS_MAP[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeFertilityHubLogistics(loc.slug);
+    fertilityMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'In-center female-led suite · 15–30 min PDF relay'} | https://www.henoticdiagnostics.com${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  const mriLocalities = getAllCanonicalMriLocalities();
+  const mriMatrixLines = [
+    '',
+    '## MRI Services (3.0T Wide-Bore — 92 Official Scans) 349-Locality PIN & Suite Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Verified 3.0T Hub | Distance (km) | Service Window | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+  for (const loc of mriLocalities) {
+    if (loc.slug in MRI_REGION_ALIASES) {
+      mriMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${MRI_REGION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${MRI_REGION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeMriLocalityLogistics(loc.slug);
+    mriMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'In-center 3.0T wide-bore suite · Same-day digital films & PDF'} | https://www.henoticdiagnostics.com${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${loc.slug} |`,
+    );
+  }
+
+  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n${ultrasoundMatrixLines.join('\n')}\n${pregnancyMatrixLines.join('\n')}\n${dopplerMatrixLines.join('\n')}\n${diagnosticMatrixLines.join('\n')}\n${pathologyMatrixLines.join('\n')}\n${breastMatrixLines.join('\n')}\n${fertilityMatrixLines.join('\n')}\n${mriMatrixLines.join('\n')}\n`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',

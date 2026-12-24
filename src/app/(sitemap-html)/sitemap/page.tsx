@@ -86,17 +86,53 @@ import {
   STATIC_DIAGNOSTIC_PAGES,
   isDiagnosticPillarSlug,
 } from '@/config/diagnostic-center';
+import {
+  PATHOLOGY_MACRO_REGIONS,
+  PATHOLOGY_SILO_BASE_PATH,
+  PRIMARY_PATHOLOGY_SLUG,
+  STATIC_PATHOLOGY_GUIDES,
+  STATIC_PATHOLOGY_PAGES,
+  isPathologyPillarSlug,
+} from '@/config/pathology-test';
+import {
+  BREAST_MACRO_REGIONS,
+  BREAST_SILO_BASE_PATH,
+  PRIMARY_BREAST_SLUG,
+  STATIC_BREAST_GUIDES,
+  STATIC_BREAST_PAGES,
+  isBreastPillarSlug,
+} from '@/config/breast-imaging';
+import {
+  FERTILITY_MACRO_REGIONS,
+  FERTILITY_SILO_BASE_PATH,
+  PRIMARY_FERTILITY_SLUG,
+  STATIC_FERTILITY_GUIDES,
+  STATIC_FERTILITY_PAGES,
+  isFertilityPillarSlug,
+} from '@/config/womens-fertility';
+import {
+  MRI_COMPARISON_GUIDE,
+  MRI_MACRO_HUBS,
+  MRI_SILO_BASE_PATH,
+  PRIMARY_MRI_SLUG,
+  STATIC_MRI_PAGES,
+  isMriPillarSlug,
+} from '@/config/mri-services';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import {
   ALLERGY_SILO_REDIRECTED_SLUGS,
+  BREAST_SILO_REDIRECTED_SLUGS,
   DEPRECATED_REGIONS,
   DEXA_SILO_REDIRECTED_SLUGS,
   DIAGNOSTIC_SILO_REDIRECTED_SLUGS,
   DOPPLER_SILO_REDIRECTED_SLUGS,
   DUPLICATE_RAIGAD_LOCATIONS,
+  FERTILITY_SILO_REDIRECTED_SLUGS,
   HEALTH_CHECKUP_SILO_REDIRECTED_SLUGS,
   LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS,
+  MRI_SILO_REDIRECTED_SLUGS,
   NIPT_SILO_REDIRECTED_SLUGS,
+  PATHOLOGY_SILO_REDIRECTED_SLUGS,
   PREGNANCY_SILO_REDIRECTED_SLUGS,
   ULTRASOUND_SILO_REDIRECTED_SLUGS,
   getL2IndexingDirective,
@@ -155,6 +191,10 @@ export default function HTMLSitemap() {
       s !== 'pregnancy-fetal-medicine' &&
       s !== 'doppler-studies' &&
       s !== 'diagnostic-services' &&
+      s !== 'pathology-lab-tests' &&
+      s !== 'breast-imaging' &&
+      s !== 'womens-fertility' &&
+      s !== 'mri-services' &&
       !(s in ALLERGY_SILO_REDIRECTED_SLUGS && !isAllergyPillarSlug(s)) &&
       !(s in NIPT_SILO_REDIRECTED_SLUGS && !isNiptPillarSlug(s)) &&
       !(s in DEXA_SILO_REDIRECTED_SLUGS && !isDexaPillarSlug(s)) &&
@@ -163,7 +203,11 @@ export default function HTMLSitemap() {
       !(s in ULTRASOUND_SILO_REDIRECTED_SLUGS && !isUltrasoundPillarSlug(s)) &&
       !(s in PREGNANCY_SILO_REDIRECTED_SLUGS && !isPregnancyPillarSlug(s)) &&
       !(s in DOPPLER_SILO_REDIRECTED_SLUGS && !isDopplerPillarSlug(s)) &&
-      !(s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS && !isDiagnosticPillarSlug(s)),
+      !(s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS && !isDiagnosticPillarSlug(s)) &&
+      !(s in PATHOLOGY_SILO_REDIRECTED_SLUGS && !isPathologyPillarSlug(s)) &&
+      !(s in BREAST_SILO_REDIRECTED_SLUGS && !isBreastPillarSlug(s)) &&
+      !(s in FERTILITY_SILO_REDIRECTED_SLUGS && !isFertilityPillarSlug(s)) &&
+      !(s in MRI_SILO_REDIRECTED_SLUGS && !isMriPillarSlug(s)),
   );
   const regions = Object.entries(REGION_LOCATIONS)
     .filter(([region]) => !DEPRECATED_REGIONS.has(region))
@@ -215,6 +259,42 @@ export default function HTMLSitemap() {
             </a>
             <a href="/sitemap-health-checkups.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Health Checkups XML
+            </a>
+            <a href="/sitemap-pathology-tests.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Pathology XML
+            </a>
+            <a href="/sitemaps/pathology-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Pathology Core XML
+            </a>
+            <a href="/api/schema/pathology-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Pathology JSON-LD Catalog
+            </a>
+            <a href="/sitemap-breast-imaging.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Breast Imaging XML
+            </a>
+            <a href="/sitemaps/breast-imaging-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Breast Core XML
+            </a>
+            <a href="/api/schema/breast-imaging-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Breast JSON-LD Catalog
+            </a>
+            <a href="/sitemap-womens-fertility.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Fertility XML
+            </a>
+            <a href="/sitemaps/womens-fertility-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Fertility Core XML
+            </a>
+            <a href="/sitemap-mri-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> MRI Scans XML
+            </a>
+            <a href="/sitemaps/mri-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> MRI Core XML
+            </a>
+            <a href="/api/schema/mri-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> MRI JSON-LD Catalog
+            </a>
+            <a href="/api/schema/womens-fertility-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Fertility JSON-LD Catalog
             </a>
             <a href="/sitemaps/health-checkups-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Health Checkups Core XML
@@ -932,6 +1012,231 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
+        {/* Pathology & Lab Tests (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center"><BookOpen size={20} className="text-[#9f1239]" /></div>
+            Pathology &amp; Lab Tests (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-rose-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#9f1239] mb-3">
+                Category Hub, 11 Core Pathology Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={PATHOLOGY_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-[#881337] hover:bg-rose-100 transition-all"
+                >
+                  Pathology &amp; Lab Tests Category Hub
+                </Link>
+                {STATIC_PATHOLOGY_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${PATHOLOGY_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-[#9f1239] transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_PATHOLOGY_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#9f1239] mb-3">
+                Blood Test &amp; Home Collection — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {PATHOLOGY_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-[#9f1239] transition-all text-center"
+                  >
+                    Blood Test in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Breast Imaging (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-pink-100 flex items-center justify-center"><BookOpen size={20} className="text-[#be185d]" /></div>
+            Breast Imaging (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-pink-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#be185d] mb-3">
+                Category Hub, 5 Core Breast Imaging Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={BREAST_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#fdf2f8] border border-[#fbcfe8] text-xs font-bold text-[#831843] hover:bg-pink-100 transition-all"
+                >
+                  Breast Imaging Category Hub
+                </Link>
+                {STATIC_BREAST_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${BREAST_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-pink-100 text-xs font-semibold text-slate-700 hover:border-pink-300 hover:text-[#be185d] transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_BREAST_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#be185d] mb-3">
+                Digital Mammography &amp; 3D DBT — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {BREAST_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-pink-300 hover:text-[#be185d] transition-all text-center"
+                  >
+                    Mammography in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Women's Health & Fertility Services (4-Level Silo) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center"><BookOpen size={20} className="text-[#115e59]" /></div>
+            Women&apos;s Health &amp; Fertility Services (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-teal-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#115e59] mb-3">
+                Category Hub, 6 Core Fertility Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={FERTILITY_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-xs font-bold text-[#115e59] hover:bg-teal-100 transition-all"
+                >
+                  Women&apos;s Health &amp; Fertility Category Hub
+                </Link>
+                {STATIC_FERTILITY_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${FERTILITY_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-[#dde4da] text-xs font-semibold text-slate-700 hover:border-[#115e59] hover:text-[#115e59] transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                {STATIC_FERTILITY_GUIDES.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-[#c2410c] hover:bg-orange-100 transition-all"
+                  >
+                    Guide: {g.keyword}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#115e59] mb-3">
+                Follicular Study &amp; Fertility Scans — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {FERTILITY_MACRO_REGIONS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-[#faf9f5] border border-[#dde4da] text-xs font-semibold text-slate-700 hover:border-[#115e59] hover:text-[#115e59] transition-all text-center"
+                  >
+                    Follicular Study in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* MRI Services 4-Level Silo */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center"><BookOpen size={20} className="text-[#0F4C81]" /></div>
+            MRI Services (4-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#0F4C81] mb-3">
+                Category Hub, 14 Core MRI Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={MRI_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#F1F6FC] border border-[#0F4C81]/30 text-xs font-bold text-[#0F4C81] hover:bg-blue-100 transition-all"
+                >
+                  MRI Services Category Hub (92 Scans)
+                </Link>
+                {STATIC_MRI_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${MRI_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0F4C81] hover:text-[#0F4C81] transition-all"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+                <Link
+                  href={`/guides/${MRI_COMPARISON_GUIDE.slug}`}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#FFFBF2] border border-[#B88A44]/40 text-xs font-bold text-[#6B3309] hover:bg-amber-100 transition-all"
+                >
+                  Guide: {MRI_COMPARISON_GUIDE.keyword}
+                </Link>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#0F4C81] mb-3">
+                3.0T MRI Scan — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {MRI_MACRO_HUBS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-[#F8FBFF] border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0F4C81] hover:text-[#0F4C81] transition-all text-center"
+                  >
+                    MRI in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Services by Category */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
@@ -948,7 +1253,15 @@ export default function HTMLSitemap() {
                 !(s in PREGNANCY_SILO_REDIRECTED_SLUGS && !isPregnancyPillarSlug(s)) &&
                 !(s in DOPPLER_SILO_REDIRECTED_SLUGS && !isDopplerPillarSlug(s)) &&
                 !(s in DIAGNOSTIC_SILO_REDIRECTED_SLUGS && !isDiagnosticPillarSlug(s)) &&
-                s !== 'diagnostic-services',
+                !(s in PATHOLOGY_SILO_REDIRECTED_SLUGS && !isPathologyPillarSlug(s)) &&
+                !(s in BREAST_SILO_REDIRECTED_SLUGS && !isBreastPillarSlug(s)) &&
+                !(s in FERTILITY_SILO_REDIRECTED_SLUGS && !isFertilityPillarSlug(s)) &&
+                !(s in MRI_SILO_REDIRECTED_SLUGS && !isMriPillarSlug(s)) &&
+                s !== 'diagnostic-services' &&
+                s !== 'pathology-lab-tests' &&
+                s !== 'breast-imaging' &&
+                s !== 'womens-fertility' &&
+                s !== 'mri-services',
             );
             if (slugs.length === 0) return null;
             return (
@@ -979,7 +1292,15 @@ export default function HTMLSitemap() {
                                           ? `${DOPPLER_SILO_BASE_PATH}/${slug}`
                                           : isDiagnosticPillarSlug(slug)
                                             ? `${DIAGNOSTIC_SILO_BASE_PATH}/${slug}`
-                                            : `/services/${slug}`
+                                            : isPathologyPillarSlug(slug)
+                                              ? `${PATHOLOGY_SILO_BASE_PATH}/${slug}`
+                                              : isBreastPillarSlug(slug)
+                                                ? `${BREAST_SILO_BASE_PATH}/${slug}`
+                                                : isFertilityPillarSlug(slug)
+                                                  ? `${FERTILITY_SILO_BASE_PATH}/${slug}`
+                    : isMriPillarSlug(slug)
+                      ? `${MRI_SILO_BASE_PATH}/${slug}`
+                                                  : `/services/${slug}`
                       }
                       className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate"
                       title={formatSlug(slug)}
@@ -1127,6 +1448,54 @@ export default function HTMLSitemap() {
               <a href="/api/schema/diagnostic-services-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>📊 Dx Catalog</span>
                 <span className="text-[10px] text-amber-600 font-normal">JSON-LD API</span>
+              </a>
+              <a href="/sitemap-pathology-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-[#881337] hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🧪 Pathology</span>
+                <span className="text-[10px] text-[#9f1239] font-normal">Hub + 11 Pillars</span>
+              </a>
+              <a href="/sitemaps/pathology-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800 hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🧪 Path Core</span>
+                <span className="text-[10px] text-teal-600 font-normal">11 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/pathology-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 Path Catalog</span>
+                <span className="text-[10px] text-amber-600 font-normal">JSON-LD API</span>
+              </a>
+              <a href="/sitemap-breast-imaging.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-[#831843] hover:bg-pink-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🎀 Breast Imaging</span>
+                <span className="text-[10px] text-[#be185d] font-normal">Hub + 5 Pillars</span>
+              </a>
+              <a href="/sitemaps/breast-imaging-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800 hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🎀 Breast Core</span>
+                <span className="text-[10px] text-teal-600 font-normal">5 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/breast-imaging-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 Breast Catalog</span>
+                <span className="text-[10px] text-amber-600 font-normal">JSON-LD API</span>
+              </a>
+              <a href="/sitemap-mri-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-[#0F4C81] hover:bg-blue-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🧲 MRI Scans XML</span>
+                <span className="text-[10px] text-blue-700 font-normal">Hub + 14 Pillars</span>
+              </a>
+              <a href="/sitemaps/mri-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-[#061428] hover:bg-slate-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>🧲 MRI Core</span>
+                <span className="text-[10px] text-slate-600 font-normal">14 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/mri-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-[#6B3309] hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 MRI Catalog</span>
+                <span className="text-[10px] text-amber-700 font-normal">92 Scans JSON-LD</span>
+              </a>
+              <a href="/sitemap-womens-fertility.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-[#115e59] hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>👩 Fertility XML</span>
+                <span className="text-[10px] text-teal-700 font-normal">Hub + 6 Pillars</span>
+              </a>
+              <a href="/sitemaps/womens-fertility-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>👩 Fertility Core</span>
+                <span className="text-[10px] text-emerald-700 font-normal">6 Pillars + 9 Hubs</span>
+              </a>
+              <a href="/api/schema/womens-fertility-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-[#c2410c] hover:bg-orange-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                <span>📊 Fertility Catalog</span>
+                <span className="text-[10px] text-orange-700 font-normal">JSON-LD API</span>
               </a>
               <a href="/sitemap-allergy-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
                 <span>🧪 Allergy Authority</span>

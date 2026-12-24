@@ -347,3 +347,121 @@ export const DiagnosticPages: CollectionConfig = {
   hooks: { afterChange: [createCollectionRevalidateHook('diagnostic-pages')] },
   fields: buildAuthorityPageFields('diagnostic-panels'),
 };
+
+export const PathologyPanels: CollectionConfig = {
+  slug: 'pathology-panels',
+  labels: { singular: 'Pathology Package', plural: 'Pathology Packages' },
+  admin: {
+    useAsTitle: 'title',
+    group: 'Pathology & Lab Tests',
+    defaultColumns: ['code', 'title', 'tat', 'sortOrder', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('pathology-panels')] },
+  defaultSort: 'sortOrder',
+  fields: buildPanelFields([
+    { name: 'fastingNote', type: 'text' },
+    { name: 'recommendedFor', type: 'text' },
+  ]),
+};
+
+export const PathologyPages: CollectionConfig = {
+  slug: 'pathology-pages',
+  labels: { singular: 'Pathology Pillar Page', plural: 'Pathology Pillar Pages' },
+  admin: {
+    useAsTitle: 'keyword',
+    group: 'Pathology & Lab Tests',
+    defaultColumns: ['keyword', 'slug', 'lastReviewed', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('pathology-pages')] },
+  fields: buildAuthorityPageFields('pathology-panels'),
+};
+
+export const BreastPackages: CollectionConfig = {
+  slug: 'breast-packages',
+  labels: { singular: 'Breast Screening Package', plural: 'Breast Screening Packages' },
+  admin: {
+    useAsTitle: 'title',
+    group: 'Breast Imaging',
+    defaultColumns: ['code', 'title', 'tat', 'sortOrder', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('breast-packages')] },
+  defaultSort: 'sortOrder',
+  fields: buildPanelFields([
+    { name: 'recommendedFor', type: 'text' },
+  ]),
+};
+
+export const BreastPages: CollectionConfig = {
+  slug: 'breast-pages',
+  labels: { singular: 'Breast Imaging Pillar Page', plural: 'Breast Imaging Pillar Pages' },
+  admin: {
+    useAsTitle: 'keyword',
+    group: 'Breast Imaging',
+    defaultColumns: ['keyword', 'slug', 'lastReviewed', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('breast-pages')] },
+  fields: buildAuthorityPageFields('breast-packages'),
+};
+
+export const FertilityPackages: CollectionConfig = {
+  slug: 'fertility-packages',
+  labels: { singular: "Women's Fertility Package", plural: "Women's Fertility Packages" },
+  admin: {
+    useAsTitle: 'title',
+    group: "Women's Health & Fertility",
+    defaultColumns: ['code', 'title', 'tat', 'sortOrder', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('fertility-packages')] },
+  defaultSort: 'sortOrder',
+  fields: buildPanelFields([
+    { name: 'recommendedFor', type: 'text' },
+  ]),
+};
+
+export const FertilityPages: CollectionConfig = {
+  slug: 'fertility-pages',
+  labels: { singular: "Women's Fertility Pillar Page", plural: "Women's Fertility Pillar Pages" },
+  admin: {
+    useAsTitle: 'keyword',
+    group: "Women's Health & Fertility",
+    defaultColumns: ['keyword', 'slug', 'lastReviewed', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('fertility-pages')] },
+  fields: buildAuthorityPageFields('fertility-packages'),
+};
+
+export const MriScans: CollectionConfig = {
+  slug: 'mri-scans',
+  labels: { singular: 'MRI Examination', plural: 'MRI Examinations (92 Catalog)' },
+  admin: {
+    useAsTitle: 'title',
+    group: 'MRI Services',
+    defaultColumns: ['code', 'title', 'category', 'protocol', 'sortOrder', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('mri-scans')] },
+  defaultSort: 'sortOrder',
+  fields: buildPanelFields([
+    { name: 'category', type: 'text' },
+    { name: 'protocol', type: 'text' },
+  ]),
+};
+
+export const MriPages: CollectionConfig = {
+  slug: 'mri-pages',
+  labels: { singular: 'MRI Pillar Page', plural: 'MRI Pillar Pages (14)' },
+  admin: {
+    useAsTitle: 'keyword',
+    group: 'MRI Services',
+    defaultColumns: ['keyword', 'slug', 'lastReviewed', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('mri-pages')] },
+  fields: buildAuthorityPageFields('mri-scans'),
+};
