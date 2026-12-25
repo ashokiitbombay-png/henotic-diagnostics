@@ -373,7 +373,7 @@ const RAW_MASTER_ROWS: RawMasterRow[] = [
   [83, 'Thane, Kalyan & Vasai-Virar', 'Virar West', 'Siddhi Diagnostic & Research Center (SDRC)', 'Partner Center', 'Diagnostic Imaging & Pathology', 'A-Ground Floor, Shree Siddhi Heights, Off Agashi Rd, Near Jakat Naka, Gokul Twp, Virar West, Maharashtra 401303', '401303', 'By Appointment', 'https://maps.app.goo.gl/83a2ib6RXVxUf18y7?g_st=ac', ''],
 
   // --- RAIGAD (2) ---
-  [84, 'Raigad', 'Karjat', 'Sonoview Diagnostics – Karjat', 'Partner Center', 'Sonography, Radiology & Diagnostics', 'Ground Floor, Solanki Building, 531, Mahavir Peth Rd, Aamrai, Karjat, Maharashtra 410201', '410201', 'By Appointment', 'https://share.google/FGvzhimrIjZ25Ixjv', ''],
+  [84, 'Raigad', 'Karjat', 'ImaginX Diagnostics – Karjat', 'Partner Center', 'Sonography, Radiology & Diagnostics', 'Ground Floor, Unit 2, Sahyadri Enclave, Station Road, Near Karjat Railway Junction, Karjat, Maharashtra 410201', '410201', 'By Appointment', 'https://maps.google.com/?cid=11779150789147957572', ''],
   [85, 'Raigad', 'Mangaon', 'Surebiomed – Mangaon', 'Partner Center', 'Pathology & Diagnostic Services', 'Ground Floor, Anoushka Building, Bamnoli Rd, Behind Bus Stand, Near Balaji Mandir, Khandad, Mangaon, Maharashtra 402104', '402104', 'By Appointment', 'https://maps.app.goo.gl/pkJHpTzWX54jX1kk9', ''],
 
   // --- PUNE & PCMC (41) ---
@@ -464,6 +464,7 @@ export interface PincodeDirectoryEntry {
 const PINNED_IDS: Record<number, string> = {
   1: 'kharghar-flagship',
   45: 'dadar-imaginx-diagnostics',
+  84: 'karjat-imaginx-diagnostics',
 };
 
 const PINNED_COORDS: Record<number, { latitude: number; longitude: number }> = {

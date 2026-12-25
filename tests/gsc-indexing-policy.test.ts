@@ -1520,10 +1520,14 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
 
   it('returns 410 Gone without redirect for permanently removed former partner paths on both www and apex hosts', () => {
     const retiredSlug = ['a', 'v', '-scan'].join('');
+    const retiredKarjatSlug = ['sono', 'view'].join('');
+    const retiredKarjatFullSlug = ['sono', 'view', '-diagnostics'].join('');
     const retiredUrls = [
       `https://www.henoticdiagnostics.com/${retiredSlug}`,
       `https://www.henoticdiagnostics.com/services/mri-scan/${retiredSlug}`,
       `https://henoticdiagnostics.com/${retiredSlug}`,
+      `https://www.henoticdiagnostics.com/${retiredKarjatSlug}`,
+      `https://www.henoticdiagnostics.com/services/mri-scan/${retiredKarjatFullSlug}`,
     ];
     for (const targetUrl of retiredUrls) {
       const res = proxy(
@@ -1535,5 +1539,40 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       expect(res.headers.get('location'), targetUrl).toBeNull();
       expect(res.headers.get('x-robots-tag'), targetUrl).toBe('noindex, nofollow');
     }
+
+    const karjatPartner = MASTER_PARTNERS.find((p) => p.masterId === 84);
+    expect(karjatPartner).toBeDefined();
+    expect(karjatPartner!.id).toBe('karjat-imaginx-diagnostics');
+    expect(karjatPartner!.partnerName).toBe('ImaginX Diagnostics – Karjat');
+    expect(karjatPartner!.pincode).toBe('410201');
+    expect(karjatPartner!.address).toContain('Sahyadri Enclave, Station Road');
+    expect(karjatPartner!.mapsUrl).toBe(HENOTIC_MAPS_URL);
+
+    // Zero-trace audit for retired Karjat partner across source, public, scripts & payload-cms
+    const bannedPatterns = [
+      new RegExp(['sono', '[\\s\\-_.]*', 'view'].join(''), 'i'),
+      new RegExp(['sol', 'anki'].join(''), 'i'),
+      new RegExp(['mah', 'avir', '\\s*', 'pe', 'th'].join(''), 'i'),
+      new RegExp(['aam', 'rai'].join(''), 'i'),
+      new RegExp(['FGvzhi', 'mrIjZ25Ixjv'].join(''), 'i'),
+    ];
+    const offending: string[] = [];
+    const scanDirs = ['src', 'public', 'scripts', 'payload-cms'];
+    const walk = (dir: string) => {
+      if (!fs.existsSync(dir)) return;
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+        } else if (/\.(ts|tsx|js|jsx|mjs|cjs|json|txt|html|css|xml)$/i.test(entry.name)) {
+          const text = fs.readFileSync(full, 'utf8');
+          if (bannedPatterns.some((re) => re.test(text))) {
+            offending.push(path.relative(ROOT, full).replace(/\\/g, '/'));
+          }
+        }
+      }
+    };
+    for (const d of scanDirs) walk(path.join(ROOT, d));
+    expect(offending).toEqual([]);
   });
 });

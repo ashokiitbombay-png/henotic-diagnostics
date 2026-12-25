@@ -342,7 +342,7 @@ export const CITIES: City[] = [
     popularServices: ['mri-scan', 'ct-scan', 'pet-ct', 'ultrasound', 'blood-test', 'health-checkup', 'sonography', '2d-echo', 'dexa-bone-scan', 'color-doppler'],
     hubHeadline: '18 Gateway Centres Serving Karjat (410201), Mangaon (402104), Panvel, Uran & Alibag',
     uniqueClinicalSummary:
-      'Henotic Diagnostics extends certified care deep into Raigad district through in-district partners Sonoview Diagnostics in Karjat (410201) and Surebiomed in Mangaon (402104), seamlessly paired with our Panvel MRI/CT gateways (Lotus Old Panvel, Indrayani New Panvel, White Lotus Roadpali) and 24×7 Flagship PET-CT/MRI Main Center in Kharghar (410210).',
+      'Henotic Diagnostics extends certified care deep into Raigad district through in-district partners ImaginX Diagnostics in Karjat (410201) and Surebiomed in Mangaon (402104), seamlessly paired with our Panvel MRI/CT gateways (Lotus Old Panvel, Indrayani New Panvel, White Lotus Roadpali) and 24×7 Flagship PET-CT/MRI Main Center in Kharghar (410210).',
     majorCorridors: [
       'Karjat, Neral & Khopoli Foothill Belt (PIN 410201)',
       'Mangaon, Roha, Nagothane & Mahad NH-66 Corridor (PIN 402104)',
@@ -350,13 +350,13 @@ export const CITIES: City[] = [
       'Alibag, Pen, Nagaon, Revdanda & Panvel Expressway Link',
     ],
     specialtyStrengths: [
-      'In-District Sonography & Radiology at Sonoview Diagnostics, Mahavir Peth Rd, Karjat (410201)',
+      'In-District Sonography & Radiology at ImaginX Diagnostics, Station Road, Karjat (410201)',
       'Pathology & Diagnostic Lab Services at Surebiomed, Bamnoli Rd, Mangaon (402104)',
       'Closest 24×7 3.0T MRI & Multi-Slice CT at Lotus Old Panvel (410206) & White Lotus Roadpali',
       'Oncology PET-CT & Nuclear Scans coordinated at Kharghar Flagship & Agrawal CBD Belapur',
     ],
     whyChoosePoints: [
-      { icon: '🗺️', title: 'Karjat & Mangaon Local Hubs', desc: 'Sonoview Diagnostics (Karjat 410201) and Surebiomed (Mangaon 402104) cut long highway trips for local families.' },
+      { icon: '🗺️', title: 'Karjat & Mangaon Local Hubs', desc: 'ImaginX Diagnostics (Karjat 410201) and Surebiomed (Mangaon 402104) cut long highway trips for local families.' },
       { icon: '🏥', title: 'Panvel Express Gateway', desc: 'Priority 3T MRI, CT & USG appointments at Old Panvel, New Panvel & Roadpali for Pen, Uran & Alibag patients.' },
       { icon: '☢️', title: 'Direct Nuclear / PET Access', desc: 'One-call priority slot scheduling at Kharghar Flagship & CBD Belapur PET-CT suites (08879327184).' },
       { icon: '🏠', title: 'Uran & Coastal Home Pickup', desc: 'Scheduled phlebotomy visits serving Uran, JNPT Township, Karjat, Neral, Pen & Khopoli.' },

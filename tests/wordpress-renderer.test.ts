@@ -100,4 +100,18 @@ describe('normalizeWordPressHtml', () => {
     expect(result).not.toContain(retiredPhone);
     expect(result).not.toContain(retiredMap);
   });
+
+  it('scrubs retired Karjat former partner name, address, and map URL from external WordPress HTML', () => {
+    const retiredName = ['Sono', 'view', ' Diagnostics'].join('');
+    const retiredAddr = ['Ground Floor, ', 'Sol', 'anki Building, 531, ', 'Mah', 'avir ', 'Pe', 'th Rd, ', 'Aam', 'rai'].join('');
+    const retiredMap = ['https://share.google/', 'FGvzhi', 'mrIjZ25Ixjv'].join('');
+    const input = `<p>Book at ${retiredName}, ${retiredAddr}, Karjat. <a href="${retiredMap}">Map</a></p>`;
+    const result = normalizeWordPressHtml(input);
+    expect(result).toContain('ImaginX Diagnostics');
+    expect(result).toContain('Unit 2, Sahyadri Enclave, Station Road, Karjat');
+    expect(result).toContain('https://maps.google.com/?cid=11779150789147957572');
+    expect(result).not.toContain(retiredName);
+    expect(result).not.toContain(retiredAddr);
+    expect(result).not.toContain(retiredMap);
+  });
 });
