@@ -4,6 +4,7 @@ import BlockRenderer from './BlockRenderer';
 import { isValidServiceSlug } from '@/lib/seo/slug-validator';
 import { getCanonicalServiceSlug } from '@/lib/seo/indexing-policy';
 import { sanitizeRetiredPartnerText } from '@/lib/compliance/retired-partner-guard';
+import { servicePath } from '@/lib/pseo/urls';
 
 interface WordPressRendererProps {
   content: string | any[];
@@ -36,8 +37,7 @@ export function normalizeWordPressHtml(html: string): string {
         (fullMatch: string, quote: string, slug: string, suffix?: string) => {
           const normalizedSlug = slug.toLowerCase();
           if (isValidServiceSlug(normalizedSlug)) {
-            const canonicalSlug = getCanonicalServiceSlug(normalizedSlug);
-            return `href=${quote}/services/${canonicalSlug}${suffix || ''}${quote}`;
+            return `href=${quote}${servicePath(normalizedSlug)}${suffix || ''}${quote}`;
           }
           return fullMatch;
         }

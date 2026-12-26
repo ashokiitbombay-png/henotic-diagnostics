@@ -31,7 +31,7 @@ import {
 import { isValidServiceSlug } from '@/lib/seo/slug-validator';
 import { isHomeCollectionService } from '@/lib/seo/location-faqs';
 import { computeAllergyHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateAllergyDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateAllergyDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildAllergyCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 const ROOT = process.cwd();
@@ -249,15 +249,15 @@ describe('Allergy Testing & Specific IgE 4-Level Physical Silo & Config Integrit
     }
 
     const hubPageSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/services/allergy-testing/page.tsx'),
+      path.join(ROOT, 'src/components/silos/allergy-testing/hub.tsx'),
       'utf8',
     );
     const pillarPageSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/services/allergy-testing/[allergyTestSlug]/page.tsx'),
+      path.join(ROOT, 'src/components/silos/allergy-testing/service.tsx'),
       'utf8',
     );
     const locPageSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/services/allergy-testing/[allergyTestSlug]/[locationSlug]/page.tsx'),
+      path.join(ROOT, 'src/components/silos/allergy-testing/location.tsx'),
       'utf8',
     );
 

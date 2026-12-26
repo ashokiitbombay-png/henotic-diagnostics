@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Layers, MapPin, Navigation } from 'lucide-react';
 import {
@@ -139,7 +140,7 @@ export default function RelatedBreastLinks({
             {BREAST_MACRO_REGIONS.map((r) => (
               <Link
                 key={r.slug}
-                href={`${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${r.slug}`}
+                href={`${BREAST_SILO_BASE_PATH}/${isSiloLocationEnabled('breast-imaging', currentSlug) ? currentSlug : PRIMARY_BREAST_SLUG}/${r.slug}`}
                 className="rounded-xl border border-[#ead9df] hover:border-[#be185d] bg-[#fdf9fa] hover:bg-[#fdf2f8] p-4 transition flex flex-col gap-1"
               >
                 <div className="flex items-center justify-between gap-2">

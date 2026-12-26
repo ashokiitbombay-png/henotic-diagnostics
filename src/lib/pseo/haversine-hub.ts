@@ -1,3 +1,4 @@
+import { toMacroSlug } from '@/lib/pseo/urls';
 import {
   KHARGHAR_HUB,
   calculateHaversineKm,
@@ -103,6 +104,17 @@ import {
   type MriMacroRegion,
   type MriSiblingLocation,
 } from '@/config/mri-services';
+import {
+  CT_SILO_BASE_PATH,
+  PRIMARY_CT_SLUG,
+  getAllCanonicalCtLocalities,
+  getCtLocalitiesForShard,
+  getCtLocationDetails,
+  getCtMacroRegion,
+  getCtMacroRegionForLocality,
+  type CtMacroRegionHub,
+  type CtSiblingLocation,
+} from '@/config/ct-scans';
 import {
   PRIMARY_ULTRASOUND_SLUG,
   ULTRASOUND_SILO_BASE_PATH,
@@ -283,7 +295,7 @@ export function computeWesHubLogistics(locationSlug: string): WesHubLogistics | 
       pincode: other.pincode,
       regionSlug: other.region,
       distanceKm: dist,
-      href: `/services/genetic-testing/${PRIMARY_WES_SLUG}/${other.slug}`,
+      href: `/services/genetic-testing/${PRIMARY_WES_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -421,7 +433,7 @@ export function computeAllergyHubLogistics(locationSlug: string): AllergyHubLogi
       pincode: other.pincode,
       regionSlug: other.region,
       distanceKm: dist,
-      href: `/services/allergy-testing/${PRIMARY_ALLERGY_SLUG}/${other.slug}`,
+      href: `/services/allergy-testing/${PRIMARY_ALLERGY_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -566,7 +578,7 @@ export function computeNiptHubLogistics(locationSlug: string): NiptHubLogistics 
       pincode: other.pincode,
       regionSlug: other.region,
       distanceKm: dist,
-      href: `${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${other.slug}`,
+      href: `${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -718,7 +730,7 @@ export function computeDexaHubLogistics(locationSlug: string): DexaHubLogistics 
       pincode: other.pincode,
       regionSlug: other.region,
       distanceKm: dist,
-      href: `${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${other.slug}`,
+      href: `${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -866,7 +878,7 @@ export function computeLiquidBiopsyHubLogistics(
       name: other.name,
       pincode: other.pincode,
       distanceKm: dist,
-      href: `${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${other.slug}`,
+      href: `${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -1023,7 +1035,7 @@ export function computeHealthCheckupHubLogistics(
       pincode: other.pincode,
       regionSlug: other.region,
       distanceKm: dist,
-      href: `${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${other.slug}`,
+      href: `${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -1180,7 +1192,7 @@ export function computeUltrasoundHubLogistics(
       name: other.name,
       pincode: other.pincode,
       distanceKm: dist,
-      href: `${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${other.slug}`,
+      href: `${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -1341,7 +1353,7 @@ export function computePregnancyHubLogistics(
       name: other.name,
       pincode: other.pincode,
       distanceKm: dist,
-      href: `${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${other.slug}`,
+      href: `${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -1502,7 +1514,7 @@ export function computeDopplerHubLogistics(
       name: other.name,
       pincode: other.pincode,
       distanceKm: dist,
-      href: `${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${other.slug}`,
+      href: `${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -1662,7 +1674,7 @@ export function computeDiagnosticHubLogistics(
       name: other.name,
       pincode: other.pincode,
       distanceKm: dist,
-      href: `${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${other.slug}`,
+      href: `${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -1819,7 +1831,7 @@ export function computePathologyHubLogistics(
       name: other.name,
       pincode: other.pincode,
       distanceKm: dist,
-      href: `${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${other.slug}`,
+      href: `${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -1972,7 +1984,7 @@ export function computeBreastHubLogistics(
       name: other.name,
       pincode: other.pincode,
       distanceKm: dist,
-      href: `${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${other.slug}`,
+      href: `${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -2125,7 +2137,7 @@ export function computeFertilityHubLogistics(
       name: other.name,
       pincode: other.pincode,
       distanceKm: dist,
-      href: `${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${other.slug}`,
+      href: `${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -2278,7 +2290,7 @@ export function computeMriLocalityLogistics(
       name: other.name,
       pincode: other.pincode,
       distanceKm: dist,
-      href: `${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${other.slug}`,
+      href: `${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
     });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
@@ -2334,6 +2346,122 @@ export function computeMriMacroHubLogistics(
     uniquePincodes,
     localities,
     scanProtocol: MRI_SUITE_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+
+export const CT_SUITE_PROTOCOL =
+  'In-center 128-slice low-dose MDCT · AERB ALARA modulation · Mandatory pregnancy, allergy & eGFR screening';
+
+export interface CtHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  scanProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: CtSiblingLocation[];
+}
+
+export interface CtMacroHubLogistics {
+  macroHub: CtMacroRegionHub;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  scanProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+export function computeCtLocalityLogistics(locationSlug: string): CtHubLogistics | null {
+  const loc = getCtLocationDetails(locationSlug);
+  if (!loc) return null;
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_CT_SLUG);
+  const macroHub = getCtMacroRegionForLocality(loc);
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(calculateHaversineKm(loc.latitude, loc.longitude, KHARGHAR_HUB.latitude, KHARGHAR_HUB.longitude));
+  const coldChainEtaMinutes = loc.region === 'navi-mumbai' && distanceToFlagshipKm <= 10
+    ? 'Flagship 128-Slice CT · Urgent 2–4 hr & same-day DICOM'
+    : '128-Slice Low-Dose MDCT · Same-day 3D DICOM & PDF';
+  const corridorSummary = loc.region.toLowerCase() === 'pune'
+    ? macroHub.corridorSummary
+    : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_CT_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+  const allLocalities = getAllCanonicalCtLocalities();
+  const candidates: CtSiblingLocation[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude));
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      distanceKm: dist,
+      href: CT_SILO_BASE_PATH + '/' + PRIMARY_CT_SLUG + '/' + toMacroSlug(other.region) + '/' + other.slug,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+  return {
+    location: loc,
+    macroRegionSlug: macroHub.slug,
+    macroRegionName: macroHub.name,
+    nearestHubName: loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubName : resolved.hub.name,
+    nearestHubLocality: loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubLocality : resolved.hub.locality,
+    nearestHubPincode: loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubPincode : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    scanProtocol: CT_SUITE_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+export function computeCtMacroHubLogistics(macroRegionSlug: string): CtMacroHubLogistics | null {
+  const macroHub = getCtMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+  const localities = macroHub.isComposite
+    ? getAllCanonicalCtLocalities().filter((loc) => macroHub.legacyRegionKeys.includes(loc.region))
+    : getCtLocalitiesForShard(macroHub.slug);
+  const uniquePincodes = Array.from(new Set(localities.map((l) => l.pincode).filter(Boolean))).sort();
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    scanProtocol: CT_SUITE_PROTOCOL,
     nearestHubName: macroHub.dispatchHubName,
     nearestHubLocality: macroHub.dispatchHubLocality,
     nearestHubPincode: macroHub.dispatchHubPincode,

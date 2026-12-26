@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, Baby, BookOpen, Dna, MapPin } from 'lucide-react';
 import {
@@ -160,7 +161,7 @@ export default function RelatedNiptLinks({
             {NIPT_MACRO_REGIONS.map((hub) => (
               <li key={hub.slug}>
                 <Link
-                  href={`${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${hub.slug}`}
+                  href={`${NIPT_SILO_BASE_PATH}/${isSiloLocationEnabled('prenatal-testing', currentSlug) ? currentSlug : PRIMARY_NIPT_SLUG}/${hub.slug}`}
                   prefetch={false}
                   className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-purple-50 hover:border-purple-300 text-xs font-bold text-slate-800 hover:text-purple-900 transition"
                 >

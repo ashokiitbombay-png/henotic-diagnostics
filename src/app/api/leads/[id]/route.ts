@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
 import { getLeadById, updateLeadRecord } from '@/lib/leads/lead-service';
 import { leadStatusUpdateSchema } from '@/lib/leads/lead-validation';
+import { recordStaffAuditLog } from '@/lib/leads/audit-log';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -24,6 +25,14 @@ export async function GET(
   if (!lead) {
     return NextResponse.json({ error: 'Lead not found' }, { status: 404, headers: NO_STORE_HEADERS });
   }
+
+  recordStaffAuditLog({
+    request,
+    actorRole: auth.role || 'admin',
+    action: 'view_patient_lead',
+    targetCollection: 'booking-leads',
+    targetId: lead.id,
+  });
 
   return NextResponse.json({ lead }, { headers: NO_STORE_HEADERS });
 }

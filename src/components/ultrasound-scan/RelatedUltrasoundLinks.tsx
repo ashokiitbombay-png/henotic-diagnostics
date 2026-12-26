@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, MapPin, Stethoscope } from 'lucide-react';
 import {
@@ -136,7 +137,7 @@ export default function RelatedUltrasoundLinks({
             {ULTRASOUND_MACRO_REGIONS.map((hub) => (
               <Link
                 key={hub.slug}
-                href={`${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${hub.slug}`}
+                href={`${ULTRASOUND_SILO_BASE_PATH}/${isSiloLocationEnabled('ultrasound-sonography', currentSlug) ? currentSlug : PRIMARY_ULTRASOUND_SLUG}/${hub.slug}`}
                 className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-purple-400 hover:bg-purple-50/70 text-xs font-bold text-slate-800 hover:text-purple-800 text-center transition"
               >
                 USG in {hub.shortName}

@@ -7,7 +7,7 @@ import {
 } from '@/config/wes-test';
 import { MASTER_PARTNERS } from '@/config/certified-partners';
 import { computeWesHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateWesDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateWesDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { GENETIC_SILO_REDIRECTS } from '@/lib/pseo/canonical-redirects';
 
 export interface WesSeedBundle {

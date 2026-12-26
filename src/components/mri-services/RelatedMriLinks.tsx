@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Compass, MapPin, Scan } from 'lucide-react';
 import {
@@ -147,7 +148,7 @@ export default function RelatedMriLinks({
             {MRI_MACRO_HUBS.map((hub) => (
               <Link
                 key={hub.slug}
-                href={`${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${hub.slug}`}
+                href={`${MRI_SILO_BASE_PATH}/${isSiloLocationEnabled('mri-services', currentSlug) ? currentSlug : PRIMARY_MRI_SLUG}/${hub.slug}`}
                 prefetch={false}
                 className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800 transition hover:border-[#0E7490]/50 hover:bg-[#EEF9FB] hover:text-[#0E7490]"
               >

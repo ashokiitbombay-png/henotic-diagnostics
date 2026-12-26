@@ -80,7 +80,7 @@ export default function LandingPageTemplate({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4">
               {[
                 { title: "NABL & AERB Accredited Labs", desc: "Highest tier testing accuracy standards." },
-                { title: "Advanced Imaging & Pathology", desc: "Top-tier 3T MRI & 128-Slice CT scanners." },
+                { title: "Advanced Imaging & Pathology", desc: "Verified partner MRI & CT diagnostic suites." },
                 { title: "Same-Day Reporting", desc: "Reports delivered straight to your WhatsApp." },
                 { title: "Zero Wait-Time Guarantee", desc: "Prioritized slots. Walk in, get tested, walk out." }
               ].map((item, idx) => (
@@ -120,7 +120,7 @@ export default function LandingPageTemplate({
           <div className="lg:col-span-5 relative">
             <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/25 to-pink-500/25 rounded-[3rem] blur-2xl -z-10"></div>
             <div className="bg-slate-900 border-4 border-slate-800 rounded-[3rem] p-1.5 shadow-2xl relative overflow-hidden">
-              <ClientBookingForm />
+              <ClientBookingForm defaultService={formattedService} defaultServiceSlug={service} />
             </div>
           </div>
 

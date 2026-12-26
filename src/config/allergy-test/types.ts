@@ -362,6 +362,7 @@ export interface AllergyLocationContext {
   nearestPartnerHub?: string;
   nearestHubLocality?: string;
   nearestHubPincode?: string;
+  canonicalPath?: string;
   distanceToNearestHubKm?: number | null;
   distanceToFlagshipKm?: number | null;
   corridorSummary?: string;

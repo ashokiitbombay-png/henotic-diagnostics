@@ -194,15 +194,27 @@ export default function PatientBookingForm({
     e.preventDefault();
     setError('');
 
-    const digits = phone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0+(?=\d{10}$)/, '');
+    const trimmedPhone = phone.trim();
+    const indianDigits = trimmedPhone
+      .replace(/\D/g, '')
+      .replace(/^91(?=\d{10}$)/, '')
+      .replace(/^0+(?=\d{10}$)/, '');
+    const isValidIndian = /^[6-9]\d{9}$/.test(indianDigits);
+    const intlCompact = /^(?:\+|00)/.test(trimmedPhone)
+      ? trimmedPhone.replace(/[\s().-]+/g, '').replace(/^00/, '+')
+      : '';
+    const isValidNri = Boolean(
+      intlCompact && !intlCompact.startsWith('+91') && /^\+[1-9]\d{7,14}$/.test(intlCompact),
+    );
     if (name.trim().length < 2) {
       setError('Please enter the patient full name.');
       return;
     }
-    if (!/^[6-9]\d{9}$/.test(digits)) {
-      setError('Please enter a valid 10-digit Indian mobile number.');
+    if (!isValidIndian && !isValidNri) {
+      setError('Please enter a valid 10-digit Indian mobile or international (+country code) number.');
       return;
     }
+    const normalizedPhone = isValidIndian ? indianDigits : intlCompact;
     if (!service.trim()) {
       setError('Please specify the diagnostic test or package.');
       return;
@@ -217,7 +229,7 @@ export default function PatientBookingForm({
       let res: Response;
       const fields: Record<string, string> = {
         name: name.trim(),
-        phone: digits,
+        phone: normalizedPhone,
         service: service.trim(),
         serviceSlug: serviceSlug.trim(),
         email: email.trim(),
@@ -231,7 +243,9 @@ export default function PatientBookingForm({
         channel,
         website,
         pageUrl: attribution.pageUrl,
+        sourcePagePath: attribution.source,
         source: attribution.source,
+        consentAcceptedAt: new Date().toISOString(),
         referrer: attribution.referrer,
         utmSource: attribution.utmSource,
         utmMedium: attribution.utmMedium,
@@ -672,9 +686,9 @@ export default function PatientBookingForm({
             )}
           </button>
 
-          <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
+          <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5 text-center">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
-            <span>NABL &amp; ISO 15189 · No advance payment required for callback</span>
+            <span>NABL &amp; ISO 15189 · By submitting, you consent to DPDP-compliant booking processing</span>
           </p>
         </form>
       )}

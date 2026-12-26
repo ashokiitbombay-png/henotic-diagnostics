@@ -18,7 +18,7 @@ import {
   type BreastPageData,
 } from '@/config/breast-imaging';
 import { getCategoryById } from '@/config/categories';
-import { evaluateBreastDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateBreastDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { computeBreastHubLogistics } from '@/lib/pseo/haversine-hub';
 import { buildBreastCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 

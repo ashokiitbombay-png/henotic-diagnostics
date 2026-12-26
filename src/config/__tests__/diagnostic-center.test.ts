@@ -22,7 +22,7 @@ import {
 } from '@/config/diagnostic-center';
 import { services } from '@/config/services';
 import { computeDiagnosticHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateDiagnosticDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateDiagnosticDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildDiagnosticCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 const EXPECTED_PILLARS = [
@@ -196,7 +196,7 @@ describe('Diagnostic Services 4-level physical silo config', () => {
     expect(pass.score).toBe(100);
 
     const blocked = evaluateDiagnosticDoorwayGuard({
-      diagnosticSlug: 'pathology-lab',
+      diagnosticSlug: 'invalid-variant-alias',
       locationSlug: 'kharghar',
       latitude: kharghar!.location.latitude,
       longitude: kharghar!.location.longitude,

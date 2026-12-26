@@ -40,10 +40,10 @@ import {
   canDeleteBookingLeads,
 } from '@/collections/BookingLeads';
 import {
-  PrescriptionUploads,
+  Prescriptions,
   canAccessPrescriptions,
   canDeletePrescription,
-} from '@/collections/PrescriptionUploads';
+} from '@/collections/Prescriptions';
 
 describe('Patient Booking & Lead Generation Analytics Dashboard', () => {
   const originalEnv = { ...process.env };
@@ -436,8 +436,8 @@ describe('Patient Booking & Lead Generation Analytics Dashboard', () => {
       expect(canDeleteBookingLeads({ req: { user: { role: 'front_desk_coordinator' } } })).toBe(false);
       expect(canDeleteBookingLeads({ req: { user: { role: 'admin' } } })).toBe(true);
 
-      expect(PrescriptionUploads.slug).toBe('prescription-uploads');
-      expect(PrescriptionUploads.upload.staticDir).toBe('data/prescriptions');
+      expect(Prescriptions.slug).toBe('prescriptions');
+      expect(Prescriptions.upload.staticDir).toBe('data/prescriptions');
       expect(canAccessPrescriptions({ req: { user: null } })).toBe(false);
       expect(canAccessPrescriptions({ req: { user: { role: 'front_desk_coordinator' } } })).toBe(true);
       expect(canDeletePrescription({ req: { user: { role: 'phlebotomy_dispatch' } } })).toBe(false);
@@ -629,7 +629,7 @@ describe('Patient Booking & Lead Generation Analytics Dashboard', () => {
           headers: { cookie: coordCookie },
         }),
       );
-      expect(leadsCoord.status).toBe(401);
+      expect(leadsCoord.status).toBe(403);
 
       const remindersCoord = await getRemindersRoute(
         new NextRequest('http://localhost:3000/api/reminders', {

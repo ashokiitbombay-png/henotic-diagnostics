@@ -31,7 +31,7 @@ import {
   computeLiquidBiopsyHubLogistics,
   computeLiquidBiopsyMacroHubLogistics,
 } from '@/lib/pseo/haversine-hub';
-import { evaluateLiquidBiopsyDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateLiquidBiopsyDoorwayGuard } from '@/lib/pseo/quality-gate';
 import {
   LIQUID_BIOPSY_SILO_ONLY_SLUGS,
   LIQUID_BIOPSY_SILO_REDIRECTED_SLUGS,

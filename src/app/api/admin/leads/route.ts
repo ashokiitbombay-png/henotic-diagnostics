@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStoredLeads, getStoredPayments, getStoredInquiries } from '@/lib/leads/lead-service';
-import { timingSafeCompare } from '@/lib/webhook/security';
-import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
+import { recordStaffAuditLog } from '@/lib/leads/audit-log';
+import { ADMIN_ONLY_ROLES, requireStaff } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,27 +10,13 @@ const NO_STORE_HEADERS = {
 };
 
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get('authorization') || '';
-  const adminHeader = request.headers.get('x-admin-token') || '';
-  const token = adminHeader || authHeader.replace(/^Bearer\s+/i, '');
   const searchParams = request.nextUrl.searchParams;
   const format = searchParams.get('format') || 'json';
   const type = searchParams.get('type') || 'leads';
 
-  const expectedToken = process.env.ADMIN_EXPORT_TOKEN ||
-    (process.env.NODE_ENV === 'development' ? 'henotic_admin_lead_export' : '');
-
-  const headerAuthorized =
-    Boolean(token && expectedToken) && timingSafeCompare(token, expectedToken);
-  const sessionAuth = !headerAuthorized ? verifyAdminLeadRequest(request) : { authorized: false };
-  const authorized =
-    headerAuthorized || (sessionAuth.authorized && sessionAuth.role === 'admin');
-
-  if (!authorized) {
-    return NextResponse.json(
-      { error: 'Unauthorized lead export access' },
-      { status: 401, headers: NO_STORE_HEADERS }
-    );
+  const guard = requireStaff(request, ADMIN_ONLY_ROLES);
+  if (!guard.ok) {
+    return guard.response;
   }
 
   // 1. Payments Export
@@ -89,6 +75,14 @@ export async function GET(request: NextRequest) {
   const leads = getStoredLeads(500);
 
   if (format === 'csv') {
+    recordStaffAuditLog({
+      request,
+      actorRole: guard.role,
+      action: 'export_leads_csv',
+      targetCollection: 'booking-leads',
+      targetId: `admin-export;rows=${leads.length}`,
+    });
+
     const headers = ['ID', 'Date', 'Name', 'Phone', 'Service', 'Location', 'Slot', 'Status', 'Channel', 'UTM Source', 'UTM Campaign'];
     const rows = leads.map((l) => [
       l.id,
@@ -110,6 +104,7 @@ export async function GET(request: NextRequest) {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
         'Content-Disposition': `attachment; filename="henotic_leads_${new Date().toISOString().split('T')[0]}.csv"`,
+        'X-Content-Type-Options': 'nosniff',
         ...NO_STORE_HEADERS,
       },
     });

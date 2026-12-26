@@ -5,6 +5,7 @@ import { getConditionById } from '@/config/conditions';
 import { DOCTORS, getDoctorById, getDoctorsForService } from '@/config/doctors';
 import { getComparisonBySlug } from '@/config/comparisons';
 import { getHeroImageForService } from '@/config/services';
+import { categoryPath, serviceLocationPath, servicePath } from '@/lib/pseo/urls';
 import { buildLocationFAQs } from '@/lib/seo/location-faqs';
 import { buildLocalLogistics } from '@/lib/seo/local-content-builder';
 import { buildConditionFAQs } from '@/lib/seo/aeo-helpers';
@@ -259,7 +260,7 @@ export function generateServiceSchemas(params: ServiceSchemaParams) {
   const breadcrumbItems = [
     { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
     { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
-    { '@type': 'ListItem', position: 3, name: serviceName, item: `${BASE_URL}/services/${canonicalService}` }
+    { '@type': 'ListItem', position: 3, name: serviceName, item: `${BASE_URL}${servicePath(canonicalService)}` }
   ];
 
   if (regionSlug) {
@@ -267,7 +268,7 @@ export function generateServiceSchemas(params: ServiceSchemaParams) {
       '@type': 'ListItem',
       position: 4,
       name: regionName,
-      item: `${BASE_URL}/services/${canonicalService}/${regionSlug}`
+      item: `${BASE_URL}${serviceLocationPath(canonicalService, regionSlug)}`
     });
   }
 
@@ -332,7 +333,7 @@ export function generateConditionSchema(conditionId: string) {
     possibleTest: condition.recommendedServices.map(serviceSlug => ({
       '@type': 'DiagnosticProcedure',
       name: serviceSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-      url: `${BASE_URL}/services/${serviceSlug}`
+      url: `${BASE_URL}${servicePath(serviceSlug)}`
     }))
   };
 
@@ -751,7 +752,7 @@ export function generateLocationClinicSchema(params: LocationClinicParams) {
     availableService: canonicalService ? {
       '@type': 'MedicalTest',
       name: serviceName || canonicalService.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-      url: `${BASE_URL}/services/${canonicalService}`
+      url: `${BASE_URL}${servicePath(canonicalService)}`
     } : undefined,
     parentOrganization: ORG_REF
   };

@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Dna, MapPin } from 'lucide-react';
 import {
@@ -115,7 +116,7 @@ export default function RelatedWesLinks({
             {WES_MACRO_REGIONS.map((reg) => (
               <li key={reg.slug}>
                 <Link
-                  href={`/services/genetic-testing/whole-exome-sequencing/${reg.slug}`}
+                  href={`/services/genetic-testing/${isSiloLocationEnabled('genetic-testing', currentSlug) ? currentSlug : 'whole-exome-sequencing'}/${reg.slug}`}
                   prefetch={false}
                   className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-purple-50 hover:border-purple-300 text-xs font-bold text-slate-800 hover:text-purple-900 transition"
                 >

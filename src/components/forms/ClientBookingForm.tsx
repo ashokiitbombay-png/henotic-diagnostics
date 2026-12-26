@@ -16,6 +16,14 @@ const BookingForm = dynamic(() => import("@/components/forms/BookingForm"), {
   ),
 });
 
-export default function ClientBookingForm() {
-  return <BookingForm />;
+export interface ClientBookingFormProps {
+  defaultService?: string;
+  defaultServiceSlug?: string;
+}
+
+export default function ClientBookingForm({
+  defaultService,
+  defaultServiceSlug,
+}: ClientBookingFormProps = {}) {
+  return <BookingForm defaultService={defaultService} defaultServiceSlug={defaultServiceSlug} />;
 }

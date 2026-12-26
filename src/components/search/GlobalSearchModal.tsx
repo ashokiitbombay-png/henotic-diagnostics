@@ -28,6 +28,7 @@ import { DOCTORS } from '@/config/doctors';
 import { GMC_PRODUCTS } from '@/config/gmc-products';
 import { LOCATION_DATABASE } from '@/config/locations';
 import { formatSlug } from '@/lib/utils';
+import { serviceLocationPath } from '@/lib/pseo/urls';
 
 export interface GlobalSearchResult {
   type: 'service' | 'location' | 'condition' | 'comparison' | 'doctor' | 'product' | 'page';
@@ -151,7 +152,7 @@ export default function GlobalSearchModal() {
           type: 'service',
           title,
           subtitle: `Diagnostic Scan • Available in ${activeLocation.name}`,
-          url: `/services/${slug}/${activeLocation.region}/${activeLocation.city}`,
+          url: serviceLocationPath(slug, activeLocation.region, activeLocation.city),
           badge: 'Service',
           icon: Orbit,
           score: score + 15,

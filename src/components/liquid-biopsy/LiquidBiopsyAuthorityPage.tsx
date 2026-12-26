@@ -27,7 +27,7 @@ interface LiquidBiopsyMetadataOptions {
 
 /**
  * Builds Next.js Metadata for Liquid Biopsy NGS 4-level silo pages (L3 Pillars & L4 Hubs/Localities).
- * Sets canonical URL, doorway-guard robots directive, large SERP thumbnails, hreflang, and OG tags.
+ * Sets canonical URL, quality-gate robots directive, large SERP thumbnails, hreflang, and OG tags.
  */
 export function buildLiquidBiopsyMetadata(
   data: LiquidBiopsyPageData,
@@ -37,7 +37,7 @@ export function buildLiquidBiopsyMetadata(
   const fallbackPath = locationContext?.canonicalPath
     ? locationContext.canonicalPath
     : locationContext?.locationSlug
-      ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${locationContext.locationSlug}`
+      ? `${LIQUID_BIOPSY_SILO_BASE_PATH}/${routeSlug}/${locationContext.locationSlug}`
       : `${LIQUID_BIOPSY_SILO_BASE_PATH}/${routeSlug}`;
 
   const url = options.canonicalUrl || `${BASE_URL}${fallbackPath}`;

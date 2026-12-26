@@ -81,6 +81,12 @@ import {
   getAllCanonicalMriLocalities,
 } from '@/config/mri-services';
 import {
+  CT_REGION_ALIASES,
+  CT_SILO_BASE_PATH,
+  PRIMARY_CT_SLUG,
+  getAllCanonicalCtLocalities,
+} from '@/config/ct-scans';
+import {
   computeAllergyHubLogistics,
   computeBreastHubLogistics,
   computeDexaHubLogistics,
@@ -88,6 +94,7 @@ import {
   computeDopplerHubLogistics,
   computeFertilityHubLogistics,
   computeHealthCheckupHubLogistics,
+  computeCtLocalityLogistics,
   computeMriLocalityLogistics,
   computeLiquidBiopsyHubLogistics,
   computeNiptHubLogistics,
@@ -96,8 +103,14 @@ import {
   computeUltrasoundHubLogistics,
   computeWesHubLogistics,
 } from '@/lib/pseo/haversine-hub';
+import { getEffectiveStatus } from '@/lib/pseo/route-action-cache';
+import { toMacroSlug } from '@/lib/pseo/urls';
 
 export const dynamic = 'force-dynamic';
+
+function isPublishedUrl(urlPath: string): boolean {
+  return getEffectiveStatus(urlPath) === 'published';
+}
 
 export async function GET() {
   const filePath = path.join(process.cwd(), 'src', 'config', 'llms', 'llms-full.txt');
@@ -115,15 +128,18 @@ export async function GET() {
   ];
 
   for (const loc of localities) {
+    const targetSlug = loc.slug in WES_LOCATION_ALIASES ? WES_LOCATION_ALIASES[loc.slug] : loc.slug;
+    const urlPath = `/services/genetic-testing/${PRIMARY_WES_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`;
+    if (!isPublishedUrl(urlPath)) continue;
     if (loc.slug in WES_LOCATION_ALIASES) {
       matrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${WES_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com/services/genetic-testing/${PRIMARY_WES_SLUG}/${WES_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${targetSlug} | — | — | https://www.henoticdiagnostics.com${urlPath} |`,
       );
       continue;
     }
     const logistics = computeWesHubLogistics(loc.slug);
     matrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–75 mins'} | https://www.henoticdiagnostics.com/services/genetic-testing/${PRIMARY_WES_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–75 mins'} | https://www.henoticdiagnostics.com${urlPath} |`,
     );
   }
 
@@ -137,15 +153,17 @@ export async function GET() {
   ];
 
   for (const loc of allergyLocalities) {
+    const targetSlug = loc.slug in ALLERGY_LOCATION_ALIASES ? ALLERGY_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in ALLERGY_LOCATION_ALIASES) {
       allergyMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${ALLERGY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${ALLERGY_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${ALLERGY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${toMacroSlug(loc.region)}/${ALLERGY_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeAllergyHubLogistics(loc.slug);
     allergyMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -159,15 +177,17 @@ export async function GET() {
   ];
 
   for (const loc of niptLocalities) {
+    const targetSlug = loc.slug in NIPT_LOCATION_ALIASES ? NIPT_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in NIPT_LOCATION_ALIASES) {
       niptMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${NIPT_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${NIPT_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${NIPT_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${toMacroSlug(loc.region)}/${NIPT_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeNiptHubLogistics(loc.slug);
     niptMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -181,15 +201,17 @@ export async function GET() {
   ];
 
   for (const loc of dexaLocalities) {
+    const targetSlug = loc.slug in DEXA_LOCATION_ALIASES ? DEXA_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in DEXA_LOCATION_ALIASES) {
       dexaMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${DEXA_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${DEXA_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${DEXA_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${toMacroSlug(loc.region)}/${DEXA_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeDexaHubLogistics(loc.slug);
     dexaMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Same-day 15-min slot'} | https://www.henoticdiagnostics.com${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Same-day 15-min slot'} | https://www.henoticdiagnostics.com${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -203,15 +225,17 @@ export async function GET() {
   ];
 
   for (const loc of liquidBiopsyLocalities) {
+    const targetSlug = loc.slug in LIQUID_BIOPSY_LOCATION_ALIASES ? LIQUID_BIOPSY_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in LIQUID_BIOPSY_LOCATION_ALIASES) {
       liquidBiopsyMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${LIQUID_BIOPSY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${LIQUID_BIOPSY_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${LIQUID_BIOPSY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${toMacroSlug(loc.region)}/${LIQUID_BIOPSY_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeLiquidBiopsyHubLogistics(loc.slug);
     liquidBiopsyMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -225,15 +249,17 @@ export async function GET() {
   ];
 
   for (const loc of healthCheckupLocalities) {
+    const targetSlug = loc.slug in HEALTH_CHECKUP_LOCATION_ALIASES ? HEALTH_CHECKUP_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in HEALTH_CHECKUP_LOCATION_ALIASES) {
       healthCheckupMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${HEALTH_CHECKUP_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${HEALTH_CHECKUP_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${HEALTH_CHECKUP_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${toMacroSlug(loc.region)}/${HEALTH_CHECKUP_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeHealthCheckupHubLogistics(loc.slug);
     healthCheckupMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '45–90 mins'} | https://www.henoticdiagnostics.com${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -247,15 +273,17 @@ export async function GET() {
   ];
 
   for (const loc of ultrasoundLocalities) {
+    const targetSlug = loc.slug in ULTRASOUND_LOCATION_ALIASES ? ULTRASOUND_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in ULTRASOUND_LOCATION_ALIASES) {
       ultrasoundMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${ULTRASOUND_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${ULTRASOUND_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${ULTRASOUND_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${toMacroSlug(loc.region)}/${ULTRASOUND_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeUltrasoundHubLogistics(loc.slug);
     ultrasoundMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Same-day 20–45 min report'} | https://www.henoticdiagnostics.com${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Same-day 20–45 min report'} | https://www.henoticdiagnostics.com${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -269,15 +297,17 @@ export async function GET() {
   ];
 
   for (const loc of pregnancyLocalities) {
+    const targetSlug = loc.slug in PREGNANCY_LOCATION_ALIASES ? PREGNANCY_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in PREGNANCY_LOCATION_ALIASES) {
       pregnancyMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${PREGNANCY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${PREGNANCY_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${PREGNANCY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${toMacroSlug(loc.region)}/${PREGNANCY_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computePregnancyHubLogistics(loc.slug);
     pregnancyMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Same-day 20–45 min MD report'} | https://www.henoticdiagnostics.com${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Same-day 20–45 min MD report'} | https://www.henoticdiagnostics.com${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -291,15 +321,17 @@ export async function GET() {
   ];
 
   for (const loc of dopplerLocalities) {
+    const targetSlug = loc.slug in DOPPLER_LOCATION_ALIASES ? DOPPLER_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in DOPPLER_LOCATION_ALIASES) {
       dopplerMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${DOPPLER_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${DOPPLER_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${DOPPLER_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${toMacroSlug(loc.region)}/${DOPPLER_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeDopplerHubLogistics(loc.slug);
     dopplerMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Urgent DVT: 15–30 min · MD report 25–45 min'} | https://www.henoticdiagnostics.com${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Urgent DVT: 15–30 min · MD report 25–45 min'} | https://www.henoticdiagnostics.com${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -313,15 +345,17 @@ export async function GET() {
   ];
 
   for (const loc of diagnosticLocalities) {
+    const targetSlug = loc.slug in DIAGNOSTIC_LOCATION_ALIASES ? DIAGNOSTIC_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in DIAGNOSTIC_LOCATION_ALIASES) {
       diagnosticMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${DIAGNOSTIC_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${DIAGNOSTIC_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${DIAGNOSTIC_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${toMacroSlug(loc.region)}/${DIAGNOSTIC_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeDiagnosticHubLogistics(loc.slug);
     diagnosticMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Home pickup: 45–75 min · Imaging same day'} | https://www.henoticdiagnostics.com${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Home pickup: 45–75 min · Imaging same day'} | https://www.henoticdiagnostics.com${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -335,15 +369,17 @@ export async function GET() {
   ];
 
   for (const loc of pathologyLocalities) {
+    const targetSlug = loc.slug in PATHOLOGY_LOCATION_ALIASES ? PATHOLOGY_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in PATHOLOGY_LOCATION_ALIASES) {
       pathologyMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${PATHOLOGY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${PATHOLOGY_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${PATHOLOGY_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${toMacroSlug(loc.region)}/${PATHOLOGY_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computePathologyHubLogistics(loc.slug);
     pathologyMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Home pickup: 30–60 min · Same-day MD report'} | https://www.henoticdiagnostics.com${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Home pickup: 30–60 min · Same-day MD report'} | https://www.henoticdiagnostics.com${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -357,15 +393,17 @@ export async function GET() {
   ];
 
   for (const loc of breastLocalities) {
+    const targetSlug = loc.slug in BREAST_LOCATION_ALIASES ? BREAST_LOCATION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in BREAST_LOCATION_ALIASES) {
       breastMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${BREAST_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${BREAST_LOCATION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${BREAST_LOCATION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${toMacroSlug(loc.region)}/${BREAST_LOCATION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeBreastHubLogistics(loc.slug);
     breastMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'In-center female-led suite · Same-day BI-RADS PDF'} | https://www.henoticdiagnostics.com${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'In-center female-led suite · Same-day BI-RADS PDF'} | https://www.henoticdiagnostics.com${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -379,6 +417,8 @@ export async function GET() {
   ];
 
   for (const loc of fertilityLocalities) {
+    const targetSlug = loc.slug in FERTILITY_REGION_ALIAS_MAP ? FERTILITY_REGION_ALIAS_MAP[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in FERTILITY_REGION_ALIAS_MAP) {
       fertilityMatrixLines.push(
         `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${FERTILITY_REGION_ALIAS_MAP[loc.slug]} | — | — | https://www.henoticdiagnostics.com${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${FERTILITY_REGION_ALIAS_MAP[loc.slug]} |`,
@@ -387,7 +427,7 @@ export async function GET() {
     }
     const logistics = computeFertilityHubLogistics(loc.slug);
     fertilityMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'In-center female-led suite · 15–30 min PDF relay'} | https://www.henoticdiagnostics.com${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'In-center female-led suite · 15–30 min PDF relay'} | https://www.henoticdiagnostics.com${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
@@ -400,19 +440,44 @@ export async function GET() {
     '|---|---|---|---|---|---|---:|---|---|',
   ];
   for (const loc of mriLocalities) {
+    const targetSlug = loc.slug in MRI_REGION_ALIASES ? MRI_REGION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in MRI_REGION_ALIASES) {
       mriMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${MRI_REGION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${MRI_REGION_ALIASES[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${MRI_REGION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${toMacroSlug(loc.region)}/${MRI_REGION_ALIASES[loc.slug]} |`,
       );
       continue;
     }
     const logistics = computeMriLocalityLogistics(loc.slug);
     mriMatrixLines.push(
-      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'In-center 3.0T wide-bore suite · Same-day digital films & PDF'} | https://www.henoticdiagnostics.com${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${loc.slug} |`,
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'In-center 3.0T wide-bore suite · Same-day digital films & PDF'} | https://www.henoticdiagnostics.com${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
     );
   }
 
-  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n${ultrasoundMatrixLines.join('\n')}\n${pregnancyMatrixLines.join('\n')}\n${dopplerMatrixLines.join('\n')}\n${diagnosticMatrixLines.join('\n')}\n${pathologyMatrixLines.join('\n')}\n${breastMatrixLines.join('\n')}\n${fertilityMatrixLines.join('\n')}\n${mriMatrixLines.join('\n')}\n`, {
+  const ctLocalities = getAllCanonicalCtLocalities();
+  const ctMatrixLines = [
+    '',
+    '## CT Scan Services (128-Slice Low-Dose MDCT — 27 Pillars & 89 Official Scans) 349-Locality PIN & Suite Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Verified 128-Slice CT Hub | Distance (km) | Service Window | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+  for (const loc of ctLocalities) {
+    const targetSlug = loc.slug in CT_REGION_ALIASES ? CT_REGION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${CT_SILO_BASE_PATH}/${PRIMARY_CT_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
+    if (loc.slug in CT_REGION_ALIASES) {
+      ctMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${CT_REGION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${CT_SILO_BASE_PATH}/${PRIMARY_CT_SLUG}/${toMacroSlug(loc.region)}/${CT_REGION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computeCtLocalityLogistics(loc.slug);
+    ctMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '128-Slice Low-Dose MDCT · Same-day 3D DICOM & PDF'} | https://www.henoticdiagnostics.com${CT_SILO_BASE_PATH}/${PRIMARY_CT_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
+    );
+  }
+
+  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n${ultrasoundMatrixLines.join('\n')}\n${pregnancyMatrixLines.join('\n')}\n${dopplerMatrixLines.join('\n')}\n${diagnosticMatrixLines.join('\n')}\n${pathologyMatrixLines.join('\n')}\n${breastMatrixLines.join('\n')}\n${fertilityMatrixLines.join('\n')}\n${mriMatrixLines.join('\n')}\n${ctMatrixLines.join('\n')}\n`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',

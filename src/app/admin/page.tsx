@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import LeadKpiSummaryBanner from '@/components/admin/LeadKpiSummaryBanner';
+import PartnerExpiryBanner from '@/components/admin/PartnerExpiryBanner';
 import {
   BarChart3,
   ShieldCheck,
@@ -406,6 +407,7 @@ export default function AdminOperationsPage() {
         ) : (
           <div className="space-y-6">
             <LeadKpiSummaryBanner />
+            <PartnerExpiryBanner />
             {/* Navigation Tabs */}
             <div className="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
               {[

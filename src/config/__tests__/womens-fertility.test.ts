@@ -23,7 +23,7 @@ import {
   localizeFertilityPageData,
   toAbsoluteFertilityImageUrl,
 } from '@/config/womens-fertility';
-import { evaluateFertilityDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateFertilityDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { computeFertilityHubLogistics } from '@/lib/pseo/haversine-hub';
 import {
   buildFertilityCatalogSchemaJsonLd,
@@ -135,7 +135,7 @@ describe("Women's Health & Fertility 4-Level Silo Config & Invariants", () => {
     expect(JSON.stringify(localized.page)).not.toContain('Sion–Panvel');
 
     const blocked = evaluateFertilityDoorwayGuard({
-      fertilitySlug: 'hsg-test',
+      fertilitySlug: 'invalid-variant-alias',
       locationSlug: 'kharghar',
       latitude: 19.047,
       longitude: 73.069,

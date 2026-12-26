@@ -36,6 +36,31 @@ export function normalizeIndianMobile(raw: string): string {
 }
 
 /**
+ * Normalizes either:
+ *   1. An Indian 10-digit mobile number (returns `9820012345`), OR
+ *   2. An international NRI E.164 phone number starting with `+` or `00`
+ *      (returns `+<country><digits>`, 8–15 digits total).
+ * Invalid Indian `+91`/`0091` inputs are still rejected strictly.
+ */
+export function normalizePatientPhone(raw: string): string {
+  if (!raw || typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  const indian = normalizeIndianMobile(trimmed);
+  if (indian) return indian;
+
+  if (/^(?:\+|00)/.test(trimmed)) {
+    const compact = trimmed.replace(/[\s().-]+/g, '').replace(/^00/, '+');
+    if (compact.startsWith('+91')) {
+      return '';
+    }
+    if (/^\+[1-9]\d{7,14}$/.test(compact)) {
+      return compact;
+    }
+  }
+  return '';
+}
+
+/**
  * Shared form validation function (browser-safe).
  * Validates booking inputs on both the Client side (forms) and Server side (Actions / API).
  */
@@ -44,7 +69,7 @@ export function validateBooking(data: any): ValidationResult {
 
   const name = typeof data.name === 'string' ? data.name.trim() : '';
   const rawPhone = typeof data.phone === 'string' ? data.phone.trim() : '';
-  const normalizedPhone = normalizeIndianMobile(rawPhone);
+  const normalizedPhone = normalizePatientPhone(rawPhone);
   const service = typeof data.service === 'string' ? data.service.trim() : '';
   const email = typeof data.email === 'string' ? data.email.trim() : '';
   const location = typeof data.location === 'string' ? data.location.trim() : '';

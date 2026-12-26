@@ -19,6 +19,7 @@ import { isPregnancyPillarSlug, PREGNANCY_SILO_BASE_PATH } from "@/config/pregna
 import { isUltrasoundPillarSlug, ULTRASOUND_SILO_BASE_PATH } from "@/config/ultrasound-scan";
 import { isWesPillarSlug } from "@/config/wes-test";
 import { Metadata } from "next";
+import { servicePath } from '@/lib/pseo/urls';
 
 export const metadata: Metadata = {
   title: "Diagnostic Services Directory | Henotic Diagnostics",
@@ -239,7 +240,7 @@ export default function ServicesIndexPage() {
                               ? `${BREAST_SILO_BASE_PATH}/${slug}`
                               : isFertilityPillarSlug(slug)
                                 ? `${FERTILITY_SILO_BASE_PATH}/${slug}`
-                                : `/services/${slug}`;
+                                : servicePath(slug);
 
       return {
         id: slug,
@@ -266,7 +267,7 @@ export default function ServicesIndexPage() {
             "@type": "ListItem",
             "position": index + 1,
             "name": service.title,
-            "url": `https://www.henoticdiagnostics.com${service.href ?? `/services/${service.id}`}`,
+            "url": `https://www.henoticdiagnostics.com${service.href ?? servicePath(service.id)}`,
           })),
         }) }}
       />
@@ -375,7 +376,7 @@ export default function ServicesIndexPage() {
             {mappedServices.map((service) => (
               <Link 
                 key={service.id}
-                href={service.href ?? `/services/${service.id}`}
+                href={service.href ?? servicePath(service.id)}
                 className="hover:text-blue-600 transition-colors p-2 bg-slate-50 hover:bg-blue-50 rounded-xl border border-slate-100 truncate block"
                 title={`View ${service.title}`}
               >

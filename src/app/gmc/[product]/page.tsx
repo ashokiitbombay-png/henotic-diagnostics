@@ -7,6 +7,7 @@ import { GMC_PRODUCTS, getGMCProduct } from '@/config/gmc-products';
 import { Calendar, Phone, Shield, CheckCircle2, MapPin, Clock, Award, Star } from 'lucide-react';
 import ProductSchema from '@/components/seo/ProductSchema';
 import { truncateMeta } from '@/lib/seo/aeo-helpers';
+import { servicePath } from '@/lib/pseo/urls';
 
 interface Props {
   params: Promise<{ product: string }>;
@@ -416,7 +417,7 @@ export default async function GMCProductPage({ params }: Props) {
             </a>
           </div>
           <p className="mt-6 text-white/50 text-sm font-bold">
-            Also view our full <Link href={`/services/${product.serviceSlug}`} className="text-blue-300 underline hover:text-white transition-colors">service page →</Link>
+            Also view our full <Link href={servicePath(product.serviceSlug)} className="text-blue-300 underline hover:text-white transition-colors">service page →</Link>
           </p>
         </div>
       </section>

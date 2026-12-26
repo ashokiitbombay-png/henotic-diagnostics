@@ -40,7 +40,22 @@ export const Locations = {
     { name: 'city', type: 'text', required: true, index: true },
     { name: 'region', type: 'text', required: true, index: true },
     { name: 'macroRegionSlug', type: 'text', required: true, index: true },
+    { name: 'parentLocality', type: 'relationship', relationTo: 'locations' },
     { name: 'pincode', type: 'text', required: true, index: true },
+    {
+      name: 'pinCodes',
+      type: 'array',
+      required: true,
+      fields: [{ name: 'pinCode', type: 'text', required: true }],
+    },
+    {
+      name: 'coordinates',
+      type: 'group',
+      fields: [
+        { name: 'lat', type: 'number', required: true },
+        { name: 'lng', type: 'number', required: true },
+      ],
+    },
     { name: 'latitude', type: 'number', required: true },
     { name: 'longitude', type: 'number', required: true },
     { name: 'nearestHubName', type: 'text' },

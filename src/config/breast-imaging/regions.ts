@@ -1,5 +1,5 @@
 import { LOCATION_DATABASE, REGION_LOCATIONS, type LocationItem } from '@/config/locations';
-import { DUPLICATE_RAIGAD_LOCATIONS } from '@/lib/seo/indexing-policy';
+import { DUPLICATE_RAIGAD_LOCATIONS } from '@/lib/seo/location-constants';
 import type { BreastMacroRegion } from './types';
 
 /**

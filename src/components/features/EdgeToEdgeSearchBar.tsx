@@ -13,6 +13,7 @@ import { DOCTORS } from "@/config/doctors";
 import { GMC_PRODUCTS } from "@/config/gmc-products";
 import { SERVICE_CATEGORIES } from "@/config/categories";
 import { formatSlug } from "@/lib/utils";
+import { serviceLocationPath } from '@/lib/pseo/urls';
 
 // Interface for search results covering all sitemap categories
 export interface SitemapSearchResult {
@@ -119,7 +120,7 @@ export default function EdgeToEdgeSearchBar() {
           type: "service",
           title: name,
           subtitle: `Book test in ${selectedLocation.displayName}, ${selectedLocation.regionName}`,
-          url: `/services/${slug}/${selectedLocation.region}/${selectedLocation.city}`,
+          url: serviceLocationPath(slug, selectedLocation.region, selectedLocation.city),
           badge: "Diagnostic Service",
           icon: Orbit
         });

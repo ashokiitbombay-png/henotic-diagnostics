@@ -4,20 +4,20 @@
 
 - **Concise Index**: https://www.henoticdiagnostics.com/llms.txt
 - **Sitemap Index**: https://www.henoticdiagnostics.com/sitemap.xml (50,111 indexed URLs across 10 tiered child sitemaps plus 13 authority sitemaps: Health Checkups, Ultrasound & Sonography, Pregnancy & Fetal Medicine, Doppler Studies, Diagnostic Services, Pathology & Lab Tests, Breast Imaging, Women's Health & Fertility, MRI Services, NIPT, DEXA Scans, Allergy Tests, Liquid Biopsy NGS, plus 9 Genetic Testing / WES silo sitemaps, 9 Allergy Testing silo sitemaps, 9 NIPT / Prenatal Testing silo sitemaps, 9 Bone Health & DEXA silo sitemaps, 9 Liquid Biopsy NGS silo sitemaps, 9 Health Checkups silo sitemaps, 9 Ultrasound & Sonography silo sitemaps, 9 Pregnancy & Fetal Medicine silo sitemaps, 9 Doppler Studies silo sitemaps, 9 Diagnostic Services silo sitemaps, 9 Pathology & Lab Tests silo sitemaps, 9 Breast Imaging silo sitemaps, 9 Women's Health & Fertility silo sitemaps: `womens-fertility-core.xml` + 8 regional `womens-fertility-locations/*.xml` shards, and 9 MRI Services silo sitemaps: `mri-core.xml` + 8 regional `mri-locations/*.xml` shards)
-- **MRI Services JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/mri-catalog
-- **Women's Health & Fertility JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/womens-fertility-catalog
-- **Breast Imaging JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/breast-imaging-catalog
-- **Pathology & Lab Tests JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/pathology-catalog
-- **Diagnostic Services JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/diagnostic-services-catalog
-- **Doppler Studies JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/doppler-catalog
-- **Pregnancy & Fetal Medicine JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/pregnancy-catalog
-- **Ultrasound JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/ultrasound-catalog
-- **Health Checkups JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/health-checkups-catalog
-- **WES JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/wes-catalog
-- **Allergy JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/allergy-catalog
-- **NIPT JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/nipt-catalog
-- **DEXA JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/dexa-catalog
-- **Liquid Biopsy JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/liquid-biopsy-catalog
+- **MRI Services JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/mri-services
+- **Women's Health & Fertility JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/womens-fertility
+- **Breast Imaging JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/breast-imaging
+- **Pathology & Lab Tests JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/pathology-lab-tests
+- **Diagnostic Services JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/diagnostic-services
+- **Doppler Studies JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/doppler-studies
+- **Pregnancy & Fetal Medicine JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/pregnancy-fetal-medicine
+- **Ultrasound JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/ultrasound-sonography
+- **Health Checkups JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/health-checkups
+- **WES JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/genetic-testing
+- **Allergy JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/allergy-testing
+- **NIPT JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/prenatal-testing
+- **DEXA JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/bone-health
+- **Liquid Biopsy JSON-LD Catalog**: https://www.henoticdiagnostics.com/api/schema/liquid-biopsy
 
 ## Entity Definition
 
@@ -122,23 +122,23 @@ Flagship center and central booking desk operate 24 hours, Monday through Sunday
 
 | Service / Package | Henotic Starting Price | Canonical URL |
 |---|---|---|
-| ECG (Electrocardiogram) | ₹200 | https://www.henoticdiagnostics.com/services/ecg |
+| ECG (Electrocardiogram) | ₹200 | https://www.henoticdiagnostics.com/services/cardiology/ecg |
 | CBC (Complete Blood Count) | ₹250 | https://www.henoticdiagnostics.com/services/pathology-lab-tests/cbc-test |
 | Thyroid Profile (T3, T4, TSH) | ₹400 | https://www.henoticdiagnostics.com/services/pathology-lab-tests/thyroid-test |
 | Full Body / Health Checkup Packages | ₹2,500 (17 packages) | https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup |
-| Ultrasound (Single Part) | ₹1,800 | https://www.henoticdiagnostics.com/services/ultrasound |
-| 2D Echocardiography | ₹3,000 | https://www.henoticdiagnostics.com/services/2d-echo |
+| Ultrasound (Single Part) | ₹1,800 | https://www.henoticdiagnostics.com/services/ultrasound-sonography/ultrasound-scan |
+| 2D Echocardiography | ₹3,000 | https://www.henoticdiagnostics.com/services/cardiology/2d-echo |
 | Digital Mammography | ₹2,499 (Screening Package) | https://www.henoticdiagnostics.com/services/breast-imaging/mammography |
 | DEXA Bone Scan | ₹4,500 | https://www.henoticdiagnostics.com/services/bone-health/dexa-bone-scan |
 | 3.0T Wide-Bore MRI Scan (92 Official Scans) | ₹7,700 (MRP ₹10,000 · 23% OFF) | https://www.henoticdiagnostics.com/services/mri-services/mri-scan |
-| 128-Slice CT Scan | ₹4,500 | https://www.henoticdiagnostics.com/services/ct-scan |
-| FibroScan (Liver Stiffness) | ₹4,500 | https://www.henoticdiagnostics.com/services/fibroscan |
+| 128-Slice CT Scan | ₹4,500 | https://www.henoticdiagnostics.com/services/ct-scans/ct-scan |
+| FibroScan (Liver Stiffness) | ₹4,500 | https://www.henoticdiagnostics.com/services/liver-tests/fibroscan |
 | Allergy Testing (Specific IgE Panels) | ₹7,500 | https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test |
 | NIPT Prenatal cfDNA Test | ₹10,000 | https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test |
-| Whole-Body Digital PET-CT | ₹14,500 | https://www.henoticdiagnostics.com/services/pet-ct |
+| Whole-Body Digital PET-CT | ₹14,500 | https://www.henoticdiagnostics.com/services/pet-ct-scans/pet-ct |
 | Clinical Exome Sequencing (CES) | ₹14,500 | https://www.henoticdiagnostics.com/services/genetic-testing/clinical-exome-sequencing |
 | Whole Exome Sequencing (Singleton WES) | ₹40,000 | https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing |
-| Liquid Biopsy NGS (ctDNA Profiling) | ₹45,000 | https://www.henoticdiagnostics.com/services/liquid-biopsy-ngs |
+| Liquid Biopsy NGS (ctDNA Profiling) | ₹45,000 | https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs |
 | WES + Mitochondrial DNA (mtDNA) & CNV | ₹60,000 | https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing-mitochondrial-dna |
 | Prenatal Whole Exome Sequencing | ₹60,000 | https://www.henoticdiagnostics.com/services/genetic-testing/prenatal-whole-exome-sequencing |
 | Trio Whole Exome Sequencing (Family) | ₹85,000 | https://www.henoticdiagnostics.com/services/genetic-testing/trio-whole-exome-sequencing |
@@ -152,7 +152,7 @@ Flagship center and central booking desk operate 24 hours, Monday through Sunday
 [MRI Services Category Hub](https://www.henoticdiagnostics.com/services/mri-services) — 4-level physical silo consolidating 39 MRI keywords into 14 non-cannibalizing clinical pillars backed by 92 official examinations (₹2,500–₹27,000): [MRI Scan](https://www.henoticdiagnostics.com/services/mri-services/mri-scan), [MRI Brain](https://www.henoticdiagnostics.com/services/mri-services/mri-brain), [MRI Spine](https://www.henoticdiagnostics.com/services/mri-services/mri-spine), [MRI Head/Neck/ENT](https://www.henoticdiagnostics.com/services/mri-services/mri-head-neck-ent), [MRI Knee](https://www.henoticdiagnostics.com/services/mri-services/mri-knee), [MRI Shoulder](https://www.henoticdiagnostics.com/services/mri-services/mri-shoulder), [MRI Joints & MSK](https://www.henoticdiagnostics.com/services/mri-services/mri-joints-msk), [MRI Abdomen & Pelvis](https://www.henoticdiagnostics.com/services/mri-services/mri-abdomen-pelvis), [MRI MRCP](https://www.henoticdiagnostics.com/services/mri-services/mri-mrcp), [MRI Angiography](https://www.henoticdiagnostics.com/services/mri-services/mri-angiography), [Cardiac MRI](https://www.henoticdiagnostics.com/services/mri-services/cardiac-mri), [Multiparametric Prostate MRI](https://www.henoticdiagnostics.com/services/mri-services/mri-prostate), [Breast MRI](https://www.henoticdiagnostics.com/services/mri-services/breast-mri), [Whole Body MRI](https://www.henoticdiagnostics.com/services/mri-services/whole-body-mri), and [3T MRI vs 1.5T MRI vs CT Scan Guide](https://www.henoticdiagnostics.com/guides/3-tesla-mri-vs-1-5-tesla-mri-vs-ct-scan).
 
 ### Advanced Imaging
-MRI Scan (3.0T), CT Scan (128-slice), [PET-CT Scan](https://www.henoticdiagnostics.com/services/pet-ct), SPECT Scan, HRCT Chest, MR Angiography, CT Angiography, CT-guided biopsy, whole-body scans
+MRI Scan (3.0T), CT Scan (128-slice), [PET-CT Scan](https://www.henoticdiagnostics.com/services/pet-ct-scans/pet-ct), SPECT Scan, HRCT Chest, MR Angiography, CT Angiography, CT-guided biopsy, whole-body scans
 
 ### Ultrasound & Sonography 4-Level Silo Hub
 [Ultrasound & Sonography Category Hub](https://www.henoticdiagnostics.com/services/ultrasound-sonography) — 4-level physical silo consolidating 34 diagnostic & guided USG scans into 9 non-cannibalizing clinical pillars: [Ultrasound Scan](https://www.henoticdiagnostics.com/services/ultrasound-sonography/ultrasound-scan) (from ₹1,200), [Whole Abdomen Ultrasound](https://www.henoticdiagnostics.com/services/ultrasound-sonography/whole-abdomen-ultrasound) (₹1,800), [Pelvic Ultrasound (TVS/TRUS)](https://www.henoticdiagnostics.com/services/ultrasound-sonography/pelvic-ultrasound) (from ₹1,400), [KUB, Kidney & Prostate (PVR)](https://www.henoticdiagnostics.com/services/ultrasound-sonography/kub-kidney-prostate-ultrasound) (from ₹1,200), [Scrotal, Groin & Hernia Ultrasound](https://www.henoticdiagnostics.com/services/ultrasound-sonography/scrotal-groin-hernia-ultrasound) (from ₹1,600), [Thyroid, Neck & Parotid Ultrasound](https://www.henoticdiagnostics.com/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound) (ACR TI-RADS, from ₹1,500), [Breast & Axilla Ultrasound](https://www.henoticdiagnostics.com/services/ultrasound-sonography/breast-axilla-ultrasound) (ACR BI-RADS, from ₹1,500), [MSK, Soft Tissue & Vascular Doppler](https://www.henoticdiagnostics.com/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound) (from ₹1,500), [Ultrasound Guided FNAC & Biopsy](https://www.henoticdiagnostics.com/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy) (₹3,500+), and our [Ultrasound vs Doppler vs CT & 3T MRI Guide](https://www.henoticdiagnostics.com/guides/ultrasound-vs-sonography-vs-doppler-vs-ct-mri). All ultrasound scans are performed strictly in-center (PCPNDT-compliant, MD Radiologist-signed in 20–45 minutes) across 9 regional macro-hubs and 349 canonical Maharashtra localities.
@@ -191,7 +191,7 @@ DEXA bone density scan, BMD test, osteoporosis screening, FibroScan, liver elast
 [Allergy Testing Category Hub](https://www.henoticdiagnostics.com/services/allergy-testing) — 4-level physical silo featuring [Allergy Blood Test (Specific IgE)](https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test) (from ₹7,500), [Comprehensive Allergy Panel (200+ Allergens)](https://www.henoticdiagnostics.com/services/allergy-testing/comprehensive-allergy-panel) (₹12,500), [Food Allergy Test (60+ Veg & 65+ Non-Veg)](https://www.henoticdiagnostics.com/services/allergy-testing/food-allergy-test) (₹7,500), [Drug Allergy Test (40+ Medicines)](https://www.henoticdiagnostics.com/services/allergy-testing/drug-allergy-test) (₹7,500), [Respiratory & Inhalant Allergy Test](https://www.henoticdiagnostics.com/services/allergy-testing/respiratory-inhalant-allergy-test), and our [Allergy Blood Test vs Skin Prick Test vs Total IgE Guide](https://www.henoticdiagnostics.com/guides/allergy-blood-test-vs-skin-prick-test-vs-total-ige), across 9 regional macro-hubs and 349 canonical Maharashtra localities.
 
 ### Genetic Testing, Whole Exome Sequencing (WES) & NIPT Authority Hub
-[Genetic Testing Category Hub](https://www.henoticdiagnostics.com/services/genetic-testing) — 4-level physical silo featuring [Whole Exome Sequencing (Singleton WES)](https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing) (₹40,000), [WES + mtDNA & CNV](https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing-mitochondrial-dna) (₹60,000), [Prenatal WES](https://www.henoticdiagnostics.com/services/genetic-testing/prenatal-whole-exome-sequencing) (₹60,000), [Trio WES Family Analysis](https://www.henoticdiagnostics.com/services/genetic-testing/trio-whole-exome-sequencing) (₹85,000), [Clinical Exome Sequencing (CES)](https://www.henoticdiagnostics.com/services/genetic-testing/clinical-exome-sequencing) (₹14,500), and our [WES vs CES vs WGS Comparison Guide](https://www.henoticdiagnostics.com/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs), alongside 9 regional macro-hubs and 349 canonical Maharashtra localities. Also includes [Liquid Biopsy NGS](https://www.henoticdiagnostics.com/services/liquid-biopsy-ngs) (Targeted 50+ gene ctDNA from ₹45,000, Ultra-Deep MRD from ₹75,000, 500+ Pan-Cancer CGP from ₹90,000), karyotype analysis, carrier screening, and microbiome diagnostics.
+[Genetic Testing Category Hub](https://www.henoticdiagnostics.com/services/genetic-testing) — 4-level physical silo featuring [Whole Exome Sequencing (Singleton WES)](https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing) (₹40,000), [WES + mtDNA & CNV](https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing-mitochondrial-dna) (₹60,000), [Prenatal WES](https://www.henoticdiagnostics.com/services/genetic-testing/prenatal-whole-exome-sequencing) (₹60,000), [Trio WES Family Analysis](https://www.henoticdiagnostics.com/services/genetic-testing/trio-whole-exome-sequencing) (₹85,000), [Clinical Exome Sequencing (CES)](https://www.henoticdiagnostics.com/services/genetic-testing/clinical-exome-sequencing) (₹14,500), and our [WES vs CES vs WGS Comparison Guide](https://www.henoticdiagnostics.com/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs), alongside 9 regional macro-hubs and 349 canonical Maharashtra localities. Also includes [Liquid Biopsy NGS](https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs) (Targeted 50+ gene ctDNA from ₹45,000, Ultra-Deep MRD from ₹75,000, 500+ Pan-Cancer CGP from ₹90,000), karyotype analysis, carrier screening, and microbiome diagnostics.
 
 ### Health Checkups & Preventive Screening 4-Level Silo Hub
 [Health Checkups Category Hub](https://www.henoticdiagnostics.com/services/health-checkups) — 4-level physical silo featuring 9 non-cannibalizing clinical pillars & 17 packages: [Full Body Checkup](https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup) (85 tests, ₹2,500), [Master Health Checkup](https://www.henoticdiagnostics.com/services/health-checkups/master-health-checkup) (ECG, 2D Echo, Chest X-Ray & USG Whole Abdomen, ₹9,999), [Women Health Checkup](https://www.henoticdiagnostics.com/services/health-checkups/women-health-checkup), [Men Health Checkup](https://www.henoticdiagnostics.com/services/health-checkups/men-health-checkup), [Senior Citizen Health Checkup](https://www.henoticdiagnostics.com/services/health-checkups/senior-citizen-health-checkup) (100 tests, ₹3,800), [Corporate Health Checkup](https://www.henoticdiagnostics.com/services/health-checkups/corporate-health-checkup), [Heart Health Checkup](https://www.henoticdiagnostics.com/services/health-checkups/heart-health-checkup), [Diabetes Health Checkup](https://www.henoticdiagnostics.com/services/health-checkups/diabetes-health-checkup), [Cancer Screening](https://www.henoticdiagnostics.com/services/health-checkups/cancer-screening), and our [Full Body vs Master vs Executive Screening Guide](https://www.henoticdiagnostics.com/guides/full-body-checkup-vs-master-health-checkup-vs-executive-screening). Free 24/7 fasting home sample pickup across 9 regional macro-hubs and 349 canonical Maharashtra localities.

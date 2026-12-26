@@ -22,7 +22,7 @@ import {
   localizeMriPageData,
 } from '@/config/mri-services';
 import { computeMriLocalityLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateMriLocationGate } from '@/lib/pseo/doorway-guard';
+import { evaluateMriLocationGate } from '@/lib/pseo/quality-gate';
 
 describe('MRI Services 4-Level Physical Silo (/services/mri-services)', () => {
   it('consolidates all 39 legacy flat MRI URLs into 14 canonical non-cannibalizing pillars', () => {

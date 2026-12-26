@@ -1,5 +1,6 @@
 import React from 'react';
 import { getHeroImageForService } from '@/config/services';
+import { serviceLocationPath, servicePath } from '@/lib/pseo/urls';
 
 interface ServiceSchemaProps {
   serviceName: string;
@@ -28,10 +29,10 @@ export default function ServiceSchema({
 }: ServiceSchemaProps) {
   const baseUrl = 'https://www.henoticdiagnostics.com';
   const url = locationName && regionName
-    ? `${baseUrl}/services/${serviceSlug}/${regionName}/${locationName}`
+    ? `${baseUrl}${serviceLocationPath(serviceSlug, regionName, locationName)}`
     : regionName
-      ? `${baseUrl}/services/${serviceSlug}/${regionName}`
-      : `${baseUrl}/services/${serviceSlug}`;
+      ? `${baseUrl}${serviceLocationPath(serviceSlug, regionName)}`
+      : `${baseUrl}${servicePath(serviceSlug)}`;
 
   const heroImage = getHeroImageForService(serviceSlug);
   const schemas: object[] = [];

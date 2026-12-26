@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, MapPin, Sparkles } from 'lucide-react';
 import {
@@ -123,7 +124,7 @@ export default function RelatedPregnancyLinks({
               {PREGNANCY_MACRO_REGIONS.map((hub) => (
                 <Link
                   key={hub.slug}
-                  href={`${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${hub.slug}`}
+                  href={`${PREGNANCY_SILO_BASE_PATH}/${isSiloLocationEnabled('pregnancy-fetal-medicine', currentSlug) ? currentSlug : PRIMARY_PREGNANCY_SLUG}/${hub.slug}`}
                   className="rounded-xl bg-white hover:bg-purple-50 border border-purple-100 hover:border-purple-300 px-3 py-2 text-xs font-bold text-slate-800 text-center transition"
                 >
                   {hub.shortName}

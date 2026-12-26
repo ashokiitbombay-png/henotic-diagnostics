@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
+import { requireStaff } from '@/lib/auth';
 import { buildLeadsCsv, filterLeads, type LeadDateRange } from '@/lib/leads/lead-metrics';
 import { getAllMergedLeads } from '@/lib/leads/lead-service';
+import { recordStaffAuditLog } from '@/lib/leads/audit-log';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -10,15 +11,12 @@ const VALID_RANGES = new Set<LeadDateRange>(['today', '7d', '30d', 'all', 'custo
 
 /**
  * Authenticated, filtered CSV download endpoint for patient booking leads.
- * Neutralizes spreadsheet formula injection and supports date, status, test, city, channel & search filters.
+ * Neutralizes spreadsheet formula injection and records every export in `StaffAuditLogs`.
  */
 export async function GET(request: NextRequest) {
-  const auth = verifyAdminLeadRequest(request);
-  if (!auth.authorized) {
-    return NextResponse.json(
-      { error: 'Unauthorized CSV export access.' },
-      { status: 401, headers: { 'Cache-Control': 'no-store' } },
-    );
+  const guard = requireStaff(request, ['admin', 'front_desk_coordinator']);
+  if (!guard.ok) {
+    return guard.response;
   }
 
   const sp = request.nextUrl.searchParams;
@@ -34,6 +32,14 @@ export async function GET(request: NextRequest) {
     city: sp.get('city') || undefined,
     channel: sp.get('channel') || undefined,
     q: sp.get('q') || undefined,
+  });
+
+  recordStaffAuditLog({
+    request,
+    actorRole: guard.role,
+    action: 'export_leads_csv',
+    targetCollection: 'booking-leads',
+    targetId: `range=${range};rows=${filtered.length}`,
   });
 
   const csv = buildLeadsCsv(filtered);

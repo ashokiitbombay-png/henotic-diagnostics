@@ -44,6 +44,7 @@ export function buildPregnancyMetadata(
   const { routeSlug, page, locationContext } = data;
   const canonicalUrl =
     options?.canonicalUrl ||
+    (locationContext?.canonicalPath ? `${BASE_URL}${locationContext.canonicalPath}` : undefined) ||
     (locationContext?.locationSlug
       ? `${BASE_URL}${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${locationContext.locationSlug}`
       : `${BASE_URL}${PREGNANCY_SILO_BASE_PATH}/${routeSlug}`);

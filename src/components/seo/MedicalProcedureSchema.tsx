@@ -1,5 +1,6 @@
 import React from 'react';
 import { getHeroImageForService } from '@/config/services';
+import { servicePath } from '@/lib/pseo/urls';
 
 interface MedicalProcedureSchemaProps {
   procedureName: string;
@@ -24,7 +25,7 @@ export default function MedicalProcedureSchema({
     "@type": "MedicalProcedure",
     "name": procedureName,
     "description": description || `${procedureName} diagnostic procedure at Henotic Diagnostics. NABL accredited, same-day reports, affordable pricing.`,
-    "url": `https://www.henoticdiagnostics.com/services/${procedureSlug}`,
+    "url": `https://www.henoticdiagnostics.com${servicePath(procedureSlug)}`,
     "image": getHeroImageForService(procedureSlug),
     "procedureType": "https://schema.org/DiagnosticProcedure",
     "bodyLocation": bodyLocation || "Various",

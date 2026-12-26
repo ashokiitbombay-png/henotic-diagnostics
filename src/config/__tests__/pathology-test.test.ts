@@ -24,7 +24,7 @@ import {
 } from '@/config/pathology-test';
 import { services } from '@/config/services';
 import { computePathologyHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluatePathologyDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluatePathologyDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildPathologyCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 const EXPECTED_PILLARS = [
@@ -239,7 +239,7 @@ describe('Pathology & Lab Tests 4-level physical silo config', () => {
     expect(allowed.score).toBe(100);
 
     const blockedVariant = evaluatePathologyDoorwayGuard({
-      pathologySlug: 'cbc-test',
+      pathologySlug: 'invalid-variant-alias',
       locationSlug: 'kharghar',
       latitude: kharghar!.location.latitude,
       longitude: kharghar!.location.longitude,

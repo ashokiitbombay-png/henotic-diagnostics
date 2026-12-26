@@ -355,6 +355,127 @@ export const PAYLOAD_INDEXES: CollectionIndexes[] = [
       },
     ],
   },
+  {
+    collection: 'partners',
+    payloadSlug: 'partners',
+    indexes: [
+      {
+        name: 'idx_partners_slug',
+        key: { slug: 1 },
+        unique: true,
+        background: true,
+        purpose: 'O(1) partner profile page lookup by slug',
+      },
+      {
+        name: 'idx_partners_pincode_region',
+        key: { pincode: 1, region: 1 },
+        background: true,
+        purpose: 'Strict confirmed-pincode fulfillment matching',
+      },
+    ],
+  },
+  {
+    collection: 'partner-services',
+    payloadSlug: 'partner-services',
+    indexes: [
+      {
+        name: 'idx_partner_services_unique_pair',
+        key: { partner: 1, service: 1 },
+        unique: true,
+        background: true,
+        purpose: 'Enforce UNIQUE(partner, service) tariff and verification record',
+      },
+      {
+        name: 'idx_partner_services_pincodes',
+        key: { 'confirmedServiceablePincodes.pincode': 1 },
+        background: true,
+        purpose: 'Fast confirmed-pincode lookup for partner coverage cards',
+      },
+    ],
+  },
+  {
+    collection: 'published-pages',
+    payloadSlug: 'published-pages',
+    indexes: [
+      {
+        name: 'idx_published_pages_unique_canonical_path',
+        key: { canonicalPath: 1 },
+        unique: true,
+        background: true,
+        purpose: 'O(1) route status lookup for published/draft/removed lifecycle',
+      },
+      {
+        name: 'idx_published_pages_unique_service_location',
+        key: { service: 1, location: 1 },
+        unique: true,
+        sparse: true,
+        background: true,
+        purpose: 'Enforce UNIQUE(service, location) L4 page ownership',
+      },
+      {
+        name: 'idx_published_pages_status_category',
+        key: { status: 1, category: 1 },
+        background: true,
+        purpose: 'Fast XML sitemap and HTML sitemap filtering by status=published',
+      },
+    ],
+  },
+  {
+    collection: 'medical-reviewers',
+    payloadSlug: 'medical-reviewers',
+    indexes: [
+      {
+        name: 'idx_medical_reviewers_doctor_id',
+        key: { doctorId: 1 },
+        unique: true,
+        background: true,
+        purpose: 'O(1) named clinician lookup for E-E-A-T review attribution',
+      },
+    ],
+  },
+  {
+    collection: 'slug-redirects',
+    payloadSlug: 'slug-redirects',
+    indexes: [
+      {
+        name: 'idx_slug_redirects_unique_from_path',
+        key: { fromPath: 1 },
+        unique: true,
+        background: true,
+        purpose: 'O(1) DB redirect lookup for 1-, 2-, and 3-segment legacy URLs',
+      },
+      {
+        name: 'idx_slug_redirects_active_segments',
+        key: { isActive: 1, segments: 1 },
+        background: true,
+        purpose: 'Bulk warm-up of active redirect rules for proxy LRU cache',
+      },
+    ],
+  },
+  {
+    collection: 'staff-audit-logs',
+    payloadSlug: 'staff-audit-logs',
+    indexes: [
+      {
+        name: 'idx_staff_audit_logs_actor_created',
+        key: { actorRole: 1, createdAt: -1 },
+        background: true,
+        purpose: 'Filter DPDP compliance logs by staff role and time window',
+      },
+      {
+        name: 'idx_staff_audit_logs_action_created',
+        key: { action: 1, createdAt: -1 },
+        background: true,
+        purpose: 'Fast audit lookup by clinical PII access action',
+      },
+      {
+        name: 'idx_staff_audit_logs_target',
+        key: { targetCollection: 1, targetId: 1 },
+        background: true,
+        purpose: 'Trace all staff accesses for a specific prescription or lead',
+      },
+    ],
+  },
 ];
 
 /**

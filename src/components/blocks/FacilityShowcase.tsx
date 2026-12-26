@@ -3,6 +3,7 @@ import React from "react";
 import Image from "next/image";
 import { CheckCircle2, ArrowRight, Activity } from "lucide-react";
 import Link from "next/link";
+import { servicePath } from '@/lib/pseo/urls';
 
 const FACILITIES = [
   {
@@ -110,7 +111,7 @@ export default function FacilityShowcase() {
 
                 <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
                   <Link 
-                    href={`/services/${facility.slug}`}
+                    href={servicePath(facility.slug)}
                     className="text-[#4568dc] font-extrabold text-sm flex items-center gap-1 hover:gap-2 transition-all hover:text-[#6d2870]"
                   >
                     Explore Service <ArrowRight size={16} />

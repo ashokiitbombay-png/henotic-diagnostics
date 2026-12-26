@@ -127,4 +127,10 @@ export const CACHE_TAGS = {
   // ── Global Tags ─────────────────────────────────────────────────────
   /** Tag for site-wide configuration (header, footer, menus) */
   siteConfig: 'wp:site-config',
+
+  // ── CT Scan Silo Tags ───────────────────────────────────────────────
+  /** Isolated tag for CT scan catalog, trust signals, and 27 canonical silo pillars */
+  ctScans: 'payload:ct-scans',
+  /** Isolated tag for the 5-level /services/ct-scans physical silo */
+  ctSilo: 'payload:ct-silo',
 } as const;

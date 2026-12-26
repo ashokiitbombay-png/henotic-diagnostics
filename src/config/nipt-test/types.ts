@@ -269,6 +269,7 @@ export interface NiptLocationContext {
   nearestPartnerHub?: string;
   nearestHubLocality?: string;
   nearestHubPincode?: string;
+  canonicalPath?: string;
   distanceToNearestHubKm?: number;
   distanceToFlagshipKm?: number;
   corridorSummary?: string;

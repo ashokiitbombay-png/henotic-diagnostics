@@ -95,6 +95,13 @@ import {
   toAbsoluteMriImageUrl,
 } from '@/config/mri-services';
 import {
+  CT_CORE_PILLAR_LINKS,
+  CT_SILO_BASE_PATH,
+  STATIC_CT_GUIDES,
+  getCtGuideBySlug,
+  toAbsoluteCtImageUrl,
+} from '@/config/ct-scans';
+import {
   buildAllergyGuideSchema,
   buildBreastGuideSchema,
   buildDexaGuideSchema,
@@ -103,6 +110,7 @@ import {
   buildFertilityGuideSchema,
   buildGeneticGuideSchema,
   buildHealthCheckupGuideSchema,
+  buildCtGuideSchemaGraph,
   buildMriGuideSchemaGraph,
   buildLiquidBiopsyGuideSchema,
   buildNiptGuideSchema,
@@ -134,6 +142,7 @@ export async function generateStaticParams() {
     ...STATIC_BREAST_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_FERTILITY_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_MRI_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_CT_GUIDES.map((g) => ({ guideSlug: g.slug })),
   ];
 }
 
@@ -150,6 +159,7 @@ export async function generateMetadata({
   const breastGuide = getBreastGuideBySlug(guideSlug);
   const fertilityGuide = getFertilityGuideBySlug(guideSlug);
   const mriGuide = getMriGuideBySlug(guideSlug);
+  const ctGuide = getCtGuideBySlug(guideSlug);
   const guide =
     getStaticGeneticGuide(guideSlug) ??
     getStaticAllergyGuide(guideSlug) ??
@@ -164,7 +174,8 @@ export async function generateMetadata({
     pathologyGuide ??
     breastGuide ??
     fertilityGuide ??
-    mriGuide;
+    mriGuide ??
+    ctGuide;
   if (!guide) notFound();
 
   const url = `${BASE_URL}/guides/${guide.slug}`;
@@ -182,7 +193,9 @@ export async function generateMetadata({
               ? toAbsoluteFertilityImageUrl(guide.heroImage)
               : mriGuide
                 ? toAbsoluteMriImageUrl(guide.heroImage)
-                : guide.heroImage;
+                : ctGuide
+                  ? toAbsoluteCtImageUrl(guide.heroImage)
+                  : guide.heroImage;
   return {
     title: { absolute: guide.metaTitle },
     description: guide.metaDescription,
@@ -257,6 +270,10 @@ export default async function ComparisonGuidePage({
     geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide
       ? undefined
       : getMriGuideBySlug(guideSlug);
+  const ctGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide || mriGuide
+      ? undefined
+      : getCtGuideBySlug(guideSlug);
   const guide =
     geneticGuide ??
     allergyGuide ??
@@ -271,7 +288,8 @@ export default async function ComparisonGuidePage({
     pathologyGuide ??
     breastGuide ??
     fertilityGuide ??
-    mriGuide;
+    mriGuide ??
+    ctGuide;
   if (!guide) notFound();
 
   const isAllergy = Boolean(allergyGuide);
@@ -287,6 +305,7 @@ export default async function ComparisonGuidePage({
   const isBreast = Boolean(breastGuide);
   const isFertility = Boolean(fertilityGuide);
   const isMri = Boolean(mriGuide);
+  const isCt = Boolean(ctGuide);
   const schemaJson = geneticGuide
     ? buildGeneticGuideSchema(geneticGuide)
     : allergyGuide
@@ -313,7 +332,7 @@ export default async function ComparisonGuidePage({
                           ? buildBreastGuideSchema(breastGuide)
                           : fertilityGuide
                             ? buildFertilityGuideSchema(fertilityGuide)
-                            : buildMriGuideSchemaGraph(mriGuide!);
+                            : mriGuide ? buildMriGuideSchemaGraph(mriGuide) : buildCtGuideSchemaGraph(ctGuide!);
 
   const tableHeaders: [string, string, string, string] = isAllergy
     ? ['Clinical Dimension', 'Specific IgE Blood Test', 'Skin Prick Test (SPT)', 'Total Serum IgE']
@@ -341,6 +360,8 @@ export default async function ComparisonGuidePage({
                           ? ['Clinical Dimension', 'Follicular Study (TVS)', 'Digital HSG (X-Ray)', 'SSG Test (Saline US)']
                           : isMri
                             ? ['Clinical Dimension', '3.0 Tesla Wide-Bore MRI', '1.5 Tesla MRI', 'Multi-Slice CT Scan']
+                            : isCt
+                              ? ['Clinical Dimension', '128-Slice MDCT (NCCT/CECT)', 'HRCT & Low-Dose CT', '3.0T MRI / Ultrasound']
                           : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
 
   const tableRows: Array<{ label: string; col1: string; col2: string; col3: string }> = geneticGuide
@@ -429,12 +450,19 @@ export default async function ComparisonGuidePage({
                             col2: r.hsgTest,
                             col3: r.ssgTest,
                           }))
-                        : mriGuide!.comparisonRows.map((r) => ({
-                            label: r.dimension,
-                            col1: r.mri3t,
-                            col2: r.mri15t,
-                            col3: r.ctScan,
-                          }));
+                        : mriGuide
+                          ? mriGuide.comparisonRows.map((r) => ({
+                              label: r.dimension,
+                              col1: r.mri3t,
+                              col2: r.mri15t,
+                              col3: r.ctScan,
+                            }))
+                          : ctGuide!.comparisonRows.map((r) => ({
+                              label: r.dimension,
+                              col1: r.mdct,
+                              col2: r.hrctLdct,
+                              col3: r.mriUsg,
+                            }));
 
   return (
     <div
@@ -482,7 +510,9 @@ export default async function ComparisonGuidePage({
                                     ? 'Follicular Study vs HSG Test vs SSG Test'
                                     : isMri
                                       ? '3T MRI vs 1.5T MRI vs CT Scan'
-                                      : 'WES vs CES vs WGS',
+                                      : isCt
+                                        ? '128-Slice CT vs HRCT vs MRI & USG'
+                                        : 'WES vs CES vs WGS',
             url: `/guides/${guide.slug}`,
           },
         ]}
@@ -534,7 +564,9 @@ export default async function ComparisonGuidePage({
                                     ? 'Side-by-Side Matrix: Follicular Study vs HSG Test vs SSG Test'
                                     : isMri
                                       ? 'Side-by-Side Matrix: 3T MRI vs 1.5T MRI vs CT Scan'
-                                      : 'Side-by-Side Matrix: CES vs WES vs WGS'}
+                                      : isCt
+                                        ? 'Side-by-Side Matrix: 128-Slice CT vs HRCT/LDCT vs MRI & Ultrasound'
+                                        : 'Side-by-Side Matrix: CES vs WES vs WGS'}
           </h2>
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left border-collapse min-w-[680px]">
@@ -593,11 +625,13 @@ export default async function ComparisonGuidePage({
                                     ? 'Which Fertility or Tubal Patency Scan Fits Your Cycle?'
                                     : isMri
                                       ? 'Which MRI or CT Modality Fits Your Diagnosis?'
-                                      : 'Which Sequencing Test Should You Choose?'}
+                                      : isCt
+                                        ? 'Which CT Scan Protocol Fits Your Symptoms?'
+                                        : 'Which Sequencing Test Should You Choose?'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide || mriGuide
-              ? (liquidBiopsyGuide ?? healthCheckupGuide ?? ultrasoundGuide ?? pregnancyGuide ?? dopplerGuide ?? diagnosticGuide ?? pathologyGuide ?? breastGuide ?? fertilityGuide ?? mriGuide!).decisionCards.map((card, i) => (
+            {liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide || mriGuide || ctGuide
+              ? (liquidBiopsyGuide ?? healthCheckupGuide ?? ultrasoundGuide ?? pregnancyGuide ?? dopplerGuide ?? diagnosticGuide ?? pathologyGuide ?? breastGuide ?? fertilityGuide ?? mriGuide ?? ctGuide!).decisionCards.map((card, i) => (
                   <div
                     key={card.id}
                     className={`rounded-[2rem] border p-5 sm:p-6 flex flex-col gap-3 shadow-sm ${
@@ -731,6 +765,11 @@ export default async function ComparisonGuidePage({
               <>
                 <Scan className="w-5 h-5 text-[#0f4c81]" aria-hidden="true" />
                 Explore All 14 MRI Services &amp; 3T Imaging Pillars
+              </>
+            ) : isCt ? (
+              <>
+                <Scan className="w-5 h-5 text-[#0f4c81]" aria-hidden="true" />
+                Explore All 27 CT Scan &amp; 128-Slice MDCT Pillars
               </>
             ) : isFertility ? (
               <>
@@ -970,6 +1009,24 @@ export default async function ComparisonGuidePage({
                   MRI Services Hub
                 </Link>
                 {MRI_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-[#f1f6fc] hover:bg-blue-100 border border-[#0f4c81]/25 text-xs font-extrabold text-[#061428] transition"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+              </>
+            ) : isCt ? (
+              <>
+                <Link
+                  href={CT_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-[#061428] text-[#f5e1b8] text-xs font-extrabold hover:bg-[#0f4c81] transition"
+                >
+                  CT Scan Services Hub
+                </Link>
+                {CT_CORE_PILLAR_LINKS.map((p) => (
                   <Link
                     key={p.href}
                     href={p.href}

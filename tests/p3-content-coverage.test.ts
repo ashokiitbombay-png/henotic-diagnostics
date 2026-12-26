@@ -134,7 +134,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
   });
 
   it('rewrites /seo-image-optimizer and /seo-image-optimizer/ to index.html and ships its static assets', async () => {
-    const nextConfigModule = await import('../next.config.js');
+    const nextConfigModule = await import('../next.config');
     const nextConfig = (nextConfigModule.default || nextConfigModule) as {
       rewrites: () => Promise<Array<{ source: string; destination: string }>>;
     };
@@ -299,41 +299,41 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       expect(body, label).toContain('13 authority sitemaps');
       expect(body, label).toContain('/services/allergy-testing');
       expect(body, label).toContain('/services/liquid-biopsy');
-      expect(body, label).toContain('/api/schema/allergy-catalog');
+      expect(body, label).toContain('/api/schema/allergy-testing');
       expect(body, label).toContain('/services/prenatal-testing');
-      expect(body, label).toContain('/api/schema/nipt-catalog');
+      expect(body, label).toContain('/api/schema/prenatal-testing');
       expect(body, label).toContain('/services/bone-health');
-      expect(body, label).toContain('/api/schema/dexa-catalog');
+      expect(body, label).toContain('/api/schema/bone-health');
       expect(body, label).toContain('/services/liquid-biopsy/liquid-biopsy-ngs');
-      expect(body, label).toContain('/api/schema/liquid-biopsy-catalog');
+      expect(body, label).toContain('/api/schema/liquid-biopsy');
       expect(body, label).toContain('/services/health-checkups');
-      expect(body, label).toContain('/api/schema/health-checkups-catalog');
+      expect(body, label).toContain('/api/schema/health-checkups');
       expect(body, label).toContain('/services/ultrasound-sonography');
       expect(body, label).toContain('/services/ultrasound-sonography/ultrasound-scan');
-      expect(body, label).toContain('/api/schema/ultrasound-catalog');
+      expect(body, label).toContain('/api/schema/ultrasound-sonography');
       expect(body, label).toContain('/services/pregnancy-fetal-medicine');
       expect(body, label).toContain('/services/pregnancy-fetal-medicine/pregnancy-sonography');
-      expect(body, label).toContain('/api/schema/pregnancy-catalog');
+      expect(body, label).toContain('/api/schema/pregnancy-fetal-medicine');
       expect(body, label).toContain('/services/doppler-studies');
       expect(body, label).toContain('/services/doppler-studies/color-doppler');
-      expect(body, label).toContain('/api/schema/doppler-catalog');
+      expect(body, label).toContain('/api/schema/doppler-studies');
       expect(body, label).toContain('/services/diagnostic-services');
       expect(body, label).toContain('/services/diagnostic-services/diagnostic-center');
-      expect(body, label).toContain('/api/schema/diagnostic-services-catalog');
+      expect(body, label).toContain('/api/schema/diagnostic-services');
       expect(body, label).toContain('/services/pathology-lab-tests');
       expect(body, label).toContain('/services/pathology-lab-tests/blood-test');
-      expect(body, label).toContain('/api/schema/pathology-catalog');
+      expect(body, label).toContain('/api/schema/pathology-lab-tests');
       expect(body, label).toContain('/services/breast-imaging');
       expect(body, label).toContain('/services/breast-imaging/mammography');
-      expect(body, label).toContain('/api/schema/breast-imaging-catalog');
+      expect(body, label).toContain('/api/schema/breast-imaging');
       expect(body, label).toContain('/services/womens-fertility');
       expect(body, label).toContain('/services/womens-fertility/follicular-study');
-      expect(body, label).toContain('/api/schema/womens-fertility-catalog');
+      expect(body, label).toContain('/api/schema/womens-fertility');
       expect(body, label).toContain('/services/mri-services');
       expect(body, label).toContain('/services/mri-services/mri-scan');
-      expect(body, label).toContain('/api/schema/mri-catalog');
+      expect(body, label).toContain('/api/schema/mri-services');
       expect(body, label).toContain('/services/genetic-testing');
-      expect(body, label).toContain('/api/schema/wes-catalog');
+      expect(body, label).toContain('/api/schema/genetic-testing');
     }
     expect(llmsFull).toContain('| DEXA Bone Scan | ₹4,500 |');
     expect(llmsFull).not.toContain('| DEXA Bone Scan | ₹4,000 |');

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { submitClientBooking } from "@/lib/booking/submit-client-booking";
-import { normalizeIndianMobile } from "@/lib/validations/bookingSchema";
+import { normalizePatientPhone } from "@/lib/validations/bookingSchema";
 
 // Raw Data processing for dropdowns
 const rawCities = [
@@ -23,7 +23,7 @@ const tests = rawTests.map(formatSlug);
 
 export default function AboutBookingForm() {
   const [formData, setFormData] = useState({
-    name: "", mobile: "", email: "", test: "", center: "", date: "", time: ""
+    name: "", mobile: "", email: "", test: "", center: "", date: "", time: "", website: ""
   });
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -52,9 +52,9 @@ export default function AboutBookingForm() {
       setErrorMsg("Please fill all required fields before confirming.");
       return;
     }
-    const cleanPhone = normalizeIndianMobile(formData.mobile);
+    const cleanPhone = normalizePatientPhone(formData.mobile);
     if (!cleanPhone) {
-      setErrorMsg("Please enter a valid 10-digit Indian mobile number.");
+      setErrorMsg("Please enter a valid 10-digit Indian mobile or international (+country code) number.");
       return;
     }
     void submitClientBooking({
@@ -65,8 +65,11 @@ export default function AboutBookingForm() {
       location: formData.center,
       date: formData.date,
       time: formData.time,
+      website: formData.website,
       channel: 'about_form',
       source: '/about-us',
+      sourcePagePath: '/about-us',
+      consentAcceptedAt: new Date().toISOString(),
     }).then((res) => {
       if (res.success) {
         setSubmittedRef(res.appointmentId || 'SENT');
@@ -93,9 +96,9 @@ export default function AboutBookingForm() {
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold mb-3 md:mb-4 leading-tight drop-shadow-md">Excellence in Diagnostics</h2>
               <p className="text-base md:text-lg text-white/90 mb-6 md:mb-8 font-medium"><strong>12+ Years</strong> of precision. NABL Accredited. Trusted by leading specialists in Mumbai.</p>
               <ul className="space-y-4 md:space-y-5 text-base md:text-lg font-bold">
-                <li className="flex items-center gap-3 md:gap-4"><span className="bg-white/20 p-2 rounded-full">🏆</span> AERB Accredited Lab</li>
+                <li className="flex items-center gap-3 md:gap-4"><span className="bg-white/20 p-2 rounded-full">🏆</span> NABL Accredited Lab</li>
                 <li className="flex items-center gap-3 md:gap-4"><span className="bg-white/20 p-2 rounded-full">📜</span> PCPNDT Registered</li>
-                <li className="flex items-center gap-3 md:gap-4"><span className="bg-white/20 p-2 rounded-full">🖥️</span> 3T MRI & 128-Slice CT</li>
+                <li className="flex items-center gap-3 md:gap-4"><span className="bg-white/20 p-2 rounded-full">🖥️</span> Advanced MRI &amp; Multi-Slice CT</li>
               </ul>
             </div>
             <div className="lg:col-span-3 p-8 md:p-12 bg-white/90 backdrop-blur-xl h-full flex flex-col justify-center">
@@ -103,6 +106,7 @@ export default function AboutBookingForm() {
                 <h3 className="text-2xl md:text-3xl font-extrabold text-slate-800 mb-2">Secure Appointment</h3>
               </div>
               <form onSubmit={handleWhatsAppSubmit} className="space-y-4 md:space-y-6">
+                <input type="text" name="website" value={formData.website} onChange={handleInputChange} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                   <div>
                     <label className="block text-xs md:text-sm font-bold text-slate-700 mb-1">Patient Name</label>
@@ -148,6 +152,9 @@ export default function AboutBookingForm() {
                   <button type="submit" className={`w-full flex items-center justify-center gap-2 py-4 rounded-xl font-extrabold text-white text-lg transition-all ${progressPercentage === 100 ? 'bg-[#16a34a] hover:bg-[#20b958] shadow-lg transform hover:-translate-y-1' : 'bg-[#16a34a]/60 cursor-not-allowed'}`} disabled={progressPercentage < 100}>
                     Confirm Now Via WhatsApp
                   </button>
+                  <p className="text-center text-[11px] font-medium text-slate-500">
+                    By submitting, you consent to Henotic Diagnostics processing your booking details under our privacy policy (DPDP Act).
+                  </p>
                   {submittedRef && (
                     <p className="text-center text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2" role="status">
                       Booking registered{submittedRef !== 'SENT' ? ` (Ref: ${submittedRef})` : ''}. Email &amp; WhatsApp alerts sent to our care team.

@@ -10,6 +10,7 @@ import { buildCityFAQs, truncateMeta } from '@/lib/seo/aeo-helpers';
 import { DUPLICATE_RAIGAD_LOCATIONS, getL3IndexingDirective } from '@/lib/seo/indexing-policy';
 import { getPartnersForCity, HENOTIC_PHONE, HENOTIC_TEL_LINK } from '@/config/certified-partners';
 import CityPartnerDirectory from '@/components/blocks/CityPartnerDirectory';
+import { servicePath } from '@/lib/pseo/urls';
 
 export const revalidate = 604800; // 7 days cache revalidation
 
@@ -352,7 +353,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               return (
                 <Link
                   key={slug}
-                  href={`/services/${slug}`}
+                  href={servicePath(slug)}
                   className="group bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-xl hover:border-blue-200 hover:-translate-y-1 transition-all duration-300 flex flex-col items-start gap-3"
                 >
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
@@ -611,7 +612,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             {services.slice(0, 60).map(slug => (
               <Link
                 key={slug}
-                href={`/services/${slug}`}
+                href={servicePath(slug)}
                 className="hover:text-blue-600 transition-colors p-2 bg-slate-50 hover:bg-blue-50 rounded-xl border border-slate-100 truncate block"
                 title={`${formatText(slug)} in ${city.name}`}
               >

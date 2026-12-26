@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
 import { readPrescriptionFile } from '@/lib/leads/lead-service';
+import { recordStaffAuditLog } from '@/lib/leads/audit-log';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 /**
  * Serves privately stored doctor prescriptions strictly to authenticated staff.
+ * Logs every view in append-only `StaffAuditLogs` for DPDP Act compliance.
  */
 export async function GET(
   request: NextRequest,
@@ -28,6 +30,14 @@ export async function GET(
       { status: 404, headers: { 'Cache-Control': 'no-store' } },
     );
   }
+
+  recordStaffAuditLog({
+    request,
+    actorRole: auth.role || 'admin',
+    action: 'view_prescription',
+    targetCollection: 'prescriptions',
+    targetId: file.filename,
+  });
 
   return new NextResponse(new Uint8Array(file.buffer), {
     status: 200,

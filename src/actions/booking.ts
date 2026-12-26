@@ -1,16 +1,18 @@
 "use server";
 
-import { validateBooking } from "@/lib/validations/bookingSchema";
 import { createCrmAppointment } from "@/lib/crm/client";
-import { recordLead, type BookingLeadChannel } from "@/lib/leads/lead-service";
-import { sendBookingAlerts } from "@/lib/notifications/booking-alerts";
+import { createBookingLead } from "@/lib/leads/create-booking-lead";
+import type { BookingLeadChannel } from "@/lib/leads/lead-service";
 
 interface BookingData {
   name: string;
   phone: string;
   service: string;
+  serviceSlug?: string;
   email?: string;
+  city?: string;
   location?: string;
+  pincode?: string;
   date?: string;
   time?: string;
   slotId?: string;
@@ -18,55 +20,40 @@ interface BookingData {
   collectionType?: string;
   notes?: string;
   source?: string;
+  sourcePagePath?: string;
+  pageUrl?: string;
+  referrer?: string;
+  consentAcceptedAt?: string;
   channel?: BookingLeadChannel;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
   utmTerm?: string;
   utmContent?: string;
+  gclid?: string;
+  fbclid?: string;
+  website?: string;
 }
 
 /**
- * Next.js Server Action to handle diagnostic appointment bookings
- * and dispatch unified Admin + Patient WhatsApp & Email alerts.
+ * Next.js Server Action to handle diagnostic appointment bookings.
+ * Attempts CRM slot creation and delegates validation, persistence, live Redis Pub/Sub
+ * fanout, DPDP consent timestamping, and alert dispatch to `createBookingLead()`.
  */
 export async function submitBookingAction(formData: BookingData) {
   try {
-    const validation = validateBooking({
-      name: formData.name,
-      phone: formData.phone,
-      service: formData.service,
-      email: formData.email,
-      location: formData.location,
-      date: formData.date,
-      time: formData.time,
-      price: formData.price,
-      collectionType: formData.collectionType,
-      notes: formData.notes,
-      source: formData.source,
-    });
-
-    if (!validation.success || !validation.data) {
-      const errorMsg = Object.values(validation.errors || {}).join(" ");
-      return { success: false, error: errorMsg || "Validation failed." };
-    }
-
-    const { name, phone, service, location, email, date, time, price, collectionType, notes, source } =
-      validation.data;
-
-    // 1. Attempt CRM Booking
     let crmSuccess = false;
     let appointmentId = `HN-${Date.now().toString(36).toUpperCase().slice(-4)}${Math.floor(
-      1000 + Math.random() * 9000
+      1000 + Math.random() * 9000,
     )}`;
 
     try {
       const crmResponse = await createCrmAppointment({
-        patientName: name,
-        phone,
-        serviceId: service,
-        locationId: location || "general",
-        date: date || "",
+        patientName: formData.name,
+        phone: formData.phone,
+        serviceId: formData.service,
+        locationId: formData.location || "general",
+        date: formData.date || "",
         slotId: formData.slotId || "general_slot",
         utmSource: formData.utmSource,
         utmMedium: formData.utmMedium,
@@ -82,76 +69,47 @@ export async function submitBookingAction(formData: BookingData) {
         }
         console.log(`✅ [CRM BOOKING SUCCESS] Appointment created in CRM. ID: ${appointmentId}`);
       }
-    } catch (crmErr: any) {
-      console.warn(`⚠️ [CRM BOOKING FAILED] Using generated appointment ID ${appointmentId}:`, crmErr.message);
+    } catch (crmErr: unknown) {
+      console.warn(
+        `⚠️ [CRM BOOKING FAILED] Using generated appointment ID ${appointmentId}:`,
+        crmErr instanceof Error ? crmErr.message : String(crmErr),
+      );
     }
 
-    const resolvedChannel: BookingLeadChannel = formData.channel || "booking_form";
-
-    // 2. Dispatch parallel Admin (ashokiitbombay@gmail.com + 918879327184) & Patient alerts
-    const alerts = await sendBookingAlerts({
-      appointmentId,
-      name,
-      phone,
-      service,
-      email,
-      location,
-      date,
-      time,
-      price,
-      collectionType,
-      notes,
-      source,
-      channel: resolvedChannel,
-      utmSource: formData.utmSource,
-      utmMedium: formData.utmMedium,
-      utmCampaign: formData.utmCampaign,
+    const result = await createBookingLead({
+      payload: formData as unknown as Record<string, unknown>,
+      defaultChannel: formData.channel || "booking_form",
+      appointmentIdOverride: appointmentId,
+      slotId: formData.slotId,
+      skipRateLimit: true,
     });
 
-    // 3. Zero-Drop Lead Persistence with Alert Delivery Audit
-    await recordLead({
-      appointmentId,
-      name,
-      phone,
-      service,
-      email,
-      location,
-      date,
-      time,
-      slotId: formData.slotId,
-      price,
-      collectionType,
-      source,
-      notes,
-      utmSource: formData.utmSource,
-      utmMedium: formData.utmMedium,
-      utmCampaign: formData.utmCampaign,
-      utmTerm: formData.utmTerm,
-      utmContent: formData.utmContent,
-      status:
-        alerts.adminWhatsApp.status === "sent" || alerts.patientWhatsApp.status === "sent"
-          ? "whatsapp_sent"
-          : alerts.adminEmail.status === "sent"
-          ? "email_sent"
-          : "new",
-      channel: resolvedChannel,
-      alertStatus: {
-        adminEmail: alerts.adminEmail.status,
-        adminWhatsApp: alerts.adminWhatsApp.status,
-        patientWhatsApp: alerts.patientWhatsApp.status,
-        patientEmail: alerts.patientEmail.status,
-      },
-    }).catch((err) => console.warn("[submitBookingAction] Lead persistence note:", err.message));
+    if (!result.ok) {
+      return { success: false, error: result.error || "Validation failed." };
+    }
+
+    if (result.honeypot) {
+      return {
+        success: true,
+        crmBooked: false,
+        appointmentId: result.appointmentId,
+        message: result.message,
+      };
+    }
 
     return {
       success: true,
       crmBooked: crmSuccess,
-      appointmentId,
-      alerts,
-      message: `Appointment successfully registered! ID: ${appointmentId}`,
+      appointmentId: result.appointmentId,
+      alerts: result.alerts,
+      consentAcceptedAt: result.consentAcceptedAt,
+      message: `Appointment successfully registered! ID: ${result.appointmentId}`,
     };
-  } catch (error: any) {
-    console.error("❌ [submitBookingAction] Server Action Error:", error.message);
+  } catch (error: unknown) {
+    console.error(
+      "❌ [submitBookingAction] Server Action Error:",
+      error instanceof Error ? error.message : String(error),
+    );
     return { success: false, error: "Failed to process booking." };
   }
 }

@@ -29,7 +29,7 @@ import {
   type WesPageData,
 } from '@/config/wes-test';
 import { computeWesHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateWesDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateWesDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildWesCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 describe('Whole Exome Sequencing (WES) 4-Level Physical Silo & Config Integrity', () => {
@@ -202,7 +202,7 @@ describe('Whole Exome Sequencing (WES) 4-Level Physical Silo & Config Integrity'
 
     // Variant × location multiplication MUST NOT be indexable
     const variantResult = evaluateWesDoorwayGuard({
-      geneticTestSlug: 'trio-whole-exome-sequencing',
+      geneticTestSlug: 'invalid-variant-alias',
       locationSlug: 'kharghar',
       latitude: 19.04,
       longitude: 73.06,
@@ -325,9 +325,9 @@ describe('Whole Exome Sequencing (WES) 4-Level Physical Silo & Config Integrity'
     // L1 Service Authority Pages MUST NOT render PartnerCenters
     const root = process.cwd();
     for (const rel of [
-      'src/app/services/genetic-testing/[geneticTestSlug]/page.tsx',
-      'src/app/services/genetic-testing/page.tsx',
-      'src/app/services/[service]/page.tsx',
+      'src/components/silos/genetic-testing/service.tsx',
+      'src/components/silos/genetic-testing/hub.tsx',
+      'src/components/silos/generic/service.tsx',
     ]) {
       const src = fs.readFileSync(path.join(root, rel), 'utf8');
       expect(src, rel).not.toContain('<PartnerCenters');

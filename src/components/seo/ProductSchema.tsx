@@ -1,5 +1,6 @@
 import React from 'react';
 import { getHeroImageForService } from '@/config/services';
+import { servicePath } from '@/lib/pseo/urls';
 
 interface ProductSchemaProps {
   serviceName: string;
@@ -30,7 +31,7 @@ export default function ProductSchema({
   bookingProcess,
 }: ProductSchemaProps) {
   const baseUrl = 'https://www.henoticdiagnostics.com';
-  const url = `${baseUrl}/services/${serviceSlug}`;
+  const url = `${baseUrl}${servicePath(serviceSlug)}`;
   const heroImage = getHeroImageForService(serviceSlug);
 
   const schema: Record<string, unknown> = {

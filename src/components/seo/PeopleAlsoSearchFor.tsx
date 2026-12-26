@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { servicePath } from '@/lib/pseo/urls';
 
 const RELATED_SEARCHES: Record<string, Array<{ label: string; slug: string }>> = {
   mri: [
@@ -106,7 +107,7 @@ export default function PeopleAlsoSearchFor({ currentServiceSlug }: Props) {
           {filtered.map(item => (
             <Link
               key={item.slug}
-              href={item.slug.startsWith('/') ? item.slug : `/services/${item.slug}`}
+              href={item.slug.startsWith('/') ? item.slug : servicePath(item.slug)}
               prefetch={false}
               className="pas-pill"
             >
