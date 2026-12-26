@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, HeartPulse, MapPin } from 'lucide-react';
 import {
@@ -123,7 +124,7 @@ export default function RelatedCheckupLinks({
             {HEALTH_CHECKUP_MACRO_REGIONS.map((hub) => (
               <li key={hub.slug}>
                 <Link
-                  href={`${basePath}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${hub.slug}`}
+                  href={`${basePath}/${isSiloLocationEnabled('health-checkups', currentSlug) ? currentSlug : PRIMARY_HEALTH_CHECKUP_SLUG}/${hub.slug}`}
                   prefetch={false}
                   className="block rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-800 hover:border-purple-300 hover:text-purple-800 transition truncate"
                 >

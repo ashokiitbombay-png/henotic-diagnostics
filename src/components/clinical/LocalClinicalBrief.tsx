@@ -5,6 +5,7 @@ import {
   resolveServiceSpecs,
 } from '@/lib/seo/local-content-builder';
 import { getPricingForService } from '@/config/pricing';
+import { servicePath } from '@/lib/pseo/urls';
 
 interface LocalClinicalBriefProps {
   mode: 'region' | 'location';
@@ -87,7 +88,7 @@ export default function LocalClinicalBrief({
             Need full diagnostic indications, reference parameters, or condition checklists?
           </p>
           <Link
-            href={`/services/${logistics.canonicalService}`}
+            href={servicePath(logistics.canonicalService)}
             className="text-xs sm:text-sm font-extrabold text-blue-700 hover:text-blue-900 underline underline-offset-4 shrink-0"
           >
             {guideCtaLabels[logistics.variantIndex]} →

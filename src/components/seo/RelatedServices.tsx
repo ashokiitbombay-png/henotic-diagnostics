@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { services } from '@/config/services';
+import { serviceLocationPath, servicePath } from '@/lib/pseo/urls';
 import {
   getCanonicalServiceSlug,
   getL2IndexingDirective,
@@ -55,12 +56,12 @@ export default function RelatedServices({ currentService, region, location }: Re
 
   const buildIndexableHref = (slug: string): string => {
     if (region && location && getL3IndexingDirective(slug, region, location).includeInSitemap) {
-      return `/services/${slug}/${region}/${location}`;
+      return serviceLocationPath(slug, region, location);
     }
     if (region && getL2IndexingDirective(slug, region).includeInSitemap) {
-      return `/services/${slug}/${region}`;
+      return serviceLocationPath(slug, region);
     }
-    return `/services/${slug}`;
+    return servicePath(slug);
   };
 
   return (

@@ -7,6 +7,7 @@ import { DOCTORS } from '@/config/doctors';
 import { SERVICE_CATEGORIES } from '@/config/categories';
 import { GMC_PRODUCTS } from '@/config/gmc-products';
 import { STATIC_BLOG_ARTICLES } from '@/config/blog-articles';
+import { categoryPath, serviceLocationPath, servicePath } from '@/lib/pseo/urls';
 import {
   BASE_URL,
   DEPRECATED_REGIONS,
@@ -80,13 +81,13 @@ export function* generateUrls(): Generator<SitemapUrl> {
   for (const service of services) {
     if (!getL1IndexingDirective(service).includeInSitemap) continue;
     const priority = topServices.has(service) ? '0.85' : '0.7';
-    yield { loc: `${BASE_URL}/services/${service}`, priority, lastmod };
+    yield { loc: `${BASE_URL}${servicePath(service)}`, priority, lastmod };
 
     for (const region of Object.keys(REGION_LOCATIONS)) {
       if (DEPRECATED_REGIONS.has(region)) continue;
 
       if (getL2IndexingDirective(service, region).includeInSitemap) {
-        yield { loc: `${BASE_URL}/services/${service}/${region}`, priority: '0.75', lastmod };
+        yield { loc: `${BASE_URL}${serviceLocationPath(service, region)}`, priority: '0.75', lastmod };
       }
 
       for (const location of REGION_LOCATIONS[region]) {
@@ -116,7 +117,7 @@ export function* generateUrls(): Generator<SitemapUrl> {
   }
 
   for (const cat of SERVICE_CATEGORIES) {
-    yield { loc: `${BASE_URL}/services/category/${cat.id}`, priority: '0.8', lastmod };
+    yield { loc: `${BASE_URL}${categoryPath(cat.id)}`, priority: '0.8', lastmod };
   }
 
   for (const article of STATIC_BLOG_ARTICLES) {

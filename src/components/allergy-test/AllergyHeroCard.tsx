@@ -26,6 +26,7 @@ import {
   formatAllergyINR,
 } from '@/config/allergy-test';
 import CurvedMedicalLines from './CurvedMedicalLines';
+import { servicePath } from '@/lib/pseo/urls';
 
 interface AllergyHeroCardProps {
   routeSlug: string;
@@ -284,7 +285,7 @@ export default function AllergyHeroCard({
             return (
               <Link
                 key={item.slug}
-                href={`/services/${item.slug}`}
+                href={servicePath(item.slug)}
                 prefetch={false}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
                   isCurrent

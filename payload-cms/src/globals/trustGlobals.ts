@@ -117,3 +117,12 @@ export const MriTrust: GlobalConfig = {
   hooks: { afterChange: [createGlobalRevalidateHook('mri-trust')] },
   fields: buildTrustGlobalFields(false),
 };
+
+export const CtTrust: GlobalConfig = {
+  slug: 'ct-trust',
+  admin: { group: 'CT Scan Services' },
+  label: 'CT Scan Services Trust & E-E-A-T',
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('ct-trust')] },
+  fields: buildTrustGlobalFields(false),
+};

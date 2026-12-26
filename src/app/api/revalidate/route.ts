@@ -7,6 +7,7 @@ import { wpCacheInvalidate, wpCachePurgeByPrefix } from '@/lib/cache/wp-cache';
 import { CACHE_TAGS } from '@/lib/cache/tags';
 import { deleteFailsafeData, clearFailsafeData } from '@/lib/wordpress/failsafeStore';
 import { purgeNginxAndEdgeCache, resolvePathsForContent } from '@/lib/cache/nginx-purge';
+import { broadcastRouteCacheFlush } from '@/lib/pseo/route-action-cache';
 
 /**
  * Enhanced ISR Revalidation API
@@ -36,11 +37,13 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { secret, path, service, post, page, purge, tag, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, healthCheckupSilo, healthCheckupSlug, ultrasoundSilo, ultrasoundSlug, pregnancySilo, pregnancySlug, dopplerSilo, dopplerSlug, diagnosticSilo, diagnosticSlug, pathologySilo, pathologySlug, breastSilo, breastSlug, fertilitySilo, fertilitySlug, mriSilo, mriSlug, locationSlug } = body;
+    const { secret, path, service, post, page, purge, tag, tags, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, healthCheckupSilo, healthCheckupSlug, ultrasoundSilo, ultrasoundSlug, pregnancySilo, pregnancySlug, dopplerSilo, dopplerSlug, diagnosticSilo, diagnosticSlug, pathologySilo, pathologySlug, breastSilo, breastSlug, fertilitySilo, fertilitySlug, mriSilo, mriSlug, locationSlug } = body;
 
-    // Security: Timing-safe secret verification
+    // Security: Timing-safe secret verification (header `x-revalidate-secret` OR JSON `body.secret`)
+    const headerSecret = request.headers.get('x-revalidate-secret') || '';
+    const candidateSecret = headerSecret || (typeof secret === 'string' ? secret : '');
     const expectedSecret = process.env.REVALIDATION_SECRET;
-    if (!expectedSecret || !secret || !timingSafeCompare(secret, expectedSecret)) {
+    if (!expectedSecret || !candidateSecret || !timingSafeCompare(candidateSecret, expectedSecret)) {
       return NextResponse.json({ message: 'Invalid secret token' }, { status: 401 });
     }
 
@@ -66,12 +69,14 @@ export async function POST(request: NextRequest) {
       revalidatePath('/services', 'layout');
       revalidatePath('/blog', 'layout');
 
+      const cacheFlushBroadcast = await broadcastRouteCacheFlush({ reason: 'full-purge' });
       const edgePurge = await purgeNginxAndEdgeCache([], { purgeAll: true });
 
       return NextResponse.json({
         revalidated: true,
         mode: 'full-purge',
         failsafeCleared,
+        cacheFlushBroadcast,
         edgePurge,
         redis: {
           services: deletedServices,
@@ -168,13 +173,66 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // ── Mode 5: Direct Tag Revalidation ────────────────────────────────
+    // ── Mode 5: Direct Tag(s) Revalidation (incl. worker route-status flush) ──
+    if (Array.isArray(tags) && tags.length > 0) {
+      const cleanTags = tags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0);
+      let routeStatusFlushed = false;
+      let sitemapsRevalidated = false;
+      for (const t of cleanTags) {
+        if (t === 'route-status' || t === 'published-pages') {
+          routeStatusFlushed = true;
+        }
+        if (t === 'sitemaps') {
+          sitemapsRevalidated = true;
+        }
+        revalidateTag(t, 'max');
+      }
+      const cacheFlushBroadcast =
+        routeStatusFlushed || sitemapsRevalidated
+          ? await broadcastRouteCacheFlush({ reason: 'direct-tags', tags: cleanTags })
+          : null;
+      if (routeStatusFlushed || sitemapsRevalidated) {
+        revalidatePath('/sitemap.xml', 'page');
+      }
+      if (routeStatusFlushed) {
+        revalidatePath('/services', 'layout');
+        revalidatePath('/llms-full.txt', 'page');
+        revalidatePath('/llms.txt', 'page');
+      }
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'direct-tags',
+        tags: cleanTags,
+        routeStatusFlushed,
+        sitemapsRevalidated,
+        cacheFlushBroadcast,
+        now: Date.now()
+      });
+    }
+
     if (tag) {
+      const routeStatusFlushed = tag === 'route-status' || tag === 'published-pages';
+      const sitemapsRevalidated = tag === 'sitemaps';
+      const cacheFlushBroadcast =
+        routeStatusFlushed || sitemapsRevalidated
+          ? await broadcastRouteCacheFlush({ reason: 'direct-tag', tags: [tag] })
+          : null;
+      if (routeStatusFlushed) {
+        revalidatePath('/services', 'layout');
+        revalidatePath('/llms-full.txt', 'page');
+        revalidatePath('/llms.txt', 'page');
+      }
+      if (routeStatusFlushed || sitemapsRevalidated) {
+        revalidatePath('/sitemap.xml', 'page');
+      }
       revalidateTag(tag, 'max');
       return NextResponse.json({
         revalidated: true,
         mode: 'direct-tag',
         tag,
+        routeStatusFlushed,
+        sitemapsRevalidated,
+        cacheFlushBroadcast,
         now: Date.now()
       });
     }

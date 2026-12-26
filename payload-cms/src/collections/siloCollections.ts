@@ -465,3 +465,33 @@ export const MriPages: CollectionConfig = {
   hooks: { afterChange: [createCollectionRevalidateHook('mri-pages')] },
   fields: buildAuthorityPageFields('mri-scans'),
 };
+
+export const CtScans: CollectionConfig = {
+  slug: 'ct-scans',
+  labels: { singular: 'CT Scan Examination', plural: 'CT Scan Examinations (89 Catalog)' },
+  admin: {
+    useAsTitle: 'title',
+    group: 'CT Scan Services',
+    defaultColumns: ['code', 'title', 'category', 'protocol', 'sortOrder', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('ct-scans')] },
+  defaultSort: 'sortOrder',
+  fields: buildPanelFields([
+    { name: 'category', type: 'text' },
+    { name: 'protocol', type: 'text' },
+  ]),
+};
+
+export const CtPages: CollectionConfig = {
+  slug: 'ct-pages',
+  labels: { singular: 'CT Scan Pillar Page', plural: 'CT Scan Pillar Pages (27)' },
+  admin: {
+    useAsTitle: 'keyword',
+    group: 'CT Scan Services',
+    defaultColumns: ['keyword', 'slug', 'lastReviewed', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('ct-pages')] },
+  fields: buildAuthorityPageFields('ct-scans'),
+};

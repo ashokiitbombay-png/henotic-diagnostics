@@ -188,8 +188,13 @@ const ACCREDITATIONS = [
   { title: "NABH", img: "https://cdn.henoticdiagnostics.com/Miscellaneous%20Section%20Images/fb54c3da-nabh-certified-henotic-diagnostics.webp" }
 ];
 
-export default function BookingForm() {
-  const [formData, setFormData] = useState({ name: "", mobile: "", test: "", center: "", date: "", time: "", slotId: "" });
+export interface BookingFormProps {
+  defaultService?: string;
+  defaultServiceSlug?: string;
+}
+
+export default function BookingForm({ defaultService = "", defaultServiceSlug = "" }: BookingFormProps = {}) {
+  const [formData, setFormData] = useState({ name: "", mobile: "", test: defaultService, center: "", date: "", time: "", slotId: "" });
   const [progress, setProgress] = useState(0);
   const [isPending, startTransition] = useTransition();
   const [availableSlots, setAvailableSlots] = useState<{ id: string; time: string; available: boolean }[]>([]);
@@ -200,7 +205,12 @@ export default function BookingForm() {
     utmMedium: "",
     utmCampaign: "",
     utmTerm: "",
-    utmContent: ""
+    utmContent: "",
+    gclid: "",
+    fbclid: "",
+    pageUrl: "",
+    sourcePagePath: "",
+    referrer: "",
   });
 
   useEffect(() => {
@@ -218,12 +228,22 @@ export default function BookingForm() {
       if (params.get("utm_term")) sessionStorage.setItem("utm_term", params.get("utm_term")!);
       if (params.get("utm_content")) sessionStorage.setItem("utm_content", params.get("utm_content")!);
 
+      const gclid = params.get("gclid") || sessionStorage.getItem("gclid") || "";
+      const fbclid = params.get("fbclid") || sessionStorage.getItem("fbclid") || "";
+      if (params.get("gclid")) sessionStorage.setItem("gclid", params.get("gclid")!);
+      if (params.get("fbclid")) sessionStorage.setItem("fbclid", params.get("fbclid")!);
+
       setUtmData({
         utmSource: source,
         utmMedium: medium,
         utmCampaign: campaign,
         utmTerm: term,
-        utmContent: content
+        utmContent: content,
+        gclid,
+        fbclid,
+        pageUrl: window.location.href,
+        sourcePagePath: window.location.pathname,
+        referrer: document.referrer || "",
       });
     } catch (e) {
       console.warn("Failed to parse or save UTM params:", e);
@@ -306,12 +326,14 @@ export default function BookingForm() {
       name: formData.name,
       phone: formData.mobile,
       service: formData.test,
+      serviceSlug: defaultServiceSlug || undefined,
       location: formData.center,
       date: formData.date,
       time: selectedSlotTime,
       slotId: formData.slotId === "custom" ? "custom_slot" : formData.slotId,
       channel: "booking_form",
       source: typeof window !== "undefined" ? window.location.pathname : undefined,
+      consentAcceptedAt: new Date().toISOString(),
       ...utmData
     })
     .then((res) => {
@@ -403,9 +425,9 @@ export default function BookingForm() {
                 {/* Trust Badges Row */}
                 <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2.5 mt-4 sm:mt-6">
                   {[
-                    { icon: Award, label: "AERB Accredited" },
+                    { icon: Award, label: "NABL Accredited" },
                     { icon: FileCheck, label: "PCPNDT Registered" },
-                    { icon: Activity, label: "3T MRI & 128-Slice CT" },
+                    { icon: Activity, label: "Advanced MRI & CT" },
                     { icon: Clock, label: "Same Day Reports" },
                     { icon: MapPin, label: "Home Collection" },
                   ].map(({ icon: BadgeIcon, label }) => (

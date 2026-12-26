@@ -15,10 +15,10 @@ import {
   User,
 } from 'lucide-react';
 import { submitClientBooking } from '@/lib/booking/submit-client-booking';
-import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import { normalizePatientPhone } from '@/lib/validations/bookingSchema';
 
 export default function ContactBookingForm() {
-  const [formData, setFormData] = useState({ name: '', mobile: '', test: '', center: '', date: '', time: '' });
+  const [formData, setFormData] = useState({ name: '', mobile: '', test: '', center: '', date: '', time: '', website: '' });
   const [progress, setProgress] = useState(0);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -43,9 +43,9 @@ export default function ContactBookingForm() {
   const handleWhatsAppSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
-    const cleanPhone = normalizeIndianMobile(formData.mobile);
+    const cleanPhone = normalizePatientPhone(formData.mobile);
     if (!cleanPhone) {
-      setErrorMsg('Please enter a valid 10-digit Indian mobile number.');
+      setErrorMsg('Please enter a valid 10-digit Indian mobile or international (+country code) number.');
       return;
     }
     void submitClientBooking({
@@ -55,8 +55,11 @@ export default function ContactBookingForm() {
       location: formData.center,
       date: formData.date,
       time: formData.time,
+      website: formData.website,
       channel: 'contact_form',
       source: '/contact',
+      sourcePagePath: '/contact',
+      consentAcceptedAt: new Date().toISOString(),
     }).then((res) => {
       if (res.success) {
         setSubmittedRef(res.appointmentId || 'SENT');
@@ -133,6 +136,7 @@ export default function ContactBookingForm() {
 
           {/* ── PORCELAIN FORM BODY ── */}
           <form className="p-4 sm:p-7 space-y-4" onSubmit={handleWhatsAppSubmit}>
+            <input type="text" name="website" value={formData.website} onChange={handleChange} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
               <div className="space-y-1.5 min-w-0">
                 <label htmlFor="contact-name" className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 pl-1">
@@ -195,8 +199,8 @@ export default function ContactBookingForm() {
                   className={`${fieldCls} pr-10 appearance-none cursor-pointer`}
                 >
                   <option value="" disabled>Select Test Name</option>
-                  <option value="MRI Scan">MRI Scan (3.0 Tesla)</option>
-                  <option value="CT Scan">CT Scan (128-Slice)</option>
+                  <option value="MRI Scan">MRI Scan</option>
+                  <option value="CT Scan">CT Scan</option>
                   <option value="PET-CT Scan">PET-CT Whole Body Scan</option>
                   <option value="Sonography / Ultrasound">Sonography / Ultrasound</option>
                   <option value="Blood Test / Pathology">Blood Test / Pathology</option>
@@ -315,6 +319,9 @@ export default function ContactBookingForm() {
               </span>
               <span className="inline-flex items-center gap-1">
                 <ShieldCheck size={12} className="text-[#d9468f]" /> Instant Email &amp; WhatsApp Confirmation
+              </span>
+              <span className="w-full text-center text-[10px] font-medium text-slate-400">
+                By submitting, you consent to processing your booking request under our privacy policy (DPDP Act).
               </span>
             </div>
           </form>

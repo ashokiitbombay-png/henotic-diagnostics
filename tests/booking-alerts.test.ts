@@ -757,9 +757,8 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
   });
 
   it('allows Google Ads, DoubleClick & GTM conversion endpoints in next.config.js Content-Security-Policy while preserving scoped tool CSP', async () => {
-    const nextConfigPath = path.resolve(process.cwd(), 'next.config.js');
-    delete require.cache[require.resolve(nextConfigPath)];
-    const nextConfig = require(nextConfigPath) as {
+    const mod = await import('../next.config');
+    const nextConfig = (mod.default || mod) as {
       headers: () => Promise<Array<{ source: string; headers: Array<{ key: string; value: string }> }>>;
     };
     const headerRules = await nextConfig.headers();

@@ -31,7 +31,7 @@ import {
 import { isValidServiceSlug } from '@/lib/seo/slug-validator';
 import { isHomeCollectionService } from '@/lib/seo/location-faqs';
 import { computeNiptHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateNiptDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateNiptDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildNiptCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 const ROOT = process.cwd();
@@ -242,15 +242,15 @@ describe('NIPT & Prenatal Genetic Screening 4-Level Physical Silo & Config Integ
     }
 
     const hubPageSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/services/prenatal-testing/page.tsx'),
+      path.join(ROOT, 'src/components/silos/prenatal-testing/hub.tsx'),
       'utf8',
     );
     const pillarPageSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/services/prenatal-testing/[niptTestSlug]/page.tsx'),
+      path.join(ROOT, 'src/components/silos/prenatal-testing/service.tsx'),
       'utf8',
     );
     const locPageSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/services/prenatal-testing/[niptTestSlug]/[locationSlug]/page.tsx'),
+      path.join(ROOT, 'src/components/silos/prenatal-testing/location.tsx'),
       'utf8',
     );
 

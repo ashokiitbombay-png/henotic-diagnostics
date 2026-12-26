@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { normalizeWordPressHtml } from '@/components/content/WordPressRenderer';
+import { containsRetiredPartnerInfo } from '@/lib/compliance/retired-partner-guard';
 
 describe('normalizeWordPressHtml', () => {
   it('strips embedded JSON-LD script tags while preserving body HTML', () => {
@@ -38,15 +39,15 @@ describe('normalizeWordPressHtml', () => {
       <a href="/MRI-Scan/">MRI Scan</a>
     `;
     const result = normalizeWordPressHtml(input);
-    expect(result).toContain('href="/services/16s-rrna-sequencing"');
-    expect(result).toContain('href="/services/2d-echo"');
-    expect(result).toContain("href='/services/metagenomic-sequencing?utm=1#faq'");
-    expect(result).toContain('href="/services/mri-scan"');
+    expect(result).toContain('href="/services/microbiome-testing/16s-rrna-sequencing"');
+    expect(result).toContain('href="/services/cardiology/2d-echo"');
+    expect(result).toContain("href='/services/microbiome-testing/metagenomic-sequencing?utm=1#faq'");
+    expect(result).toContain('href="/services/mri-services/mri-scan"');
   });
 
   it('preserves non-service internal links, prefixed service links, and external URLs', () => {
     const input = `
-      <a href="/services/mri-scan">Already Prefixed</a>
+      <a href="/services/mri-services/mri-scan">Already Prefixed</a>
       <a href="/contact">Contact</a>
       <a href="/about-us/">About Us</a>
       <a href="/blog/test-post">Blog</a>
@@ -56,7 +57,7 @@ describe('normalizeWordPressHtml', () => {
       <a href="tel:08879327184">Call</a>
     `;
     const result = normalizeWordPressHtml(input);
-    expect(result).toContain('href="/services/mri-scan"');
+    expect(result).toContain('href="/services/mri-services/mri-scan"');
     expect(result).toContain('href="/contact"');
     expect(result).toContain('href="/about-us/"');
     expect(result).toContain('href="/blog/test-post"');
@@ -113,5 +114,29 @@ describe('normalizeWordPressHtml', () => {
     expect(result).not.toContain(retiredName);
     expect(result).not.toContain(retiredAddr);
     expect(result).not.toContain(retiredMap);
+  });
+
+  it('scrubs exact full retired Karjat partner address without duplicate Karjat tokens', () => {
+    const retiredName = ['Sono', 'view', ' diagnostics'].join('');
+    const retiredFullAddr = [
+      'ground floor, ',
+      'sol',
+      'anki building, ',
+      '53',
+      '1, road, ',
+      'mah',
+      'avir ',
+      'pe',
+      'th, ',
+      'Aam',
+      'rai, Karjat, Maharashtra 410201',
+    ].join('');
+    const input = `${retiredName} — ${retiredFullAddr}`;
+    expect(containsRetiredPartnerInfo(input)).toBe(true);
+    const cleaned = normalizeWordPressHtml(input);
+    expect(containsRetiredPartnerInfo(cleaned)).toBe(false);
+    expect(cleaned).toContain('ImaginX Diagnostics');
+    expect(cleaned).toContain('Unit 2, Sahyadri Enclave, Station Road, Karjat, Maharashtra 410201');
+    expect(cleaned).not.toMatch(/Karjat,\s*Karjat/i);
   });
 });

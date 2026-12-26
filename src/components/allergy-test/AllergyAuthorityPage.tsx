@@ -35,6 +35,7 @@ export function buildAllergyMetadata(
   const { routeSlug, page, locationContext } = data;
   const canonicalUrl =
     options?.canonicalUrl ||
+    (locationContext?.canonicalPath ? `${BASE_URL}${locationContext.canonicalPath}` : undefined) ||
     (locationContext?.locationSlug
       ? `${BASE_URL}${ALLERGY_SILO_BASE_PATH}/${routeSlug}/${locationContext.locationSlug}`
       : `${BASE_URL}${ALLERGY_SILO_BASE_PATH}/${routeSlug}`);

@@ -18,6 +18,7 @@ import {
   PhoneCall
 } from 'lucide-react';
 import { DOCTORS } from '@/config/doctors';
+import { serviceLocationPath } from '@/lib/pseo/urls';
 import MedicalPseoSchema from '@/components/seo/MedicalPseoSchema';
 import { LAB_WHATSAPP_NUMBER, LAB_PHONE_DISPLAY, LAB_PHONE_TEL } from '@/config/health-checkup/trust';
 import { siteConfig } from '@/config/site';
@@ -215,7 +216,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ slug: s
                 {doc.linkedServices.map(s => (
                   <Link
                     key={s}
-                    href={`/services/${s}/navi-mumbai/kharghar`}
+                    href={serviceLocationPath(s, 'navi-mumbai', 'kharghar')}
                     className="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-blue-50/80 rounded-2xl border border-slate-200/80 hover:border-blue-300 transition-all group cursor-pointer"
                   >
                     <span className="font-extrabold text-slate-800 group-hover:text-blue-600 text-xs sm:text-sm">

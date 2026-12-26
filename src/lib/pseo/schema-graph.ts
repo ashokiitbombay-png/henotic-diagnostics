@@ -96,11 +96,27 @@ import {
 } from '@/config/ultrasound-scan';
 import type {
   BreastHubLogistics,
+  CtHubLogistics,
   FertilityHubLogistics,
   PathologyHubLogistics,
   MriHubLogistics,
   UltrasoundHubLogistics,
 } from './haversine-hub';
+import {
+  CT_COMPARISON_GUIDE,
+  CT_GOOGLE_MAPS_URL,
+  CT_HERO_SERP_IMAGE,
+  CT_MACRO_HUBS,
+  CT_PHONE_DISPLAY,
+  CT_SCAN_CATALOG,
+  CT_SILO_BASE_PATH,
+  PRIMARY_CT_SLUG,
+  STATIC_CT_PAGES,
+  STATIC_CT_TRUST_CONTENT,
+  toAbsoluteCtImageUrl,
+  type CtGuideContent,
+  type CtPageData,
+} from '@/config/ct-scans';
 import {
   MRI_COMPARISON_GUIDE,
   MRI_GOOGLE_MAPS_URL,
@@ -4603,6 +4619,346 @@ export function buildMriCatalogSchemaJsonLd(): Record<string, unknown> {
             position: 1,
             name: MRI_COMPARISON_GUIDE.keyword,
             url: `${BASE_URL}/guides/${MRI_COMPARISON_GUIDE.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildCtCategoryHubSchemaGraph(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${CT_SILO_BASE_PATH}`;
+  const heroAbs = toAbsoluteCtImageUrl(CT_HERO_SERP_IMAGE);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'CT Scan Services (128-Slice Low-Dose MDCT) — 27 Pillars & 89 Scans | Henotic',
+        description:
+          'Explore Henotic Diagnostics 128-slice low-dose MDCT hub uniting 27 clinical pillars and 89 official NCCT, CECT, HRCT, Angiography & 3D examinations from ₹2,500.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: heroAbs,
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'CT Scan Services', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core CT Scan Clinical Pillars (27)',
+        numberOfItems: STATIC_CT_PAGES.length,
+        itemListElement: STATIC_CT_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildCtPillarSchemaGraph({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: CtPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: CtHubLogistics;
+}): Record<string, unknown> {
+  const { page, catalog, trust, locationContext } = data;
+  const primaryImgAbs = toAbsoluteCtImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+
+  const highlightedSet = new Set(page.highlightedScanNames);
+  const featuredOffers = catalog.filter((item) => highlightedSet.has(item.name));
+  const offerList = featuredOffers.length ? featuredOffers : catalog.slice(0, 8);
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: page.metaTitle,
+        headline: page.h1,
+        description: page.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+        breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+        lastReviewed: page.lastReviewed,
+        reviewedBy: trust.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+          description: `${d.degrees} (${d.registration})`,
+        })),
+        specialty: 'https://schema.org/Radiography',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${canonicalUrl}#primaryimage`,
+        url: primaryImgAbs,
+        contentUrl: primaryImgAbs,
+        width: page.primaryImage.width,
+        height: page.primaryImage.height,
+        caption: page.primaryImage.caption,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonicalUrl}#breadcrumb`,
+        itemListElement: breadcrumbs.map((c, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: c.name,
+          item: c.item,
+        })),
+      },
+      {
+        '@type': 'DiagnosticLab',
+        '@id': `${canonicalUrl}#lab`,
+        name: locationContext?.locationName
+          ? `Henotic Diagnostics — ${page.keyword} in ${locationContext.locationName}`
+          : `Henotic Diagnostics — ${page.keyword}`,
+        telephone: `+91${CT_PHONE_DISPLAY.replace(/^0/, '')}`,
+        hasMap: CT_GOOGLE_MAPS_URL,
+        url: canonicalUrl,
+        image: primaryImgAbs,
+        priceRange: '₹1,500 - ₹26,000',
+        areaServed: { '@type': 'Place', name: areaLabel },
+        ...(logistics
+          ? {
+              geo: {
+                '@type': 'GeoCoordinates',
+                latitude: logistics.location.latitude,
+                longitude: logistics.location.longitude,
+              },
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: logistics.location.name,
+                addressRegion: 'Maharashtra',
+                postalCode: logistics.location.pincode,
+                addressCountry: 'IN',
+              },
+            }
+          : {}),
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: String(trust.googleRating.rating),
+          reviewCount: String(trust.googleRating.reviewCount),
+          bestRating: '5',
+        },
+      },
+      {
+        '@type': 'MedicalProcedure',
+        '@id': `${canonicalUrl}#procedure`,
+        name: page.keyword,
+        procedureType: 'https://schema.org/NoninvasiveProcedure',
+        howPerformed:
+          'AERB-aligned 128-slice low-dose multi-detector CT (NCCT/CECT/HRCT) performed strictly in-center with mandatory pregnancy, allergy and Serum Creatinine/eGFR safety screening.',
+        provider: { '@id': `${canonicalUrl}#lab` },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${canonicalUrl}#offers`,
+        name: `${page.keyword} Official Tariff Rates`,
+        numberOfItems: offerList.length,
+        itemListElement: offerList.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Offer',
+            name: item.name,
+            description: item.detail,
+            price: item.price,
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+            url: `${canonicalUrl}#ct-scan-list`,
+          },
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: page.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildCtGuideSchemaGraph(guide: CtGuideContent): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsoluteCtImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Radiography',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_CT_TRUST_CONTENT.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 675,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildCtCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/ct-scans`,
+    name: 'Henotic Diagnostics — 128-Slice CT Scan Services & 89-Scan Official Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 27 canonical CT Scan clinical pillars, 89 official NCCT/CECT/HRCT/Angiography/3D examinations (₹1,500–₹26,000), 9 Maharashtra macro-hubs, and the CT vs HRCT vs MRI/Ultrasound comparison guide.',
+    url: `${BASE_URL}${CT_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Official 89-Examination CT Scan Tariff Directory',
+        numberOfItems: CT_SCAN_CATALOG.length,
+        itemListElement: CT_SCAN_CATALOG.map((item) => ({
+          '@type': 'Offer',
+          name: item.name,
+          category: item.category,
+          description: item.detail,
+          price: item.price,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${CT_SILO_BASE_PATH}/${PRIMARY_CT_SLUG}#ct-scan-list`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core CT Scan Clinical Pillars (27)',
+        numberOfItems: STATIC_CT_PAGES.length,
+        itemListElement: STATIC_CT_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${CT_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional CT Scan Macro-Hubs (9)',
+        numberOfItems: CT_MACRO_HUBS.length,
+        itemListElement: CT_MACRO_HUBS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `128-Slice CT Scan in ${r.name}`,
+          url: `${BASE_URL}${CT_SILO_BASE_PATH}/${PRIMARY_CT_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'CT Scan Comparison Guides',
+        numberOfItems: 1,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: CT_COMPARISON_GUIDE.keyword,
+            url: `${BASE_URL}/guides/${CT_COMPARISON_GUIDE.slug}`,
           },
         ],
       },

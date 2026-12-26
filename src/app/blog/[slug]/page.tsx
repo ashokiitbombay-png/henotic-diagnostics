@@ -32,6 +32,7 @@ import { truncateMeta } from "@/lib/seo/aeo-helpers";
 import blogRedirects from "@/config/blog-redirects.json";
 import { isValidServiceSlug } from "@/lib/seo/slug-validator";
 import { getCanonicalServiceSlug } from "@/lib/seo/indexing-policy";
+import { servicePath } from '@/lib/pseo/urls';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -139,7 +140,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     permanentRedirect(redirectMap[normalizedSlug]);
   }
   if (isValidServiceSlug(normalizedSlug)) {
-    permanentRedirect(`/services/${getCanonicalServiceSlug(normalizedSlug)}`);
+    permanentRedirect(servicePath(normalizedSlug));
   }
 
   const [wpPost, recentPostsData] = await Promise.all([
@@ -494,7 +495,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <Link
-                    href={`/services/${relatedServiceSlug}`}
+                    href={servicePath(relatedServiceSlug)}
                     className="px-5 py-3 rounded-xl bg-white text-blue-900 font-extrabold text-xs shadow-lg hover:bg-blue-50 transition-colors"
                   >
                     View Pricing & Details

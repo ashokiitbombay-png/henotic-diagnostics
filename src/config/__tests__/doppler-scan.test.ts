@@ -22,7 +22,7 @@ import {
 } from '@/config/doppler-scan';
 import { services } from '@/config/services';
 import { computeDopplerHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateDopplerDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateDopplerDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildDopplerCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 const EXPECTED_PILLARS = [
@@ -211,7 +211,7 @@ describe('Doppler Studies 4-level physical silo config', () => {
     expect(pass.score).toBe(100);
 
     const blocked = evaluateDopplerDoorwayGuard({
-      dopplerSlug: 'carotid-doppler',
+      dopplerSlug: 'invalid-variant-alias',
       locationSlug: 'kharghar',
       latitude: kharghar!.location.latitude,
       longitude: kharghar!.location.longitude,

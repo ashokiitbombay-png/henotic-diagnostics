@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, Bone, BookOpen, MapPin } from 'lucide-react';
 import {
@@ -165,7 +166,7 @@ export default function RelatedDexaLinks({
             {DEXA_MACRO_REGIONS.map((hub) => (
               <li key={hub.slug}>
                 <Link
-                  href={`${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${hub.slug}`}
+                  href={`${DEXA_SILO_BASE_PATH}/${isSiloLocationEnabled('bone-health', currentSlug) ? currentSlug : PRIMARY_DEXA_SLUG}/${hub.slug}`}
                   prefetch={false}
                   className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-purple-50 hover:border-purple-300 text-xs font-bold text-slate-800 hover:text-purple-900 transition"
                 >

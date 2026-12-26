@@ -1,11 +1,14 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { servicePath } from '@/lib/pseo/urls';
+import { broadcastRouteCacheFlush } from '@/lib/pseo/route-action-cache';
 
 export interface EdgePurgeResult {
   nginxFilesDeleted: number;
   nginxRefreshed: number;
   cloudflarePurged: number;
+  redisBroadcast?: boolean;
   paths: string[];
 }
 
@@ -34,7 +37,7 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
 
   switch (contentType) {
     case 'service':
-      return cleanSlug ? [`/services/${cleanSlug}`] : ['/services'];
+      return cleanSlug ? [servicePath(cleanSlug)] : ['/services'];
     case 'health-checkup-page':
       return cleanSlug
         ? [`/services/health-checkups/${cleanSlug}`]
@@ -254,6 +257,7 @@ export async function purgeNginxAndEdgeCache(
   let nginxFilesDeleted = 0;
   let nginxRefreshed = 0;
   let cloudflarePurged = 0;
+  let redisBroadcast = false;
 
   try {
     // Layer A: Direct Nginx proxy_cache disk unlink
@@ -351,10 +355,21 @@ export async function purgeNginxAndEdgeCache(
     console.warn('[NginxPurge] Edge purge encountered a non-fatal error:', err instanceof Error ? err.message : String(err));
   }
 
+  try {
+    const flushRes = await broadcastRouteCacheFlush({
+      reason: options.purgeAll ? 'nginx-edge-purge-all' : 'nginx-edge-purge',
+      paths: uniquePaths,
+    });
+    redisBroadcast = flushRes.publishedRedis;
+  } catch (err) {
+    console.warn('[NginxPurge] Redis cache flush broadcast skipped:', err instanceof Error ? err.message : String(err));
+  }
+
   return {
     nginxFilesDeleted,
     nginxRefreshed,
     cloudflarePurged,
+    redisBroadcast,
     paths: uniquePaths,
   };
 }

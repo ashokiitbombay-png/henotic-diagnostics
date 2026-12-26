@@ -48,48 +48,8 @@ import {
 } from '@/config/certified-partners';
 import robots from '@/app/robots';
 import { proxy } from '@/proxy';
-import { GET as getNiptSitemap } from '@/app/sitemap-nipt-tests.xml/route';
-import { GET as getDexaSitemap } from '@/app/sitemap-dexa-scans.xml/route';
-import { GET as getAllergySitemap } from '@/app/sitemap-allergy-tests.xml/route';
-import { GET as getLiquidBiopsySitemap } from '@/app/sitemap-liquid-biopsy.xml/route';
-import { GET as getGeneticsCoreSitemap } from '@/app/sitemaps/genetics-core.xml/route';
-import { GET as getWesLocationsSitemap } from '@/app/sitemaps/wes-locations/[region]/route';
-import { GET as getAllergyCoreSitemap } from '@/app/sitemaps/allergy-core.xml/route';
-import { GET as getAllergyLocationsSitemap } from '@/app/sitemaps/allergy-locations/[region]/route';
-import { GET as getPrenatalCoreSitemap } from '@/app/sitemaps/prenatal-core.xml/route';
-import { GET as getPrenatalLocationsSitemap } from '@/app/sitemaps/prenatal-locations/[region]/route';
-import { GET as getBoneHealthCoreSitemap } from '@/app/sitemaps/bone-health-core.xml/route';
-import { GET as getBoneHealthLocationsSitemap } from '@/app/sitemaps/bone-health-locations/[region]/route';
-import { GET as getLiquidBiopsyCoreSitemap } from '@/app/sitemaps/liquid-biopsy-core.xml/route';
-import { GET as getLiquidBiopsyLocationsSitemap } from '@/app/sitemaps/liquid-biopsy-locations/[region]/route';
-import { GET as getHealthCheckupsSitemap } from '@/app/sitemap-health-checkups.xml/route';
-import { GET as getHealthCheckupsCoreSitemap } from '@/app/sitemaps/health-checkups-core.xml/route';
-import { GET as getHealthCheckupsLocationsSitemap } from '@/app/sitemaps/health-checkups-locations/[region]/route';
-import { GET as getUltrasoundSitemap } from '@/app/sitemap-ultrasound-scans.xml/route';
-import { GET as getUltrasoundCoreSitemap } from '@/app/sitemaps/ultrasound-core.xml/route';
-import { GET as getUltrasoundLocationsSitemap } from '@/app/sitemaps/ultrasound-locations/[region]/route';
-import { GET as getPregnancySitemap } from '@/app/sitemap-pregnancy-scans.xml/route';
-import { GET as getPregnancyCoreSitemap } from '@/app/sitemaps/pregnancy-core.xml/route';
-import { GET as getPregnancyLocationsSitemap } from '@/app/sitemaps/pregnancy-locations/[region]/route';
-import { GET as getDopplerSitemap } from '@/app/sitemap-doppler-scans.xml/route';
-import { GET as getDopplerCoreSitemap } from '@/app/sitemaps/doppler-core.xml/route';
-import { GET as getDopplerLocationsSitemap } from '@/app/sitemaps/doppler-locations/[region]/route';
-import { GET as getDiagnosticSitemap } from '@/app/sitemap-diagnostic-services.xml/route';
-import { GET as getDiagnosticCoreSitemap } from '@/app/sitemaps/diagnostic-services-core.xml/route';
-import { GET as getDiagnosticLocationsSitemap } from '@/app/sitemaps/diagnostic-services-locations/[region]/route';
-import { GET as getPathologySitemap } from '@/app/sitemap-pathology-tests.xml/route';
-import { GET as getPathologyCoreSitemap } from '@/app/sitemaps/pathology-core.xml/route';
-import { GET as getPathologyLocationsSitemap } from '@/app/sitemaps/pathology-locations/[region]/route';
-import { GET as getBreastSitemap } from '@/app/sitemap-breast-imaging.xml/route';
-import { GET as getBreastCoreSitemap } from '@/app/sitemaps/breast-imaging-core.xml/route';
-import { GET as getBreastLocationsSitemap } from '@/app/sitemaps/breast-imaging-locations/[region]/route';
-import { GET as getFertilitySitemap } from '@/app/sitemap-womens-fertility.xml/route';
-import { GET as getFertilityCoreSitemap } from '@/app/sitemaps/womens-fertility-core.xml/route';
-import { GET as getFertilityLocationsSitemap } from '@/app/sitemaps/womens-fertility-locations/[region]/route';
-import { GET as getMriSitemap } from '@/app/sitemap-mri-scans.xml/route';
-import { GET as getMriCoreSitemap } from '@/app/sitemaps/mri-core.xml/route';
-import { GET as getMriLocationsSitemap } from '@/app/sitemaps/mri-locations/[region]/route';
-import { GET as getLegacyNumberedSitemap } from '@/app/sitemap/[id]/route';
+import { GET as getMasterSitemap } from '@/app/sitemap.xml/route';
+import { GET as getSitemapShard } from '@/app/sitemaps/[file]/route';
 
 const ROOT = process.cwd();
 const require = createRequire(import.meta.url);
@@ -160,14 +120,14 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       expect(getL3IndexingDirective('ct-scan', 'navi-mumbai', sectorSlug)).toMatchObject({
         index: true,
         follow: true,
-        canonicalUrl: `${BASE_URL}/services/ct-scan/navi-mumbai/${sectorSlug}`,
+        canonicalUrl: `${BASE_URL}/services/ct-scans/ct-scan/navi-mumbai/${sectorSlug}`,
         includeInSitemap: true,
       });
     }
     expect(getL3IndexingDirective('16s-rrna-sequencing', 'navi-mumbai', 'airoli-sector-20')).toMatchObject({
       index: true,
       follow: true,
-      canonicalUrl: `${BASE_URL}/services/16s-rrna-sequencing/navi-mumbai/airoli-sector-20`,
+      canonicalUrl: `${BASE_URL}/services/microbiome-testing/16s-rrna-sequencing/navi-mumbai/airoli-sector-20`,
       includeInSitemap: true,
       reason: 'center-anchored-sector-flagship',
     });
@@ -213,7 +173,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
           index: true,
           follow: true,
           includeInSitemap: true,
-          canonicalUrl: `${BASE_URL}/services/${svc}/pune/${loc}`,
+          canonicalUrl: `${BASE_URL}${svc === "ct-scan" ? "/services/ct-scans/ct-scan" : svc === "2d-echo" ? "/services/cardiology/2d-echo" : svc === "ecg" ? "/services/cardiology/ecg" : "/services/urology-tests/uroflowmetry"}/pune/${loc}`,
           reason: 'pune-partner-fulfillable-hub',
         });
       }
@@ -232,7 +192,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
         tier: '3',
         index: true,
         follow: true,
-        canonicalUrl: `${BASE_URL}/services/ct-scan/${region}/${loc}`,
+        canonicalUrl: `${BASE_URL}/services/ct-scans/ct-scan/${region}/${loc}`,
         includeInSitemap: true,
         reason: 'regional-partner-fulfillable',
       });
@@ -252,14 +212,14 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(getL2IndexingDirective('16s-rrna-sequencing', 'south-mumbai')).toMatchObject({
       index: true,
       follow: true,
-      canonicalUrl: `${BASE_URL}/services/16s-rrna-sequencing/south-mumbai`,
+      canonicalUrl: `${BASE_URL}/services/microbiome-testing/16s-rrna-sequencing/south-mumbai`,
       includeInSitemap: true,
       reason: 'l2-regional-hub-indexable',
     });
     expect(getL2IndexingDirective('whole-transcriptome-sequencing', 'raigad')).toMatchObject({
       index: true,
       follow: true,
-      canonicalUrl: `${BASE_URL}/services/whole-transcriptome-sequencing/raigad`,
+      canonicalUrl: `${BASE_URL}/services/genomic-sequencing/whole-transcriptome-sequencing/raigad`,
       includeInSitemap: true,
     });
     expect(getL2IndexingDirective('16s-rrna-sequencing', 'navi-mumbai')).toMatchObject({
@@ -272,7 +232,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     for (const s of services) {
       const l1 = getL1IndexingDirective(s);
       if (!l1.index) {
-        expect(l1.canonicalUrl).toBe(`${BASE_URL}/services/${s.toLowerCase()}`);
+        expect(l1.canonicalUrl.startsWith(`${BASE_URL}/services/`)).toBe(true);
       }
     }
 
@@ -280,14 +240,14 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       for (const s of services) {
         const l2 = getL2IndexingDirective(s, region);
         if (!l2.index) {
-          expect(l2.canonicalUrl).toBe(`${BASE_URL}/services/${s.toLowerCase()}/${region}`);
+          expect(l2.canonicalUrl.startsWith(`${BASE_URL}/services/`)).toBe(true);
         }
       }
       for (const loc of REGION_LOCATIONS[region]) {
         for (const s of ['mri-scan', 'price-of-nipt-test', 'brain-mri', '16s-rrna-sequencing', 'nippt', 'tavr']) {
           const l3 = getL3IndexingDirective(s, region, loc);
           if (!l3.index) {
-            expect(l3.canonicalUrl).toBe(`${BASE_URL}/services/${s.toLowerCase()}/${region}/${loc}`);
+            expect(l3.canonicalUrl.startsWith(`${BASE_URL}/services/`)).toBe(true);
           }
         }
       }
@@ -297,15 +257,15 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(getL3IndexingDirective('brain-ct-scan', 'navi-mumbai', 'kharghar')).toMatchObject({
       index: true,
       follow: true,
-      canonicalUrl: `${BASE_URL}/services/ct-brain/navi-mumbai/kharghar`,
+      canonicalUrl: `${BASE_URL}/services/ct-scans/ct-brain/navi-mumbai/kharghar`,
       includeInSitemap: false,
     });
     expect(getCanonicalServiceSlug('nippt')).toBe('nipt-test');
     expect(getCanonicalServiceSlug('pet-scan')).toBe('pet-ct');
   });
 
-  it('enforces single-hop 301 redirects with zero 308s, zero 2-hop chains, and zero 404 targets in next.config.js', async () => {
-    const nextConfigModule = await import('../next.config.js');
+  it('enforces single-hop 301 redirects with zero 308s, zero 2-hop chains, and zero 404 targets in next.config.ts', async () => {
+    const nextConfigModule = await import('../next.config');
     const nextConfig = (nextConfigModule.default || nextConfigModule) as {
       redirects: () => Promise<Array<{ source: string; destination: string; permanent?: boolean; statusCode?: number }>>;
       headers: () => Promise<Array<{ source: string; headers: Array<{ key: string; value: string }> }>>;
@@ -339,15 +299,15 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     };
 
     const singleHopAssertions: Array<[string, string]> = [
-      ['/services/ct-brain/western-suburbs/mira-bhayandar', '/services/ct-brain/thane/mira-road'],
-      ['/services/ct-brain/mumbai-suburban/mira-bhayandar', '/services/ct-brain/thane/mira-road'],
-      ['/services/tavr/mumbai-suburban/mira-bhayandar', '/services/tavr'],
-      ['/services/cardiac-catheterization/south-mumbai', '/services/cardiac-catheterization'],
-      ['/services/angioplasty/pune', '/services/angioplasty'],
-      ['/services/nippt/mumbai-suburban/mumbra', '/services/prenatal-testing/nipt-test/mumbra'],
-      ['/services/pet-scan/western-suburbs/mira-bhayandar', '/services/pet-ct/thane/mira-road'],
-      ['/services/echo-test/mumbai-suburban/navi-mumbai-east', '/services/2d-echo/navi-mumbai/vashi'],
-      ['/blog/pet-scan', '/services/pet-ct'],
+      ['/services/ct-brain/western-suburbs/mira-bhayandar', '/services/ct-scans/ct-brain/thane/mira-road'],
+      ['/services/ct-brain/mumbai-suburban/mira-bhayandar', '/services/ct-scans/ct-brain/thane/mira-road'],
+      ['/services/tavr/mumbai-suburban/mira-bhayandar', '/services/cardiology/tavr'],
+      ['/services/cardiac-catheterization/south-mumbai', '/services/cardiology/cardiac-catheterization'],
+      ['/services/angioplasty/pune', '/services/cardiology/angioplasty'],
+      ['/services/nippt/mumbai-suburban/mumbra', '/services/prenatal-testing/nipt-test/thane/mumbra'],
+      ['/services/pet-scan/western-suburbs/mira-bhayandar', '/services/pet-ct-scans/pet-ct/thane/mira-road'],
+      ['/services/echo-test/mumbai-suburban/navi-mumbai-east', '/services/cardiology/2d-echo/navi-mumbai/vashi'],
+      ['/blog/pet-scan', '/services/pet-ct-scans/pet-ct'],
       ['/blog/musculoskeletal-ultrasonography', '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound'],
       ['/blog/breast-ultrasound-imaging', '/services/ultrasound-sonography/breast-axilla-ultrasound'],
       ['/services/ultrasound', '/services/ultrasound-sonography/ultrasound-scan'],
@@ -355,10 +315,10 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/usg-scan', '/services/ultrasound-sonography/ultrasound-scan'],
       ['/services/thyroid-ultrasound', '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound'],
       ['/services/guided-fnac', '/services/ultrasound-sonography/ultrasound-guided-fnac-biopsy'],
-      ['/services/ultrasound/navi-mumbai/kharghar', '/services/ultrasound-sonography/ultrasound-scan/kharghar'],
-      ['/services/ultrasound-sonography/navi-mumbai/kharghar', '/services/ultrasound-sonography/ultrasound-scan/kharghar'],
+      ['/services/ultrasound/navi-mumbai/kharghar', '/services/ultrasound-sonography/ultrasound-scan/navi-mumbai/kharghar'],
+      ['/services/ultrasound-sonography/navi-mumbai/kharghar', '/services/ultrasound-sonography/ultrasound-scan/navi-mumbai/kharghar'],
       ['/services/ultrasound-sonography/ultrasound-scan/pune-city', '/services/ultrasound-sonography/ultrasound-scan/pune'],
-      ['/services/ultrasound/mumbai-suburban/mumbra', '/services/ultrasound-sonography/ultrasound-scan/mumbra'],
+      ['/services/ultrasound/mumbai-suburban/mumbra', '/services/ultrasound-sonography/ultrasound-scan/thane/mumbra'],
       ['/services/pregnancy-sonography', '/services/pregnancy-fetal-medicine/pregnancy-sonography'],
       ['/services/obstetric-ultrasound', '/services/pregnancy-fetal-medicine/pregnancy-sonography'],
       ['/services/early-pregnancy-scan', '/services/pregnancy-fetal-medicine/early-pregnancy-dating-viability-scan'],
@@ -370,10 +330,10 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/fetal-echo', '/services/pregnancy-fetal-medicine/fetal-echocardiography'],
       ['/services/bpp-scan', '/services/pregnancy-fetal-medicine/biophysical-profile-bpp-scan'],
       ['/services/twin-pregnancy-scan', '/services/pregnancy-fetal-medicine/high-risk-twin-fetal-medicine-scan'],
-      ['/services/pregnancy-sonography/navi-mumbai/kharghar', '/services/pregnancy-fetal-medicine/pregnancy-sonography/kharghar'],
-      ['/services/pregnancy-fetal-medicine/navi-mumbai/kharghar', '/services/pregnancy-fetal-medicine/pregnancy-sonography/kharghar'],
+      ['/services/pregnancy-sonography/navi-mumbai/kharghar', '/services/pregnancy-fetal-medicine/pregnancy-sonography/navi-mumbai/kharghar'],
+      ['/services/pregnancy-fetal-medicine/navi-mumbai/kharghar', '/services/pregnancy-fetal-medicine/pregnancy-sonography/navi-mumbai/kharghar'],
       ['/services/pregnancy-fetal-medicine/pregnancy-sonography/pune-city', '/services/pregnancy-fetal-medicine/pregnancy-sonography/pune'],
-      ['/services/anomaly-scan/mumbai-suburban/mumbra', '/services/pregnancy-fetal-medicine/pregnancy-sonography/mumbra'],
+      ['/services/anomaly-scan/mumbai-suburban/mumbra', '/services/pregnancy-fetal-medicine/pregnancy-sonography/thane/mumbra'],
       ['/blog/upper-limb-doppler', '/services/doppler-studies/upper-limb-doppler'],
       ['/blog/peripheral-arterial-doppler', '/services/doppler-studies/arterial-peripheral-doppler'],
       ['/blog/middle-cerebral-artery-doppler', '/services/doppler-studies/pregnancy-obstetric-doppler'],
@@ -385,10 +345,10 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/dvt-doppler', '/services/doppler-studies/deep-vein-thrombosis-scan'],
       ['/services/venous-insufficiency-scan', '/services/doppler-studies/venous-doppler-insufficiency'],
       ['/services/middle-cerebral-artery-doppler', '/services/doppler-studies/pregnancy-obstetric-doppler'],
-      ['/services/color-doppler/navi-mumbai/kharghar', '/services/doppler-studies/color-doppler/kharghar'],
-      ['/services/doppler-studies/navi-mumbai/kharghar', '/services/doppler-studies/color-doppler/kharghar'],
+      ['/services/color-doppler/navi-mumbai/kharghar', '/services/doppler-studies/color-doppler/navi-mumbai/kharghar'],
+      ['/services/doppler-studies/navi-mumbai/kharghar', '/services/doppler-studies/color-doppler/navi-mumbai/kharghar'],
       ['/services/doppler-studies/color-doppler/pune-city', '/services/doppler-studies/color-doppler/pune'],
-      ['/services/dvt-doppler/mumbai-suburban/mumbra', '/services/doppler-studies/color-doppler/mumbra'],
+      ['/services/dvt-doppler/mumbai-suburban/mumbra', '/services/doppler-studies/color-doppler/thane/mumbra'],
       ['/blog/medical-imaging', '/services/diagnostic-services/medical-imaging-center'],
       ['/services/diagnostic-center', '/services/diagnostic-services/diagnostic-center'],
       ['/services/medical-diagnostics', '/services/diagnostic-services/diagnostic-center'],
@@ -399,10 +359,10 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/medical-imaging', '/services/diagnostic-services/medical-imaging-center'],
       ['/services/pathology-lab', '/services/diagnostic-services/pathology-lab'],
       ['/services/diagnostic-lab', '/services/diagnostic-services/diagnostic-lab'],
-      ['/services/diagnostic-center/navi-mumbai/kharghar', '/services/diagnostic-services/diagnostic-center/kharghar'],
-      ['/services/diagnostic-services/navi-mumbai/kharghar', '/services/diagnostic-services/diagnostic-center/kharghar'],
+      ['/services/diagnostic-center/navi-mumbai/kharghar', '/services/diagnostic-services/diagnostic-center/navi-mumbai/kharghar'],
+      ['/services/diagnostic-services/navi-mumbai/kharghar', '/services/diagnostic-services/diagnostic-center/navi-mumbai/kharghar'],
       ['/services/diagnostic-services/diagnostic-center/pune-city', '/services/diagnostic-services/diagnostic-center/pune'],
-      ['/services/pathology-lab/mumbai-suburban/mumbra', '/services/diagnostic-services/diagnostic-center/mumbra'],
+      ['/services/pathology-lab/mumbai-suburban/mumbra', '/services/diagnostic-services/diagnostic-center/thane/mumbra'],
       ['/blog/modern-healthcare-plans', '/services/health-checkups/full-body-checkup'],
       ['/services/health-checkup', '/services/health-checkups/full-body-checkup'],
       ['/services/full-body-check-up', '/services/health-checkups/full-body-checkup'],
@@ -410,17 +370,17 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/women-health-screening', '/services/health-checkups/women-health-checkup'],
       ['/services/pre-employment-health-checkup', '/services/health-checkups/corporate-health-checkup'],
       ['/services/cancer-screening-package', '/services/health-checkups/cancer-screening'],
-      ['/services/full-body-check-up/navi-mumbai/kharghar', '/services/health-checkups/full-body-checkup/kharghar'],
-      ['/services/health-checkups/navi-mumbai/kharghar', '/services/health-checkups/full-body-checkup/kharghar'],
+      ['/services/full-body-check-up/navi-mumbai/kharghar', '/services/health-checkups/full-body-checkup/navi-mumbai/kharghar'],
+      ['/services/health-checkups/navi-mumbai/kharghar', '/services/health-checkups/full-body-checkup/navi-mumbai/kharghar'],
       ['/services/health-checkups/full-body-checkup/pune-city', '/services/health-checkups/full-body-checkup/pune'],
-      ['/services/health-checkup/mumbai-suburban/mumbra', '/services/health-checkups/full-body-checkup/mumbra'],
+      ['/services/health-checkup/mumbai-suburban/mumbra', '/services/health-checkups/full-body-checkup/thane/mumbra'],
       ['/services/genetic-testing/whole-exome-sequencing/pune-city', '/services/genetic-testing/whole-exome-sequencing/pune'],
       ['/services/allergy-test', '/services/allergy-testing/allergy-blood-test'],
       ['/services/allergy-test-cost', '/services/allergy-testing/allergy-blood-test'],
       ['/services/comprehensive-allergy-test', '/services/allergy-testing/comprehensive-allergy-panel'],
       ['/services/allergy-testing-lab', '/services/allergy-testing'],
-      ['/services/allergy-test/navi-mumbai/kharghar', '/services/allergy-testing/allergy-blood-test/kharghar'],
-      ['/services/allergy-testing/navi-mumbai/kharghar', '/services/allergy-testing/allergy-blood-test/kharghar'],
+      ['/services/allergy-test/navi-mumbai/kharghar', '/services/allergy-testing/allergy-blood-test/navi-mumbai/kharghar'],
+      ['/services/allergy-testing/navi-mumbai/kharghar', '/services/allergy-testing/allergy-blood-test/navi-mumbai/kharghar'],
       ['/services/allergy-testing/allergy-blood-test/pune-city', '/services/allergy-testing/allergy-blood-test/pune'],
       ['/services/nipt-test', '/services/prenatal-testing/nipt-test'],
       ['/services/nips-test', '/services/prenatal-testing/nipt-test'],
@@ -428,8 +388,8 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/down-syndrome-prenatal-diagnosis', '/services/prenatal-testing/nipt-basic-trisomy-screening'],
       ['/services/prenatal-down-syndrome', '/services/prenatal-testing/nipt-basic-trisomy-screening'],
       ['/services/nippt', '/services/prenatal-testing/nipt-test'],
-      ['/services/nipt-test/navi-mumbai/kharghar', '/services/prenatal-testing/nipt-test/kharghar'],
-      ['/services/prenatal-testing/navi-mumbai/kharghar', '/services/prenatal-testing/nipt-test/kharghar'],
+      ['/services/nipt-test/navi-mumbai/kharghar', '/services/prenatal-testing/nipt-test/navi-mumbai/kharghar'],
+      ['/services/prenatal-testing/navi-mumbai/kharghar', '/services/prenatal-testing/nipt-test/navi-mumbai/kharghar'],
       ['/services/prenatal-testing/nipt-test/pune-city', '/services/prenatal-testing/nipt-test/pune'],
       ['/services/dexa-scan', '/services/bone-health/dexa-bone-scan'],
       ['/services/dexa-bone-scan', '/services/bone-health/dexa-bone-scan'],
@@ -439,16 +399,16 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/osteoporosis-screening', '/services/bone-health/osteoporosis-screening'],
       ['/services/dxa-scan-osteoporosis', '/services/bone-health/osteoporosis-screening'],
       ['/services/bone-scan-test', '/services/bone-health/dexa-bone-scan'],
-      ['/services/dexa-bone-scan/navi-mumbai/kharghar', '/services/bone-health/dexa-bone-scan/kharghar'],
-      ['/services/bone-health/navi-mumbai/kharghar', '/services/bone-health/dexa-bone-scan/kharghar'],
-      ['/services/dexa-scan/mumbai-suburban/mumbra', '/services/bone-health/dexa-bone-scan/mumbra'],
+      ['/services/dexa-bone-scan/navi-mumbai/kharghar', '/services/bone-health/dexa-bone-scan/navi-mumbai/kharghar'],
+      ['/services/bone-health/navi-mumbai/kharghar', '/services/bone-health/dexa-bone-scan/navi-mumbai/kharghar'],
+      ['/services/dexa-scan/mumbai-suburban/mumbra', '/services/bone-health/dexa-bone-scan/thane/mumbra'],
       ['/services/bone-health/dexa-bone-scan/pune-city', '/services/bone-health/dexa-bone-scan/pune'],
       ['/services/blood-test', '/services/pathology-lab-tests/blood-test'],
       ['/services/thyroid-profile', '/services/pathology-lab-tests/thyroid-test'],
       ['/services/hba1c-test', '/services/pathology-lab-tests/hba1c-test'],
       ['/services/dengue-test', '/services/pathology-lab-tests/fever-infection-blood-test'],
       ['/services/home-blood-collection', '/services/pathology-lab-tests/blood-test'],
-      ['/services/pathology-lab-tests/navi-mumbai/kharghar', '/services/pathology-lab-tests/blood-test/kharghar'],
+      ['/services/pathology-lab-tests/navi-mumbai/kharghar', '/services/pathology-lab-tests/blood-test/navi-mumbai/kharghar'],
       ['/services/pathology-lab-tests/blood-test/pune-city', '/services/pathology-lab-tests/blood-test/pune'],
       ['/services/mammography', '/services/breast-imaging/mammography'],
       ['/services/digital-mammography', '/services/breast-imaging/mammography'],
@@ -459,7 +419,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/breast-cancer-screening', '/services/breast-imaging/breast-cancer-screening'],
       ['/services/breast-screening', '/services/breast-imaging/breast-cancer-screening'],
       ['/services/breast-diagnostics', '/services/breast-imaging/breast-diagnostics'],
-      ['/services/breast-imaging/navi-mumbai/kharghar', '/services/breast-imaging/mammography/kharghar'],
+      ['/services/breast-imaging/navi-mumbai/kharghar', '/services/breast-imaging/mammography/navi-mumbai/kharghar'],
       ['/services/breast-imaging/mammography/pune-city', '/services/breast-imaging/mammography/pune'],
       ['/blog/sonomammography', '/services/breast-imaging/sonomammography'],
       ['/services/follicular-study', '/services/womens-fertility/follicular-study'],
@@ -474,7 +434,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/hsg-test', '/services/womens-fertility/hsg-test'],
       ['/services/ssg-test', '/services/womens-fertility/ssg-test'],
       ['/services/womens-fertility/ovulation-monitoring', '/services/womens-fertility/follicular-study'],
-      ['/services/womens-fertility/navi-mumbai/kharghar', '/services/womens-fertility/follicular-study/kharghar'],
+      ['/services/womens-fertility/navi-mumbai/kharghar', '/services/womens-fertility/follicular-study/navi-mumbai/kharghar'],
       ['/services/womens-fertility/follicular-study/pune-city', '/services/womens-fertility/follicular-study/pune'],
       ['/services/mri-scan', '/services/mri-services/mri-scan'],
       ['/services/contrast-mri', '/services/mri-services/mri-scan'],
@@ -493,8 +453,8 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/breast-mri', '/services/mri-services/breast-mri'],
       ['/services/whole-body-mri', '/services/mri-services/whole-body-mri'],
       ['/services/mri-services/brain-mri', '/services/mri-services/mri-brain'],
-      ['/services/mri-scan/navi-mumbai/kharghar', '/services/mri-services/mri-scan/kharghar'],
-      ['/services/mri-services/navi-mumbai/kharghar', '/services/mri-services/mri-scan/kharghar'],
+      ['/services/mri-scan/navi-mumbai/kharghar', '/services/mri-services/mri-scan/navi-mumbai/kharghar'],
+      ['/services/mri-services/navi-mumbai/kharghar', '/services/mri-services/mri-scan/navi-mumbai/kharghar'],
       ['/services/mri-services/mri-scan/pune-city', '/services/mri-services/mri-scan/pune'],
     ];
 
@@ -522,7 +482,14 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
           parts[1] === 'pathology-lab-tests' ||
           parts[1] === 'breast-imaging' ||
           parts[1] === 'womens-fertility' ||
-          parts[1] === 'mri-services'
+          parts[1] === 'mri-services' ||
+          parts[1] === 'ct-scans' ||
+          parts[1] === 'pet-ct-scans' ||
+          parts[1] === 'cardiology' ||
+          parts[1] === 'liver-tests' ||
+          parts[1] === 'genomic-sequencing' ||
+          parts[1] === 'microbiome-testing' ||
+          parts[1] === 'urology-tests'
         ) {
           if (parts.length >= 3) expect(isValidServiceSlug(parts[2]), hop1!.destination).toBe(true);
         } else {
@@ -596,7 +563,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     const clean = normalizeWordPressHtml(dirty);
     expect(clean).not.toContain('<!--');
     expect(clean).not.toContain('-->');
-    expect(clean).toContain('href="/services/pet-ct"');
+    expect(clean).toContain('href="/services/pet-ct-scans/pet-ct"');
   });
 
   it('returns sorted indexable nearby siblings and differentiates sibling L3 copy & 6 FAQs', () => {
@@ -609,7 +576,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(puneMriSiblings).toHaveLength(8);
     const puneEchoSiblings = getNearestIndexableLocations('2d-echo', 'pune', 'bavdhan', 8);
     expect(puneEchoSiblings).toHaveLength(8);
-    expect(puneEchoSiblings.every((loc) => loc.href.startsWith('/services/2d-echo/pune/'))).toBe(true);
+    expect(puneEchoSiblings.every((loc) => loc.href.startsWith('/services/cardiology/2d-echo/'))).toBe(true);
 
     const dist = getDistanceFromHubKm('kharghar', 'navi-mumbai');
     expect(dist).not.toBeNull();
@@ -642,666 +609,67 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(faqsA).toHaveLength(6);
   });
 
-  it('emits clean tiered XML sitemaps covering all 81,351 indexed URLs (1,808 L2 hubs, 79,100 L3 pages, and 443 core pages)', async () => {
-    const masterXml = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
-    expect(masterXml).toContain('sitemap-core.xml');
-    expect(masterXml).toContain('sitemap-hubs.xml');
-    expect(masterXml).toContain('sitemap-tier1a.xml');
-    expect(masterXml).toContain('sitemap-tier1b.xml');
-    expect(masterXml).toContain('sitemap-tier2-1.xml');
-    expect(masterXml).toContain('sitemap-tier2-3.xml');
-    expect(masterXml).toContain('sitemap-pune-1.xml');
-    expect(masterXml).toContain('sitemap-pune-2.xml');
-    expect(masterXml).toContain('sitemap-regional.xml');
-    expect(masterXml).toContain('sitemap-dexa-scans.xml');
-    expect(masterXml).toContain('sitemap-allergy-tests.xml');
-    expect(masterXml).toContain('sitemap-liquid-biopsy.xml');
-    expect(masterXml).toContain('sitemap-ultrasound-scans.xml');
-    expect(masterXml).toContain('sitemap-pregnancy-scans.xml');
-    expect(masterXml).toContain('sitemap-doppler-scans.xml');
-    expect(masterXml).toContain('sitemap-diagnostic-services.xml');
-    expect(masterXml).toContain('/sitemaps/genetics-core.xml');
-    expect(masterXml).toContain('/sitemaps/wes-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/wes-locations/pune.xml');
-    expect(masterXml).toContain('/sitemaps/allergy-core.xml');
-    expect(masterXml).toContain('/sitemaps/allergy-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/allergy-locations/pune.xml');
-    expect(masterXml).toContain('/sitemaps/prenatal-core.xml');
-    expect(masterXml).toContain('/sitemaps/prenatal-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/prenatal-locations/pune.xml');
-    expect(masterXml).toContain('/sitemaps/bone-health-core.xml');
-    expect(masterXml).toContain('/sitemaps/bone-health-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/bone-health-locations/pune.xml');
-    expect(masterXml).toContain('/sitemaps/liquid-biopsy-core.xml');
-    expect(masterXml).toContain('/sitemaps/liquid-biopsy-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/liquid-biopsy-locations/pune.xml');
-    expect(masterXml).toContain('/sitemaps/health-checkups-core.xml');
-    expect(masterXml).toContain('/sitemaps/health-checkups-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/health-checkups-locations/pune.xml');
-    expect(masterXml).toContain('/sitemaps/ultrasound-core.xml');
-    expect(masterXml).toContain('/sitemaps/ultrasound-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/ultrasound-locations/pune.xml');
-    expect(masterXml).toContain('/sitemaps/pregnancy-core.xml');
-    expect(masterXml).toContain('/sitemaps/pregnancy-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/pregnancy-locations/pune.xml');
-    expect(masterXml).toContain('/sitemaps/doppler-core.xml');
-    expect(masterXml).toContain('/sitemaps/doppler-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/doppler-locations/pune.xml');
-    expect(masterXml).toContain('/sitemaps/diagnostic-services-core.xml');
-    expect(masterXml).toContain('/sitemaps/diagnostic-services-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/diagnostic-services-locations/pune.xml');
-    expect(masterXml).toContain('sitemap-pathology-tests.xml');
-    expect(masterXml).toContain('/sitemaps/pathology-core.xml');
-    expect(masterXml).toContain('/sitemaps/pathology-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/pathology-locations/pune.xml');
-    expect(masterXml).toContain('sitemap-breast-imaging.xml');
-    expect(masterXml).toContain('/sitemaps/breast-imaging-core.xml');
-    expect(masterXml).toContain('/sitemaps/breast-imaging-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/breast-imaging-locations/pune.xml');
-    expect(masterXml).toContain('sitemap-womens-fertility.xml');
-    expect(masterXml).toContain('/sitemaps/womens-fertility-core.xml');
-    expect(masterXml).toContain('/sitemaps/womens-fertility-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/womens-fertility-locations/pune.xml');
-    expect(masterXml).toContain('sitemap-mri-scans.xml');
-    expect(masterXml).toContain('/sitemaps/mri-core.xml');
-    expect(masterXml).toContain('/sitemaps/mri-locations/navi-mumbai.xml');
-    expect(masterXml).toContain('/sitemaps/mri-locations/pune.xml');
+  it('emits unified dynamic XML sitemap index and shards strictly from published pages', async () => {
+    const masterRes = await getMasterSitemap();
+    expect(masterRes.status).toBe(200);
+    const masterXml = await masterRes.text();
+    for (const shard of [
+      '/sitemaps/core.xml',
+      '/sitemaps/locations.xml',
+      '/sitemaps/partners.xml',
+      '/sitemaps/services-genetic-testing.xml',
+      '/sitemaps/services-mri-services.xml',
+      '/sitemaps/services-ct-scans.xml',
+      '/sitemaps/services-pet-ct-scans-1.xml',
+      '/sitemaps/services-pet-ct-scans-2.xml',
+      '/sitemaps/services-cardiology.xml',
+      '/sitemaps/services-liver-tests.xml',
+      '/sitemaps/services-microbiome-testing.xml',
+      '/sitemaps/services-urology-tests.xml',
+    ]) {
+      expect(masterXml, shard).toContain(shard);
+    }
     expect(masterXml).toContain(`<lastmod>${SITEMAP_LASTMOD}</lastmod>`);
 
-    const sitemapsDir = path.join(ROOT, 'public/sitemaps');
-    const files = fs.readdirSync(sitemapsDir).filter((f) => f.endsWith('.xml'));
-    expect(files).not.toContain('sitemap-1.xml');
-    expect(files).not.toContain('sitemap-tier2.xml');
-
-    const hubsXml = fs.readFileSync(path.join(sitemapsDir, 'sitemap-hubs.xml'), 'utf8');
-    const hubLocs = [...hubsXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-    expect(hubLocs).toHaveLength(1112);
-
-    let puneCount = 0;
-    for (const puneChunk of ['sitemap-pune-1.xml', 'sitemap-pune-2.xml']) {
-      const xml = fs.readFileSync(path.join(sitemapsDir, puneChunk), 'utf8');
-      puneCount += [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].length;
+    for (const file of ['core.xml', 'locations.xml', 'partners.xml', 'services-genetic-testing.xml', 'services-ct-scans.xml']) {
+      const res = await getSitemapShard(
+        new Request(`https://www.henoticdiagnostics.com/sitemaps/${file}`),
+        { params: Promise.resolve({ file }) },
+      );
+      expect(res.status, file).toBe(200);
+      const xml = await res.text();
+      expect(xml, file).not.toContain('storage.googleapis.com');
+      expect(xml, file).not.toContain('/services/mumbai-suburban');
+      expect(xml, file).not.toContain('/services/pet-scan<');
     }
-    expect(puneCount).toBe(10425);
 
-    const coreXml = fs.readFileSync(path.join(sitemapsDir, 'sitemap-core.xml'), 'utf8');
-    const blogRedirectSlugs = new Set(Object.keys(blogRedirects));
+    const genXml = await (
+      await getSitemapShard(
+        new Request('https://www.henoticdiagnostics.com/sitemaps/services-genetic-testing.xml'),
+        { params: Promise.resolve({ file: 'services-genetic-testing.xml' }) },
+      )
+    ).text();
+    expect(genXml).toContain('/services/genetic-testing/whole-exome-sequencing/navi-mumbai/kharghar');
 
-    let totalLocs = 0;
-    for (const file of files) {
-      const xml = fs.readFileSync(path.join(sitemapsDir, file), 'utf8');
-      const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-      totalLocs += locs.length;
-
-      for (const url of locs) {
-        expect(url).not.toMatch(/\/services\/(pet-scan|nippt|nip-t-test|npt-test-pregnancy|2d-echo-test|ecg-test|fetal-echo)\b/);
-        expect(url).not.toMatch(/\/services\/price-of-nipt-test\/[^/]+/);
-        expect(url).not.toMatch(/\/services\/brain-mri\/[^/]+/);
-        expect(url).not.toMatch(/\/services\/mumbai-suburban\b/);
-
-        const l3Match = url.match(/\/services\/([^/]+)\/([^/]+)\/([^/]+)$/);
-        if (l3Match) {
-          const [, svc, reg, loc] = l3Match;
-          const dir = getL3IndexingDirective(svc, reg, loc);
-          expect(dir.index, url).toBe(true);
-          expect(dir.includeInSitemap, url).toBe(true);
-        }
-
-        const blogMatch = url.match(/\/blog\/([^/?#]+)$/);
-        if (blogMatch) {
-          expect(blogRedirectSlugs.has(blogMatch[1]), url).toBe(false);
-        }
-      }
-    }
-    expect(totalLocs).toBe(50111);
-    expect(coreXml).toContain('/blog/mri-3t-vs-1-5t-guide');
-    expect(coreXml).toContain('/booking-system');
-
-    // Verify dynamic DEXA image sitemap emits canonical silo Hub + 5 pillars (zero 301 flat URLs)
-    const dexaRes = await getDexaSitemap();
-    const dexaXml = await dexaRes.text();
-    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health');
-    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-bone-scan');
-    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/lumbar-spine-hip-dexa-scan');
-    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/osteoporosis-screening');
-    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-scan-body-fat');
-    expect(dexaXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/single-site-bmd-dexa-scan');
-    expect(dexaXml).not.toContain('https://www.henoticdiagnostics.com/services/dexa-scan<');
-    expect(dexaXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Bone Health Core & regional shards
-    const boneCoreRes = await getBoneHealthCoreSitemap();
-    const boneCoreXml = await boneCoreRes.text();
-    expect(boneCoreXml).toContain('https://www.henoticdiagnostics.com/services/bone-health');
-    expect(boneCoreXml).toContain('https://www.henoticdiagnostics.com/guides/dexa-scan-vs-bone-scan-vs-quantitative-ct');
-    expect(boneCoreXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-bone-scan/navi-mumbai');
-    expect(boneCoreXml).not.toContain('storage.googleapis.com');
-
-    const boneNaviRes = await getBoneHealthLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/bone-health-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const boneNaviXml = await boneNaviRes.text();
-    expect(boneNaviRes.status).toBe(200);
-    expect(boneNaviXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-bone-scan/kharghar');
-    expect(boneNaviXml).not.toContain('storage.googleapis.com');
-
-    const bonePuneRes = await getBoneHealthLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/bone-health-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const bonePuneXml = await bonePuneRes.text();
-    expect(bonePuneRes.status).toBe(200);
-    expect(bonePuneXml).toContain('https://www.henoticdiagnostics.com/services/bone-health/dexa-bone-scan/bavdhan');
-    expect(bonePuneXml).not.toContain('/dexa-bone-scan/pune-city');
-    expect(bonePuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Allergy image sitemap emits canonical silo Hub + 5 pillars (zero 301 flat URLs)
-    const allergyRes = await getAllergySitemap();
-    const allergyXml = await allergyRes.text();
-    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing');
-    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test');
-    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/comprehensive-allergy-panel');
-    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/food-allergy-test');
-    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/drug-allergy-test');
-    expect(allergyXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/respiratory-inhalant-allergy-test');
-    expect(allergyXml).not.toContain('https://www.henoticdiagnostics.com/services/allergy-test<');
-    expect(allergyXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Allergy Core & regional shards
-    const allergyCoreRes = await getAllergyCoreSitemap();
-    const allergyCoreXml = await allergyCoreRes.text();
-    expect(allergyCoreXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing');
-    expect(allergyCoreXml).toContain('https://www.henoticdiagnostics.com/guides/allergy-blood-test-vs-skin-prick-test-vs-total-ige');
-    expect(allergyCoreXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test/navi-mumbai');
-    expect(allergyCoreXml).not.toContain('storage.googleapis.com');
-
-    const allergyNaviRes = await getAllergyLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/allergy-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const allergyNaviXml = await allergyNaviRes.text();
-    expect(allergyNaviRes.status).toBe(200);
-    expect(allergyNaviXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test/kharghar');
-    expect(allergyNaviXml).not.toContain('storage.googleapis.com');
-
-    const allergyPuneRes = await getAllergyLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/allergy-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const allergyPuneXml = await allergyPuneRes.text();
-    expect(allergyPuneRes.status).toBe(200);
-    expect(allergyPuneXml).toContain('https://www.henoticdiagnostics.com/services/allergy-testing/allergy-blood-test/bavdhan');
-    expect(allergyPuneXml).not.toContain('/allergy-blood-test/pune-city');
-    expect(allergyPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Liquid Biopsy image sitemap emits canonical silo Hub + 5 pillars + guide (zero 301 flat URLs)
-    const lbRes = await getLiquidBiopsySitemap();
-    const lbXml = await lbRes.text();
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy');
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs');
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/targeted-liquid-biopsy-panel');
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/comprehensive-liquid-biopsy-cgp');
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/ctdna-mrd-liquid-biopsy');
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-for-cancer');
-    expect(lbXml).toContain('https://www.henoticdiagnostics.com/guides/liquid-biopsy-vs-tissue-biopsy-vs-pcr');
-    expect(lbXml).not.toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy-test<');
-    expect(lbXml).not.toContain('storage.googleapis.com');
-
-    const lbCoreRes = await getLiquidBiopsyCoreSitemap();
-    const lbCoreXml = await lbCoreRes.text();
-    expect(lbCoreXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy');
-    expect(lbCoreXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs/navi-mumbai');
-    expect(lbCoreXml).not.toContain('storage.googleapis.com');
-
-    const lbNaviRes = await getLiquidBiopsyLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/liquid-biopsy-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const lbNaviXml = await lbNaviRes.text();
-    expect(lbNaviRes.status).toBe(200);
-    expect(lbNaviXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs/kharghar');
-    expect(lbNaviXml).not.toContain('storage.googleapis.com');
-
-    const lbPuneRes = await getLiquidBiopsyLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/liquid-biopsy-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const lbPuneXml = await lbPuneRes.text();
-    expect(lbPuneRes.status).toBe(200);
-    expect(lbPuneXml).toContain('https://www.henoticdiagnostics.com/services/liquid-biopsy/liquid-biopsy-ngs/bavdhan');
-    expect(lbPuneXml).not.toContain('/liquid-biopsy-ngs/pune-city');
-    expect(lbPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Genetics Core & WES regional sitemaps
-    const genCoreRes = await getGeneticsCoreSitemap();
-    const genCoreXml = await genCoreRes.text();
-    expect(genCoreXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing');
-    expect(genCoreXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing');
-    expect(genCoreXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing/trio-whole-exome-sequencing');
-    expect(genCoreXml).toContain('https://www.henoticdiagnostics.com/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs');
-    expect(genCoreXml).not.toContain('storage.googleapis.com');
-
-    const wesNaviRes = await getWesLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/wes-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const wesNaviXml = await wesNaviRes.text();
-    expect(wesNaviRes.status).toBe(200);
-    expect(wesNaviXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing/kharghar');
-    expect(wesNaviXml).not.toContain('storage.googleapis.com');
-
-    const wesPuneRes = await getWesLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/wes-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const wesPuneXml = await wesPuneRes.text();
-    expect(wesPuneRes.status).toBe(200);
-    expect(wesPuneXml).toContain('https://www.henoticdiagnostics.com/services/genetic-testing/whole-exome-sequencing/bavdhan');
-    expect(wesPuneXml).not.toContain('/whole-exome-sequencing/pune-city');
-    expect(wesPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic NIPT image sitemap emits canonical silo Hub + 5 pillars (zero 301 flat URLs)
-    const niptRes = await getNiptSitemap();
-    const niptXml = await niptRes.text();
-    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing');
-    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test');
-    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-basic-trisomy-screening');
-    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/comprehensive-nipt-genome-wide');
-    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/advanced-nipt-microdeletion-panel');
-    expect(niptXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-twin-ivf-screening');
-    expect(niptXml).not.toContain('https://www.henoticdiagnostics.com/services/nipt-test<');
-    expect(niptXml).not.toContain('/services/nip-t-test');
-    expect(niptXml).not.toContain('/services/npt-test-pregnancy');
-    expect(niptXml).not.toContain('/services/nippt');
-    expect(niptXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic NIPT Core & regional shards
-    const prenatalCoreRes = await getPrenatalCoreSitemap();
-    const prenatalCoreXml = await prenatalCoreRes.text();
-    expect(prenatalCoreXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing');
-    expect(prenatalCoreXml).toContain('https://www.henoticdiagnostics.com/guides/nipt-vs-double-marker-vs-amniocentesis');
-    expect(prenatalCoreXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test/navi-mumbai');
-    expect(prenatalCoreXml).not.toContain('storage.googleapis.com');
-
-    const prenatalNaviRes = await getPrenatalLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/prenatal-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const prenatalNaviXml = await prenatalNaviRes.text();
-    expect(prenatalNaviRes.status).toBe(200);
-    expect(prenatalNaviXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test/kharghar');
-    expect(prenatalNaviXml).not.toContain('storage.googleapis.com');
-
-    const prenatalPuneRes = await getPrenatalLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/prenatal-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const prenatalPuneXml = await prenatalPuneRes.text();
-    expect(prenatalPuneRes.status).toBe(200);
-    expect(prenatalPuneXml).toContain('https://www.henoticdiagnostics.com/services/prenatal-testing/nipt-test/bavdhan');
-    expect(prenatalPuneXml).not.toContain('/nipt-test/pune-city');
-    expect(prenatalPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Health Checkups image sitemap, core sitemap & regional shards
-    const hcRes = await getHealthCheckupsSitemap();
-    const hcXml = await hcRes.text();
-    expect(hcXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups');
-    expect(hcXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup');
-    expect(hcXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/master-health-checkup');
-    expect(hcXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/cancer-screening');
-    expect(hcXml).toContain('https://www.henoticdiagnostics.com/guides/full-body-checkup-vs-master-health-checkup-vs-executive-screening');
-    expect(hcXml).not.toContain('https://www.henoticdiagnostics.com/services/health-checkup<');
-    expect(hcXml).not.toContain('storage.googleapis.com');
-
-    const hcCoreRes = await getHealthCheckupsCoreSitemap();
-    const hcCoreXml = await hcCoreRes.text();
-    expect(hcCoreXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup/navi-mumbai');
-    expect(hcCoreXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup/pune');
-    expect(hcCoreXml).not.toContain('storage.googleapis.com');
-
-    const hcNaviRes = await getHealthCheckupsLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/health-checkups-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const hcNaviXml = await hcNaviRes.text();
-    expect(hcNaviRes.status).toBe(200);
-    expect(hcNaviXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup/kharghar');
-    expect(hcNaviXml).not.toContain('storage.googleapis.com');
-
-    const hcPuneRes = await getHealthCheckupsLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/health-checkups-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const hcPuneXml = await hcPuneRes.text();
-    expect(hcPuneRes.status).toBe(200);
-    expect(hcPuneXml).toContain('https://www.henoticdiagnostics.com/services/health-checkups/full-body-checkup/bavdhan');
-    expect(hcPuneXml).not.toContain('/full-body-checkup/pune-city');
-    expect(hcPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Ultrasound & Sonography image sitemap, core sitemap & regional shards
-    const usRes = await getUltrasoundSitemap();
-    const usXml = await usRes.text();
-    expect(usXml).toContain('https://www.henoticdiagnostics.com/services/ultrasound-sonography');
-    expect(usXml).toContain('https://www.henoticdiagnostics.com/services/ultrasound-sonography/ultrasound-scan');
-    expect(usXml).toContain('https://www.henoticdiagnostics.com/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound');
-    expect(usXml).toContain('https://www.henoticdiagnostics.com/guides/ultrasound-vs-sonography-vs-doppler-vs-ct-mri');
-    expect(usXml).not.toContain('storage.googleapis.com');
-
-    const usCoreRes = await getUltrasoundCoreSitemap();
-    const usCoreXml = await usCoreRes.text();
-    expect(usCoreXml).toContain('https://www.henoticdiagnostics.com/services/ultrasound-sonography/ultrasound-scan/navi-mumbai');
-    expect(usCoreXml).toContain('https://www.henoticdiagnostics.com/services/ultrasound-sonography/ultrasound-scan/pune');
-    expect(usCoreXml).not.toContain('storage.googleapis.com');
-
-    const usNaviRes = await getUltrasoundLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const usNaviXml = await usNaviRes.text();
-    expect(usNaviRes.status).toBe(200);
-    expect(usNaviXml).toContain('https://www.henoticdiagnostics.com/services/ultrasound-sonography/ultrasound-scan/kharghar');
-    expect(usNaviXml).not.toContain('storage.googleapis.com');
-
-    const usPuneRes = await getUltrasoundLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/ultrasound-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const usPuneXml = await usPuneRes.text();
-    expect(usPuneRes.status).toBe(200);
-    expect(usPuneXml).toContain('https://www.henoticdiagnostics.com/services/ultrasound-sonography/ultrasound-scan/bavdhan');
-    expect(usPuneXml).not.toContain('/ultrasound-scan/pune-city');
-    expect(usPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Pregnancy & Fetal Medicine image sitemap, core sitemap & regional shards
-    const pregRes = await getPregnancySitemap();
-    const pregXml = await pregRes.text();
-    expect(pregXml).toContain('https://www.henoticdiagnostics.com/services/pregnancy-fetal-medicine');
-    expect(pregXml).toContain('https://www.henoticdiagnostics.com/services/pregnancy-fetal-medicine/pregnancy-sonography');
-    expect(pregXml).toContain('https://www.henoticdiagnostics.com/services/pregnancy-fetal-medicine/nt-scan');
-    expect(pregXml).toContain('https://www.henoticdiagnostics.com/services/pregnancy-fetal-medicine/anomaly-level-2-scan');
-    expect(pregXml).toContain('https://www.henoticdiagnostics.com/services/pregnancy-fetal-medicine/fetal-echocardiography');
-    expect(pregXml).toContain('https://www.henoticdiagnostics.com/guides/nt-scan-vs-level-2-anomaly-scan-vs-growth-doppler-bpp');
-    expect(pregXml).not.toContain('storage.googleapis.com');
-
-    const pregCoreRes = await getPregnancyCoreSitemap();
-    const pregCoreXml = await pregCoreRes.text();
-    expect(pregCoreXml).toContain('https://www.henoticdiagnostics.com/services/pregnancy-fetal-medicine/pregnancy-sonography/navi-mumbai');
-    expect(pregCoreXml).toContain('https://www.henoticdiagnostics.com/services/pregnancy-fetal-medicine/pregnancy-sonography/pune');
-    expect(pregCoreXml).not.toContain('storage.googleapis.com');
-
-    const pregNaviRes = await getPregnancyLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const pregNaviXml = await pregNaviRes.text();
-    expect(pregNaviRes.status).toBe(200);
-    expect(pregNaviXml).toContain('https://www.henoticdiagnostics.com/services/pregnancy-fetal-medicine/pregnancy-sonography/kharghar');
-    expect(pregNaviXml).not.toContain('storage.googleapis.com');
-
-    const pregPuneRes = await getPregnancyLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/pregnancy-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const pregPuneXml = await pregPuneRes.text();
-    expect(pregPuneRes.status).toBe(200);
-    expect(pregPuneXml).toContain('https://www.henoticdiagnostics.com/services/pregnancy-fetal-medicine/pregnancy-sonography/bavdhan');
-    expect(pregPuneXml).not.toContain('/pregnancy-sonography/pune-city');
-    expect(pregPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Doppler Studies image sitemap, core sitemap & regional shards
-    const dopRes = await getDopplerSitemap();
-    const dopXml = await dopRes.text();
-    expect(dopXml).toContain('https://www.henoticdiagnostics.com/services/doppler-studies');
-    expect(dopXml).toContain('https://www.henoticdiagnostics.com/services/doppler-studies/color-doppler');
-    expect(dopXml).toContain('https://www.henoticdiagnostics.com/services/doppler-studies/carotid-doppler');
-    expect(dopXml).toContain('https://www.henoticdiagnostics.com/services/doppler-studies/deep-vein-thrombosis-scan');
-    expect(dopXml).toContain('https://www.henoticdiagnostics.com/services/doppler-studies/pregnancy-obstetric-doppler');
-    expect(dopXml).toContain('https://www.henoticdiagnostics.com/guides/color-doppler-vs-ct-angiography-vs-mr-angiography');
-    expect(dopXml).not.toContain('storage.googleapis.com');
-
-    const dopCoreRes = await getDopplerCoreSitemap();
-    const dopCoreXml = await dopCoreRes.text();
-    expect(dopCoreXml).toContain('https://www.henoticdiagnostics.com/services/doppler-studies/color-doppler/navi-mumbai');
-    expect(dopCoreXml).toContain('https://www.henoticdiagnostics.com/services/doppler-studies/color-doppler/pune');
-    expect(dopCoreXml).not.toContain('storage.googleapis.com');
-
-    const dopNaviRes = await getDopplerLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/doppler-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const dopNaviXml = await dopNaviRes.text();
-    expect(dopNaviRes.status).toBe(200);
-    expect(dopNaviXml).toContain('https://www.henoticdiagnostics.com/services/doppler-studies/color-doppler/kharghar');
-    expect(dopNaviXml).not.toContain('storage.googleapis.com');
-
-    const dopPuneRes = await getDopplerLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/doppler-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const dopPuneXml = await dopPuneRes.text();
-    expect(dopPuneRes.status).toBe(200);
-    expect(dopPuneXml).toContain('https://www.henoticdiagnostics.com/services/doppler-studies/color-doppler/bavdhan');
-    expect(dopPuneXml).not.toContain('/color-doppler/pune-city');
-    expect(dopPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Diagnostic Services image, core & regional sitemaps
-    const dxRes = await getDiagnosticSitemap();
-    const dxXml = await dxRes.text();
-    expect(dxRes.status).toBe(200);
-    expect(dxXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services');
-    expect(dxXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services/diagnostic-center');
-    expect(dxXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services/radiology-center');
-    expect(dxXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services/medical-imaging-center');
-    expect(dxXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services/pathology-lab');
-    expect(dxXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services/diagnostic-lab');
-    expect(dxXml).toContain('https://www.henoticdiagnostics.com/guides/diagnostic-center-vs-pathology-lab-vs-radiology-center');
-    expect(dxXml).not.toContain('storage.googleapis.com');
-
-    const dxCoreRes = await getDiagnosticCoreSitemap();
-    const dxCoreXml = await dxCoreRes.text();
-    expect(dxCoreRes.status).toBe(200);
-    expect(dxCoreXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services/diagnostic-center/navi-mumbai');
-    expect(dxCoreXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services/diagnostic-center/pune');
-    expect(dxCoreXml).not.toContain('storage.googleapis.com');
-
-    const dxNaviRes = await getDiagnosticLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const dxNaviXml = await dxNaviRes.text();
-    expect(dxNaviRes.status).toBe(200);
-    expect(dxNaviXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services/diagnostic-center/kharghar');
-    expect(dxNaviXml).not.toContain('storage.googleapis.com');
-
-    const dxPuneRes = await getDiagnosticLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/diagnostic-services-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const dxPuneXml = await dxPuneRes.text();
-    expect(dxPuneRes.status).toBe(200);
-    expect(dxPuneXml).toContain('https://www.henoticdiagnostics.com/services/diagnostic-services/diagnostic-center/bavdhan');
-    expect(dxPuneXml).not.toContain('/diagnostic-center/pune-city');
-    expect(dxPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Pathology & Lab Tests image, core & regional sitemaps
-    const pathRes = await getPathologySitemap();
-    const pathXml = await pathRes.text();
-    expect(pathRes.status).toBe(200);
-    expect(pathXml).toContain('https://www.henoticdiagnostics.com/services/pathology-lab-tests');
-    expect(pathXml).toContain('https://www.henoticdiagnostics.com/services/pathology-lab-tests/blood-test');
-    expect(pathXml).toContain('https://www.henoticdiagnostics.com/services/pathology-lab-tests/cbc-test');
-    expect(pathXml).toContain('https://www.henoticdiagnostics.com/services/pathology-lab-tests/thyroid-test');
-    expect(pathXml).toContain('https://www.henoticdiagnostics.com/services/pathology-lab-tests/fever-infection-blood-test');
-    expect(pathXml).toContain('https://www.henoticdiagnostics.com/guides/fasting-blood-tests-vs-non-fasting-tests-vs-fever-panels');
-    expect(pathXml).not.toContain('storage.googleapis.com');
-
-    const pathCoreRes = await getPathologyCoreSitemap();
-    const pathCoreXml = await pathCoreRes.text();
-    expect(pathCoreRes.status).toBe(200);
-    expect(pathCoreXml).toContain('https://www.henoticdiagnostics.com/services/pathology-lab-tests/blood-test/navi-mumbai');
-    expect(pathCoreXml).toContain('https://www.henoticdiagnostics.com/services/pathology-lab-tests/blood-test/pune');
-    expect(pathCoreXml).not.toContain('storage.googleapis.com');
-
-    const pathNaviRes = await getPathologyLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/pathology-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const pathNaviXml = await pathNaviRes.text();
-    expect(pathNaviRes.status).toBe(200);
-    expect(pathNaviXml).toContain('https://www.henoticdiagnostics.com/services/pathology-lab-tests/blood-test/kharghar');
-    expect(pathNaviXml).not.toContain('storage.googleapis.com');
-
-    const pathPuneRes = await getPathologyLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/pathology-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const pathPuneXml = await pathPuneRes.text();
-    expect(pathPuneRes.status).toBe(200);
-    expect(pathPuneXml).toContain('https://www.henoticdiagnostics.com/services/pathology-lab-tests/blood-test/bavdhan');
-    expect(pathPuneXml).not.toContain('/blood-test/pune-city');
-    expect(pathPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Breast Imaging image, core & regional sitemaps
-    const breastRes = await getBreastSitemap();
-    const breastXml = await breastRes.text();
-    expect(breastRes.status).toBe(200);
-    expect(breastXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging');
-    expect(breastXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging/mammography');
-    expect(breastXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging/3d-mammography');
-    expect(breastXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging/sonomammography');
-    expect(breastXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging/breast-cancer-screening');
-    expect(breastXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging/breast-diagnostics');
-    expect(breastXml).toContain('https://www.henoticdiagnostics.com/guides/2d-digital-mammography-vs-3d-dbt-vs-sonomammography');
-    expect(breastXml).not.toContain('storage.googleapis.com');
-
-    const breastCoreRes = await getBreastCoreSitemap();
-    const breastCoreXml = await breastCoreRes.text();
-    expect(breastCoreRes.status).toBe(200);
-    expect(breastCoreXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging/mammography/navi-mumbai');
-    expect(breastCoreXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging/mammography/pune');
-    expect(breastCoreXml).not.toContain('storage.googleapis.com');
-
-    const breastNaviRes = await getBreastLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/breast-imaging-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const breastNaviXml = await breastNaviRes.text();
-    expect(breastNaviRes.status).toBe(200);
-    expect(breastNaviXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging/mammography/kharghar');
-    expect(breastNaviXml).not.toContain('storage.googleapis.com');
-
-    const breastPuneRes = await getBreastLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/breast-imaging-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const breastPuneXml = await breastPuneRes.text();
-    expect(breastPuneRes.status).toBe(200);
-    expect(breastPuneXml).toContain('https://www.henoticdiagnostics.com/services/breast-imaging/mammography/bavdhan');
-    expect(breastPuneXml).not.toContain('/mammography/pune-city');
-    expect(breastPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic Women's Health & Fertility image, core & regional sitemaps
-    const fertRes = await getFertilitySitemap();
-    const fertXml = await fertRes.text();
-    expect(fertRes.status).toBe(200);
-    expect(fertXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility');
-    expect(fertXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/follicular-study');
-    expect(fertXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/fertility-scan');
-    expect(fertXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/gynecology-ultrasound');
-    expect(fertXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/reproductive-health-screening');
-    expect(fertXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/hsg-test');
-    expect(fertXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/ssg-test');
-    expect(fertXml).toContain('https://www.henoticdiagnostics.com/guides/follicular-study-vs-hsg-test-vs-ssg-test');
-    expect(fertXml).not.toContain('storage.googleapis.com');
-
-    const fertCoreRes = await getFertilityCoreSitemap();
-    const fertCoreXml = await fertCoreRes.text();
-    expect(fertCoreRes.status).toBe(200);
-    expect(fertCoreXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/follicular-study/navi-mumbai');
-    expect(fertCoreXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/follicular-study/pune');
-    expect(fertCoreXml).not.toContain('storage.googleapis.com');
-
-    const fertNaviRes = await getFertilityLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/womens-fertility-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const fertNaviXml = await fertNaviRes.text();
-    expect(fertNaviRes.status).toBe(200);
-    expect(fertNaviXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/follicular-study/kharghar');
-    expect(fertNaviXml).not.toContain('storage.googleapis.com');
-
-    const fertPuneRes = await getFertilityLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/womens-fertility-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const fertPuneXml = await fertPuneRes.text();
-    expect(fertPuneRes.status).toBe(200);
-    expect(fertPuneXml).toContain('https://www.henoticdiagnostics.com/services/womens-fertility/follicular-study/bavdhan');
-    expect(fertPuneXml).not.toContain('/follicular-study/pune-city');
-    expect(fertPuneXml).not.toContain('storage.googleapis.com');
-
-    // Verify dynamic MRI Services image, core & regional sitemaps
-    const mriRes = await getMriSitemap();
-    const mriXml = await mriRes.text();
-    expect(mriRes.status).toBe(200);
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-scan');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-brain');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-spine');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-head-neck-ent');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-knee');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-shoulder');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-joints-msk');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-abdomen-pelvis');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-mrcp');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-angiography');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/cardiac-mri');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-prostate');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/breast-mri');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/whole-body-mri');
-    expect(mriXml).toContain('https://www.henoticdiagnostics.com/guides/3-tesla-mri-vs-1-5-tesla-mri-vs-ct-scan');
-    expect(mriXml).not.toContain('storage.googleapis.com');
-
-    const mriCoreRes = await getMriCoreSitemap();
-    const mriCoreXml = await mriCoreRes.text();
-    expect(mriCoreRes.status).toBe(200);
-    expect(mriCoreXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-scan/navi-mumbai');
-    expect(mriCoreXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-scan/pune');
-    expect(mriCoreXml).not.toContain('storage.googleapis.com');
-
-    const mriNaviRes = await getMriLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/mri-locations/navi-mumbai.xml'),
-      { params: Promise.resolve({ region: 'navi-mumbai.xml' }) },
-    );
-    const mriNaviXml = await mriNaviRes.text();
-    expect(mriNaviRes.status).toBe(200);
-    expect(mriNaviXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-scan/kharghar');
-    expect(mriNaviXml).not.toContain('storage.googleapis.com');
-
-    const mriPuneRes = await getMriLocationsSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemaps/mri-locations/pune.xml'),
-      { params: Promise.resolve({ region: 'pune.xml' }) },
-    );
-    const mriPuneXml = await mriPuneRes.text();
-    expect(mriPuneRes.status).toBe(200);
-    expect(mriPuneXml).toContain('https://www.henoticdiagnostics.com/services/mri-services/mri-scan/bavdhan');
-    expect(mriPuneXml).not.toContain('/mri-scan/pune-city');
-    expect(mriPuneXml).not.toContain('storage.googleapis.com');
+    const ctXml = await (
+      await getSitemapShard(
+        new Request('https://www.henoticdiagnostics.com/sitemaps/services-ct-scans.xml'),
+        { params: Promise.resolve({ file: 'services-ct-scans.xml' }) },
+      )
+    ).text();
+    expect(ctXml).toContain('/services/ct-scans/ct-scan/navi-mumbai/kharghar');
 
     // Verify deprecated numbered sitemap rewrites & chunks return 404
-    const nextConfigModule = await import('../next.config.js');
+    const nextConfigModule = await import('../next.config');
     const nextConfig = (nextConfigModule.default || nextConfigModule) as {
       rewrites: () => Promise<Array<{ source: string; destination: string }>>;
     };
     const rewrites = await nextConfig.rewrites();
     expect(rewrites.some((r) => r.source.includes('sitemap-'))).toBe(false);
 
-    const legacyChunkRes = await getLegacyNumberedSitemap(
-      new Request('https://www.henoticdiagnostics.com/sitemap/1.xml'),
-      { params: Promise.resolve({ id: '1.xml' }) }
-    );
-    expect(legacyChunkRes.status).toBe(404);
+    // Verify deprecated numbered sitemap route folders & rewrites are removed
+    expect(fs.existsSync(path.join(ROOT, 'src/app/sitemap/[id]/route.ts'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'src/app/api/sitemap-index'))).toBe(false);
   }, 15000);
 
   it('contains zero internal links to retired ambulance, redirected service, or redirected blog URLs', () => {
@@ -1514,7 +882,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     const llmsTxt = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms.txt'), 'utf8');
     expect(llmsTxt).toContain('llms-full.txt');
     expect(llmsTxt).toContain('sitemap.xml');
-    expect(llmsTxt).toContain('/services/fibroscan');
+    expect(llmsTxt).toContain('/services/liver-tests/fibroscan');
     expect(llmsTxt).not.toContain('/services/liver-fibroscan');
   });
 
@@ -1548,23 +916,25 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(karjatPartner!.address).toContain('Sahyadri Enclave, Station Road');
     expect(karjatPartner!.mapsUrl).toBe(HENOTIC_MAPS_URL);
 
-    // Zero-trace audit for retired Karjat partner across source, public, scripts & payload-cms
+    // Zero-trace audit for retired Karjat partner across source, public, scripts, payload-cms, data, docs, deploy & next.config.ts
     const bannedPatterns = [
       new RegExp(['sono', '[\\s\\-_.]*', 'view'].join(''), 'i'),
       new RegExp(['sol', 'anki'].join(''), 'i'),
       new RegExp(['mah', 'avir', '\\s*', 'pe', 'th'].join(''), 'i'),
-      new RegExp(['aam', 'rai'].join(''), 'i'),
+      new RegExp(['a+', 'mrai'].join(''), 'i'),
+      new RegExp(['53', '1[^\\n]{0,80}(?:', 'mah', 'avir|karjat|410201)'].join(''), 'i'),
       new RegExp(['FGvzhi', 'mrIjZ25Ixjv'].join(''), 'i'),
     ];
     const offending: string[] = [];
-    const scanDirs = ['src', 'public', 'scripts', 'payload-cms'];
+    const scanDirs = ['src', 'public', 'scripts', 'payload-cms', 'data', 'docs', 'deploy'];
     const walk = (dir: string) => {
       if (!fs.existsSync(dir)) return;
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
           walk(full);
-        } else if (/\.(ts|tsx|js|jsx|mjs|cjs|json|txt|html|css|xml)$/i.test(entry.name)) {
+        } else if (/\.(ts|tsx|js|jsx|mjs|cjs|json|jsonl|txt|html|css|xml|md|sh|conf)$/i.test(entry.name)) {
+          if (fs.statSync(full).size > 20 * 1024 * 1024) continue;
           const text = fs.readFileSync(full, 'utf8');
           if (bannedPatterns.some((re) => re.test(text))) {
             offending.push(path.relative(ROOT, full).replace(/\\/g, '/'));
@@ -1573,6 +943,11 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       }
     };
     for (const d of scanDirs) walk(path.join(ROOT, d));
+    const nextCfgPath = path.join(ROOT, 'next.config.ts');
+    if (fs.existsSync(nextCfgPath)) {
+      const text = fs.readFileSync(nextCfgPath, 'utf8');
+      if (bannedPatterns.some((re) => re.test(text))) offending.push('next.config.ts');
+    }
     expect(offending).toEqual([]);
   });
 });

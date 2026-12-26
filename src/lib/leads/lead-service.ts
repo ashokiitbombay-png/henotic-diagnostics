@@ -49,7 +49,9 @@ export interface BookingLead {
   price?: number;
   collectionType?: string;
   pageUrl?: string;
+  sourcePagePath?: string;
   source?: string;
+  consentAcceptedAt?: string;
   referrer?: string;
   utmSource?: string;
   utmMedium?: string;

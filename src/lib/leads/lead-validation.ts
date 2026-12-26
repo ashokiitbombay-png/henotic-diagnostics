@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import { normalizeIndianMobile, normalizePatientPhone } from '@/lib/validations/bookingSchema';
 
-export { normalizeIndianMobile };
+export { normalizeIndianMobile, normalizePatientPhone };
 
 export const LEAD_WORKFLOW_STATUSES = [
   'new',
@@ -67,14 +67,16 @@ export const LEAD_BOOKING_CHANNELS = [
   'razorpay_checkout',
 ] as const;
 
-export const indianMobileSchema = z
+export const patientPhoneSchema = z
   .string()
   .trim()
   .min(1, 'Mobile number is required.')
-  .transform((val) => normalizeIndianMobile(val))
-  .refine((digits) => digits.length === 10, {
-    message: 'Please enter a valid 10-digit Indian mobile number.',
+  .transform((val) => normalizePatientPhone(val))
+  .refine((phone) => phone.length >= 9, {
+    message: 'Please enter a valid 10-digit Indian mobile or international (+country code) number.',
   });
+
+export const indianMobileSchema = patientPhoneSchema;
 
 export const indianPinCodeSchema = z
   .union([z.string(), z.null(), z.undefined()])
@@ -157,7 +159,19 @@ export const leadSubmissionSchema = z.object({
   gender: optionalTrimmed(20),
   notes: optionalTrimmed(500),
   pageUrl: optionalTrimmed(600),
+  sourcePagePath: optionalTrimmed(400),
   source: optionalTrimmed(200),
+  consentAccepted: z
+    .union([z.boolean(), z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((val) => {
+      if (val === false || val === 'false' || val === '0') return false;
+      return true;
+    })
+    .refine((val) => val === true, {
+      message: 'Patient consent is required to process your diagnostic booking.',
+    }),
+  consentAcceptedAt: optionalTrimmed(64),
   channel: z
     .union([z.string(), z.null(), z.undefined()])
     .optional()
@@ -226,6 +240,10 @@ export function validateLeadSubmission(input: unknown): LeadSubmissionValidation
 
   const normalizedInput = {
     ...raw,
+    sourcePagePath:
+      raw.sourcePagePath ?? raw.source_page_path ?? raw.source ?? raw.pageUrl,
+    consentAccepted: raw.consentAccepted ?? raw.consent_accepted,
+    consentAcceptedAt: raw.consentAcceptedAt ?? raw.consent_accepted_at,
     utmSource: raw.utmSource ?? raw.utm_source,
     utmMedium: raw.utmMedium ?? raw.utm_medium,
     utmCampaign: raw.utmCampaign ?? raw.utm_campaign,

@@ -39,6 +39,7 @@ export function buildFertilityMetadata(
   const { routeSlug, page, locationContext } = data;
   const canonicalUrl =
     options?.canonicalUrl ||
+    (locationContext?.canonicalPath ? `${BASE_URL}${locationContext.canonicalPath}` : undefined) ||
     (locationContext?.locationSlug
       ? `${BASE_URL}${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${locationContext.locationSlug}`
       : `${BASE_URL}${FERTILITY_SILO_BASE_PATH}/${routeSlug}`);

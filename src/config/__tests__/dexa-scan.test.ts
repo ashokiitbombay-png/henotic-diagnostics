@@ -31,7 +31,7 @@ import {
 import { isValidServiceSlug } from '@/lib/seo/slug-validator';
 import { isHomeCollectionService } from '@/lib/seo/location-faqs';
 import { computeDexaHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateDexaDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateDexaDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildDexaCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 const ROOT = process.cwd();
@@ -244,15 +244,15 @@ describe('Bone Health & DEXA Scan 4-Level Physical Silo & Config Integrity', () 
     }
 
     const hubPageSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/services/bone-health/page.tsx'),
+      path.join(ROOT, 'src/components/silos/bone-health/hub.tsx'),
       'utf8',
     );
     const pillarPageSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/services/bone-health/[dexaScanSlug]/page.tsx'),
+      path.join(ROOT, 'src/components/silos/bone-health/service.tsx'),
       'utf8',
     );
     const locPageSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/services/bone-health/[dexaScanSlug]/[locationSlug]/page.tsx'),
+      path.join(ROOT, 'src/components/silos/bone-health/location.tsx'),
       'utf8',
     );
 

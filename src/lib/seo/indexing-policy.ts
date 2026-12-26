@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { REGION_LOCATIONS, getLocationBySlug } from '../../config/locations';
 import { services } from '../../config/services';
 import { calculateHaversineKm, getDistanceFromHubKm } from './geo-utils';
+import { servicePath, serviceLocationPath } from '../pseo/urls';
+import { DEPRECATED_REGIONS, DUPLICATE_RAIGAD_LOCATIONS } from './location-constants';
+export { DEPRECATED_REGIONS, DUPLICATE_RAIGAD_LOCATIONS };
 
 export const BASE_URL = 'https://www.henoticdiagnostics.com';
 
@@ -662,16 +665,9 @@ export const HOSPITAL_SURGICAL_SERVICES = new Set<string>([
 /**
  * Raigad location slugs that already redirect to canonical Navi Mumbai nodes.
  */
-export const DUPLICATE_RAIGAD_LOCATIONS = new Set<string>([
-  'old-panvel',
-  'khandeshwar',
-  'karanjade',
-]);
-
 /**
- * Deprecated synthetic region key redirected in next.config.js.
+ * Deprecated synthetic region key redirected in next.config.js (re-exported from `./location-constants`).
  */
-export const DEPRECATED_REGIONS = new Set<string>(['mumbai-suburban']);
 
 /**
  * Intentional keyword/pricing variants and exact word-order permutations:
@@ -1468,7 +1464,7 @@ export function getL1IndexingDirective(serviceSlug: string): IndexingDirective {
   return {
     index: true,
     follow: true,
-    canonicalUrl: selfUrl,
+    canonicalUrl: `${BASE_URL}${servicePath(s)}`,
     includeInSitemap: true,
     reason:
       s in CANONICAL_VARIANT_TO_PRIMARY
@@ -1535,7 +1531,7 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
       return {
         index: true,
         follow: true,
-        canonicalUrl: `${BASE_URL}/services/${primary}/${r}`,
+        canonicalUrl: `${BASE_URL}${serviceLocationPath(primary, r)}`,
         includeInSitemap: false,
         reason: 'variant-canonical-to-primary',
       };
@@ -1562,7 +1558,7 @@ export function getL2IndexingDirective(serviceSlug: string, regionSlug: string):
   return {
     index: true,
     follow: true,
-    canonicalUrl: selfUrl,
+    canonicalUrl: `${BASE_URL}${serviceLocationPath(s, r)}`,
     includeInSitemap: true,
     reason: r === 'pune' ? 'pune-partner-fulfillable-hub' : 'l2-regional-hub-indexable',
   };
@@ -1629,7 +1625,7 @@ export function getL3IndexingDirective(
     return {
       index: true,
       follow: true,
-      canonicalUrl: `${BASE_URL}/services/${primary}/${r}/${l}`,
+      canonicalUrl: `${BASE_URL}${serviceLocationPath(primary, r, l)}`,
       includeInSitemap: false,
       tier,
       reason: 'variant-canonical-to-primary',
@@ -1640,7 +1636,7 @@ export function getL3IndexingDirective(
     return {
       index: true,
       follow: true,
-      canonicalUrl: selfUrl,
+      canonicalUrl: `${BASE_URL}${serviceLocationPath(s, r, l)}`,
       includeInSitemap: true,
       tier,
       reason:
@@ -1733,7 +1729,7 @@ export function getNearestIndexableLocations(
           .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
           .join(' '),
       distanceKm,
-      href: `/services/${primaryService}/${region}/${candidateSlug}`,
+      href: serviceLocationPath(primaryService, region, candidateSlug),
     });
   }
 

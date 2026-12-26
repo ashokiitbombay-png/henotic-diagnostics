@@ -8,6 +8,7 @@ import { buildConditionFAQs, truncateMeta } from '@/lib/seo/aeo-helpers';
 
 import MedicalPseoSchema from '@/components/seo/MedicalPseoSchema';
 import { isValidConditionSlug } from '@/lib/seo/slug-validator';
+import { serviceLocationPath } from '@/lib/pseo/urls';
 
 const formatText = (t: string) => t.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
@@ -139,7 +140,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ cond
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {cond.recommendedServices.map(slug => (
-              <Link key={slug} href={`/services/${slug}/navi-mumbai/kharghar`}
+              <Link key={slug} href={serviceLocationPath(slug, 'navi-mumbai', 'kharghar')}
                 className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-blue-50 hover:border-blue-200 transition-all group">
                 <div className="flex items-center gap-3">
                   <Activity size={18} className="text-blue-500 shrink-0" />

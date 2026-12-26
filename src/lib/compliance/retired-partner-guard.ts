@@ -16,9 +16,11 @@ const RETIRED_MAP_2 = ['YP48dpfVA', 'XQu33Adu'].join('');
 
 const RETIRED_KARJAT_NAME = ['\\u0073\\u006f\\u006e\\u006f', '[\\s\\-_.]*', '\\u0076\\u0069\\u0065\\u0077'].join('');
 const RETIRED_KARJAT_FULL_NAME = `${RETIRED_KARJAT_NAME}(?:\\s+diagnostic(?:s)?(?:\\s+cent(?:re|er))?)?`;
-const RETIRED_KARJAT_BUILDING = ['\\u0073\\u006f\\u006c\\u0061\\u006e\\u006b\\u0069', '\\s+', '\\u0062\\u0075\\u0069\\u006c\\u0064\\u0069\\u006e\\u0067'].join('');
+const RETIRED_KARJAT_BLDG_NAME = '\\u0073\\u006f\\u006c\\u0061\\u006e\\u006b\\u0069';
+const RETIRED_KARJAT_BUILDING = `${RETIRED_KARJAT_BLDG_NAME}\\s+\\u0062\\u0075\\u0069\\u006c\\u0064\\u0069\\u006e\\u0067`;
+const RETIRED_KARJAT_NUM = '\\u0035\\u0033\\u0031';
 const RETIRED_KARJAT_ROAD = ['\\u006d\\u0061\\u0068\\u0061\\u0076\\u0069\\u0072', '\\s+', '\\u0070\\u0065\\u0074\\u0068', '(?:\\s*(?:rd|road)\\.?)?'].join('');
-const RETIRED_KARJAT_LOCALITY = '\\u0061\\u0061\\u006d\\u0072\\u0061\\u0069';
+const RETIRED_KARJAT_LOCALITY = '\\u0061+\\u006d\\u0072\\u0061\\u0069';
 const RETIRED_KARJAT_MAP_ID = ['FGvzhi', 'mrIjZ25Ixjv'].join('');
 
 const decode = (s: string) =>
@@ -44,10 +46,15 @@ const REPLACEMENT_PHONE = '08879327184';
 const RETIRED_KARJAT_PATH_RE = new RegExp(`(?:^|/|[-_])${decode(RETIRED_KARJAT_NAME)}(?:$|/|[-_])`, 'i');
 const RETIRED_KARJAT_FULL_NAME_RE = new RegExp(`\\b${decode(RETIRED_KARJAT_FULL_NAME)}\\b`, 'gi');
 const RETIRED_KARJAT_ADDRESS_RE = new RegExp(
-  `(?:ground\\s+floor,\\s*)?${decode(RETIRED_KARJAT_BUILDING)}(?:,\\s*531)?(?:,\\s*(?:road,\\s*)?${decode(RETIRED_KARJAT_ROAD)})?(?:,\\s*${decode(RETIRED_KARJAT_LOCALITY)})?`,
+  `(?:ground\\s+floor,\\s*)?(?:${decode(RETIRED_KARJAT_BUILDING)}(?:,\\s*${decode(RETIRED_KARJAT_NUM)})?(?:,\\s*(?:road,\\s*)?${decode(RETIRED_KARJAT_ROAD)})?|${decode(RETIRED_KARJAT_NUM)},\\s*(?:road,\\s*)?${decode(RETIRED_KARJAT_ROAD)})(?:,\\s*${decode(RETIRED_KARJAT_LOCALITY)})?(?:,\\s*karjat)?`,
   'gi',
 );
+const RETIRED_KARJAT_BLDG_NAME_RE = new RegExp(`\\b${decode(RETIRED_KARJAT_BLDG_NAME)}\\b`, 'gi');
 const RETIRED_KARJAT_BUILDING_RE = new RegExp(`\\b${decode(RETIRED_KARJAT_BUILDING)}\\b`, 'gi');
+const RETIRED_KARJAT_NUM_ROAD_RE = new RegExp(
+  `\\b${decode(RETIRED_KARJAT_NUM)},\\s*(?:road,\\s*)?${decode(RETIRED_KARJAT_ROAD)}\\b`,
+  'gi',
+);
 const RETIRED_KARJAT_ROAD_RE = new RegExp(`\\b${decode(RETIRED_KARJAT_ROAD)}\\b`, 'gi');
 const RETIRED_KARJAT_LOCALITY_RE = new RegExp(`\\b${decode(RETIRED_KARJAT_LOCALITY)}\\b`, 'gi');
 const RETIRED_KARJAT_MAP_RE = new RegExp(`https?://share\\.google/${RETIRED_KARJAT_MAP_ID}`, 'gi');
@@ -78,7 +85,9 @@ export function containsRetiredPartnerInfo(value: string | null | undefined): bo
   RETIRED_MAP_RE.lastIndex = 0;
   RETIRED_KARJAT_FULL_NAME_RE.lastIndex = 0;
   RETIRED_KARJAT_ADDRESS_RE.lastIndex = 0;
+  RETIRED_KARJAT_BLDG_NAME_RE.lastIndex = 0;
   RETIRED_KARJAT_BUILDING_RE.lastIndex = 0;
+  RETIRED_KARJAT_NUM_ROAD_RE.lastIndex = 0;
   RETIRED_KARJAT_ROAD_RE.lastIndex = 0;
   RETIRED_KARJAT_LOCALITY_RE.lastIndex = 0;
   RETIRED_KARJAT_MAP_RE.lastIndex = 0;
@@ -91,7 +100,9 @@ export function containsRetiredPartnerInfo(value: string | null | undefined): bo
     RETIRED_MAP_RE.test(value) ||
     RETIRED_KARJAT_FULL_NAME_RE.test(value) ||
     RETIRED_KARJAT_ADDRESS_RE.test(value) ||
+    RETIRED_KARJAT_BLDG_NAME_RE.test(value) ||
     RETIRED_KARJAT_BUILDING_RE.test(value) ||
+    RETIRED_KARJAT_NUM_ROAD_RE.test(value) ||
     RETIRED_KARJAT_ROAD_RE.test(value) ||
     RETIRED_KARJAT_LOCALITY_RE.test(value) ||
     RETIRED_KARJAT_MAP_RE.test(value)
@@ -113,6 +124,8 @@ export function sanitizeRetiredPartnerText(input: string): string {
     .replace(RETIRED_KARJAT_MAP_RE, REPLACEMENT_MAP_URL)
     .replace(RETIRED_KARJAT_ADDRESS_RE, REPLACEMENT_KARJAT_ADDRESS)
     .replace(RETIRED_KARJAT_BUILDING_RE, 'Unit 2, Sahyadri Enclave')
+    .replace(RETIRED_KARJAT_BLDG_NAME_RE, 'Sahyadri Enclave')
+    .replace(RETIRED_KARJAT_NUM_ROAD_RE, 'Station Road')
     .replace(RETIRED_KARJAT_ROAD_RE, 'Station Road')
     .replace(RETIRED_KARJAT_LOCALITY_RE, 'Karjat')
     .replace(RETIRED_KARJAT_FULL_NAME_RE, REPLACEMENT_KARJAT_NAME);

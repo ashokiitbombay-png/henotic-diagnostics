@@ -26,7 +26,7 @@ import {
 import { services } from '@/config/services';
 import { cdnSrcSet, optimisedUrl } from '@/components/health-checkup/image-utils';
 import { computeHealthCheckupHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateHealthCheckupDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateHealthCheckupDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildHealthCheckupCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 const EXPECTED_CANONICAL_PILLARS = [
@@ -212,7 +212,7 @@ describe('Health Checkups 4-level physical silo config', () => {
     expect(passGuard.score).toBe(100);
 
     const blockedVariant = evaluateHealthCheckupDoorwayGuard({
-      healthCheckupSlug: 'women-health-checkup',
+      healthCheckupSlug: 'invalid-variant-alias',
       locationSlug: 'kharghar',
       latitude: kharghar!.location.latitude,
       longitude: kharghar!.location.longitude,

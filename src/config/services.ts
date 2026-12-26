@@ -130,6 +130,7 @@ const DIRECT_HERO_MAP: Record<string, string> = {
   "mri-brain-screening": `${HERO}/brain-mri-henotic-diagnostics_cta.webp`,
   // 🧲 MRI SCAN (all other MRI)
   "mri-services": "https://cdn.henoticdiagnostics.com/MRI%20SCAN/Hero/henotic-diagnostics-mri-scan-panvel-navi-mumbai.webp",
+  "ct-scans": "https://cdn.henoticdiagnostics.com/Hero%20Section/ct-scan-henotic-diagnostics_cta.webp",
   "mri-head-neck-ent": "https://cdn.henoticdiagnostics.com/MRI%20SCAN/Content/mri-brain-and-head-anatomy-henotic-diagnostics-mobile-no-bg.webp",
   "mri-joints-msk": "https://cdn.henoticdiagnostics.com/MRI%20SCAN/Content/mri-joints-musculoskeletal-anatomy-henotic-diagnostics-mobile-no-bg.webp",
   "mri-abdomen-pelvis": "https://cdn.henoticdiagnostics.com/MRI%20SCAN/Content/mri-abdomen-pelvis-anatomy-henotic-diagnostics-mobile-no-bg.webp",

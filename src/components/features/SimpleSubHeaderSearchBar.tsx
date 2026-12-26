@@ -42,6 +42,7 @@ import {
   PRIMARY_NIPT_SLUG,
   isNiptPillarSlug,
 } from "@/config/nipt-test";
+import { serviceLocationPath, servicePath } from '@/lib/pseo/urls';
 import {
   getCanonicalAllergyLocationSlug,
   getCanonicalDexaLocationSlug,
@@ -360,8 +361,8 @@ export default function SimpleSubHeaderSearchBar() {
         } else {
           const l3 = getL3IndexingDirective(canonical, selectedLocation.region, selectedLocation.city);
           url = l3.includeInSitemap
-            ? `/services/${canonical}/${selectedLocation.region}/${selectedLocation.city}`
-            : `/services/${canonical}`;
+            ? serviceLocationPath(canonical, selectedLocation.region, selectedLocation.city)
+            : servicePath(canonical);
         }
         results.push({
           type: "service",
@@ -673,7 +674,7 @@ export default function SimpleSubHeaderSearchBar() {
                           <button
                             key={item.slug}
                             type="button"
-                            onClick={() => handleSelectResult(`/services/${item.slug}/${selectedLocation.region}/${selectedLocation.city}`)}
+                            onClick={() => handleSelectResult(serviceLocationPath(item.slug, selectedLocation.region, selectedLocation.city))}
                             className="flex items-center gap-2.5 p-2 rounded-xl text-left hover:bg-slate-100/80 transition-colors group cursor-pointer"
                           >
                             <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">

@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Layers, MapPin, Navigation } from 'lucide-react';
 import {
@@ -143,7 +144,7 @@ export default function RelatedDiagnosticLinks({
             {DIAGNOSTIC_MACRO_REGIONS.map((hub) => (
               <Link
                 key={hub.slug}
-                href={`${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${hub.slug}`}
+                href={`${DIAGNOSTIC_SILO_BASE_PATH}/${isSiloLocationEnabled('diagnostic-services', currentSlug) ? currentSlug : PRIMARY_DIAGNOSTIC_SLUG}/${hub.slug}`}
                 className="rounded-xl border border-slate-200 hover:border-amber-400 bg-slate-50 hover:bg-amber-50/70 px-3 py-2.5 text-center transition"
               >
                 <span className="block text-xs font-black text-slate-900">{hub.shortName}</span>

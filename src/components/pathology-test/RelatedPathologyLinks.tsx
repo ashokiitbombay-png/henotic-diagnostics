@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Layers, MapPin, Navigation } from 'lucide-react';
 import {
@@ -139,7 +140,7 @@ export default function RelatedPathologyLinks({
             {PATHOLOGY_MACRO_REGIONS.map((r) => (
               <Link
                 key={r.slug}
-                href={`${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${r.slug}`}
+                href={`${PATHOLOGY_SILO_BASE_PATH}/${isSiloLocationEnabled('pathology-lab-tests', currentSlug) ? currentSlug : PRIMARY_PATHOLOGY_SLUG}/${r.slug}`}
                 className="rounded-xl border border-slate-200 hover:border-rose-400 bg-slate-50 hover:bg-rose-50/70 p-4 transition flex flex-col gap-1"
               >
                 <div className="flex items-center justify-between gap-2">

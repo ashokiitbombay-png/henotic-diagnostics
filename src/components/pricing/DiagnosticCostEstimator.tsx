@@ -29,6 +29,7 @@ import {
 import { LAB_WHATSAPP_NUMBER, LAB_PHONE_TEL } from '@/config/health-checkup/trust';
 import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import { servicePath } from '@/lib/pseo/urls';
 
 // WhatsApp icon SVG component
 function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -452,7 +453,7 @@ Please let me know the earliest available slot.`;
                   {/* Actions */}
                   <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     <Link
-                      href={`/services/${test.serviceSlug}`}
+                      href={servicePath(test.serviceSlug)}
                       className="text-xs font-bold text-slate-500 hover:text-blue-600 transition flex items-center gap-1"
                     >
                       <span>Details</span>

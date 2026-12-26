@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { sanitizeRetiredPartnerText } from '@/lib/compliance/retired-partner-guard';
 
 // In-memory baseline fallback database for serverless edge contexts
 const fallbackDatabase: Record<string, { title: string; content: string }> = {
@@ -79,11 +80,12 @@ function loadCacheFromFile(forceReload = false): Record<string, { title: string;
 
 export function getFailsafeData(key: string): { title: string; content: string } | null {
   const cache = loadCacheFromFile();
-  if (cache[key]) {
-    return cache[key];
-  }
-  
-  return fallbackDatabase[key] || null;
+  const entry = cache[key] || fallbackDatabase[key];
+  if (!entry) return null;
+  return {
+    title: sanitizeRetiredPartnerText(entry.title),
+    content: sanitizeRetiredPartnerText(entry.content),
+  };
 }
 
 export function saveFailsafeData(key: string, data: { title: string; content: string }) {

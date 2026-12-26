@@ -3,6 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { getHeroImageForService } from '@/config/services';
 import { getCanonicalServiceSlug } from '@/lib/seo/indexing-policy';
+import { categoryPath, getCategoryLabel, resolveService, serviceLocationPath, servicePath } from '@/lib/pseo/urls';
+import { getRegionDisplayName } from '@/lib/pseo/locations-index';
 import { formatSlug } from '@/lib/utils';
 import AccreditationLogos from '@/components/blocks/AccreditationLogos';
 
@@ -56,14 +58,25 @@ export default function ServiceHero({
       ];
 
   if (!customBreadcrumbs || customBreadcrumbs.length === 0) {
-    if (service && canonicalService) {
-      breadcrumbs.push({ name: formatSlug(canonicalService), url: `/services/${canonicalService}` });
-    }
-    if (service && canonicalService && region) {
-      breadcrumbs.push({ name: formatSlug(region), url: `/services/${canonicalService}/${region}` });
-    }
-    if (service && canonicalService && region && location) {
-      breadcrumbs.push({ name: formatSlug(location), url: `/services/${canonicalService}/${region}/${location}` });
+    // Unified 5-level Practo/Justdial hierarchy: Home › Services › Category › Service › Region › Locality
+    const resolved = service ? resolveService(service) : null;
+    if (service && resolved) {
+      breadcrumbs.push({ name: getCategoryLabel(resolved.category), url: categoryPath(resolved.category) });
+      breadcrumbs.push({ name: formatSlug(resolved.service), url: servicePath(resolved.service) });
+      if (region && resolved.ownsLocations) {
+        breadcrumbs.push({
+          name: getRegionDisplayName(region),
+          url: serviceLocationPath(resolved.service, region),
+        });
+        if (location) {
+          breadcrumbs.push({
+            name: formatSlug(location),
+            url: serviceLocationPath(resolved.service, region, location),
+          });
+        }
+      }
+    } else if (service && canonicalService) {
+      breadcrumbs.push({ name: formatSlug(canonicalService), url: servicePath(canonicalService) });
     }
   }
 
@@ -80,9 +93,9 @@ export default function ServiceHero({
 
   const heroTitle = title || (
     location && region && service
-      ? `Best ${formatSlug(service)} in ${formatSlug(location)}`
+      ? `Best ${formatSlug(service)} in ${formatSlug(location)}, ${getRegionDisplayName(region)}`
       : region && service
-        ? `Premier ${formatSlug(service)} Centers in ${formatSlug(region)}`
+        ? `Premier ${formatSlug(service)} Centers in ${getRegionDisplayName(region)}`
         : service
           ? formatSlug(service)
           : 'Our Diagnostic Services'

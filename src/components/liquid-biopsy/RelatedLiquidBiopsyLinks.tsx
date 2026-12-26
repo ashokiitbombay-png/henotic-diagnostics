@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Dna, MapPin, Navigation } from 'lucide-react';
 import {
@@ -181,7 +182,7 @@ export default function RelatedLiquidBiopsyLinks({
             {LIQUID_BIOPSY_MACRO_REGIONS.map((region) => (
               <li key={region.slug}>
                 <Link
-                  href={`${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${region.slug}`}
+                  href={`${LIQUID_BIOPSY_SILO_BASE_PATH}/${isSiloLocationEnabled('liquid-biopsy', currentSlug) ? currentSlug : PRIMARY_LIQUID_BIOPSY_SLUG}/${region.slug}`}
                   prefetch={false}
                   className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-purple-50 hover:border-purple-300 text-xs font-bold text-slate-800 hover:text-purple-900 transition"
                 >

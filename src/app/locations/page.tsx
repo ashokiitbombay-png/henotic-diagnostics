@@ -4,6 +4,12 @@ import Link from 'next/link';
 import { MapPin, ChevronRight, ShieldCheck, Clock, Award, Building2, PhoneCall } from 'lucide-react';
 import { LOCATION_DATABASE, REGION_NAMES } from '@/config/locations';
 import LocationsDirectory from '@/components/locations/LocationsDirectory';
+import {
+  getLegacyRegionForMacro,
+  getLocationRegionMap,
+  getMacroHubSlugs,
+  getRegionDisplayName,
+} from '@/lib/pseo/locations-index';
 
 export const revalidate = 86400; // 24 hours ISR
 
@@ -133,8 +139,44 @@ export default function LocationsPage() {
         </div>
       </section>
 
+      {/* ── Regional Hubs (8 Macro-Regions) ────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 md:px-8 -mt-8 relative z-20 mb-8">
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm">
+          <h2 className="text-xl md:text-2xl font-black text-slate-900 mb-4">
+            Browse Regional Hubs (8 Macro-Regions)
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {(() => {
+              const regionMap = getLocationRegionMap();
+              const counts = new Map<string, number>();
+              for (const reg of regionMap.values()) {
+                counts.set(reg, (counts.get(reg) ?? 0) + 1);
+              }
+              return getMacroHubSlugs().map((macroSlug) => {
+                const legacyRegion = getLegacyRegionForMacro(macroSlug) || macroSlug;
+                const count = counts.get(legacyRegion) ?? 0;
+                return (
+                  <Link
+                    key={macroSlug}
+                    href={`/locations/${macroSlug}`}
+                    className="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-all group"
+                  >
+                    <div className="text-sm font-black text-slate-900 group-hover:text-blue-700">
+                      {getRegionDisplayName(legacyRegion)}
+                    </div>
+                    <div className="text-xs text-slate-500 font-semibold mt-1">
+                      {count} {count === 1 ? 'locality' : 'localities'}
+                    </div>
+                  </Link>
+                );
+              });
+            })()}
+          </div>
+        </div>
+      </section>
+
       {/* ── Main Interactive Directory Container ────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 md:px-8 -mt-8 relative z-20">
+      <section className="max-w-7xl mx-auto px-4 md:px-8 relative z-20">
         <LocationsDirectory
           initialLocations={LOCATION_DATABASE}
           regionNames={REGION_NAMES}

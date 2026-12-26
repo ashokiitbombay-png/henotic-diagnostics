@@ -22,7 +22,7 @@ import {
 } from '@/config/pregnancy-scan';
 import { services } from '@/config/services';
 import { computePregnancyHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluatePregnancyDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluatePregnancyDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildPregnancyCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 const EXPECTED_PILLARS = [
@@ -222,7 +222,7 @@ describe('Pregnancy & Fetal Medicine 4-level physical silo config', () => {
     expect(pass.score).toBe(100);
 
     const blocked = evaluatePregnancyDoorwayGuard({
-      pregnancySlug: 'nt-scan',
+      pregnancySlug: 'invalid-variant-alias',
       locationSlug: 'kharghar',
       latitude: kharghar!.location.latitude,
       longitude: kharghar!.location.longitude,

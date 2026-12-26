@@ -39,6 +39,7 @@ export function buildDiagnosticMetadata(
   const { routeSlug, page, locationContext } = data;
   const canonicalUrl =
     options?.canonicalUrl ||
+    (locationContext?.canonicalPath ? `${BASE_URL}${locationContext.canonicalPath}` : undefined) ||
     (locationContext?.locationSlug
       ? `${BASE_URL}${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${locationContext.locationSlug}`
       : `${BASE_URL}${DIAGNOSTIC_SILO_BASE_PATH}/${routeSlug}`);

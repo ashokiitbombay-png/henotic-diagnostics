@@ -36,7 +36,7 @@ describe('Nginx & Edge Cache Purge Helper', () => {
   });
 
   it('resolves affected public URL paths across CMS content types', () => {
-    expect(resolvePathsForContent('service', 'mri-scan')).toEqual(['/services/mri-scan']);
+    expect(resolvePathsForContent('service', 'mri-scan')).toEqual(['/services/mri-services/mri-scan']);
     expect(resolvePathsForContent('health-checkup-page', 'full-body-checkup')).toEqual([
       '/services/health-checkups/full-body-checkup',
     ]);

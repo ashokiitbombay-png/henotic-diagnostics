@@ -21,7 +21,7 @@ import {
 } from '@/config/ultrasound-scan';
 import { services } from '@/config/services';
 import { computeUltrasoundHubLogistics } from '@/lib/pseo/haversine-hub';
-import { evaluateUltrasoundDoorwayGuard } from '@/lib/pseo/doorway-guard';
+import { evaluateUltrasoundDoorwayGuard } from '@/lib/pseo/quality-gate';
 import { buildUltrasoundCatalogSchemaJsonLd } from '@/lib/pseo/schema-graph';
 
 const EXPECTED_PILLARS = [
@@ -185,7 +185,7 @@ describe('Ultrasound & Sonography 4-level physical silo config', () => {
     expect(pass.score).toBe(100);
 
     const blocked = evaluateUltrasoundDoorwayGuard({
-      ultrasoundSlug: 'thyroid-neck-parotid-ultrasound',
+      ultrasoundSlug: 'invalid-variant-alias',
       locationSlug: 'kharghar',
       latitude: kharghar!.location.latitude,
       longitude: kharghar!.location.longitude,

@@ -42,6 +42,7 @@ export function buildUltrasoundMetadata(
   const { routeSlug, page, locationContext } = data;
   const canonicalUrl =
     options?.canonicalUrl ||
+    (locationContext?.canonicalPath ? `${BASE_URL}${locationContext.canonicalPath}` : undefined) ||
     (locationContext?.locationSlug
       ? `${BASE_URL}${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${locationContext.locationSlug}`
       : `${BASE_URL}${ULTRASOUND_SILO_BASE_PATH}/${routeSlug}`);

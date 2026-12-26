@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { isRetiredPartnerPath } from '@/lib/compliance/retired-partner-guard';
+import { resolveRouteAction } from '@/lib/pseo/route-action-cache';
 
 /**
  * 🛡️ Henotic Diagnostics Edge Security & Canonical Routing Middleware
@@ -98,6 +99,27 @@ export function proxy(request: NextRequest) {
         'X-Frame-Options': 'DENY',
       },
     });
+  }
+
+  // 3c. Pre-stream dynamic SlugRedirects (301) & removed PublishedPages (410) via short-TTL LRU
+  const routeAction = resolveRouteAction(pathname);
+  if (routeAction.action === '410') {
+    return new NextResponse('Gone: This page has been permanently removed.', {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'public, max-age=300',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+      },
+    });
+  }
+  if (routeAction.action === '301' || routeAction.action === '308') {
+    return NextResponse.redirect(
+      new URL(routeAction.destination, request.url),
+      routeAction.action === '308' ? 308 : 301,
+    );
   }
 
   // 4. Pass request with Security Headers

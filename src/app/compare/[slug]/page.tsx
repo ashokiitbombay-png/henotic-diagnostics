@@ -19,6 +19,7 @@ import {
   getRelatedComparisons,
 } from '@/config/comparisons';
 import MedicalPseoSchema from '@/components/seo/MedicalPseoSchema';
+import { servicePath } from '@/lib/pseo/urls';
 
 const formatText = (t: string) =>
   t
@@ -305,7 +306,7 @@ export default async function ComparisonPage({
               ))}
             </ul>
             <Link
-              href={`/services/${comparison.serviceA.slug}`}
+              href={servicePath(comparison.serviceA.slug)}
               className="inline-flex items-center gap-2 mt-6 text-blue-600 font-bold text-sm hover:text-blue-800 transition-colors group"
             >
               Learn more about {comparison.serviceA.name}
@@ -342,7 +343,7 @@ export default async function ComparisonPage({
               ))}
             </ul>
             <Link
-              href={`/services/${comparison.serviceB.slug}`}
+              href={servicePath(comparison.serviceB.slug)}
               className="inline-flex items-center gap-2 mt-6 text-purple-600 font-bold text-sm hover:text-purple-800 transition-colors group"
             >
               Learn more about {comparison.serviceB.name}

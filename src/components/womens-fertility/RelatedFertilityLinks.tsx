@@ -1,3 +1,4 @@
+import { isSiloLocationEnabled } from '@/lib/pseo/urls';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Layers, MapPin, Navigation } from 'lucide-react';
 import {
@@ -139,7 +140,7 @@ export default function RelatedFertilityLinks({
             {FERTILITY_MACRO_REGIONS.map((r) => (
               <Link
                 key={r.slug}
-                href={`${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${r.slug}`}
+                href={`${FERTILITY_SILO_BASE_PATH}/${isSiloLocationEnabled('womens-fertility', currentSlug) ? currentSlug : PRIMARY_FERTILITY_SLUG}/${r.slug}`}
                 className="rounded-xl border border-[#dde4da] hover:border-[#115e59] bg-[#faf9f5] hover:bg-[#f0fdfa] p-4 transition flex flex-col gap-1"
               >
                 <div className="flex items-center justify-between gap-2">

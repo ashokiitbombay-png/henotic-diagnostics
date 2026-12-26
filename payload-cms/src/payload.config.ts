@@ -40,6 +40,8 @@ import {
   FertilityPages,
   MriScans,
   MriPages,
+  CtScans,
+  CtPages,
 } from './collections/siloCollections';
 import {
   HealthCheckupTrust,
@@ -56,6 +58,7 @@ import {
   BreastTrust,
   FertilityTrust,
   MriTrust,
+  CtTrust,
 } from './globals/trustGlobals';
 
 const filename = fileURLToPath(import.meta.url);
@@ -107,6 +110,8 @@ export default buildConfig({
     FertilityPages,
     MriScans,
     MriPages,
+    CtScans,
+    CtPages,
     Regions,
     Locations,
     PrescriptionUploads,
@@ -127,6 +132,7 @@ export default buildConfig({
     BreastTrust,
     FertilityTrust,
     MriTrust,
+    CtTrust,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || 'henotic-payload-build-placeholder-secret',

@@ -1,8 +1,9 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
+import { getCategorySlugs } from '@/lib/pseo/engine';
+import { getEffectiveStatus } from '@/lib/pseo/route-action-cache';
+import { getCategoryLabel, listSitemapShards } from '@/lib/pseo/sitemaps';
 import { services } from '@/config/services';
 import { REGION_LOCATIONS, REGION_NAMES } from '@/config/locations';
 import { SERVICE_CATEGORIES } from '@/config/categories';
@@ -118,7 +119,16 @@ import {
   STATIC_MRI_PAGES,
   isMriPillarSlug,
 } from '@/config/mri-services';
+import {
+  CT_COMPARISON_GUIDE,
+  CT_MACRO_HUBS,
+  CT_SILO_BASE_PATH,
+  PRIMARY_CT_SLUG,
+  STATIC_CT_PAGES,
+  isCtPillarSlug,
+} from '@/config/ct-scans';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
+import { servicePath } from '@/lib/pseo/urls';
 import {
   ALLERGY_SILO_REDIRECTED_SLUGS,
   BREAST_SILO_REDIRECTED_SLUGS,
@@ -241,132 +251,27 @@ export default function HTMLSitemap() {
           <p className="text-blue-200/80 text-lg font-medium max-w-2xl mx-auto">
             Browse {indexableCount.toLocaleString('en-IN')}+ indexed pages across {canonicalServices.length} diagnostic services, {regions.length} regions, and {totalLocations} locations.
           </p>
-          <div className="mt-6 flex justify-center gap-4 flex-wrap">
+          <div className="mt-6 flex justify-center gap-3 flex-wrap">
             <a href="/sitemap.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> XML Sitemap Index
             </a>
-            <a href="/sitemap-dexa-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> DEXA &amp; Bone Health XML
+            <a href="/sitemaps/core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Core XML
             </a>
-            <a href="/sitemaps/bone-health-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> DEXA Silo Core XML
+            <a href="/sitemaps/locations.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Locations XML
             </a>
-            <a href="/api/schema/dexa-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> DEXA JSON-LD Catalog
+            <a href="/sitemaps/partners.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Partners XML
             </a>
-            <a href="/sitemap-liquid-biopsy.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Liquid Biopsy XML
+            <a href="/api/schema/genetic-testing" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Genetic Testing JSON-LD
             </a>
-            <a href="/sitemap-health-checkups.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Health Checkups XML
+            <a href="/api/schema/mri-services" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> MRI JSON-LD
             </a>
-            <a href="/sitemap-pathology-tests.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Pathology XML
-            </a>
-            <a href="/sitemaps/pathology-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Pathology Core XML
-            </a>
-            <a href="/api/schema/pathology-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Pathology JSON-LD Catalog
-            </a>
-            <a href="/sitemap-breast-imaging.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Breast Imaging XML
-            </a>
-            <a href="/sitemaps/breast-imaging-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Breast Core XML
-            </a>
-            <a href="/api/schema/breast-imaging-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Breast JSON-LD Catalog
-            </a>
-            <a href="/sitemap-womens-fertility.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Fertility XML
-            </a>
-            <a href="/sitemaps/womens-fertility-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Fertility Core XML
-            </a>
-            <a href="/sitemap-mri-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> MRI Scans XML
-            </a>
-            <a href="/sitemaps/mri-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> MRI Core XML
-            </a>
-            <a href="/api/schema/mri-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> MRI JSON-LD Catalog
-            </a>
-            <a href="/api/schema/womens-fertility-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Fertility JSON-LD Catalog
-            </a>
-            <a href="/sitemaps/health-checkups-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Health Checkups Core XML
-            </a>
-            <a href="/api/schema/health-checkups-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Health Checkups JSON-LD Catalog
-            </a>
-            <a href="/sitemap-ultrasound-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Ultrasound &amp; Sonography XML
-            </a>
-            <a href="/sitemaps/ultrasound-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Ultrasound Core XML
-            </a>
-            <a href="/api/schema/ultrasound-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Ultrasound JSON-LD Catalog
-            </a>
-            <a href="/sitemap-pregnancy-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Pregnancy &amp; Fetal Medicine XML
-            </a>
-            <a href="/sitemaps/pregnancy-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Pregnancy Core XML
-            </a>
-            <a href="/api/schema/pregnancy-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Pregnancy JSON-LD Catalog
-            </a>
-            <a href="/sitemap-doppler-scans.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Doppler Studies XML
-            </a>
-            <a href="/sitemaps/doppler-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Doppler Core XML
-            </a>
-            <a href="/api/schema/doppler-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Doppler JSON-LD Catalog
-            </a>
-            <a href="/sitemap-diagnostic-services.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Diagnostic Services XML
-            </a>
-            <a href="/sitemaps/diagnostic-services-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Diagnostic Services Core XML
-            </a>
-            <a href="/api/schema/diagnostic-services-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Diagnostic Services JSON-LD Catalog
-            </a>
-            <a href="/sitemaps/liquid-biopsy-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Liquid Biopsy Silo Core XML
-            </a>
-            <a href="/api/schema/liquid-biopsy-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Liquid Biopsy JSON-LD Catalog
-            </a>
-            <a href="/sitemap-allergy-tests.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Allergy Testing XML
-            </a>
-            <a href="/sitemaps/allergy-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Allergy Silo Core XML
-            </a>
-            <a href="/api/schema/allergy-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Allergy JSON-LD Catalog
-            </a>
-            <a href="/sitemaps/prenatal-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> NIPT Silo Core XML
-            </a>
-            <a href="/api/schema/nipt-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> NIPT JSON-LD Catalog
-            </a>
-            <a href="/sitemap-liquid-biopsy.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Liquid Biopsy NGS XML
-            </a>
-            <a href="/sitemaps/genetics-core.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> Genetic Testing &amp; WES XML
-            </a>
-            <a href="/api/schema/wes-catalog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
-              <FileText size={16} /> WES JSON-LD Catalog
+            <a href="/api/schema/ct-scans" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> CT Scan JSON-LD
             </a>
             <a href="/robots.txt" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Robots.txt
@@ -409,6 +314,8 @@ export default function HTMLSitemap() {
               { name: 'Color Doppler vs CTA vs MRA Guide', href: '/guides/color-doppler-vs-ct-angiography-vs-mr-angiography' },
               { name: 'Diagnostic Services Hub', href: '/services/diagnostic-services' },
               { name: 'Diagnostic Center vs Pathology vs Radiology Guide', href: '/guides/diagnostic-center-vs-pathology-lab-vs-radiology-center' },
+              { name: 'CT Scan Services Hub (128-Slice MDCT)', href: CT_SILO_BASE_PATH },
+              { name: 'CT Scan vs HRCT vs MRI & Ultrasound Guide', href: `/guides/${CT_COMPARISON_GUIDE.slug}` },
               { name: 'Geographical Directory (350+ Areas)', href: '/locations' },
               { name: 'City Diagnostic Hubs', href: '/city' },
               { name: 'Doctors', href: '/doctors' },
@@ -1237,6 +1144,60 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
+        {/* CT Scan Services 5-Level Silo */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center"><BookOpen size={20} className="text-[#0E7490]" /></div>
+            CT Scan Services — 128-Slice Low-Dose MDCT (5-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-cyan-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#0F4C81] mb-3">
+                Category Hub, 27 Core CT Scan Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={CT_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#F1F6FC] border border-[#0F4C81]/30 text-xs font-bold text-[#0F4C81] hover:bg-blue-100 transition-all"
+                >
+                  CT Scan Services Category Hub (89 Scans)
+                </Link>
+                {STATIC_CT_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${CT_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0F4C81] hover:text-[#0F4C81] transition-all"
+                  >
+                    {p.keyword} ({p.startingPriceLabel})
+                  </Link>
+                ))}
+                <Link
+                  href={`/guides/${CT_COMPARISON_GUIDE.slug}`}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#FFFBF2] border border-[#B88A44]/40 text-xs font-bold text-[#6B3309] hover:bg-amber-100 transition-all"
+                >
+                  Guide: {CT_COMPARISON_GUIDE.keyword}
+                </Link>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#0F4C81] mb-3">
+                128-Slice CT Scan — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {CT_MACRO_HUBS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${CT_SILO_BASE_PATH}/${PRIMARY_CT_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-[#F8FBFF] border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0F4C81] hover:text-[#0F4C81] transition-all text-center"
+                  >
+                    CT Scan in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Services by Category */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
@@ -1257,11 +1218,14 @@ export default function HTMLSitemap() {
                 !(s in BREAST_SILO_REDIRECTED_SLUGS && !isBreastPillarSlug(s)) &&
                 !(s in FERTILITY_SILO_REDIRECTED_SLUGS && !isFertilityPillarSlug(s)) &&
                 !(s in MRI_SILO_REDIRECTED_SLUGS && !isMriPillarSlug(s)) &&
+                s !== 'brain-ct-scan' &&
+                s !== 'ct-coronary-angiography' &&
                 s !== 'diagnostic-services' &&
                 s !== 'pathology-lab-tests' &&
                 s !== 'breast-imaging' &&
                 s !== 'womens-fertility' &&
-                s !== 'mri-services',
+                s !== 'mri-services' &&
+                getEffectiveStatus(servicePath(s)) === 'published',
             );
             if (slugs.length === 0) return null;
             return (
@@ -1300,7 +1264,9 @@ export default function HTMLSitemap() {
                                                   ? `${FERTILITY_SILO_BASE_PATH}/${slug}`
                     : isMriPillarSlug(slug)
                       ? `${MRI_SILO_BASE_PATH}/${slug}`
-                                                  : `/services/${slug}`
+                    : isCtPillarSlug(slug)
+                      ? `${CT_SILO_BASE_PATH}/${slug}`
+                                                  : servicePath(slug)
                       }
                       className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate"
                       title={formatSlug(slug)}
@@ -1338,199 +1304,24 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
-        {/* XML Sitemaps Reference */}
+        {/* XML Sitemaps & JSON-LD Catalogs Reference */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center"><FileText size={20} className="text-slate-600" /></div>
-            XML Sitemaps (for Search Engines)
+            XML Sitemaps &amp; Schema APIs (for Search Engines)
           </h2>
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-            <p className="text-sm text-slate-500 font-medium mb-4">
-              These machine-readable XML sitemaps are used by Google, Bing, and other search engines to discover all pages on this website.
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-              <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📋 Master Index</span>
-                <span className="text-[10px] text-blue-500 font-normal">XML Sitemaps</span>
-              </a>
-              <a href="/sitemap-nipt-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-700 hover:bg-purple-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🤰 NIPT Authority</span>
-                <span className="text-[10px] text-purple-500 font-normal">Hub + 5 Pillars</span>
-              </a>
-              <a href="/sitemaps/prenatal-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-violet-50 border border-violet-200 text-xs font-bold text-violet-700 hover:bg-violet-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🤰 NIPT Core</span>
-                <span className="text-[10px] text-violet-500 font-normal">5 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/nipt-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-700 hover:bg-pink-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 NIPT Catalog</span>
-                <span className="text-[10px] text-pink-500 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-dexa-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-700 hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🦴 DEXA Authority</span>
-                <span className="text-[10px] text-amber-600 font-normal">Hub + 5 Pillars</span>
-              </a>
-              <a href="/sitemaps/bone-health-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-orange-700 hover:bg-orange-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🦴 DEXA Core</span>
-                <span className="text-[10px] text-orange-500 font-normal">5 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/dexa-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-yellow-50 border border-yellow-200 text-xs font-bold text-yellow-800 hover:bg-yellow-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 DEXA Catalog</span>
-                <span className="text-[10px] text-yellow-600 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-liquid-biopsy.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-700 hover:bg-purple-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧬 Liquid Biopsy Auth</span>
-                <span className="text-[10px] text-purple-500 font-normal">Hub + 5 Pillars</span>
-              </a>
-              <a href="/sitemaps/liquid-biopsy-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧬 Liquid Biopsy Core</span>
-                <span className="text-[10px] text-indigo-500 font-normal">5 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/liquid-biopsy-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-700 hover:bg-fuchsia-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 LB NGS Catalog</span>
-                <span className="text-[10px] text-fuchsia-500 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-health-checkups.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>❤️ Health Checkups</span>
-                <span className="text-[10px] text-emerald-500 font-normal">Hub + 9 Pillars</span>
-              </a>
-              <a href="/sitemaps/health-checkups-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>❤️ Checkups Core</span>
-                <span className="text-[10px] text-rose-500 font-normal">9 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/health-checkups-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-700 hover:bg-pink-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 Checkups Catalog</span>
-                <span className="text-[10px] text-pink-500 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-ultrasound-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-700 hover:bg-sky-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📡 Ultrasound</span>
-                <span className="text-[10px] text-sky-500 font-normal">Hub + 9 Pillars</span>
-              </a>
-              <a href="/sitemaps/ultrasound-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-xs font-bold text-cyan-700 hover:bg-cyan-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📡 Ultrasound Core</span>
-                <span className="text-[10px] text-cyan-600 font-normal">9 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/ultrasound-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 USG Catalog</span>
-                <span className="text-[10px] text-indigo-500 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-pregnancy-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🤰 Pregnancy</span>
-                <span className="text-[10px] text-rose-500 font-normal">Hub + 10 Pillars</span>
-              </a>
-              <a href="/sitemaps/pregnancy-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-700 hover:bg-pink-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🤰 Pregnancy Core</span>
-                <span className="text-[10px] text-pink-600 font-normal">10 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/pregnancy-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-700 hover:bg-fuchsia-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 Fetal Med API</span>
-                <span className="text-[10px] text-fuchsia-500 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-doppler-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-700 hover:bg-sky-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🩺 Doppler</span>
-                <span className="text-[10px] text-sky-500 font-normal">Hub + 9 Pillars</span>
-              </a>
-              <a href="/sitemaps/doppler-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🩺 Doppler Core</span>
-                <span className="text-[10px] text-blue-500 font-normal">9 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/doppler-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-xs font-bold text-cyan-700 hover:bg-cyan-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 Doppler API</span>
-                <span className="text-[10px] text-cyan-600 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-diagnostic-services.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🏥 Diagnostics</span>
-                <span className="text-[10px] text-emerald-600 font-normal">Hub + 5 Pillars</span>
-              </a>
-              <a href="/sitemaps/diagnostic-services-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-700 hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🏥 Dx Core</span>
-                <span className="text-[10px] text-teal-600 font-normal">5 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/diagnostic-services-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 Dx Catalog</span>
-                <span className="text-[10px] text-amber-600 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-pathology-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-[#881337] hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧪 Pathology</span>
-                <span className="text-[10px] text-[#9f1239] font-normal">Hub + 11 Pillars</span>
-              </a>
-              <a href="/sitemaps/pathology-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800 hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧪 Path Core</span>
-                <span className="text-[10px] text-teal-600 font-normal">11 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/pathology-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 Path Catalog</span>
-                <span className="text-[10px] text-amber-600 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-breast-imaging.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-[#831843] hover:bg-pink-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🎀 Breast Imaging</span>
-                <span className="text-[10px] text-[#be185d] font-normal">Hub + 5 Pillars</span>
-              </a>
-              <a href="/sitemaps/breast-imaging-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800 hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🎀 Breast Core</span>
-                <span className="text-[10px] text-teal-600 font-normal">5 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/breast-imaging-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 Breast Catalog</span>
-                <span className="text-[10px] text-amber-600 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-mri-scans.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-[#0F4C81] hover:bg-blue-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧲 MRI Scans XML</span>
-                <span className="text-[10px] text-blue-700 font-normal">Hub + 14 Pillars</span>
-              </a>
-              <a href="/sitemaps/mri-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-[#061428] hover:bg-slate-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧲 MRI Core</span>
-                <span className="text-[10px] text-slate-600 font-normal">14 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/mri-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-[#6B3309] hover:bg-amber-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 MRI Catalog</span>
-                <span className="text-[10px] text-amber-700 font-normal">92 Scans JSON-LD</span>
-              </a>
-              <a href="/sitemap-womens-fertility.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-[#115e59] hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>👩 Fertility XML</span>
-                <span className="text-[10px] text-teal-700 font-normal">Hub + 6 Pillars</span>
-              </a>
-              <a href="/sitemaps/womens-fertility-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>👩 Fertility Core</span>
-                <span className="text-[10px] text-emerald-700 font-normal">6 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/womens-fertility-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-[#c2410c] hover:bg-orange-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 Fertility Catalog</span>
-                <span className="text-[10px] text-orange-700 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-allergy-tests.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧪 Allergy Authority</span>
-                <span className="text-[10px] text-rose-500 font-normal">Hub + 5 Pillars</span>
-              </a>
-              <a href="/sitemaps/allergy-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🌿 Allergy Core</span>
-                <span className="text-[10px] text-emerald-500 font-normal">5 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/allergy-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-700 hover:bg-teal-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 Allergy Catalog</span>
-                <span className="text-[10px] text-teal-500 font-normal">JSON-LD API</span>
-              </a>
-              <a href="/sitemap-liquid-biopsy.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧬 Liquid Biopsy NGS</span>
-                <span className="text-[10px] text-indigo-500 font-normal">16 Slugs + Images</span>
-              </a>
-              <a href="/sitemaps/genetics-core.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-700 hover:bg-fuchsia-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>🧬 Genetics Core</span>
-                <span className="text-[10px] text-fuchsia-500 font-normal">5 Pillars + 9 Hubs</span>
-              </a>
-              <a href="/api/schema/wes-catalog" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-violet-50 border border-violet-200 text-xs font-bold text-violet-700 hover:bg-violet-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
-                <span>📊 WES Catalog</span>
-                <span className="text-[10px] text-violet-500 font-normal">JSON-LD API</span>
-              </a>
-              {(() => {
-                const sitemapsDir = path.join(process.cwd(), 'public', 'sitemaps');
-                const xmlFiles = fs.existsSync(sitemapsDir)
-                  ? fs.readdirSync(sitemapsDir).filter((f) => f.endsWith('.xml')).sort()
-                  : [];
-                return xmlFiles.map((file) => {
-                  const label = file
-                    .replace(/^sitemap-/, '')
-                    .replace(/\.xml$/, '')
-                    .toUpperCase();
+          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6">
+            <div>
+              <p className="text-sm text-slate-500 font-medium mb-4">
+                Dynamic machine-readable XML sitemap shards generated strictly from published pages (`status = &apos;published&apos;`).
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-all text-center flex flex-col items-center justify-center gap-0.5">
+                  <span>Master Index</span>
+                  <span className="text-[10px] text-blue-500 font-normal">/sitemap.xml</span>
+                </a>
+                {listSitemapShards().map((file) => {
+                  const label = file.replace(/^services-/, '').replace(/\.xml$/, '').replace(/-/g, ' ').toUpperCase();
                   return (
                     <a
                       key={file}
@@ -1543,8 +1334,26 @@ export default function HTMLSitemap() {
                       <span className="text-[10px] text-slate-400 font-normal">{file}</span>
                     </a>
                   );
-                });
-              })()}
+                })}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-slate-700 mb-3">
+                Unified JSON-LD Catalog Endpoints (/api/schema/[category])
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+                {getCategorySlugs().map((cat) => (
+                  <a
+                    key={cat}
+                    href={`/api/schema/${cat}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-2 rounded-lg bg-violet-50 border border-violet-100 text-xs font-semibold text-violet-800 hover:border-violet-300 hover:bg-violet-100 transition-all text-center"
+                  >
+                    {getCategoryLabel(cat)}
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </section>

@@ -19,6 +19,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import type { LocationItem } from '@/config/locations';
+import { serviceLocationPath, servicePath } from '@/lib/pseo/urls';
 import {
   getL2IndexingDirective,
   getL3IndexingDirective,
@@ -425,10 +426,10 @@ export default function LocationsDirectory({
                       const l3 = getL3IndexingDirective(test.slug, loc.region, loc.slug);
                       const l2 = getL2IndexingDirective(test.slug, loc.region);
                       const href = l3.includeInSitemap
-                        ? `/services/${test.slug}/${loc.region}/${loc.slug}`
+                        ? serviceLocationPath(test.slug, loc.region, loc.slug)
                         : l2.includeInSitemap
-                          ? `/services/${test.slug}/${loc.region}`
-                          : `/services/${test.slug}`;
+                          ? serviceLocationPath(test.slug, loc.region)
+                          : servicePath(test.slug);
                       return (
                         <Link
                           key={test.slug}
