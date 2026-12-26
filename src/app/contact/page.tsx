@@ -1,12 +1,10 @@
 import React from 'react';
 import Image from 'next/image';
 import { Metadata } from 'next';
-import dynamic from 'next/dynamic';
+import ContactBookingForm from './ContactBookingForm';
 import { MapPin, Phone, Clock, ShieldCheck, CheckCircle2, Navigation } from 'lucide-react';
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
 import GoogleReviews from "@/components/features/reviews/GoogleReviews";
-
-const ContactBookingForm = dynamic(() => import('./ContactBookingForm'), { ssr: true });
 
 export const metadata: Metadata = {
   title: 'Contact Henotic Diagnostics | Book Appointment in Navi Mumbai',

@@ -1,13 +1,11 @@
 import React from "react";
 import Image from 'next/image';
 import { Metadata } from 'next';
-import dynamic from 'next/dynamic';
+import AboutBookingForm from './AboutBookingForm';
+import AboutFaqAccordion from './AboutFaqAccordion';
 import FAQSchema from '@/components/seo/FAQSchema';
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
 import GoogleReviews from "@/components/features/reviews/GoogleReviews";
-
-const AboutBookingForm = dynamic(() => import('./AboutBookingForm'), { ssr: true });
-const AboutFaqAccordion = dynamic(() => import('./AboutFaqAccordion'), { ssr: true });
 
 export const metadata: Metadata = {
   title: 'About Henotic Diagnostics | Navi Mumbai Diagnostic Lab',
