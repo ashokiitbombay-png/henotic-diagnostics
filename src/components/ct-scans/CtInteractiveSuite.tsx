@@ -2,6 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
+import {
   Activity,
   AlertCircle,
   ArrowRight,
@@ -521,18 +526,44 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
     setSubmitting(true);
 
     const matched = lookupOfficialScanItem(form.scan);
-    const messageText = [
-      'Hello Henotic Diagnostics — 128-Slice CT Scan Enquiry',
-      `Patient: ${form.name.trim()}`,
-      `Phone: ${form.phone.trim()}`,
-      `Scan: ${form.scan.trim()}${matched ? ` (₹${formatInr(matched.price)})` : ''}`,
-      form.location ? `Area: ${form.location.trim()}` : '',
-      form.date ? `Preferred Date: ${form.date}` : '',
-      form.time ? `Preferred Slot: ${form.time}` : '',
-      form.notes ? `Clinical / Safety Notes: ${form.notes.trim()}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const messageText = buildWhatsAppBookingMessage({
+      title: 'NEW 128-SLICE CT SCAN BOOKING REQUEST',
+      serviceDetails: [
+        {
+          icon: '🔎',
+          label: 'Enquiry Page',
+          value: activeLocationLabel ? `${page.keyword} (${activeLocationLabel})` : page.keyword,
+        },
+        { icon: '📦', label: 'Selected CT Scan', value: form.scan.trim() },
+        {
+          icon: '💰',
+          label: 'Official Rate',
+          value: matched ? formatWhatsAppPrice(matched.price, matched.mrp) : undefined,
+        },
+        {
+          icon: '🩺',
+          label: 'Contrast Protocol',
+          value:
+            matched && isContrastItem(matched)
+              ? 'CECT (Serum Creatinine / eGFR Required)'
+              : undefined,
+        },
+        { icon: '🏥', label: 'Appointment Mode', value: 'In-Center 128-Slice Low-Dose MDCT Suite' },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: form.name.trim() },
+        { icon: '📞', label: 'Phone Number', value: form.phone.trim() },
+        { icon: '📅', label: 'Preferred Date', value: form.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: form.time || 'Earliest available' },
+        {
+          icon: '📍',
+          label: 'Preferred Area / Hub',
+          value: form.location.trim() || activeLocationLabel,
+        },
+        { icon: '📝', label: 'Clinical / Safety Notes', value: form.notes.trim() },
+      ],
+      portalName: 'CT Imaging Portal',
+    });
 
     let leadRecorded = false;
     try {
@@ -559,7 +590,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
       setSubmitting(false);
     }
 
-    const waUrl = `https://wa.me/${CT_WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
+    const waUrl = buildWhatsAppSendUrl(messageText, CT_WHATSAPP_NUMBER);
     setSubmitted({
       waUrl,
       messageText,

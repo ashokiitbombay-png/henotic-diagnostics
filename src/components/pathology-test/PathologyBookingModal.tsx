@@ -8,6 +8,10 @@ import {
   PATHOLOGY_PHONE_DISPLAY,
   PATHOLOGY_PHONE_HREF,
 } from '@/config/pathology-test';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from '@/lib/whatsapp/booking-message';
 
 interface PathologyBookingModalProps {
   open: boolean;
@@ -101,17 +105,34 @@ export function PathologyBookingModal({
       setSubmitting(false);
     }
 
-    const lines = [
-      '*Pathology Lab Booking — Henotic Diagnostics*',
-      `Test / Package: ${serviceName}`,
-      `Visit Mode: ${visitMode === 'home' ? '24/7 Home Blood Collection' : 'Walk-In NABL Lab Center'}`,
-      `Patient Name: ${name.trim() || 'Not specified'}`,
-      `Mobile: +91 ${digits}`,
-      `City: ${initialCity}${initialPincode ? ` (${initialPincode})` : ''}`,
-      `Preferred Date & Slot: ${date} • ${preferredSlot}`,
-      notes ? `Notes: ${notes}` : '',
-    ].filter(Boolean);
-    setWhatsAppUrl(`https://wa.me/918879327184?text=${encodeURIComponent(lines.join('\n'))}`);
+    const waText = buildWhatsAppBookingMessage({
+      title: 'NEW PATHOLOGY & LAB TEST BOOKING REQUEST',
+      serviceDetails: [
+        { icon: '🧪', label: 'Test / Package', value: serviceName },
+        { icon: '💰', label: 'Indicative Tariff', value: selectedService?.priceHint },
+        { icon: '⏳', label: 'Turnaround', value: selectedService?.turnaroundTime },
+        {
+          icon: '🏠',
+          label: 'Sample Collection',
+          value:
+            visitMode === 'home' ? '24/7 Home Blood Collection' : 'Walk-In NABL Lab Center',
+        },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: name.trim() || 'Not specified' },
+        { icon: '📞', label: 'Phone Number', value: `+91 ${digits}` },
+        { icon: '📅', label: 'Preferred Date', value: date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: preferredSlot },
+        {
+          icon: '📍',
+          label: 'Preferred Area',
+          value: `${initialCity}${initialPincode ? ` (${initialPincode})` : ''}`,
+        },
+        { icon: '📝', label: 'Notes', value: notes.trim() },
+      ],
+      portalName: 'Pathology Portal',
+    });
+    setWhatsAppUrl(buildWhatsAppSendUrl(waText));
     setSuccess(true);
   };
 

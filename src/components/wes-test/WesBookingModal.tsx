@@ -8,6 +8,11 @@ import {
   WES_WHATSAPP_NUMBER,
   formatWesINR,
 } from '@/config/wes-test';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
 
 interface WesBookingModalProps {
   open: boolean;
@@ -82,23 +87,42 @@ export default function WesBookingModal({
     setError('');
     setSubmitting(true);
 
-    const waMsg = [
-      '*NEW WHOLE EXOME SEQUENCING (WES) BOOKING*',
-      `Panel: ${activePanel?.title || pageKeyword}`,
-      activePanel ? `Offer Price: ₹${formatWesINR(activePanel.offerPrice)} (MRP ₹${formatWesINR(activePanel.mrp)})` : '',
-      `Patient: ${name.trim()}`,
-      `Phone: ${cleanPhone}`,
-      `Indication: ${clinicalIndication}`,
-      `Mode: ${homeVisit ? 'Home EDTA / Saliva Collection' : 'Visit Kharghar Molecular Lab'}`,
-      date ? `Date: ${date}` : '',
-      `Slot: ${slot}`,
-      address ? `Location: ${address}` : '',
-      notes ? `Notes: ${notes}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const waMsg = buildWhatsAppBookingMessage({
+      title: 'NEW WHOLE EXOME SEQUENCING (WES) BOOKING REQUEST',
+      serviceDetails: [
+        {
+          icon: '🔎',
+          label: 'Enquiry Page',
+          value: locationContext?.locationName
+            ? `${pageKeyword} (${locationContext.locationName})`
+            : pageKeyword,
+        },
+        { icon: '🧬', label: 'Selected Panel', value: activePanel?.title || pageKeyword },
+        {
+          icon: '💰',
+          label: 'Special Package Price',
+          value: formatWhatsAppPrice(activePanel?.offerPrice, activePanel?.mrp),
+        },
+        { icon: '⏳', label: 'Turnaround', value: activePanel?.tat },
+        { icon: '🩺', label: 'Clinical Indication', value: clinicalIndication },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: name.trim() },
+        { icon: '📞', label: 'Phone Number', value: cleanPhone },
+        { icon: '📅', label: 'Preferred Date', value: date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: slot },
+        {
+          icon: '🏠',
+          label: 'Sample Collection',
+          value: homeVisit ? '24/7 Home EDTA / Saliva Pickup' : 'Visit Kharghar Molecular Lab',
+        },
+        { icon: '📍', label: 'Address', value: address.trim() },
+        { icon: '📝', label: 'Clinical Notes', value: notes.trim() },
+      ],
+      portalName: 'Genetics Portal',
+    });
 
-    const waUrl = `https://wa.me/${WES_WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+    const waUrl = buildWhatsAppSendUrl(waMsg, WES_WHATSAPP_NUMBER);
 
     try {
       await fetch('/api/booking', {

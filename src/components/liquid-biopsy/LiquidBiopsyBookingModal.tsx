@@ -13,6 +13,11 @@ import {
 import { useModalA11y } from '@/components/health-checkup/useModalA11y';
 import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
 
 interface LiquidBiopsyBookingModalProps {
   open: boolean;
@@ -147,28 +152,35 @@ export default function LiquidBiopsyBookingModal({
       }
     });
 
-    const message = [
-      `*NEW LIQUID BIOPSY NGS BOOKING REQUEST*`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `🔎 *Enquiry Page:* ${pageKeyword}${defaultLocationText ? ` (${defaultLocationText})` : ''}`,
-      `🧬 *Selected Panel:* ${selected.title}`,
-      `💰 *Offer Price:* ₹${formatLiquidBiopsyINR(selected.offerPrice)} (MRP ₹${formatLiquidBiopsyINR(selected.mrp)})`,
-      `🎗️ *Clinical Indication:* ${formData.cancerType}`,
-      `🏠 *Collection Mode:* ${formData.collectionMode}`,
-      `⏱️ *Turnaround:* ${selected.tat}`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `👤 *Patient Name:* ${formData.name}`,
-      `📞 *Phone Number:* ${formData.phone}`,
-      formData.date ? `🗓️ *Preferred Date:* ${formData.date}` : `🗓️ *Preferred Date:* Earliest Available Slot`,
-      `⏰ *Preferred Time:* ${chosenTime}`,
-      formData.notes ? `📝 *Address / Notes:* ${formData.notes}` : null,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `Sent via Henotic Diagnostics Oncology Portal`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const message = buildWhatsAppBookingMessage({
+      title: 'NEW LIQUID BIOPSY NGS BOOKING REQUEST',
+      serviceDetails: [
+        {
+          icon: '🔎',
+          label: 'Enquiry Page',
+          value: `${pageKeyword}${defaultLocationText ? ` (${defaultLocationText})` : ''}`,
+        },
+        { icon: '🧬', label: 'Selected Panel', value: selected.title },
+        {
+          icon: '💰',
+          label: 'Special Package Price',
+          value: formatWhatsAppPrice(selected.offerPrice, selected.mrp),
+        },
+        { icon: '🩺', label: 'Clinical Indication', value: formData.cancerType },
+        { icon: '⏳', label: 'Turnaround', value: selected.tat },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: formData.name.trim() },
+        { icon: '📞', label: 'Phone Number', value: formData.phone.trim() },
+        { icon: '📅', label: 'Preferred Date', value: formData.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: chosenTime },
+        { icon: '🏠', label: 'Sample Collection', value: formData.collectionMode },
+        { icon: '📝', label: 'Address / Notes', value: formData.notes.trim() },
+      ],
+      portalName: 'Oncology Portal',
+    });
 
-    const waLink = `https://wa.me/${LIQUID_BIOPSY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const waLink = buildWhatsAppSendUrl(message, LIQUID_BIOPSY_WHATSAPP_NUMBER);
     setWhatsAppUrl(waLink);
     setBookingSuccess(true);
 

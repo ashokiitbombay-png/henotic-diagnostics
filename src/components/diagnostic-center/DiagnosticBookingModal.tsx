@@ -8,6 +8,10 @@ import {
   DIAGNOSTIC_PHONE_DISPLAY,
   DIAGNOSTIC_PHONE_HREF,
 } from '@/config/diagnostic-center';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from '@/lib/whatsapp/booking-message';
 
 interface DiagnosticBookingModalProps {
   open: boolean;
@@ -101,17 +105,36 @@ export function DiagnosticBookingModal({
       setSubmitting(false);
     }
 
-    const lines = [
-      '*Diagnostic Appointment — Henotic Diagnostics*',
-      `Service: ${serviceName}`,
-      `Visit Mode: ${visitMode === 'home' ? '24/7 Home Sample Collection' : 'Walk-In Diagnostic / Imaging Center'}`,
-      `Patient Name: ${name.trim() || 'Not specified'}`,
-      `Mobile: +91 ${digits}`,
-      `City: ${initialCity}${initialPincode ? ` (${initialPincode})` : ''}`,
-      `Preferred Date & Slot: ${date} • ${preferredSlot}`,
-      notes ? `Notes: ${notes}` : '',
-    ].filter(Boolean);
-    setWhatsAppUrl(`https://wa.me/918879327184?text=${encodeURIComponent(lines.join('\n'))}`);
+    const waText = buildWhatsAppBookingMessage({
+      title: 'NEW DIAGNOSTIC CENTER BOOKING REQUEST',
+      serviceDetails: [
+        { icon: '🔎', label: 'Selected Service', value: serviceName },
+        { icon: '💰', label: 'Indicative Tariff', value: selectedService?.priceRange },
+        { icon: '⏳', label: 'Turnaround', value: selectedService?.tat },
+        {
+          icon: '🏠',
+          label: 'Visit Mode',
+          value:
+            visitMode === 'home'
+              ? '24/7 Home Sample Collection'
+              : 'Walk-In Diagnostic / Imaging Center',
+        },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: name.trim() || 'Not specified' },
+        { icon: '📞', label: 'Phone Number', value: `+91 ${digits}` },
+        { icon: '📅', label: 'Preferred Date', value: date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: preferredSlot },
+        {
+          icon: '📍',
+          label: 'Preferred Area',
+          value: `${initialCity}${initialPincode ? ` (${initialPincode})` : ''}`,
+        },
+        { icon: '📝', label: 'Notes', value: notes.trim() },
+      ],
+      portalName: 'Diagnostic Portal',
+    });
+    setWhatsAppUrl(buildWhatsAppSendUrl(waText));
     setSuccess(true);
   };
 

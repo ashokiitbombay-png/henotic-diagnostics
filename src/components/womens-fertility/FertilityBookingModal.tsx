@@ -21,6 +21,10 @@ import {
   FERTILITY_PILLARS,
   METHOD_BADGE,
 } from '@/config/womens-fertility';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from '@/lib/whatsapp/booking-message';
 
 interface FertilityBookingModalProps {
   open: boolean;
@@ -143,21 +147,41 @@ export default function FertilityBookingModal({
       }),
     }).catch(() => undefined);
 
-    const lines = [
-      "Hello Henotic Diagnostics Women's Health & Fertility Wing,",
-      `I would like to book: *${serviceName}*`,
-      `Visit Type: *${mode === 'cycle' ? 'Serial Cycle Tracking Pack' : 'Single Fertility / Tubal / Pelvic Scan'}*`,
-      `Current Cycle Day: ${cycleDay}`,
-      'Preference: Female MD Radiologist Private In-Center Suite',
-      defaultLocation ? `Preferred Area: ${defaultLocation}` : null,
-      `Preferred Date: ${date}`,
-      `Preferred Slot: ${slot}`,
-      `Patient Name: ${patientName.trim()}`,
-      `Mobile: +91 ${cleaned}`,
-      notes.trim() ? `Doctor / Cycle Notes: ${notes.trim()}` : null,
-    ].filter(Boolean);
+    const waText = buildWhatsAppBookingMessage({
+      title: "NEW WOMEN'S HEALTH & FERTILITY BOOKING REQUEST",
+      serviceDetails: [
+        { icon: '🔎', label: 'Selected Scan', value: serviceName },
+        {
+          icon: '📋',
+          label: 'Visit Type',
+          value:
+            mode === 'cycle'
+              ? 'Serial Cycle Tracking Pack'
+              : 'Single Fertility / Tubal / Pelvic Scan',
+        },
+        { icon: '🩺', label: 'Current Cycle Day', value: cycleDay },
+        { icon: '💰', label: 'Indicative Tariff', value: matchedService?.priceHint },
+        { icon: '⏳', label: 'Turnaround', value: matchedService?.reportTurnaround },
+        { icon: '🏥', label: 'Appointment Mode', value: 'In-Center Female MD Radiologist Suite' },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: patientName.trim() },
+        { icon: '📞', label: 'Phone Number', value: `+91 ${cleaned}` },
+        { icon: '📅', label: 'Preferred Date', value: date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: slot },
+        {
+          icon: '📍',
+          label: 'Preferred Area',
+          value: [defaultLocation, defaultPincode ? `(${defaultPincode})` : '']
+            .filter(Boolean)
+            .join(' '),
+        },
+        { icon: '📝', label: 'Doctor / Cycle Notes', value: notes.trim() },
+      ],
+      portalName: "Women's Fertility Wing",
+    });
 
-    const waUrl = `https://wa.me/918879327184?text=${encodeURIComponent(lines.join('\n'))}`;
+    const waUrl = buildWhatsAppSendUrl(waText);
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 

@@ -12,6 +12,11 @@ import {
 import { useModalA11y } from '@/components/health-checkup/useModalA11y';
 import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
 
 interface AllergyBookingModalProps {
   open: boolean;
@@ -127,29 +132,40 @@ export default function AllergyBookingModal({
       }
     });
 
-    const message = [
-      `*NEW ALLERGY BLOOD TEST BOOKING REQUEST*`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `🔎 *Enquiry Page:* ${pageKeyword}${defaultLocationText ? ` (${defaultLocationText})` : ''}`,
-      `🧪 *Selected Panel:* ${selected.title}`,
-      `💰 *Offer Price:* ₹${formatAllergyINR(selected.offerPrice)} (MRP ₹${formatAllergyINR(selected.mrp)})`,
-      `📋 *Coverage:* ${selected.totalTestsCount}`,
-      `🏠 *Mode:* ${formData.collectionMode}`,
-      `⏱️ *Turnaround:* ${selected.tat}`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `👤 *Patient Name:* ${formData.name}`,
-      `📞 *Phone Number:* ${formData.phone}`,
-      formData.age ? `🎂 *Age / Gender:* ${formData.age} yrs / ${formData.gender}` : `👤 *Gender:* ${formData.gender}`,
-      formData.date ? `🗓️ *Preferred Date:* ${formData.date}` : `🗓️ *Preferred Date:* Earliest Available Slot`,
-      formattedTime ? `⏰ *Preferred Time:* ${formattedTime}` : `⏰ *Preferred Time:* Earliest Available Slot`,
-      formData.notes ? `📝 *Notes:* ${formData.notes}` : null,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `Sent via Henotic Diagnostics Allergy Portal`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const message = buildWhatsAppBookingMessage({
+      title: 'NEW ALLERGY BLOOD TEST BOOKING REQUEST',
+      serviceDetails: [
+        {
+          icon: '🔎',
+          label: 'Enquiry Page',
+          value: `${pageKeyword}${defaultLocationText ? ` (${defaultLocationText})` : ''}`,
+        },
+        { icon: '🧪', label: 'Selected Panel', value: selected.title },
+        {
+          icon: '💰',
+          label: 'Special Package Price',
+          value: formatWhatsAppPrice(selected.offerPrice, selected.mrp),
+        },
+        { icon: '📋', label: 'Coverage', value: selected.totalTestsCount },
+        { icon: '⏳', label: 'Turnaround', value: selected.tat },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: formData.name.trim() },
+        { icon: '📞', label: 'Phone Number', value: formData.phone.trim() },
+        {
+          icon: '🩺',
+          label: formData.age ? 'Age / Gender' : 'Gender',
+          value: formData.age ? `${formData.age} yrs / ${formData.gender}` : formData.gender,
+        },
+        { icon: '📅', label: 'Preferred Date', value: formData.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: formattedTime || 'Earliest available' },
+        { icon: '🏠', label: 'Sample Collection', value: formData.collectionMode },
+        { icon: '📝', label: 'Address / Notes', value: formData.notes.trim() },
+      ],
+      portalName: 'Allergy Portal',
+    });
 
-    const waLink = `https://wa.me/${ALLERGY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const waLink = buildWhatsAppSendUrl(message, ALLERGY_WHATSAPP_NUMBER);
     setWhatsAppUrl(waLink);
     setBookingSuccess(true);
 

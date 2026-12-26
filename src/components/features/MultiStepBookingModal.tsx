@@ -28,6 +28,10 @@ import { services } from "@/config/services";
 import { submitBookingAction } from "@/actions/booking";
 import { formatPreferredTime12h } from "@/lib/booking/submit-client-booking";
 import { trackLeadSubmission } from "@/lib/analytics/tracking";
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from "@/lib/whatsapp/booking-message";
 
 // Quick category presets for Step 1
 const QUICK_MODALITIES = [
@@ -250,8 +254,28 @@ export default function MultiStepBookingModal() {
     const slotLabel = timeSlotObj ? timeSlotObj.label : selectedSlot;
     const formattedPreferredTime = formatPreferredTime12h(preferredTime);
     const resolvedTime = formattedPreferredTime ? `${formattedPreferredTime} (${slotLabel})` : slotLabel;
-    const text = `Hello Henotic Diagnostics, I would like to confirm my appointment:\n\n• Test: ${serviceName}\n• Patient Name: ${patientName}\n• Mobile: ${patientPhone}\n• Location: ${selectedLocation}\n• Date: ${appointmentDate || "Flexible"}\n• Time: ${resolvedTime}\n• Reference: ${bookingRef || "Direct Web"}`;
-    return `https://wa.me/918879327184?text=${encodeURIComponent(text)}`;
+    const text = buildWhatsAppBookingMessage({
+      title: "NEW DIAGNOSTIC APPOINTMENT BOOKING REQUEST",
+      serviceDetails: [
+        { icon: "🔬", label: "Selected Test / Scan", value: serviceName },
+        { icon: "🆔", label: "Booking Reference", value: bookingRef || "Direct Web" },
+      ],
+      patientDetails: [
+        { icon: "👤", label: "Patient Name", value: patientName.trim() },
+        { icon: "📞", label: "Phone Number", value: patientPhone.trim() },
+        { icon: "📧", label: "Email", value: patientEmail.trim() },
+        { icon: "📅", label: "Preferred Date", value: appointmentDate || "Earliest available" },
+        { icon: "⏰", label: "Preferred Time", value: resolvedTime },
+        { icon: "📍", label: "Location / Center", value: selectedLocation },
+        {
+          icon: "📝",
+          label: "Notes",
+          value: prescriptionFile ? `Prescription attached: ${prescriptionFile.name}` : undefined,
+        },
+      ],
+      portalName: "Portal",
+    });
+    return buildWhatsAppSendUrl(text);
   };
 
   return (

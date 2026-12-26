@@ -4,6 +4,11 @@ import type { HealthPackage } from '@/config/health-packages';
 import { HEALTH_PACKAGES } from '@/config/health-packages';
 import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -95,26 +100,39 @@ export default function BookingModal({
     });
 
     // Structured WhatsApp Payload
-    const message = [
-      `*NEW HEALTH CHECKUP BOOKING REQUEST*`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `📦 *Package:* ${selectedPackage?.title} (${selectedPackage?.totalTests} Tests)`,
-      `💰 *Special Package Price:* ₹${selectedPackage?.offerPrice} (MRP: ₹${selectedPackage?.mrp})`,
-      locContext ? `📍 *Area:* ${locContext}` : null,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `👤 *Patient Name:* ${formData.name}`,
-      `📞 *Phone Number:* ${formData.phone}`,
-      formData.email ? `📧 *Email:* ${formData.email}` : null,
-      formData.date ? `🗓️ *Preferred Date:* ${formData.date}` : `🗓️ *Preferred Date:* Earliest available`,
-      formattedTime ? `⏰ *Preferred Time:* ${formattedTime}` : `⏰ *Preferred Time:* Earliest available`,
-      `🏠 *Sample Collection:* ${formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center'}`,
-      formData.address ? `📍 *Address:* ${formData.address}` : null,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `Sent via Henotic Diagnostics Portal`
-    ].filter(Boolean).join('\n');
+    const areaText = [locationName, regionName].filter(Boolean).join(', ');
+    const message = buildWhatsAppBookingMessage({
+      title: 'NEW HEALTH CHECKUP BOOKING REQUEST',
+      serviceDetails: [
+        { icon: '🔎', label: 'Enquiry Page', value: areaText ? `Health Checkup (${areaText})` : 'Health Checkup' },
+        {
+          icon: '📦',
+          label: 'Package',
+          value: selectedPackage ? `${selectedPackage.title} (${selectedPackage.totalTests} Tests)` : undefined,
+        },
+        {
+          icon: '💰',
+          label: 'Special Package Price',
+          value: formatWhatsAppPrice(selectedPackage?.offerPrice, selectedPackage?.mrp),
+        },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: formData.name.trim() },
+        { icon: '📞', label: 'Phone Number', value: formData.phone.trim() },
+        { icon: '📧', label: 'Email', value: formData.email.trim() },
+        { icon: '📅', label: 'Preferred Date', value: formData.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: formattedTime || 'Earliest available' },
+        {
+          icon: '🏠',
+          label: 'Sample Collection',
+          value: formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center',
+        },
+        { icon: '📍', label: 'Address', value: formData.address.trim() || locContext.trim() },
+      ],
+      portalName: 'Portal',
+    });
 
-    const encodedMessage = encodeURIComponent(message);
-    const waLink = `https://wa.me/918879327184?text=${encodedMessage}`;
+    const waLink = buildWhatsAppSendUrl(message);
     setWhatsAppUrl(waLink);
     setBookingSuccess(true);
 

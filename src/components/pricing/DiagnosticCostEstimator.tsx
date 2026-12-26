@@ -28,6 +28,11 @@ import {
 } from '@/config/pricing';
 import { LAB_WHATSAPP_NUMBER, LAB_PHONE_TEL } from '@/config/health-checkup/trust';
 import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
 import { servicePath } from '@/lib/pseo/urls';
 
@@ -218,26 +223,44 @@ export default function DiagnosticCostEstimator() {
     const testList = selectedTests
       .map((t, idx) => `${idx + 1}. ${t.serviceName} (${formatINR(t.henoticPrice)})`)
       .join('\n');
-    const waText = [
-      `*Henotic Diagnostics — Test Booking Request*`,
-      res.appointmentId ? `Ref ID: ${res.appointmentId}` : null,
-      `Patient: ${cleanName}`,
-      `Mobile: +91 ${cleanPhone}`,
-      preferredDate ? `Preferred Date: ${preferredDate}` : null,
-      formattedTime ? `Preferred Time: ${formattedTime}` : null,
-      `────────────────────`,
-      `Selected Investigations (${selectedTests.length}):`,
-      testList,
-      ``,
-      `*Henotic Estimate:* ${formatINR(finalEstimatedPrice)} (Saved ${formatINR(totalPatientSavings)})`,
-      `Collection: ${collectionType}`,
-    ]
-      .filter((line) => line !== null)
-      .join('\n');
+    const waText = buildWhatsAppBookingMessage({
+      title: 'NEW DIAGNOSTIC COST ESTIMATE BOOKING REQUEST',
+      serviceDetails: [
+        { icon: '🔎', label: 'Enquiry Page', value: 'Diagnostic Cost Estimator' },
+        {
+          icon: '📦',
+          label: `Selected Investigations (${selectedTests.length})`,
+          value: `\n${testList}`,
+        },
+        {
+          icon: '💰',
+          label: 'Special Estimate Price',
+          value: formatWhatsAppPrice(finalEstimatedPrice, totalMarketPrice),
+        },
+        {
+          icon: '📋',
+          label: 'Total Savings',
+          value: `${formatINR(totalPatientSavings)} (${totalSavingsPercentage}% OFF)`,
+        },
+        {
+          icon: '🆔',
+          label: 'Booking Reference',
+          value: res.appointmentId,
+        },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: cleanName },
+        { icon: '📞', label: 'Phone Number', value: `+91 ${cleanPhone}` },
+        { icon: '📅', label: 'Preferred Date', value: preferredDate || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: formattedTime || 'Earliest available' },
+        { icon: '🏠', label: 'Sample Collection', value: collectionType },
+      ],
+      portalName: 'Portal',
+    });
 
     try {
       window.open(
-        `https://wa.me/${LAB_WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`,
+        buildWhatsAppSendUrl(waText, LAB_WHATSAPP_NUMBER),
         '_blank',
         'noopener,noreferrer'
       );
@@ -247,29 +270,53 @@ export default function DiagnosticCostEstimator() {
   // Pre-formatted WhatsApp inquiry message
   const whatsappUrl = useMemo(() => {
     if (selectedTests.length === 0) {
-      const msg = encodeURIComponent(
-        'Hello Henotic Diagnostics, I would like to inquire about test pricing and appointment availability.'
+      return buildWhatsAppSendUrl(
+        'Hello Henotic Diagnostics, I would like to inquire about test pricing and appointment availability.',
+        LAB_WHATSAPP_NUMBER,
       );
-      return `https://wa.me/${LAB_WHATSAPP_NUMBER}?text=${msg}`;
     }
 
     const testList = selectedTests
       .map((t, idx) => `${idx + 1}. ${t.serviceName} (${formatINR(t.henoticPrice)})`)
       .join('\n');
 
-    const msg = `*Henotic Diagnostics — Test Booking Request*
-────────────────────
-Selected Investigations (${selectedTests.length}):
-${testList}
+    const msg = buildWhatsAppBookingMessage({
+      title: 'NEW DIAGNOSTIC COST ESTIMATE BOOKING REQUEST',
+      serviceDetails: [
+        { icon: '🔎', label: 'Enquiry Page', value: 'Diagnostic Cost Estimator' },
+        {
+          icon: '📦',
+          label: `Selected Investigations (${selectedTests.length})`,
+          value: `\n${testList}`,
+        },
+        {
+          icon: '💰',
+          label: 'Special Estimate Price',
+          value: formatWhatsAppPrice(finalEstimatedPrice, totalMarketPrice),
+        },
+        {
+          icon: '📋',
+          label: 'Total Savings',
+          value: `${formatINR(totalPatientSavings)} (${totalSavingsPercentage}% OFF)`,
+        },
+        {
+          icon: '⏳',
+          label: 'Bundle Bonus Applied',
+          value: bundleDiscountPercent > 0 ? `${bundleDiscountPercent}% Extra OFF` : undefined,
+        },
+      ],
+      patientDetails: [
+        {
+          icon: '🏠',
+          label: 'Sample Collection',
+          value: includeHomeCollection ? '24/7 Home Sample Pickup (Free within 15km)' : 'Visit Center',
+        },
+        { icon: '📅', label: 'Preferred Date', value: 'Earliest available' },
+      ],
+      portalName: 'Portal',
+    });
 
-*Hospital Market Total:* ${formatINR(totalMarketPrice)}
-*Henotic Estimate:* ${formatINR(finalEstimatedPrice)}
-*Total Savings:* ${formatINR(totalPatientSavings)} (${totalSavingsPercentage}% OFF)
-${bundleDiscountPercent > 0 ? `*Bundle Bonus Applied:* ${bundleDiscountPercent}% Extra OFF\n` : ''}Home Blood Collection: ${includeHomeCollection ? 'Requested (Free within 15km)' : 'Visiting Center'}
-
-Please let me know the earliest available slot.`;
-
-    return `https://wa.me/${LAB_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    return buildWhatsAppSendUrl(msg, LAB_WHATSAPP_NUMBER);
   }, [
     selectedTests,
     totalMarketPrice,

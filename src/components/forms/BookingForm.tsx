@@ -14,6 +14,10 @@ import { getSlotsForDate } from "@/actions/slots";
 import CertificateViewer from "@/components/ui/CertificateViewer";
 import { CERTIFICATE_MAP } from "@/config/certificates";
 import { triggerGCRSurvey } from "@/components/monitoring/GoogleCustomerReviews";
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from "@/lib/whatsapp/booking-message";
 
 const formatSlug = (slug: string) => {
   const acronyms = ["mri", "ct", "pet", "nt", "usg", "ecg", "cbc", "lft", "kft", "hba1c", "dexa", "bmd", "tmt", "bpp", "fnac", "dtpa", "mag3", "gfr", "vdrl", "hiv", "hpv", "std", "sti", "tavr", "cbd", "hrct", "mrcp", "pns", "nipt", "nips", "nippt", "dna", "ngs", "rna", "fapi", "dota", "dopa", "psma", "als", "bls", "icu"];
@@ -318,8 +322,26 @@ export default function BookingForm({ defaultService = "", defaultServiceSlug = 
     // 🚀 GOOGLE ADS CONVERSION TRACKING
     trackLeadSubmission(formData.test, formData.center);
 
-    const message = `*NEW PRIORITY BOOKING*%0A%0A*Patient Details:*%0A👤 Name: ${formData.name}%0A📱 Mobile: ${formData.mobile}%0A%0A*Test Details:*%0A🏥 Center: ${formData.center}%0A🔬 Test: ${formData.test}%0A📅 Date: ${formData.date || "Not Specified"}%0A⏰ Time: ${selectedSlotTime || "Not Specified"}%0A%0A_Sent via Official Henotic Diagnostics Portal_`;
-    const waUrl = `https://wa.me/918879327184?text=${message}`;
+    const buildWaUrl = (appointmentId?: string) =>
+      buildWhatsAppSendUrl(
+        buildWhatsAppBookingMessage({
+          title: "NEW DIAGNOSTIC APPOINTMENT BOOKING REQUEST",
+          serviceDetails: [
+            { icon: "🔎", label: "Enquiry Page", value: defaultService || formData.test },
+            { icon: "🔬", label: "Selected Test / Scan", value: formData.test },
+            { icon: "🏥", label: "Preferred Center", value: formData.center },
+            { icon: "🆔", label: "Booking Reference", value: appointmentId },
+          ],
+          patientDetails: [
+            { icon: "👤", label: "Patient Name", value: formData.name.trim() },
+            { icon: "📞", label: "Phone Number", value: formData.mobile.trim() },
+            { icon: "📅", label: "Preferred Date", value: formData.date || "Earliest available" },
+            { icon: "⏰", label: "Preferred Time", value: selectedSlotTime || "Earliest available" },
+          ],
+          portalName: "Portal",
+        }),
+      );
+    const waUrl = buildWaUrl();
 
     // 2. Trigger Server Action asynchronously (runs in background to write to CRM + dispatch Email/WhatsApp alerts)
     submitBookingAction({
@@ -338,9 +360,10 @@ export default function BookingForm({ defaultService = "", defaultServiceSlug = 
     })
     .then((res) => {
       if (res.success) {
+        const apptId = res.appointmentId || `HN-${Date.now().toString(36).toUpperCase().slice(-6)}`;
         setSubmittedConfirmation({
-          appointmentId: res.appointmentId || `HN-${Date.now().toString(36).toUpperCase().slice(-6)}`,
-          waUrl,
+          appointmentId: apptId,
+          waUrl: buildWaUrl(apptId),
         });
       }
       if (res.success && res.crmBooked) {

@@ -8,6 +8,10 @@ import {
   ULTRASOUND_TIME_SLOT_GROUPS,
   ULTRASOUND_WHATSAPP_NUMBER,
 } from '@/config/ultrasound-scan';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from '@/lib/whatsapp/booking-message';
 
 interface UltrasoundBookingModalProps {
   isOpen: boolean;
@@ -39,11 +43,28 @@ export default function UltrasoundBookingModal({
 
   if (!isOpen) return null;
 
-  const waMessage = encodeURIComponent(
-    `Hi Henotic Diagnostics, I want to book ${preselectedService}${
-      location ? ` near ${location}` : ''
-    }${date ? ` on ${date} at ${slot}` : ''}.`,
-  );
+  const waMessage = buildWhatsAppBookingMessage({
+    title: 'NEW ULTRASOUND & SONOGRAPHY BOOKING REQUEST',
+    serviceDetails: [
+      { icon: '🔎', label: 'Selected Scan', value: preselectedService },
+      { icon: '💰', label: 'Indicative Tariff', value: preselectedPrice },
+      { icon: '🏥', label: 'Appointment Mode', value: 'In-Center PCPNDT-Compliant USG Suite' },
+    ],
+    patientDetails: [
+      { icon: '🆔', label: 'Booking Reference', value: submittedRef },
+      { icon: '👤', label: 'Patient Name', value: name.trim() },
+      { icon: '📞', label: 'Phone Number', value: phone.trim() },
+      { icon: '📅', label: 'Preferred Date', value: date || 'Earliest available' },
+      { icon: '⏰', label: 'Preferred Time', value: slot },
+      {
+        icon: '📍',
+        label: 'Preferred Area',
+        value: [location.trim(), defaultPincode ? `(${defaultPincode})` : ''].filter(Boolean).join(' '),
+      },
+    ],
+    portalName: 'Ultrasound Portal',
+  });
+  const waUrl = buildWhatsAppSendUrl(waMessage, ULTRASOUND_WHATSAPP_NUMBER);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -135,7 +156,7 @@ export default function UltrasoundBookingModal({
               </p>
               <div className="flex flex-wrap justify-center gap-3 pt-2">
                 <a
-                  href={`https://wa.me/${ULTRASOUND_WHATSAPP_NUMBER}?text=${waMessage}`}
+                  href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"

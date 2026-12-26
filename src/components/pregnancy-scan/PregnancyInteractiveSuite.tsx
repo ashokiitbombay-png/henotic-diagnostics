@@ -46,6 +46,10 @@ import {
   PregnancyProtocolDrawer,
 } from './PregnancyDetailModals';
 import PregnancyTrustSections from './PregnancyTrustSections';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from '@/lib/whatsapp/booking-message';
 
 function buildQuickDates() {
   const now = new Date();
@@ -209,17 +213,34 @@ export default function PregnancyInteractiveSuite({ data }: { data: PregnancyPag
       return;
     }
     setPhoneError('');
-    const lines = [
-      '*Pregnancy & Fetal Medicine Booking — Henotic Diagnostics*',
-      `Scan: ${formData.scanName}`,
-      formData.gestationalWeek ? `Gestational Week: ${formData.gestationalWeek}` : '',
-      `Patient Name: ${formData.name || 'Not specified'}`,
-      `Mobile: +91 ${digits}`,
-      `Date & Slot: ${formData.date} · ${formData.preferredSlot}`,
-      formData.femaleRadiologist ? 'Preference: Female Radiologist / Chaperone requested' : '',
-      formData.notes ? `Notes: ${formData.notes}` : '',
-    ].filter(Boolean);
-    setWhatsAppUrl(`https://wa.me/918879327184?text=${encodeURIComponent(lines.join('\n'))}`);
+    const matched = ALL_PREGNANCY_SERVICES.find((s) => s.name === formData.scanName);
+    const waText = buildWhatsAppBookingMessage({
+      title: 'NEW PREGNANCY & FETAL MEDICINE BOOKING REQUEST',
+      serviceDetails: [
+        { icon: '🔎', label: 'Enquiry Page', value: page.keyword },
+        { icon: '📦', label: 'Selected Prenatal Scan', value: formData.scanName },
+        { icon: '💰', label: 'Indicative Tariff', value: matched?.priceRange },
+        { icon: '⏳', label: 'Turnaround', value: matched?.tat },
+        { icon: '🏥', label: 'Appointment Mode', value: 'In-Center PCPNDT Form-F Suite' },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: formData.name.trim() || 'Not specified' },
+        { icon: '📞', label: 'Phone Number', value: `+91 ${digits}` },
+        { icon: '🩺', label: 'Gestational Week', value: formData.gestationalWeek.trim() },
+        { icon: '📅', label: 'Preferred Date', value: formData.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: formData.preferredSlot },
+        {
+          icon: '📋',
+          label: 'Radiologist Preference',
+          value: formData.femaleRadiologist
+            ? 'Female Radiologist / Trained Chaperone Requested'
+            : undefined,
+        },
+        { icon: '📝', label: 'Notes', value: formData.notes.trim() },
+      ],
+      portalName: 'Fetal Medicine Portal',
+    });
+    setWhatsAppUrl(buildWhatsAppSendUrl(waText));
     setBookingSuccess(true);
   };
 

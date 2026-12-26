@@ -12,6 +12,11 @@ import {
 import { useModalA11y } from '@/components/health-checkup/useModalA11y';
 import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
 
 interface DexaBookingModalProps {
   open: boolean;
@@ -125,28 +130,40 @@ export default function DexaBookingModal({
       }
     });
 
-    const message = [
-      `*NEW DEXA SCAN APPOINTMENT REQUEST*`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `🔎 *Enquiry Page:* ${pageKeyword}${defaultLocationText ? ` (${defaultLocationText})` : ''}`,
-      `🦴 *Selected Panel:* ${selected.title}`,
-      `💰 *Offer Price:* ₹${formatDexaINR(selected.offerPrice)} (MRP ₹${formatDexaINR(selected.mrp)})`,
-      `📋 *Coverage:* ${selected.totalTestsCount}`,
-      `⏱️ *Turnaround:* ${selected.tat}`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `👤 *Patient Name:* ${formData.name}`,
-      `📞 *Phone Number:* ${formData.phone}`,
-      formData.age ? `🎂 *Age / Gender:* ${formData.age} yrs / ${formData.gender}` : `👤 *Gender:* ${formData.gender}`,
-      formData.date ? `🗓️ *Preferred Date:* ${formData.date}` : `🗓️ *Preferred Date:* Earliest Available Slot`,
-      formattedTime ? `⏰ *Preferred Time:* ${formattedTime}` : `⏰ *Preferred Time:* Earliest Available Slot`,
-      formData.notes ? `📝 *Notes:* ${formData.notes}` : null,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `Sent via Henotic Diagnostics DEXA Portal`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const message = buildWhatsAppBookingMessage({
+      title: 'NEW DEXA BONE SCAN BOOKING REQUEST',
+      serviceDetails: [
+        {
+          icon: '🔎',
+          label: 'Enquiry Page',
+          value: `${pageKeyword}${defaultLocationText ? ` (${defaultLocationText})` : ''}`,
+        },
+        { icon: '📦', label: 'Selected Panel', value: selected.title },
+        {
+          icon: '💰',
+          label: 'Special Package Price',
+          value: formatWhatsAppPrice(selected.offerPrice, selected.mrp),
+        },
+        { icon: '📋', label: 'Coverage', value: selected.totalTestsCount },
+        { icon: '⏳', label: 'Turnaround', value: selected.tat },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: formData.name.trim() },
+        { icon: '📞', label: 'Phone Number', value: formData.phone.trim() },
+        {
+          icon: '🩺',
+          label: formData.age ? 'Age / Gender' : 'Gender',
+          value: formData.age ? `${formData.age} yrs / ${formData.gender}` : formData.gender,
+        },
+        { icon: '📅', label: 'Preferred Date', value: formData.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: formattedTime || 'Earliest available' },
+        { icon: '🏥', label: 'Appointment Mode', value: 'In-Center Open-Table DXA Suite' },
+        { icon: '📝', label: 'Address / Notes', value: formData.notes.trim() },
+      ],
+      portalName: 'DEXA Portal',
+    });
 
-    const waLink = `https://wa.me/${DEXA_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const waLink = buildWhatsAppSendUrl(message, DEXA_WHATSAPP_NUMBER);
     setWhatsAppUrl(waLink);
     setBookingSuccess(true);
 

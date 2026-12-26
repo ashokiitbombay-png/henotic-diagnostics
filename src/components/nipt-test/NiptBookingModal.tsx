@@ -7,6 +7,11 @@ import { NIPT_PHONE_DISPLAY, NIPT_PHONE_HREF, NIPT_WHATSAPP_NUMBER, formatNiptIN
 import { useModalA11y } from '@/components/health-checkup/useModalA11y';
 import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
 
 interface NiptBookingModalProps {
   open: boolean;
@@ -124,30 +129,45 @@ export default function NiptBookingModal({
       }
     });
 
-    const message = [
-      `*NEW NIPT PRENATAL SCREENING APPOINTMENT*`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `🔎 *Enquiry Page:* ${pageKeyword}${defaultLocationText ? ` (${defaultLocationText})` : ''}`,
-      `🧬 *Selected Panel:* ${selected.title}`,
-      `💰 *Offer Price:* ₹${formatNiptINR(selected.offerPrice)} (MRP ₹${formatNiptINR(selected.mrp)})`,
-      `🔬 *Coverage:* ${selected.totalTestsCount}`,
-      `⏱️ *Turnaround:* ${selected.tat}`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `👩 *Patient Name:* ${formData.name}`,
-      `📞 *Phone Number:* ${formData.phone}`,
-      formData.gestationWeeks ? `🤰 *Gestational Age:* ${formData.gestationWeeks} Weeks` : null,
-      `👶 *Pregnancy Type:* ${formData.pregnancyType}`,
-      formData.date ? `🗓️ *Preferred Date:* ${formData.date}` : `🗓️ *Preferred Date:* Earliest Available Slot`,
-      formattedTime ? `⏰ *Preferred Time:* ${formattedTime}` : `⏰ *Preferred Time:* Earliest Available Slot`,
-      `🏠 *Collection Mode:* ${formData.homeVisit ? 'Home Maternal Blood Collection' : 'Visit Kharghar Genetic Lab'}`,
-      formData.address ? `📍 *Location / Address:* ${formData.address}` : null,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `Sent via Henotic Diagnostics NIPT Portal`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const message = buildWhatsAppBookingMessage({
+      title: 'NEW NIPT PRENATAL SCREENING BOOKING REQUEST',
+      serviceDetails: [
+        {
+          icon: '🔎',
+          label: 'Enquiry Page',
+          value: `${pageKeyword}${defaultLocationText ? ` (${defaultLocationText})` : ''}`,
+        },
+        { icon: '🧬', label: 'Selected Panel', value: selected.title },
+        {
+          icon: '💰',
+          label: 'Special Package Price',
+          value: formatWhatsAppPrice(selected.offerPrice, selected.mrp),
+        },
+        { icon: '🔬', label: 'Coverage', value: selected.totalTestsCount },
+        { icon: '⏳', label: 'Turnaround', value: selected.tat },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: formData.name.trim() },
+        { icon: '📞', label: 'Phone Number', value: formData.phone.trim() },
+        {
+          icon: '🩺',
+          label: 'Gestational Age',
+          value: formData.gestationWeeks ? `${formData.gestationWeeks} Weeks` : undefined,
+        },
+        { icon: '📋', label: 'Pregnancy Type', value: formData.pregnancyType },
+        { icon: '📅', label: 'Preferred Date', value: formData.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: formattedTime || 'Earliest available' },
+        {
+          icon: '🏠',
+          label: 'Sample Collection',
+          value: formData.homeVisit ? 'Home Maternal Blood Collection' : 'Visit Kharghar Genetic Lab',
+        },
+        { icon: '📍', label: 'Address', value: formData.address.trim() },
+      ],
+      portalName: 'NIPT Portal',
+    });
 
-    const waLink = `https://wa.me/${NIPT_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const waLink = buildWhatsAppSendUrl(message, NIPT_WHATSAPP_NUMBER);
     setWhatsAppUrl(waLink);
     setBookingSuccess(true);
 

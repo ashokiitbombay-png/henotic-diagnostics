@@ -21,6 +21,10 @@ import {
   BREAST_PILLARS,
   MODALITY_BADGE,
 } from '@/config/breast-imaging';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from '@/lib/whatsapp/booking-message';
 
 interface BreastBookingModalProps {
   open: boolean;
@@ -97,20 +101,34 @@ export default function BreastBookingModal({
     setError('');
     setSubmitted(true);
 
-    const lines = [
-      'Hello Henotic Diagnostics Women’s Breast Imaging Wing,',
-      `I would like to book: *${serviceName}*`,
-      `Visit Type: *${mode === 'screening' ? 'Preventive Breast Screening' : 'Priority Symptomatic Diagnostic'}*`,
-      'Appointment Mode: In-Center Female-Led Private Suite (No home visit)',
-      defaultLocation ? `Preferred Area: ${defaultLocation}` : null,
-      `Preferred Date: ${date}`,
-      `Preferred Slot: ${slot}`,
-      `Patient Name: ${patientName.trim()}`,
-      `Mobile: +91 ${cleaned}`,
-      notes.trim() ? `Clinical / Comfort Notes: ${notes.trim()}` : null,
-    ].filter(Boolean);
+    const waText = buildWhatsAppBookingMessage({
+      title: 'NEW BREAST IMAGING & MAMMOGRAPHY BOOKING REQUEST',
+      serviceDetails: [
+        { icon: '🔎', label: 'Selected Scan', value: serviceName },
+        {
+          icon: '📋',
+          label: 'Visit Type',
+          value:
+            mode === 'screening'
+              ? 'Preventive Breast Screening'
+              : 'Priority Symptomatic Diagnostic',
+        },
+        { icon: '💰', label: 'Indicative Tariff', value: matchedService?.priceHint },
+        { icon: '⏳', label: 'Turnaround', value: matchedService?.reportTurnaround },
+        { icon: '🏥', label: 'Appointment Mode', value: 'In-Center 100% Female-Led Private Suite' },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: patientName.trim() },
+        { icon: '📞', label: 'Phone Number', value: `+91 ${cleaned}` },
+        { icon: '📅', label: 'Preferred Date', value: date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: slot },
+        { icon: '📍', label: 'Preferred Area', value: defaultLocation },
+        { icon: '📝', label: 'Clinical / Comfort Notes', value: notes.trim() },
+      ],
+      portalName: "Women's Breast Imaging Wing",
+    });
 
-    const waUrl = `https://wa.me/918879327184?text=${encodeURIComponent(lines.join('\n'))}`;
+    const waUrl = buildWhatsAppSendUrl(waText);
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 

@@ -8,6 +8,10 @@ import {
   DOPPLER_PHONE_DISPLAY,
   DOPPLER_PHONE_HREF,
 } from '@/config/doppler-scan';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from '@/lib/whatsapp/booking-message';
 
 interface DopplerBookingModalProps {
   open: boolean;
@@ -100,18 +104,31 @@ export function DopplerBookingModal({
       setSubmitting(false);
     }
 
-    const lines = [
-      '*Doppler Study Booking — Henotic Diagnostics*',
-      urgentDvt ? 'PRIORITY: URGENT / SUSPECTED DVT TRIAGE' : '',
-      `Scan: ${scanName}`,
-      sideOrWeek ? `Side / Gest. Week: ${sideOrWeek}` : '',
-      `Patient Name: ${name.trim() || 'Not specified'}`,
-      `Mobile: +91 ${digits}`,
-      `City: ${initialCity}${initialPincode ? ` (${initialPincode})` : ''}`,
-      `Preferred Date & Slot: ${date} • ${preferredSlot}`,
-      notes ? `Notes: ${notes}` : '',
-    ].filter(Boolean);
-    setWhatsAppUrl(`https://wa.me/918879327184?text=${encodeURIComponent(lines.join('\n'))}`);
+    const waText = buildWhatsAppBookingMessage({
+      title: 'NEW COLOR DOPPLER STUDY BOOKING REQUEST',
+      priorityBanner: urgentDvt ? 'URGENT / SUSPECTED DVT SAME-DAY TRIAGE' : undefined,
+      serviceDetails: [
+        { icon: '🔎', label: 'Selected Scan', value: scanName },
+        { icon: '💰', label: 'Indicative Tariff', value: selectedService?.priceRange },
+        { icon: '⏳', label: 'Turnaround', value: selectedService?.tat },
+        { icon: '🩺', label: 'Side / Gest. Week', value: sideOrWeek.trim() },
+        { icon: '🏥', label: 'Appointment Mode', value: 'In-Center Contrast-Free Vascular Suite' },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: name.trim() || 'Not specified' },
+        { icon: '📞', label: 'Phone Number', value: `+91 ${digits}` },
+        { icon: '📅', label: 'Preferred Date', value: date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: preferredSlot },
+        {
+          icon: '📍',
+          label: 'Preferred Area',
+          value: `${initialCity}${initialPincode ? ` (${initialPincode})` : ''}`,
+        },
+        { icon: '📝', label: 'Notes', value: notes.trim() },
+      ],
+      portalName: 'Vascular Doppler Portal',
+    });
+    setWhatsAppUrl(buildWhatsAppSendUrl(waText));
     setSuccess(true);
   };
 

@@ -14,6 +14,11 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
 
 export interface PatientBookingFormProps {
   mode?: 'inline' | 'modal';
@@ -356,9 +361,46 @@ export default function PatientBookingForm({
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <a
-              href={`https://wa.me/918879327184?text=${encodeURIComponent(
-                `Hi Henotic Diagnostics, my booking ref is ${confirmation.appointmentId} for ${service}${city ? ` in ${city}` : ''}.`,
-              )}`}
+              href={buildWhatsAppSendUrl(
+                buildWhatsAppBookingMessage({
+                  title: 'NEW DIAGNOSTIC APPOINTMENT BOOKING REQUEST',
+                  serviceDetails: [
+                    { icon: '🆔', label: 'Booking Reference', value: confirmation.appointmentId },
+                    { icon: '🔬', label: 'Selected Test / Service', value: service },
+                    {
+                      icon: '💰',
+                      label: 'Indicative Price',
+                      value: formatWhatsAppPrice(defaultPrice),
+                    },
+                    { icon: '🏠', label: 'Sample Collection', value: collectionType },
+                  ],
+                  patientDetails: [
+                    { icon: '👤', label: 'Patient Name', value: name.trim() },
+                    { icon: '📞', label: 'Phone Number', value: phone.trim() },
+                    { icon: '📧', label: 'Email', value: email.trim() },
+                    { icon: '📅', label: 'Preferred Date', value: date || 'Earliest available' },
+                    { icon: '⏰', label: 'Preferred Time', value: time || 'Earliest available' },
+                    {
+                      icon: '📍',
+                      label: 'Address / Area',
+                      value: [city.trim(), pincode.trim() ? `PIN ${pincode.trim()}` : '']
+                        .filter(Boolean)
+                        .join(', '),
+                    },
+                    {
+                      icon: '📝',
+                      label: 'Notes',
+                      value: [
+                        notes.trim(),
+                        confirmation.prescriptionUploaded ? 'Prescription uploaded securely' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' | '),
+                    },
+                  ],
+                  portalName: 'Portal',
+                }),
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"

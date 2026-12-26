@@ -1,5 +1,6 @@
 import nodemailer, { type SendMailOptions } from 'nodemailer';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import { WHATSAPP_DIVIDER } from '@/lib/whatsapp/booking-message';
 
 export { normalizeIndianMobile };
 
@@ -355,7 +356,7 @@ function buildAdminWhatsAppText(payload: BookingAlertPayload, istTime: string): 
 
   return [
     payload.isTest ? '🧪 *[TEST ALERT] HENOTIC DIAGNOSTICS BOOKING*' : '🚨 *NEW PRIORITY APPOINTMENT BOOKING*',
-    `━━━━━━━━━━━━━━━━━━━━━━`,
+    WHATSAPP_DIVIDER,
     `🆔 *Booking ID:* ${payload.appointmentId}`,
     `👤 *Patient:* ${payload.name}`,
     `📱 *Mobile:* ${displayPhone}`,
@@ -364,13 +365,13 @@ function buildAdminWhatsAppText(payload: BookingAlertPayload, istTime: string): 
     `🔬 *Test / Scan:* ${payload.service}`,
     typeof payload.price === 'number' ? `💰 *Price:* ₹${payload.price.toLocaleString('en-IN')}` : null,
     `🏥 *Center / Area:* ${payload.location || 'Kharghar / General'}`,
-    `🗓️ *Date:* ${payload.date || 'Earliest Available'}`,
+    `📅 *Date:* ${payload.date || 'Earliest Available'}`,
     `⏰ *Time Slot:* ${payload.time || 'Earliest Slot'}`,
     payload.collectionType ? `🏠 *Collection:* ${payload.collectionType}` : null,
     payload.notes ? `📝 *Notes:* ${payload.notes}` : null,
     payload.source || payload.channel ? `🌐 *Source:* ${[payload.channel, payload.source].filter(Boolean).join(' · ')}` : null,
     `🕒 *Booked At (IST):* ${istTime}`,
-    `━━━━━━━━━━━━━━━━━━━━━━`,
+    WHATSAPP_DIVIDER,
     local10 ? `Quick WhatsApp Patient: https://wa.me/91${local10}` : null,
   ]
     .filter(Boolean)

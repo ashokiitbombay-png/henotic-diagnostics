@@ -3,6 +3,10 @@
 import React, { useState } from "react";
 import { submitClientBooking } from "@/lib/booking/submit-client-booking";
 import { normalizePatientPhone } from "@/lib/validations/bookingSchema";
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from "@/lib/whatsapp/booking-message";
 
 // Raw Data processing for dropdowns
 const rawCities = [
@@ -77,8 +81,23 @@ export default function AboutBookingForm() {
         setErrorMsg(res.error);
       }
     });
-    const message = `*Secure Appointment Request*%0A%0A*Name:* ${formData.name}%0A*Mobile:* ${cleanPhone}%0A*Test:* ${formData.test}%0A*Center:* ${formData.center}%0A*Date:* ${formData.date}%0A*Time:* ${formData.time}%0A%0A_Please confirm my priority booking._`;
-    window.open(`https://wa.me/918879327184?text=${message}`, '_blank', 'noopener,noreferrer');
+    const message = buildWhatsAppBookingMessage({
+      title: "NEW DIAGNOSTIC APPOINTMENT BOOKING REQUEST",
+      serviceDetails: [
+        { icon: "🔎", label: "Enquiry Page", value: "About Us Booking Portal" },
+        { icon: "🔬", label: "Selected Test", value: formData.test },
+        { icon: "🏥", label: "Preferred Center", value: formData.center },
+      ],
+      patientDetails: [
+        { icon: "👤", label: "Patient Name", value: formData.name.trim() },
+        { icon: "📞", label: "Phone Number", value: cleanPhone },
+        { icon: "📧", label: "Email", value: formData.email.trim() },
+        { icon: "📅", label: "Preferred Date", value: formData.date || "Earliest available" },
+        { icon: "⏰", label: "Preferred Time", value: formData.time || "Earliest available" },
+      ],
+      portalName: "Portal",
+    });
+    window.open(buildWhatsAppSendUrl(message), '_blank', 'noopener,noreferrer');
   };
 
   return (

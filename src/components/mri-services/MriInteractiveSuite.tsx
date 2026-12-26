@@ -2,6 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
+import {
   Activity,
   AlertCircle,
   ArrowRight,
@@ -485,20 +490,36 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
     if (!/^[6-9]\d{9}$/.test(phone)) return setFormError('Enter a valid 10-digit Indian mobile number.');
     if (!form.scan.trim()) return setFormError('Please enter the MRI scan prescribed.');
     setFormError('');
-    const message = [
-      '*MRI APPOINTMENT ENQUIRY – HENOTIC DIAGNOSTICS*',
-      `Patient name: ${form.name.trim()}`,
-      `Mobile: ${phone}`,
-      `MRI scan: ${form.scan}`,
-      `Preferred location: ${form.location || 'To be discussed'}`,
-      `Preferred date: ${form.date || 'Flexible'}`,
-      `Preferred time: ${form.time || 'Flexible'}`,
-      `Notes: ${form.notes || 'None'}`,
-      '',
-      'Please confirm centre availability, preparation instructions and the applicable price.',
-    ].join('\n');
+    const matchedPrice = lookupOfficialScanPrice(form.scan);
+    const hasPriceInScan = /\(₹[\d,]+\)\s*$/.test(form.scan.trim());
+    const message = buildWhatsAppBookingMessage({
+      title: 'NEW 3.0T MRI SCAN BOOKING REQUEST',
+      serviceDetails: [
+        {
+          icon: '🔎',
+          label: 'Enquiry Page',
+          value: form.location ? `${page.keyword} (${form.location})` : page.keyword,
+        },
+        { icon: '📦', label: 'Selected MRI Scan', value: form.scan.trim() },
+        {
+          icon: '💰',
+          label: 'Official Rate',
+          value: !hasPriceInScan && matchedPrice !== undefined ? formatWhatsAppPrice(matchedPrice) : undefined,
+        },
+        { icon: '🏥', label: 'Appointment Mode', value: 'In-Center 3.0T Wide-Bore MRI Suite' },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: form.name.trim() },
+        { icon: '📞', label: 'Phone Number', value: phone },
+        { icon: '📅', label: 'Preferred Date', value: form.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: form.time || 'Earliest available' },
+        { icon: '📍', label: 'Preferred Area / Hub', value: form.location.trim() || 'To be discussed' },
+        { icon: '📝', label: 'Implants / Safety Notes', value: form.notes.trim() },
+      ],
+      portalName: 'MRI Imaging Portal',
+    });
     window.open(
-      `https://wa.me/${MRI_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+      buildWhatsAppSendUrl(message, MRI_WHATSAPP_NUMBER),
       '_blank',
       'noopener,noreferrer',
     );

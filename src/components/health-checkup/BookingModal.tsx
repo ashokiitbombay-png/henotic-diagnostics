@@ -7,6 +7,11 @@ import { LAB_PHONE_DISPLAY, LAB_PHONE_TEL, LAB_WHATSAPP_NUMBER, formatINR } from
 import { useModalA11y } from './useModalA11y';
 import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+  formatWhatsAppPrice,
+} from '@/lib/whatsapp/booking-message';
 
 interface BookingModalProps {
   open: boolean;
@@ -89,27 +94,34 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
       }
     });
 
-    const message = [
-      `*NEW HEALTH CHECKUP BOOKING REQUEST*`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `🔎 *Enquiry Page:* ${pageKeyword}`,
-      `📦 *Package:* ${selected.title} (${selected.totalTests} Tests)`,
-      `💰 *Special Package Price:* ₹${formatINR(selected.offerPrice)} (MRP: ₹${formatINR(selected.mrp)})`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `👤 *Patient Name:* ${formData.name}`,
-      `📞 *Phone Number:* ${formData.phone}`,
-      formData.email ? `📧 *Email:* ${formData.email}` : null,
-      `🗓️ *Preferred Date:* ${formData.date || 'Earliest available'}`,
-      `⏰ *Preferred Time:* ${formattedTime || 'Earliest available'}`,
-      `🏠 *Sample Collection:* ${formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center'}`,
-      formData.address ? `📍 *Address:* ${formData.address}` : null,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `Sent via Henotic Diagnostics Portal`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const message = buildWhatsAppBookingMessage({
+      title: 'NEW HEALTH CHECKUP BOOKING REQUEST',
+      serviceDetails: [
+        { icon: '🔎', label: 'Enquiry Page', value: pageKeyword },
+        { icon: '📦', label: 'Package', value: `${selected.title} (${selected.totalTests} Tests)` },
+        {
+          icon: '💰',
+          label: 'Special Package Price',
+          value: formatWhatsAppPrice(selected.offerPrice, selected.mrp),
+        },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: formData.name.trim() },
+        { icon: '📞', label: 'Phone Number', value: formData.phone.trim() },
+        { icon: '📧', label: 'Email', value: formData.email.trim() },
+        { icon: '📅', label: 'Preferred Date', value: formData.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: formattedTime || 'Earliest available' },
+        {
+          icon: '🏠',
+          label: 'Sample Collection',
+          value: formData.homeVisit ? '24/7 Home Sample Pickup' : 'Visit Center',
+        },
+        { icon: '📍', label: 'Address', value: formData.address.trim() },
+      ],
+      portalName: 'Portal',
+    });
 
-    const link = `https://wa.me/${LAB_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const link = buildWhatsAppSendUrl(message, LAB_WHATSAPP_NUMBER);
     setWaUrl(link);
     setSuccess(true);
     window.open(link, '_blank', 'noopener,noreferrer');
