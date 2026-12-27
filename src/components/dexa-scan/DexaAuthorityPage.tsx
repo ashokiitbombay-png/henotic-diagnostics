@@ -7,6 +7,11 @@ import {
 } from '@/config/dexa-scan';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import DexaSchema from './DexaSchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import DexaInteractiveSuite from './DexaInteractiveSuite';
 import RelatedDexaLinks from './RelatedDexaLinks';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
@@ -61,17 +66,24 @@ export function buildDexaMetadata(
       url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options?.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: DEXA_HERO_SERP_IMAGE,
-          width: 1200,
-          height: 630,
-          alt: `${page.keyword} Suite at Henotic Diagnostics`,
-          type: 'image/webp',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('bone-health', {
+          keyword: page.keyword,
+          locationLabel: locationContext?.locationName || locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options?.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: DEXA_HERO_SERP_IMAGE,
+            width: 1200,
+            height: 630,
+            alt: `${page.keyword} Suite at Henotic Diagnostics`,
+            type: 'image/webp',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -164,6 +176,14 @@ export default function DexaAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="bone-health"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-10 sm:space-y-16">
         <DexaInteractiveSuite data={data} />

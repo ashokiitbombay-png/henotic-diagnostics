@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Bone, BookOpen, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   DEXA_HERO_SERP_IMAGE,
   DEXA_MACRO_REGIONS,
@@ -72,14 +77,17 @@ export const metadata: Metadata = {
     title: 'Bone Health & DEXA Scan Hub | Henotic Diagnostics',
     description:
       'Explore 5 core Bone Health & DEXA clinical pillars, Nuclear Bone Scan vs QCT guide, and 9 regional macro-hubs with open-table in-center scanner access.',
-    images: [
-      {
-        url: DEXA_HERO_SERP_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: 'Henotic Diagnostics Bone Health & DEXA Scan Hub',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('bone-health').images,
+      [
+        {
+          url: DEXA_HERO_SERP_IMAGE,
+          width: 1200,
+          height: 630,
+          alt: 'Henotic Diagnostics Bone Health & DEXA Scan Hub',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -115,6 +123,8 @@ export default function BoneHealthHubPage() {
         heroImageOverride={DEXA_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="bone-health" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Summary */}

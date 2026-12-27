@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, Dna, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   STATIC_GENETIC_GUIDES,
   STATIC_WES_PAGES,
@@ -71,7 +76,10 @@ export const metadata: Metadata = {
     title: 'Genetic Testing & Whole Exome Sequencing (WES) Hub | Henotic Diagnostics',
     description:
       'Explore 5 core WES/CES clinical pillars, comparison guides, and 9 regional macro-hubs with 24/7 cold-chain EDTA home pickup.',
-    images: [{ url: HUB_HERO_IMAGE, width: 1200, height: 630, alt: 'Henotic Diagnostics Genetic Testing & WES Hub' }],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('genetic-testing').images,
+      [{ url: HUB_HERO_IMAGE, width: 1200, height: 630, alt: 'Henotic Diagnostics Genetic Testing & WES Hub' }],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -107,6 +115,8 @@ export default function GeneticTestingHubPage() {
         heroImageOverride={HUB_HERO_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="genetic-testing" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Summary */}

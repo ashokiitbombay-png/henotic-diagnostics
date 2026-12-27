@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, HeartHandshake, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   ALL_BREAST_SERVICES,
   BREAST_HERO_SERP_IMAGE,
@@ -73,15 +78,18 @@ export const metadata: Metadata = {
     title: 'Breast Imaging, 3D Mammography & Sonomammography | Henotic',
     description:
       'Explore 5 female-led Breast Imaging pillars, 4 screening packages (₹1,699–₹5,499), 2D vs 3D DBT vs Sono guide, and 9 regional Maharashtra macro-hubs.',
-    images: [
-      {
-        url: HERO_ABS,
-        width: 1200,
-        height: 675,
-        alt: 'Henotic Diagnostics Female-Led 3D Mammography & Breast Imaging Sanctuary',
-        type: 'image/jpeg',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('breast-imaging').images,
+      [
+        {
+          url: HERO_ABS,
+          width: 1200,
+          height: 675,
+          alt: 'Henotic Diagnostics Female-Led 3D Mammography & Breast Imaging Sanctuary',
+          type: 'image/jpeg',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -114,6 +122,8 @@ export default function BreastImagingHubPage() {
         heroImageOverride={BREAST_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="breast-imaging" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Overview */}

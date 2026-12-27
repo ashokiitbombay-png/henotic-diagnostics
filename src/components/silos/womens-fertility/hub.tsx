@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, HeartHandshake, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   ALL_FERTILITY_SERVICES,
   CROSS_ECOSYSTEM_HUBS,
@@ -62,15 +67,18 @@ export const metadata: Metadata = {
     title: "Women's Health & Fertility Services | Follicular Study, HSG & SSG",
     description:
       'Explore 6 female-led fertility pillars, 4 curated cycle & wellness packages (₹2,499–₹3,999), Follicular Study vs HSG vs SSG guide, and 9 regional Maharashtra macro-hubs.',
-    images: [
-      {
-        url: HERO_ABS,
-        width: 1200,
-        height: 675,
-        alt: "Henotic Diagnostics Female-Led Women's Health & Fertility Sanctuary",
-        type: 'image/jpeg',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('womens-fertility').images,
+      [
+        {
+          url: HERO_ABS,
+          width: 1200,
+          height: 675,
+          alt: "Henotic Diagnostics Female-Led Women's Health & Fertility Sanctuary",
+          type: 'image/jpeg',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -103,6 +111,8 @@ export default function WomensFertilityHubPage() {
         heroImageOverride={FERTILITY_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="womens-fertility" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Overview */}

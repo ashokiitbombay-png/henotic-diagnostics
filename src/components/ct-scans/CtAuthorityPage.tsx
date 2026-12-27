@@ -14,6 +14,11 @@ import PatientBookingForm from '@/components/public/PatientBookingForm';
 import CtSchema from './CtSchema';
 import CtInteractiveSuite from './CtInteractiveSuite';
 import RelatedCtLinks from './RelatedCtLinks';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
@@ -74,17 +79,24 @@ export function buildCtMetadata(
       url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options?.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: heroAbs,
-          width: 1200,
-          height: 675,
-          alt: `${page.keyword} at Henotic Diagnostics`,
-          type: 'image/webp',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('ct-scans', {
+          keyword: page.keyword,
+          locationLabel: locationContext?.locationName || locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options?.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: heroAbs,
+            width: 1200,
+            height: 675,
+            alt: `${page.keyword} at Henotic Diagnostics`,
+            type: 'image/webp',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -166,6 +178,14 @@ export default function CtAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="ct-scans"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <CtInteractiveSuite data={data} />
 

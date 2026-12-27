@@ -12,6 +12,11 @@ import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
 import DopplerSchema from './DopplerSchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import DopplerInteractiveSuite from './DopplerInteractiveSuite';
 import RelatedDopplerLinks from './RelatedDopplerLinks';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
@@ -79,17 +84,24 @@ export function buildDopplerMetadata(
       url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options?.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: heroAbs,
-          width: 1200,
-          height: 630,
-          alt: `${page.keyword} Vascular Duplex Suite at Henotic Diagnostics`,
-          type: 'image/jpeg',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('doppler-studies', {
+          keyword: page.keyword,
+          locationLabel: locationContext?.locationName || locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options?.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: heroAbs,
+            width: 1200,
+            height: 630,
+            alt: `${page.keyword} Vascular Duplex Suite at Henotic Diagnostics`,
+            type: 'image/jpeg',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -171,6 +183,14 @@ export default function DopplerAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="doppler-studies"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <DopplerInteractiveSuite data={data} />
 

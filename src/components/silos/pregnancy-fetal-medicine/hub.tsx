@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Baby, BookOpen, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   ALL_PREGNANCY_SERVICES,
   PREGNANCY_HERO_SERP_IMAGE,
@@ -73,15 +78,18 @@ export const metadata: Metadata = {
     title: 'Pregnancy & Fetal Medicine Hub (30 Scans) | Henotic',
     description:
       'Explore 10 core Pregnancy & Fetal Medicine pillars, 30 PCPNDT-compliant obstetric scans, NT vs Anomaly vs Growth Doppler BPP guide, and 9 regional Maharashtra macro-hubs.',
-    images: [
-      {
-        url: HERO_ABS,
-        width: 1200,
-        height: 630,
-        alt: 'Henotic Diagnostics Pregnancy & Fetal Medicine Hub',
-        type: 'image/jpeg',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('pregnancy-fetal-medicine').images,
+      [
+        {
+          url: HERO_ABS,
+          width: 1200,
+          height: 630,
+          alt: 'Henotic Diagnostics Pregnancy & Fetal Medicine Hub',
+          type: 'image/jpeg',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -114,6 +122,8 @@ export default function PregnancyFetalMedicineHubPage() {
         heroImageOverride={PREGNANCY_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="pregnancy-fetal-medicine" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Overview */}

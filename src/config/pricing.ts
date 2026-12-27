@@ -402,6 +402,37 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'medical-imaging-center', serviceName: 'Medical Imaging Center Suite (USG/X-Ray)', henoticPrice: 1200, marketPrice: 1800, savings: 33, currency: 'INR', category: 'Diagnostic Services' },
   { serviceSlug: 'pathology-lab', serviceName: 'Pathology Lab Core Blood Panel', henoticPrice: 499, marketPrice: 1100, savings: 55, currency: 'INR', category: 'Diagnostic Services' },
   { serviceSlug: 'diagnostic-lab', serviceName: 'Diagnostic Lab Preventive Blood Panel', henoticPrice: 499, marketPrice: 1100, savings: 55, currency: 'INR', category: 'Diagnostic Services' },
+
+  // ────────────────────────────────────
+  // INTERVENTIONAL CARDIOLOGY (27)
+  // ────────────────────────────────────
+  { serviceSlug: 'interventional-cardiology', serviceName: 'Interventional Cardiology & Cath Lab Suite', henoticPrice: 40000, marketPrice: 52000, savings: 23, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'coronary-angioplasty', serviceName: 'Coronary Angioplasty (Transradial PTCA)', henoticPrice: 195000, marketPrice: 240000, savings: 19, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'coronary-stenting', serviceName: 'Coronary Stenting (Single-Vessel)', henoticPrice: 198000, marketPrice: 245000, savings: 19, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'percutaneous-coronary-intervention', serviceName: 'Percutaneous Coronary Intervention (Multi-Vessel PCI)', henoticPrice: 240000, marketPrice: 295000, savings: 19, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'drug-eluting-stent', serviceName: 'Drug-Eluting Stent (DES — NPPA-Aligned)', henoticPrice: 190000, marketPrice: 235000, savings: 19, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'chronic-total-occlusion-pci', serviceName: 'Chronic Total Occlusion (CTO) PCI', henoticPrice: 265000, marketPrice: 325000, savings: 18, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'bifurcation-pci', serviceName: 'Bifurcation PCI (DK-Crush / Left Main)', henoticPrice: 250000, marketPrice: 305000, savings: 18, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'rotational-atherectomy', serviceName: 'Rotational Atherectomy (Rotablation)', henoticPrice: 260000, marketPrice: 315000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'intravascular-lithotripsy', serviceName: 'Intravascular Lithotripsy (IVL / Shockwave)', henoticPrice: 285000, marketPrice: 345000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'coronary-angiography', serviceName: 'Transradial Coronary Angiography (CAG)', henoticPrice: 40000, marketPrice: 52000, savings: 23, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'coronary-ffr', serviceName: 'Coronary FFR Pressure-Wire Study', henoticPrice: 150000, marketPrice: 185000, savings: 19, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'coronary-ifr', serviceName: 'Coronary iFR / RFR (Adenosine-Free)', henoticPrice: 155000, marketPrice: 190000, savings: 18, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'intravascular-ultrasound', serviceName: 'Intravascular Ultrasound (IVUS)', henoticPrice: 175000, marketPrice: 215000, savings: 19, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'coronary-oct', serviceName: 'Coronary OCT (10-Micron Imaging)', henoticPrice: 185000, marketPrice: 225000, savings: 18, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'transcatheter-aortic-valve-replacement', serviceName: 'TAVR / TAVI Pre-Workup & Heart-Team Sizing', henoticPrice: 90000, marketPrice: 115000, savings: 22, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'transcatheter-mitral-valve-repair', serviceName: 'TMVR / MitraClip Evaluation', henoticPrice: 155000, marketPrice: 195000, savings: 21, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'left-atrial-appendage-closure', serviceName: 'Left Atrial Appendage Closure (LAAC)', henoticPrice: 410000, marketPrice: 480000, savings: 15, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'asd-device-closure', serviceName: 'ASD Device Closure', henoticPrice: 480000, marketPrice: 580000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'pfo-device-closure', serviceName: 'PFO Device Closure', henoticPrice: 450000, marketPrice: 540000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'vsd-device-closure', serviceName: 'VSD Device Closure', henoticPrice: 500000, marketPrice: 600000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'pda-device-closure', serviceName: 'PDA Device Closure', henoticPrice: 430000, marketPrice: 520000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'aortic-coarctation-stenting', serviceName: 'Aortic Coarctation Stenting (CoA)', henoticPrice: 440000, marketPrice: 540000, savings: 19, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'balloon-mitral-valvotomy', serviceName: 'Balloon Mitral Valvotomy (BMV / PTMC)', henoticPrice: 300000, marketPrice: 360000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'aortic-balloon-valvuloplasty', serviceName: 'Aortic Balloon Valvuloplasty (BAV)', henoticPrice: 300000, marketPrice: 360000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'pulmonary-balloon-valvuloplasty', serviceName: 'Pulmonary Balloon Valvuloplasty (BPV)', henoticPrice: 290000, marketPrice: 350000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'intra-aortic-balloon-pump', serviceName: 'Intra-Aortic Balloon Pump (IABP)', henoticPrice: 135000, marketPrice: 165000, savings: 18, currency: 'INR', category: 'Interventional Cardiology' },
+  { serviceSlug: 'impella-device-insertion', serviceName: 'Impella Device Insertion (pLVAD)', henoticPrice: 495000, marketPrice: 580000, savings: 15, currency: 'INR', category: 'Interventional Cardiology' },
 ];
 
 // ────────────────────────────────────

@@ -12,6 +12,11 @@ import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
 import PathologySchema from './PathologySchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import PathologyInteractiveSuite from './PathologyInteractiveSuite';
 import RelatedPathologyLinks from './RelatedPathologyLinks';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
@@ -74,17 +79,24 @@ export function buildPathologyMetadata(
       url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options?.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: heroAbs,
-          width: 1200,
-          height: 675,
-          alt: `${page.keyword} at Henotic Diagnostics`,
-          type: 'image/jpeg',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('pathology-lab-tests', {
+          keyword: page.keyword,
+          locationLabel: locationContext?.locationName || locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options?.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: heroAbs,
+            width: 1200,
+            height: 675,
+            alt: `${page.keyword} at Henotic Diagnostics`,
+            type: 'image/jpeg',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -166,6 +178,14 @@ export default function PathologyAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="pathology-lab-tests"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <PathologyInteractiveSuite data={data} />
 

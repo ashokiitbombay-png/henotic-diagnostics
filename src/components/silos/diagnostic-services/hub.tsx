@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, Building2, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   ALL_DIAGNOSTIC_SERVICES,
   DIAGNOSTIC_HERO_SERP_IMAGE,
@@ -72,15 +77,18 @@ export const metadata: Metadata = {
     title: 'Diagnostic Services Hub — Center, Lab & Radiology | Henotic',
     description:
       'Explore 5 core Diagnostic Services pillars, 10 integrated services, comparison guide, and 9 regional Maharashtra macro-hubs across 126 verified centers.',
-    images: [
-      {
-        url: HERO_ABS,
-        width: 1200,
-        height: 630,
-        alt: 'Henotic Diagnostics Multi-Specialty Diagnostic Services Hub',
-        type: 'image/jpeg',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('diagnostic-services').images,
+      [
+        {
+          url: HERO_ABS,
+          width: 1200,
+          height: 630,
+          alt: 'Henotic Diagnostics Multi-Specialty Diagnostic Services Hub',
+          type: 'image/jpeg',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -113,6 +121,8 @@ export default function DiagnosticServicesHubPage() {
         heroImageOverride={DIAGNOSTIC_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="diagnostic-services" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Overview */}

@@ -12,6 +12,11 @@ import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
 import FertilitySchema from './FertilitySchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import FertilityInteractiveSuite from './FertilityInteractiveSuite';
 import RelatedFertilityLinks from './RelatedFertilityLinks';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
@@ -74,17 +79,24 @@ export function buildFertilityMetadata(
       url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options?.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: heroAbs,
-          width: 1200,
-          height: 675,
-          alt: `${page.keyword} at Henotic Diagnostics`,
-          type: 'image/jpeg',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('womens-fertility', {
+          keyword: page.keyword,
+          locationLabel: locationContext?.locationName || locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options?.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: heroAbs,
+            width: 1200,
+            height: 675,
+            alt: `${page.keyword} at Henotic Diagnostics`,
+            type: 'image/jpeg',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -166,6 +178,14 @@ export default function FertilityAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="womens-fertility"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <FertilityInteractiveSuite data={data} />
 

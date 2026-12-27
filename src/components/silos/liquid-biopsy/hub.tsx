@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, Dna, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   LIQUID_BIOPSY_HERO_SERP_IMAGE,
   LIQUID_BIOPSY_MACRO_REGIONS,
@@ -78,14 +83,17 @@ export const metadata: Metadata = {
     title: 'Liquid Biopsy NGS & ctDNA Oncology Hub | Henotic Diagnostics',
     description:
       'Explore 5 core Liquid Biopsy NGS clinical pillars, Liquid Biopsy vs Tissue Biopsy vs PCR guide, and 9 regional macro-hubs with 24/7 ambient Streck tube pickup.',
-    images: [
-      {
-        url: LIQUID_BIOPSY_HERO_SERP_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: 'Henotic Diagnostics Liquid Biopsy NGS & ctDNA Oncology Hub',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('liquid-biopsy').images,
+      [
+        {
+          url: LIQUID_BIOPSY_HERO_SERP_IMAGE,
+          width: 1200,
+          height: 630,
+          alt: 'Henotic Diagnostics Liquid Biopsy NGS & ctDNA Oncology Hub',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -131,6 +139,8 @@ export default function LiquidBiopsyCategoryHubPage() {
         hideBreadcrumbSchema
         h1Id="service-hero-h1"
       />
+
+      <SerpImageGalleryStrip category="liquid-biopsy" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-12 space-y-12 sm:space-y-16">
         {/* AEO Quick Answer */}

@@ -1,0 +1,68 @@
+import type { InterventionalSerpImage } from '@/config/interventional-cardiology';
+import { toAbsoluteInterventionalImageUrl } from '@/config/interventional-cardiology';
+
+interface InterventionalCardiologySerpGalleryStripProps {
+  images: [InterventionalSerpImage, InterventionalSerpImage, InterventionalSerpImage];
+  heading?: string;
+}
+
+/**
+ * Crawlable SSR 3-Image Visual Clinical Strip optimized for Google Organic
+ * 3-thumbnail SERP display (full-bleed `with-bg` Cath Lab photos only).
+ */
+export default function InterventionalCardiologySerpGalleryStrip({
+  images,
+  heading = 'Inside Our Interventional Cardiology & Cardiac Cath Lab Suites',
+}: InterventionalCardiologySerpGalleryStripProps) {
+  return (
+    <section
+      aria-label={heading}
+      itemScope
+      itemType="https://schema.org/ImageGallery"
+      className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8"
+    >
+      <div className="rounded-[2rem] border border-purple-200/70 bg-white/95 p-4 shadow-sm sm:p-6">
+        <p
+          itemProp="name"
+          className="mb-3 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-purple-800"
+        >
+          {heading}
+        </p>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4">
+          {images.map((img, idx) => {
+            const absUrl = toAbsoluteInterventionalImageUrl(img.url);
+            return (
+              <figure
+                key={`${absUrl}-${idx}`}
+                itemProp="associatedMedia"
+                itemScope
+                itemType="https://schema.org/ImageObject"
+                className="group overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-xs transition hover:border-purple-300 hover:shadow-md"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                  <img
+                    src={absUrl}
+                    alt={img.alt}
+                    title={img.title}
+                    width={img.width}
+                    height={img.height}
+                    loading="eager"
+                    decoding="async"
+                    itemProp="contentUrl"
+                    className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <figcaption
+                  itemProp="caption"
+                  className="px-3.5 py-2.5 text-[11px] font-semibold leading-snug text-slate-700"
+                >
+                  {img.caption}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

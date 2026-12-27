@@ -163,6 +163,115 @@ export function listPublishedPagesForCategory(category: string, options: { sitem
 }
 
 /**
+ * Nested Interventional Cardiology silo inventory (`/services/cardiology/interventional-cardiology/...`):
+ *   - 1 Hub
+ *   - 26 L3 procedure pillars
+ *   - 26 × 9 L4 regional macro-hubs (8 non-composite shards + umbrella `mumbai` hub)
+ *   - L5 localities: primary `coronary-angioplasty` emits all 349 canonical localities;
+ *     other 25 procedures emit high-intent Navi Mumbai + metro localities in XML sitemap
+ *     (all 9,000+ L5 URLs still resolve 200 OK via ISR).
+ */
+export function listPublishedInterventionalCardiologyPages(
+  options: { sitemapOnly?: boolean } = {},
+): PublishedPageRecord[] {
+  const basePath = '/services/cardiology/interventional-cardiology';
+  const primarySlug = 'coronary-angioplasty';
+  const slugs = [
+    'coronary-angioplasty',
+    'coronary-stenting',
+    'percutaneous-coronary-intervention',
+    'drug-eluting-stent',
+    'chronic-total-occlusion-pci',
+    'bifurcation-pci',
+    'rotational-atherectomy',
+    'intravascular-lithotripsy',
+    'coronary-angiography',
+    'coronary-ffr',
+    'coronary-ifr',
+    'intravascular-ultrasound',
+    'coronary-oct',
+    'transcatheter-aortic-valve-replacement',
+    'transcatheter-mitral-valve-repair',
+    'left-atrial-appendage-closure',
+    'asd-device-closure',
+    'pfo-device-closure',
+    'vsd-device-closure',
+    'pda-device-closure',
+    'aortic-coarctation-stenting',
+    'balloon-mitral-valvotomy',
+    'aortic-balloon-valvuloplasty',
+    'pulmonary-balloon-valvuloplasty',
+    'intra-aortic-balloon-pump',
+    'impella-device-insertion',
+  ];
+  const nodes = getLocationNodes('pet-ct-scans', 'pet-ct');
+  const out: PublishedPageRecord[] = [];
+
+  out.push({
+    path: basePath,
+    level: 'category',
+    category: 'interventional-cardiology',
+    templateType: 'silo',
+    title: 'Interventional Cardiology',
+    status: getEffectiveStatus(basePath),
+    inSitemap: true,
+    priority: 0.95,
+    changefreq: 'weekly',
+    lastmod: SITEMAP_LASTMOD,
+  });
+
+  for (const proc of slugs) {
+    const procPath = `${basePath}/${proc}`;
+    out.push({
+      path: procPath,
+      level: 'service',
+      category: 'interventional-cardiology',
+      service: proc,
+      templateType: 'silo',
+      title: formatSlug(proc),
+      status: getEffectiveStatus(procPath),
+      inSitemap: true,
+      priority: 0.9,
+      changefreq: 'weekly',
+      lastmod: SITEMAP_LASTMOD,
+    });
+
+    for (const node of nodes) {
+      const nodePath =
+        node.kind === 'macro'
+          ? `${procPath}/${node.slug}`
+          : `${procPath}/${node.macroRegion}/${node.slug}`;
+      const inSitemap =
+        proc === primarySlug
+          ? true
+          : node.kind === 'macro' || isHighIntentSubServiceSitemapLocality(node.region, node.slug);
+      out.push({
+        path: nodePath,
+        level: 'location',
+        category: 'interventional-cardiology',
+        service: proc,
+        location: node.slug,
+        locationKind: node.kind,
+        region: node.region,
+        pincode: node.pincode,
+        templateType: 'silo',
+        title:
+          node.kind === 'macro'
+            ? `${formatSlug(proc)} in ${formatSlug(node.slug)}`
+            : `${formatSlug(proc)} in ${formatSlug(node.slug)}, ${getRegionDisplayName(node.region)}`,
+        status: getEffectiveStatus(nodePath),
+        inSitemap,
+        priority: node.kind === 'macro' ? 0.85 : 0.7,
+        changefreq: node.kind === 'macro' ? 'weekly' : 'monthly',
+        lastmod: SITEMAP_LASTMOD,
+      });
+    }
+  }
+
+  return out.filter((p) => p.status === 'published' && (!options.sitemapOnly || p.inSitemap));
+}
+
+/**
  * Route guard: resolves an L2/L3/L4/L5 path to its effective status, or `null` when the
  * page does not exist in the catalogue (→ 404).
  *   - 1 arg:  /services/{category}

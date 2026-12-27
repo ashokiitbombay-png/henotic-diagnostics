@@ -3,6 +3,11 @@ import type { Metadata } from 'next';
 import { WES_HERO_SERP_IMAGE, type WesPageData } from '@/config/wes-test';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import WesSchema from './WesSchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import WesInteractiveSuite from './WesInteractiveSuite';
 import RelatedWesLinks from './RelatedWesLinks';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
@@ -49,17 +54,24 @@ export function buildWesMetadata(
       url: options.canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: WES_HERO_SERP_IMAGE,
-          width: 1200,
-          height: 630,
-          alt: `${page.keyword} Molecular Genetics Lab at Henotic Diagnostics`,
-          type: 'image/webp',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('genetic-testing', {
+          keyword: page.keyword,
+          locationLabel: data.locationContext?.locationName || data.locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: WES_HERO_SERP_IMAGE,
+            width: 1200,
+            height: 630,
+            alt: `${page.keyword} Molecular Genetics Lab at Henotic Diagnostics`,
+            type: 'image/webp',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -153,6 +165,14 @@ export default function WesAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="genetic-testing"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-10 sm:space-y-16">
         <WesInteractiveSuite data={data} basePath={basePath} />

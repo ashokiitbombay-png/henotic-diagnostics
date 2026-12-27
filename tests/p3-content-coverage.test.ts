@@ -236,6 +236,8 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       'diagnostic-pages',
       'mri-scans',
       'mri-pages',
+      'ct-scans',
+      'ct-pages',
       'pet-ct-scans',
       'pet-ct-pages',
     ]) {
@@ -253,6 +255,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-breast.ts'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-fertility.ts'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-mri.ts'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-ct.ts'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-pet-ct.ts'))).toBe(true);
   });
 
@@ -288,7 +291,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(manifest.location.some((l) => l.region === 'mumbai-suburban')).toBe(false);
   });
 
-  it('keeps llms.txt and llms-full.txt synchronized on 54,260 URLs, 24 unified XML shards, all 16 5-level silos (incl. CT & PET-CT Scans), pricing, and audit-links clean exit', () => {
+  it('keeps llms.txt and llms-full.txt synchronized on 57,200 URLs, 25 unified XML shards, all 16 5-level silos + Interventional Cardiology, pricing, and audit-links clean exit', () => {
     expect(fs.existsSync(path.join(ROOT, 'public/llms.txt'))).toBe(false);
     expect(fs.existsSync(path.join(ROOT, 'public/llms-full.txt'))).toBe(false);
     const llms = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms.txt'), 'utf8');
@@ -298,8 +301,10 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       ['llms.txt', llms],
       ['llms-full.txt', llmsFull],
     ]) {
-      expect(body, label).toContain('54,260');
-      expect(body, label).toContain('24 unified XML shards');
+      expect(body, label).toContain('57,200');
+      expect(body, label).toContain('25 unified XML shards');
+      expect(body, label).toContain('/services/cardiology/interventional-cardiology');
+      expect(body, label).toContain('/api/schema/interventional-cardiology');
       expect(body, label).toContain('/services/{category}/{service}/{region}/{locality}');
       expect(body, label).not.toContain('50,111');
       expect(body, label).not.toContain('13 authority sitemaps');

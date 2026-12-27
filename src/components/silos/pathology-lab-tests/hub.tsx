@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, FlaskConical, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   ALL_PATHOLOGY_SERVICES,
   PATHOLOGY_HERO_SERP_IMAGE,
@@ -73,15 +78,18 @@ export const metadata: Metadata = {
     title: 'Pathology & Lab Tests Hub — Blood Test & Home Pickup | Henotic',
     description:
       'Explore 11 core Pathology & Lab Tests pillars, 24 test profiles, fasting comparison guide, and 9 regional Maharashtra macro-hubs across 349 localities.',
-    images: [
-      {
-        url: HERO_ABS,
-        width: 1200,
-        height: 675,
-        alt: 'Henotic Diagnostics Automated Pathology & Lab Tests Hub',
-        type: 'image/jpeg',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('pathology-lab-tests').images,
+      [
+        {
+          url: HERO_ABS,
+          width: 1200,
+          height: 675,
+          alt: 'Henotic Diagnostics Automated Pathology & Lab Tests Hub',
+          type: 'image/jpeg',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -114,6 +122,8 @@ export default function PathologyLabTestsHubPage() {
         heroImageOverride={PATHOLOGY_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="pathology-lab-tests" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Overview */}

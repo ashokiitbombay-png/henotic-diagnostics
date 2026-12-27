@@ -25,6 +25,11 @@ import { buildMriCategoryHubSchemaGraph } from '@/lib/pseo/schema-graph';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const CANONICAL_URL = `${BASE_URL}${MRI_SILO_BASE_PATH}`;
@@ -72,15 +77,18 @@ export const metadata: Metadata = {
     title: 'MRI Services (3.0T Wide-Bore) — 14 Pillars & 92 Scans | Henotic',
     description:
       'Non-ionising wide-bore 3.0T MRI across Mumbai, Navi Mumbai, Thane, Pune & Raigad. 92 official rates from ₹7,700.',
-    images: [
-      {
-        url: toAbsoluteMriImageUrl(MRI_HERO_SERP_IMAGE),
-        width: 1200,
-        height: 675,
-        alt: 'Henotic Diagnostics 3.0 Tesla Wide-Bore MRI Services Hub',
-        type: 'image/webp',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('mri-services').images,
+      [
+        {
+          url: toAbsoluteMriImageUrl(MRI_HERO_SERP_IMAGE),
+          width: 1200,
+          height: 675,
+          alt: 'Henotic Diagnostics 3.0 Tesla Wide-Bore MRI Services Hub',
+          type: 'image/webp',
+        },
+      ],
+    ),
   },
 };
 
@@ -111,6 +119,8 @@ export default async function MriServicesHubPage() {
         heroImageOverride={MRI_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="mri-services" canonicalUrl={CANONICAL_URL} />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {/* AEO Quick Answer */}

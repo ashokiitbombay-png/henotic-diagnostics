@@ -98,11 +98,29 @@ import type {
   BreastHubLogistics,
   CtHubLogistics,
   FertilityHubLogistics,
+  InterventionalHubLogistics,
   PathologyHubLogistics,
   PetCtHubLogistics,
   MriHubLogistics,
   UltrasoundHubLogistics,
 } from './haversine-hub';
+import {
+  INTERVENTIONAL_CARDIOLOGY_CATALOG,
+  INTERVENTIONAL_CATALOG_MAX_PRICE,
+  INTERVENTIONAL_CATALOG_MIN_PRICE,
+  INTERVENTIONAL_COMPARISON_GUIDE,
+  INTERVENTIONAL_DEFAULT_SERP_TRIO,
+  INTERVENTIONAL_GOOGLE_MAPS_URL,
+  INTERVENTIONAL_MACRO_HUBS,
+  INTERVENTIONAL_PHONE_DISPLAY,
+  INTERVENTIONAL_SILO_BASE_PATH,
+  PRIMARY_INTERVENTIONAL_SLUG,
+  STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES,
+  STATIC_INTERVENTIONAL_TRUST_CONTENT,
+  toAbsoluteInterventionalImageUrl,
+  type InterventionalGuideContent,
+  type InterventionalPageData,
+} from '@/config/interventional-cardiology';
 import {
   PET_CT_COMPARISON_GUIDE,
   PET_CT_DEFAULT_SERP_TRIO,
@@ -5361,6 +5379,414 @@ export function buildPetCtCatalogSchemaJsonLd(): Record<string, unknown> {
             position: 1,
             name: PET_CT_COMPARISON_GUIDE.keyword,
             url: `${BASE_URL}/guides/${PET_CT_COMPARISON_GUIDE.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+// ── Interventional Cardiology Nested Silo Schema.org @graph Builders ───────
+
+export function buildInterventionalHubSchemaGraph(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${INTERVENTIONAL_SILO_BASE_PATH}`;
+  const trioAbs = INTERVENTIONAL_DEFAULT_SERP_TRIO.map((img) => ({
+    '@type': 'ImageObject',
+    url: toAbsoluteInterventionalImageUrl(img.url),
+    contentUrl: toAbsoluteInterventionalImageUrl(img.url),
+    width: img.width,
+    height: img.height,
+    caption: img.caption,
+    name: img.title,
+  }));
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'Interventional Cardiology & Cardiac Catheterization — 26 Procedures | Henotic Diagnostics',
+        description:
+          '26 Interventional Cardiology procedures across 4 suites: Coronary Angioplasty, Stenting, DES, CTO PCI, Bifurcation, Rotablation, IVL, FFR/iFR, IVUS/OCT, TAVR, TMVR, LAAC, ASD/PFO/VSD/PDA Closures, Valvuloplasty, IABP & Impella.',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: trioAbs[0],
+        image: trioAbs.map((t) => t.url),
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        reviewedBy: STATIC_INTERVENTIONAL_TRUST_CONTENT.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+          description: `${d.degrees} (${d.registration})`,
+        })),
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'ImageGallery',
+        '@id': `${hubUrl}#gallery`,
+        name: 'Henotic Diagnostics Interventional Cardiology Cath Lab Gallery',
+        associatedMedia: trioAbs,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Cardiology', item: `${BASE_URL}/services/cardiology` },
+          { '@type': 'ListItem', position: 4, name: 'Interventional Cardiology', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'MedicalClinic',
+        '@id': `${hubUrl}#clinic`,
+        name: 'Henotic Diagnostics — Interventional Cardiology & Cath Lab Network',
+        url: hubUrl,
+        telephone: `+91${INTERVENTIONAL_PHONE_DISPLAY.replace(/^0/, '')}`,
+        hasMap: INTERVENTIONAL_GOOGLE_MAPS_URL,
+        image: trioAbs.map((t) => t.url),
+        priceRange: `₹${INTERVENTIONAL_CATALOG_MIN_PRICE.toLocaleString('en-IN')} - ₹${INTERVENTIONAL_CATALOG_MAX_PRICE.toLocaleString('en-IN')}`,
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: String(STATIC_INTERVENTIONAL_TRUST_CONTENT.googleRating.rating),
+          reviewCount: String(STATIC_INTERVENTIONAL_TRUST_CONTENT.googleRating.reviewCount),
+          bestRating: '5',
+        },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#procedures`,
+        name: '26 Interventional Cardiology Clinical Procedures',
+        numberOfItems: STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES.length,
+        itemListElement: STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+          description: p.shortDesc,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildInterventionalPageSchemaGraph({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: InterventionalPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: InterventionalHubLogistics;
+}): Record<string, unknown> {
+  const { page, catalog, trust, locationContext } = data;
+  const primaryImgAbs = toAbsoluteInterventionalImageUrl(page.primaryImage.url);
+  const galleryObjects = page.serpGallery.map((img) => ({
+    '@type': 'ImageObject',
+    url: toAbsoluteInterventionalImageUrl(img.url),
+    contentUrl: toAbsoluteInterventionalImageUrl(img.url),
+    width: img.width,
+    height: img.height,
+    caption: img.caption,
+    name: img.title,
+  }));
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.macroRegionName}`
+    : locationContext?.macroRegionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+  const relevantCatalog = catalog.filter((c) => c.slug === data.routeSlug);
+  const offerList = relevantCatalog.length ? relevantCatalog : catalog.slice(0, 6);
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: page.metaTitle,
+        headline: page.h1,
+        description: page.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: galleryObjects[0],
+        image: galleryObjects.map((g) => g.url),
+        breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+        lastReviewed: page.lastReviewed,
+        reviewedBy: trust.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+          medicalSpecialty: d.role,
+          description: `${d.degrees} (${d.registration})`,
+        })),
+        specialty: 'https://schema.org/Cardiovascular',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'ImageGallery',
+        '@id': `${canonicalUrl}#gallery`,
+        name: `${page.keyword} — Clinical Cath Lab Gallery`,
+        associatedMedia: galleryObjects,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonicalUrl}#breadcrumb`,
+        itemListElement: breadcrumbs.map((c, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: c.name,
+          item: c.item,
+        })),
+      },
+      {
+        '@type': 'MedicalClinic',
+        '@id': `${canonicalUrl}#clinic`,
+        name: locationContext?.locationName
+          ? `Henotic Diagnostics — ${page.keyword} in ${locationContext.locationName}`
+          : `Henotic Diagnostics — ${page.keyword}`,
+        telephone: `+91${INTERVENTIONAL_PHONE_DISPLAY.replace(/^0/, '')}`,
+        hasMap: INTERVENTIONAL_GOOGLE_MAPS_URL,
+        url: canonicalUrl,
+        image: primaryImgAbs,
+        priceRange: `₹${INTERVENTIONAL_CATALOG_MIN_PRICE.toLocaleString('en-IN')} - ₹${INTERVENTIONAL_CATALOG_MAX_PRICE.toLocaleString('en-IN')}`,
+        areaServed: { '@type': 'Place', name: areaLabel },
+        ...(logistics
+          ? {
+              geo: {
+                '@type': 'GeoCoordinates',
+                latitude: logistics.location.latitude,
+                longitude: logistics.location.longitude,
+              },
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: logistics.location.name,
+                addressRegion: 'Maharashtra',
+                postalCode: logistics.location.pincode,
+                addressCountry: 'IN',
+              },
+            }
+          : {}),
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: String(trust.googleRating.rating),
+          reviewCount: String(trust.googleRating.reviewCount),
+          bestRating: '5',
+        },
+      },
+      {
+        '@type': 'MedicalProcedure',
+        '@id': `${canonicalUrl}#procedure`,
+        name: page.keyword,
+        alternateName: page.secondaryKeywords,
+        procedureType: 'https://schema.org/PercutaneousProcedure',
+        description: page.quickAnswer,
+        code: {
+          '@type': 'MedicalCode',
+          code: page.snomedCode,
+          codingSystem: 'SNOMED CT',
+        },
+        howPerformed: page.sections[0]?.body || page.intro,
+        provider: { '@id': `${canonicalUrl}#clinic` },
+        offers: {
+          '@type': 'Offer',
+          price: page.startingPriceInr,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${canonicalUrl}#ic-procedure-list`,
+        },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${canonicalUrl}#offers`,
+        name: `${page.keyword} Indicative Tariff Options`,
+        numberOfItems: offerList.length,
+        itemListElement: offerList.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Offer',
+            name: item.name,
+            description: item.detail,
+            price: item.price,
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+            url: `${canonicalUrl}#ic-procedure-list`,
+          },
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: page.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildInterventionalGuideSchemaGraph(
+  guide: InterventionalGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsoluteInterventionalImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Cardiovascular',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_INTERVENTIONAL_TRUST_CONTENT.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 750,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildInterventionalCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/interventional-cardiology`,
+    name: 'Henotic Diagnostics — Interventional Cardiology 26-Procedure & 28-Protocol Catalog',
+    description:
+      'Machine-readable JSON-LD DataCatalog covering 26 unique Interventional Cardiology procedures, 28 verified cath lab protocols (₹40,000–₹5,00,000), 9 Maharashtra regional macro-hubs, 3-image SERP gallery objects, and clinical decision guide.',
+    url: `${BASE_URL}${INTERVENTIONAL_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    image: INTERVENTIONAL_DEFAULT_SERP_TRIO.map((img) => ({
+      '@type': 'ImageObject',
+      url: toAbsoluteInterventionalImageUrl(img.url),
+      caption: img.caption,
+      name: img.title,
+    })),
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: '28 Verified Interventional Cardiology & Cath Lab Protocols',
+        numberOfItems: INTERVENTIONAL_CARDIOLOGY_CATALOG.length,
+        itemListElement: INTERVENTIONAL_CARDIOLOGY_CATALOG.map((item) => ({
+          '@type': 'Offer',
+          name: item.name,
+          category: item.category,
+          description: item.detail,
+          price: item.price,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${INTERVENTIONAL_SILO_BASE_PATH}/${item.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: '26 Canonical Interventional Cardiology Procedures',
+        numberOfItems: STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES.length,
+        itemListElement: STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${INTERVENTIONAL_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Interventional Cardiology Macro-Hubs (9)',
+        numberOfItems: INTERVENTIONAL_MACRO_HUBS.length,
+        itemListElement: INTERVENTIONAL_MACRO_HUBS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Coronary Angioplasty & Interventional Cardiology in ${r.name}`,
+          url: `${BASE_URL}${INTERVENTIONAL_SILO_BASE_PATH}/${PRIMARY_INTERVENTIONAL_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Interventional Cardiology Clinical Comparison Guides',
+        numberOfItems: 1,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: INTERVENTIONAL_COMPARISON_GUIDE.keyword,
+            url: `${BASE_URL}/guides/${INTERVENTIONAL_COMPARISON_GUIDE.slug}`,
           },
         ],
       },

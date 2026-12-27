@@ -15,7 +15,11 @@ import { GMC_PRODUCTS } from '@/config/gmc-products';
 import { STATIC_BLOG_ARTICLES } from '@/config/blog-articles';
 import { getHeroImageForService } from '@/config/services';
 import blogRedirects from '@/config/blog-redirects.json';
-import { listPublishedPagesForCategory, type PublishedPageRecord } from '@/lib/queries/published-pages';
+import {
+  listPublishedInterventionalCardiologyPages,
+  listPublishedPagesForCategory,
+  type PublishedPageRecord,
+} from '@/lib/queries/published-pages';
 import { getCategorySlugs } from '@/lib/pseo/engine';
 import { getAllLocalitySlugs, getMacroHubSlugs, getRegionForLocation, getLegacyRegionForMacro } from '@/lib/pseo/locations-index';
 import { listPartners } from '@/lib/pseo/partner-coverage';
@@ -42,6 +46,18 @@ import {
   getPetCtPageBySlug,
   toAbsolutePetCtImageUrl,
 } from '@/config/pet-ct-scans';
+import {
+  INTERVENTIONAL_DEFAULT_SERP_TRIO,
+  STATIC_INTERVENTIONAL_GUIDES,
+  getInterventionalPageBySlug,
+  toAbsoluteInterventionalImageUrl,
+} from '@/config/interventional-cardiology';
+import {
+  SILO_SERP_GALLERIES,
+  getSerpGalleryForSilo,
+  toAbsoluteSerpImageUrl,
+  type SerpGallerySiloSlug,
+} from '@/config/seo/serp-galleries';
 
 export const SITEMAP_CHUNK_SIZE = 10_000;
 
@@ -103,6 +119,23 @@ function renderUrlset(entries: UrlEntry[]): string {
 }
 
 function recordToEntry(r: PublishedPageRecord): UrlEntry {
+  if (r.category === 'interventional-cardiology' && (r.level === 'category' || r.level === 'service')) {
+    const trio =
+      r.level === 'service' && r.service
+        ? getInterventionalPageBySlug(r.service)?.serpGallery ?? INTERVENTIONAL_DEFAULT_SERP_TRIO
+        : INTERVENTIONAL_DEFAULT_SERP_TRIO;
+    return {
+      loc: absoluteUrl(r.path),
+      lastmod: r.lastmod,
+      changefreq: r.changefreq,
+      priority: r.priority,
+      images: trio.map((img) => ({
+        loc: toAbsoluteInterventionalImageUrl(img.url),
+        title: img.title,
+        caption: img.caption,
+      })),
+    };
+  }
   if (r.category === 'pet-ct-scans' && (r.level === 'category' || r.level === 'service')) {
     const trio = r.level === 'service' && r.service
       ? getPetCtPageBySlug(r.service)?.serpGallery ?? PET_CT_DEFAULT_SERP_TRIO
@@ -114,6 +147,22 @@ function recordToEntry(r: PublishedPageRecord): UrlEntry {
       priority: r.priority,
       images: trio.map((img) => ({
         loc: toAbsolutePetCtImageUrl(img.url),
+        title: img.title,
+        caption: img.caption,
+      })),
+    };
+  }
+  if (r.category in SILO_SERP_GALLERIES && (r.level === 'category' || r.level === 'service')) {
+    const gallery = getSerpGalleryForSilo(r.category as SerpGallerySiloSlug, {
+      keyword: r.level === 'service' ? r.title : undefined,
+    });
+    return {
+      loc: absoluteUrl(r.path),
+      lastmod: r.lastmod,
+      changefreq: r.changefreq,
+      priority: r.priority,
+      images: gallery.images.map((img) => ({
+        loc: toAbsoluteSerpImageUrl(img.url),
         title: img.title,
         caption: img.caption,
       })),
@@ -151,6 +200,7 @@ function allGuideSlugs(): string[] {
     ...STATIC_MRI_GUIDES,
     ...STATIC_CT_GUIDES,
     ...STATIC_PET_CT_GUIDES,
+    ...STATIC_INTERVENTIONAL_GUIDES,
   ];
   return Array.from(new Set(guides.map((g) => g.slug)));
 }
@@ -249,6 +299,9 @@ export function listSitemapShards(): string[] {
       const parts = Math.ceil(count / SITEMAP_CHUNK_SIZE);
       for (let i = 1; i <= parts; i++) shards.push(`services-${category}-${i}.xml`);
     }
+    if (category === 'cardiology') {
+      shards.push('services-interventional-cardiology.xml');
+    }
   }
   return shards;
 }
@@ -271,6 +324,10 @@ export function buildSitemapShardXml(filename: string): string | null {
   if (clean === 'core.xml') return renderUrlset(buildCoreEntries());
   if (clean === 'locations.xml') return renderUrlset(buildLocationHubEntries());
   if (clean === 'partners.xml') return renderUrlset(buildPartnerEntries());
+  if (clean === 'services-interventional-cardiology.xml') {
+    const records = listPublishedInterventionalCardiologyPages({ sitemapOnly: true });
+    return renderUrlset(records.map(recordToEntry));
+  }
 
   const chunkMatch = clean.match(/^services-([a-z0-9-]+?)(?:-(\d+))?\.xml$/);
   if (!chunkMatch) return null;

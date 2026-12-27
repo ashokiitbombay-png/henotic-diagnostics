@@ -11,6 +11,11 @@ import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
 import UltrasoundSchema from './UltrasoundSchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import UltrasoundInteractiveSuite from './UltrasoundInteractiveSuite';
 import RelatedUltrasoundLinks from './RelatedUltrasoundLinks';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
@@ -74,17 +79,24 @@ export function buildUltrasoundMetadata(
       url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options?.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: ULTRASOUND_HERO_SERP_IMAGE,
-          width: 1200,
-          height: 630,
-          alt: `${page.keyword} Suite at Henotic Diagnostics`,
-          type: 'image/webp',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('ultrasound-sonography', {
+          keyword: page.keyword,
+          locationLabel: locationContext?.locationName || locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options?.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: ULTRASOUND_HERO_SERP_IMAGE,
+            width: 1200,
+            height: 630,
+            alt: `${page.keyword} Suite at Henotic Diagnostics`,
+            type: 'image/webp',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -177,6 +189,14 @@ export default function UltrasoundAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="ultrasound-sonography"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-10 sm:space-y-16">
         <UltrasoundInteractiveSuite data={data} />

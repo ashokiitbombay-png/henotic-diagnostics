@@ -222,6 +222,128 @@ function petCtSiloRedirects(): RedirectRule[] {
   return out;
 }
 
+const INTERVENTIONAL_CARDIOLOGY_SLUGS = [
+  'coronary-angioplasty',
+  'coronary-stenting',
+  'percutaneous-coronary-intervention',
+  'drug-eluting-stent',
+  'chronic-total-occlusion-pci',
+  'bifurcation-pci',
+  'rotational-atherectomy',
+  'intravascular-lithotripsy',
+  'coronary-angiography',
+  'coronary-ffr',
+  'coronary-ifr',
+  'intravascular-ultrasound',
+  'coronary-oct',
+  'transcatheter-aortic-valve-replacement',
+  'transcatheter-mitral-valve-repair',
+  'left-atrial-appendage-closure',
+  'asd-device-closure',
+  'pfo-device-closure',
+  'vsd-device-closure',
+  'pda-device-closure',
+  'aortic-coarctation-stenting',
+  'balloon-mitral-valvotomy',
+  'aortic-balloon-valvuloplasty',
+  'pulmonary-balloon-valvuloplasty',
+  'intra-aortic-balloon-pump',
+  'impella-device-insertion',
+] as const;
+
+const LEGACY_INTERVENTIONAL_ALIAS_PAIRS: Array<[string, string]> = [
+  ['angioplasty', 'coronary-angioplasty'],
+  ['ptca', 'coronary-angioplasty'],
+  ['tavr', 'transcatheter-aortic-valve-replacement'],
+  ['tavi', 'transcatheter-aortic-valve-replacement'],
+  ['angiography', 'coronary-angiography'],
+  ['cardiac-catheterization', 'coronary-angiography'],
+];
+
+const SHORTHAND_INTERVENTIONAL_ALIAS_PAIRS: Array<[string, string]> = [
+  ['tmvr', 'transcatheter-mitral-valve-repair'],
+  ['laac', 'left-atrial-appendage-closure'],
+  ['ivus', 'intravascular-ultrasound'],
+  ['oct', 'coronary-oct'],
+  ['ffr', 'coronary-ffr'],
+  ['ifr', 'coronary-ifr'],
+  ['rotablation', 'rotational-atherectomy'],
+  ['ivl', 'intravascular-lithotripsy'],
+  ['bmv', 'balloon-mitral-valvotomy'],
+  ['bav', 'aortic-balloon-valvuloplasty'],
+  ['bpv', 'pulmonary-balloon-valvuloplasty'],
+  ['iabp', 'intra-aortic-balloon-pump'],
+  ['impella', 'impella-device-insertion'],
+];
+
+/** Flat & legacy Cardiology interventional URLs -> single-hop 301 into nested Interventional Cardiology silo. */
+function interventionalCardiologySiloRedirects(): RedirectRule[] {
+  const out: RedirectRule[] = [];
+  const base = '/services/cardiology/interventional-cardiology';
+
+  // Bare /services/interventional-cardiology -> nested hub
+  out.push(rule('/services/interventional-cardiology/:path+', `${base}/:path+`));
+  out.push(rule('/services/interventional-cardiology', base));
+
+  // All 26 canonical flat slugs -> /services/cardiology/interventional-cardiology/:icProc[...]
+  const procPattern = `:icProc(${INTERVENTIONAL_CARDIOLOGY_SLUGS.join('|')})`;
+  emitLegacyLocationTree(out, `/services/${procPattern}`, `${base}/:icProc`);
+
+  // Legacy /services/cardiology/coronary-angiography[...] -> nested canonical (single-hop normalized)
+  const caDst = `${base}/coronary-angiography`;
+  out.push(rule('/services/cardiology/coronary-angiography/pune-city', `${caDst}/pune`));
+  out.push(rule(`/services/cardiology/coronary-angiography/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${caDst}/thane/mira-road`));
+  out.push(rule(`/services/cardiology/coronary-angiography/:idReg(${IDENTITY_REGIONS})/:location`, `${caDst}/:idReg/:location`));
+  out.push(rule(`/services/cardiology/coronary-angiography/:cSub(${SUBURB_REGIONS})/:location`, `${caDst}/:cSub-mumbai/:location`));
+  out.push(rule('/services/cardiology/coronary-angiography/mumbai-suburban/:location', `${caDst}/thane/:location`));
+  out.push(rule(`/services/cardiology/coronary-angiography/:idReg(${IDENTITY_REGIONS})`, `${caDst}/:idReg`));
+  out.push(rule(`/services/cardiology/coronary-angiography/:cSub(${SUBURB_REGIONS})`, `${caDst}/:cSub-mumbai`));
+  out.push(rule('/services/cardiology/coronary-angiography/mumbai-suburban', `${caDst}/thane`));
+  out.push(rule('/services/cardiology/coronary-angiography', caDst));
+
+  // In-silo region alias normalization
+  emitGroupedRegionAliases(out, `${base}/:icRegProc`, `${base}/:icRegProc`, true);
+  emitGroupedRegionAliases(out, `${base}/:icRegProc`, `${base}/:icRegProc`, false);
+
+  // Bare skipped-procedure region paths
+  out.push(rule(`${base}/:idReg(${IDENTITY_REGIONS})/:location`, `${base}/coronary-angioplasty/:idReg/:location`));
+  out.push(rule(`${base}/:subReg(${SUBURB_REGIONS})/:location`, `${base}/coronary-angioplasty/:subReg-mumbai/:location`));
+  out.push(rule(`${base}/mumbai-suburban/:location`, `${base}/coronary-angioplasty/thane/:location`));
+  out.push(rule(`${base}/:idReg(${IDENTITY_REGIONS})`, `${base}/coronary-angioplasty/:idReg`));
+  out.push(rule(`${base}/:subReg(${SUBURB_REGIONS})`, `${base}/coronary-angioplasty/:subReg-mumbai`));
+  out.push(rule(`${base}/mumbai-suburban`, `${base}/coronary-angioplasty/thane`));
+
+  // Full L1/L2/L3/region trees for the 3 legacy production slug groups
+  const byDest = new Map<string, string[]>();
+  for (const [alias, canon] of LEGACY_INTERVENTIONAL_ALIAS_PAIRS) {
+    const arr = byDest.get(canon) ?? [];
+    arr.push(alias);
+    byDest.set(canon, arr);
+  }
+  for (const [canon, aliases] of byDest.entries()) {
+    const aliasPattern = aliases.length === 1 ? aliases[0] : `:icAlias(${aliases.join('|')})`;
+    const dst = `${base}/${canon}`;
+    out.push(rule(`/services/cardiology/${aliasPattern}/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${dst}/thane/mira-road`));
+    out.push(rule(`/services/cardiology/${aliasPattern}/:idReg(${IDENTITY_REGIONS})/:location`, `${dst}/:idReg/:location`));
+    out.push(rule(`/services/cardiology/${aliasPattern}/:subReg(${SUBURB_REGIONS})/:location`, `${dst}/:subReg-mumbai/:location`));
+    out.push(rule(`/services/cardiology/${aliasPattern}/mumbai-suburban/:location`, `${dst}/thane/:location`));
+    out.push(rule(`/services/cardiology/${aliasPattern}/:idReg(${IDENTITY_REGIONS})`, `${dst}/:idReg`));
+    out.push(rule(`/services/cardiology/${aliasPattern}/:subReg(${SUBURB_REGIONS})`, `${dst}/:subReg-mumbai`));
+    out.push(rule(`/services/cardiology/${aliasPattern}/mumbai-suburban`, `${dst}/thane`));
+    out.push(rule(`/services/cardiology/${aliasPattern}`, dst));
+    emitLegacyLocationTree(out, `/services/${aliasPattern}`, dst);
+  }
+
+  // Compact L1 redirects for the 13 new shorthand procedure aliases
+  for (const [alias, canon] of SHORTHAND_INTERVENTIONAL_ALIAS_PAIRS) {
+    const dst = `${base}/${canon}`;
+    out.push(rule(`/services/cardiology/${alias}`, dst));
+    out.push(rule(`/services/${alias}`, dst));
+  }
+
+  return out;
+}
+
 /** Compact 13-rule legacy region/location tree (equivalent to the prior 28 per-region rules). */
 function emitLegacyLocationTree(out: RedirectRule[], sourceBase: string, destBase: string): void {
   out.push(rule(`${sourceBase}/pune/pune-city`, `${destBase}/pune`));
@@ -388,12 +510,35 @@ function schemaRedirects(): RedirectRule[] {
   );
 }
 
+function partnerComplianceRedirects(): RedirectRule[] {
+  return [
+    rule('/partners/we-care-diagnostics-dr-prabha-ranjana-410210', '/partners/we-care-diagnostics-410210'),
+    rule('/partners/medicover-hospitals-kharghar-also-dr-harish-r-naik-410210', '/partners/medicover-hospitals-kharghar-410210'),
+    rule('/partners/rhea-speciality-clinic-and-urodynamic-centre-dr-piyush-singhania-410210', '/partners/rhea-speciality-clinic-and-urodynamic-centre-410210'),
+    rule('/partners/welcare-chest-clinic-dr-vinod-b-chavhan-410210', '/partners/welcare-chest-clinic-410210'),
+    rule('/partners/lifeline-clinic-dr-deepali-sangale-410210', '/partners/lifeline-clinic-410210'),
+    rule('/partners/heart-mate-advanced-cardiac-clinic-dr-anup-mahajani-410210', '/partners/heart-mate-advanced-cardiac-clinic-410210'),
+    rule('/partners/apollo-hospitals-cbd-belapur-drs-verma-dudekula-reddy-vutha-400614', '/partners/apollo-hospitals-cbd-belapur-400614'),
+    rule('/partners/heart-fitt-cardiac-wellness-clinic-dr-charan-reddy-400614', '/partners/heart-fitt-cardiac-wellness-clinic-400614'),
+    rule('/partners/cranium-neurocare-clinic-nerul-east-dr-manisha-400706', '/partners/cranium-neurocare-clinic-nerul-east-400706'),
+    rule('/partners/radicare-dr-ankita-doshi-s-imaging-and-diagnostic-centre-400086', '/partners/radicare-imaging-and-diagnostic-centre-400086'),
+    rule('/partners/sushrut-hospital-chembur-dr-ravikiran-vutha-400071', '/partners/sushrut-hospital-chembur-400071'),
+    rule('/partners/nebula-diagnostics-dr-gargi-barelikar-400083', '/partners/nebula-diagnostics-400083'),
+    rule('/partners/gastrohub-d-n-nagar-andheri-west-dr-nitin-400053', '/partners/gastrohub-d-n-nagar-andheri-west-400053'),
+    rule('/partners/bliss-fetal-medicine-centre-dr-priyanka-s-chaudhari-401202', '/partners/bliss-fetal-medicine-centre-401202'),
+    rule('/partners/suyash-diagnostic-centre-dr-sasalekar-401202', '/partners/suyash-diagnostic-centre-401202'),
+    rule('/partners/pune-institute-of-nephro-urology-dr-rajesh-dhake-dr-sunil-mhaske-411017', '/partners/pune-institute-of-nephro-urology-411017'),
+    rule('/partners/dr-dhake-urology-clinic-dr-rajesh-dhake-411033', '/partners/dr-dhake-urology-clinic-411033'),
+  ];
+}
+
 /** Ordered rule list — MUST be placed after the 13 dedicated silo sections in next.config.ts. */
 export function buildUnifiedRedirects(): RedirectRule[] {
   return [
     ...shorthandClinicalAliasRedirects(),
     ...ctScansSiloRedirects(),
     ...petCtSiloRedirects(),
+    ...interventionalCardiologySiloRedirects(),
     ...wesFlatRedirects(),
     ...consolidationRedirects(),
     ...genericServiceRedirects(),
@@ -401,6 +546,6 @@ export function buildUnifiedRedirects(): RedirectRule[] {
     ...categoryHubRedirects(),
     ...sitemapRedirects(),
     ...schemaRedirects(),
-    rule('/partners/we-care-diagnostics-dr-prabha-ranjana-410210', '/partners/we-care-diagnostics-410210'),
+    ...partnerComplianceRedirects(),
   ];
 }

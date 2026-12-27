@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, FlaskConical, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   ALLERGY_HERO_SERP_IMAGE,
   ALLERGY_MACRO_REGIONS,
@@ -72,7 +77,10 @@ export const metadata: Metadata = {
     title: 'Allergy Testing & Specific IgE Blood Panels Hub | Henotic Diagnostics',
     description:
       'Explore 5 core Allergy Testing clinical pillars, Specific IgE vs Skin Prick guide, and 9 regional macro-hubs with free doorstep serum pickup.',
-    images: [{ url: ALLERGY_HERO_SERP_IMAGE, width: 1200, height: 630, alt: 'Henotic Diagnostics Allergy Testing & Specific IgE Hub' }],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('allergy-testing').images,
+      [{ url: ALLERGY_HERO_SERP_IMAGE, width: 1200, height: 630, alt: 'Henotic Diagnostics Allergy Testing & Specific IgE Hub' }],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -108,6 +116,8 @@ export default function AllergyTestingHubPage() {
         heroImageOverride={ALLERGY_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="allergy-testing" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Summary */}

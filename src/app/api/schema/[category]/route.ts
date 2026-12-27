@@ -8,6 +8,7 @@ import {
   buildDopplerCatalogSchemaJsonLd,
   buildFertilityCatalogSchemaJsonLd,
   buildHealthCheckupCatalogSchemaJsonLd,
+  buildInterventionalCatalogSchemaJsonLd,
   buildLiquidBiopsyCatalogSchemaJsonLd,
   buildMriCatalogSchemaJsonLd,
   buildNiptCatalogSchemaJsonLd,
@@ -33,6 +34,7 @@ const SILO_BUILDERS: Record<string, () => unknown> = {
   'diagnostic-services': buildDiagnosticCatalogSchemaJsonLd,
   'doppler-studies': buildDopplerCatalogSchemaJsonLd,
   'health-checkups': buildHealthCheckupCatalogSchemaJsonLd,
+  'interventional-cardiology': buildInterventionalCatalogSchemaJsonLd,
   'liquid-biopsy': buildLiquidBiopsyCatalogSchemaJsonLd,
   'mri-services': buildMriCatalogSchemaJsonLd,
   'prenatal-testing': buildNiptCatalogSchemaJsonLd,
@@ -44,7 +46,7 @@ const SILO_BUILDERS: Record<string, () => unknown> = {
 };
 
 export function generateStaticParams() {
-  return getCategorySlugs().map((category) => ({ category }));
+  return [...getCategorySlugs(), 'interventional-cardiology'].map((category) => ({ category }));
 }
 
 function buildGenericCatalogJsonLd(category: string) {
@@ -93,7 +95,7 @@ export async function GET(
   const { category } = await context.params;
   const slug = category.toLowerCase();
 
-  if (!getCategorySlugs().includes(slug)) {
+  if (!getCategorySlugs().includes(slug) && slug !== 'interventional-cardiology') {
     return NextResponse.json({ error: 'Unknown schema catalog category' }, { status: 404 });
   }
 

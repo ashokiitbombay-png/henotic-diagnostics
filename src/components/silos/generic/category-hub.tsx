@@ -172,6 +172,54 @@ export default function GenericCategoryHub({ def }: { def: GenericCategoryDef })
         </div>
       </section>
 
+      {def.slug === 'cardiology' && (
+        <section className="max-w-7xl mx-auto px-4 md:px-8 pt-12">
+          <div className="rounded-[2rem] border border-purple-200 bg-gradient-to-br from-[#1b1038] via-[#341c64] to-[#4c1d95] p-6 md:p-8 text-white shadow-xl">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+              <div className="max-w-2xl space-y-2">
+                <span className="inline-block rounded-full border border-amber-300/50 bg-amber-400/20 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-amber-200">
+                  Dedicated Sub-Silo · 26 Procedures · 28 Protocols
+                </span>
+                <h2 className="text-2xl md:text-3xl font-black tracking-tight">
+                  Interventional Cardiology &amp; Cardiac Catheterization
+                </h2>
+                <p className="text-sm text-purple-100 leading-relaxed">
+                  Explore transradial coronary angiography (₹40,000+), angioplasty &amp; NPPA-aligned DES stenting, CTO/Bifurcation PCI, Rotational Atherectomy, Shockwave IVL, FFR/iFR/IVUS/OCT, TAVR/TMVR, ASD/PFO/VSD/PDA device closures, BMV/BAV/BPV valvuloplasty, IABP &amp; Impella support.
+                </p>
+              </div>
+              <Link
+                href="/services/cardiology/interventional-cardiology"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-black text-slate-950 transition hover:bg-amber-300"
+              >
+                <span>Open Interventional Hub</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {[
+                { label: 'Coronary Angioplasty', href: '/services/cardiology/interventional-cardiology/coronary-angioplasty' },
+                { label: 'Coronary Angiography', href: '/services/cardiology/interventional-cardiology/coronary-angiography' },
+                { label: 'Drug-Eluting Stent', href: '/services/cardiology/interventional-cardiology/drug-eluting-stent' },
+                { label: 'CTO PCI', href: '/services/cardiology/interventional-cardiology/chronic-total-occlusion-pci' },
+                { label: 'Coronary FFR', href: '/services/cardiology/interventional-cardiology/coronary-ffr' },
+                { label: 'IVUS / OCT', href: '/services/cardiology/interventional-cardiology/intravascular-ultrasound' },
+                { label: 'TAVR / TAVI', href: '/services/cardiology/interventional-cardiology/transcatheter-aortic-valve-replacement' },
+                { label: 'ASD / PFO Closure', href: '/services/cardiology/interventional-cardiology/asd-device-closure' },
+                { label: 'Impella / IABP', href: '/services/cardiology/interventional-cardiology/impella-device-insertion' },
+              ].map((chip) => (
+                <Link
+                  key={chip.href}
+                  href={chip.href}
+                  className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20"
+                >
+                  {chip.label} →
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <GenericServicesGrid def={def} />
 
       <section className="pb-20 px-4 md:px-8">

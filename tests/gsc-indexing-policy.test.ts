@@ -46,6 +46,7 @@ import {
   mapServiceSlugToCategory,
   selectPartnersForPseo,
 } from '@/config/certified-partners';
+import { getPartnerBySlug } from '@/lib/pseo/partner-coverage';
 import robots from '@/app/robots';
 import { proxy } from '@/proxy';
 import { GET as getMasterSitemap } from '@/app/sitemap.xml/route';
@@ -301,12 +302,35 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     const singleHopAssertions: Array<[string, string]> = [
       ['/services/ct-brain/western-suburbs/mira-bhayandar', '/services/ct-scans/ct-brain/thane/mira-road'],
       ['/services/ct-brain/mumbai-suburban/mira-bhayandar', '/services/ct-scans/ct-brain/thane/mira-road'],
-      ['/services/tavr/mumbai-suburban/mira-bhayandar', '/services/cardiology/tavr'],
-      ['/services/cardiac-catheterization/south-mumbai', '/services/cardiology/cardiac-catheterization'],
-      ['/services/angioplasty/pune', '/services/cardiology/angioplasty'],
+      ['/services/tavr/mumbai-suburban/mira-bhayandar', '/services/cardiology/interventional-cardiology/transcatheter-aortic-valve-replacement/thane/mira-road'],
+      ['/services/cardiac-catheterization/south-mumbai', '/services/cardiology/interventional-cardiology/coronary-angiography/south-mumbai'],
+      ['/services/angioplasty/pune', '/services/cardiology/interventional-cardiology/coronary-angioplasty/pune'],
+      ['/services/cardiology/angioplasty', '/services/cardiology/interventional-cardiology/coronary-angioplasty'],
+      ['/services/coronary-angioplasty', '/services/cardiology/interventional-cardiology/coronary-angioplasty'],
+      ['/services/chronic-total-occlusion-pci', '/services/cardiology/interventional-cardiology/chronic-total-occlusion-pci'],
+      ['/services/intravascular-lithotripsy', '/services/cardiology/interventional-cardiology/intravascular-lithotripsy'],
+      ['/services/coronary-ffr', '/services/cardiology/interventional-cardiology/coronary-ffr'],
+      ['/services/asd-device-closure', '/services/cardiology/interventional-cardiology/asd-device-closure'],
+      ['/services/impella-device-insertion', '/services/cardiology/interventional-cardiology/impella-device-insertion'],
       ['/services/nippt/mumbai-suburban/mumbra', '/services/prenatal-testing/nipt-test/thane/mumbra'],
       ['/services/pet-scan/western-suburbs/mira-bhayandar', '/services/pet-ct-scans/pet-ct/thane/mira-road'],
       ['/partners/we-care-diagnostics-dr-prabha-ranjana-410210', '/partners/we-care-diagnostics-410210'],
+      ['/partners/medicover-hospitals-kharghar-also-dr-harish-r-naik-410210', '/partners/medicover-hospitals-kharghar-410210'],
+      ['/partners/rhea-speciality-clinic-and-urodynamic-centre-dr-piyush-singhania-410210', '/partners/rhea-speciality-clinic-and-urodynamic-centre-410210'],
+      ['/partners/welcare-chest-clinic-dr-vinod-b-chavhan-410210', '/partners/welcare-chest-clinic-410210'],
+      ['/partners/lifeline-clinic-dr-deepali-sangale-410210', '/partners/lifeline-clinic-410210'],
+      ['/partners/heart-mate-advanced-cardiac-clinic-dr-anup-mahajani-410210', '/partners/heart-mate-advanced-cardiac-clinic-410210'],
+      ['/partners/apollo-hospitals-cbd-belapur-drs-verma-dudekula-reddy-vutha-400614', '/partners/apollo-hospitals-cbd-belapur-400614'],
+      ['/partners/heart-fitt-cardiac-wellness-clinic-dr-charan-reddy-400614', '/partners/heart-fitt-cardiac-wellness-clinic-400614'],
+      ['/partners/cranium-neurocare-clinic-nerul-east-dr-manisha-400706', '/partners/cranium-neurocare-clinic-nerul-east-400706'],
+      ['/partners/radicare-dr-ankita-doshi-s-imaging-and-diagnostic-centre-400086', '/partners/radicare-imaging-and-diagnostic-centre-400086'],
+      ['/partners/sushrut-hospital-chembur-dr-ravikiran-vutha-400071', '/partners/sushrut-hospital-chembur-400071'],
+      ['/partners/nebula-diagnostics-dr-gargi-barelikar-400083', '/partners/nebula-diagnostics-400083'],
+      ['/partners/gastrohub-d-n-nagar-andheri-west-dr-nitin-400053', '/partners/gastrohub-d-n-nagar-andheri-west-400053'],
+      ['/partners/bliss-fetal-medicine-centre-dr-priyanka-s-chaudhari-401202', '/partners/bliss-fetal-medicine-centre-401202'],
+      ['/partners/suyash-diagnostic-centre-dr-sasalekar-401202', '/partners/suyash-diagnostic-centre-401202'],
+      ['/partners/pune-institute-of-nephro-urology-dr-rajesh-dhake-dr-sunil-mhaske-411017', '/partners/pune-institute-of-nephro-urology-411017'],
+      ['/partners/dr-dhake-urology-clinic-dr-rajesh-dhake-411033', '/partners/dr-dhake-urology-clinic-411033'],
       ['/services/echo-test/mumbai-suburban/navi-mumbai-east', '/services/cardiology/2d-echo/navi-mumbai/vashi'],
       ['/blog/pet-scan', '/services/pet-ct-scans/pet-ct'],
       ['/blog/musculoskeletal-ultrasonography', '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound'],
@@ -492,7 +516,13 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
           parts[1] === 'microbiome-testing' ||
           parts[1] === 'urology-tests'
         ) {
-          if (parts.length >= 3) expect(isValidServiceSlug(parts[2]), hop1!.destination).toBe(true);
+          if (parts[1] === 'cardiology' && parts[2] === 'interventional-cardiology') {
+            if (parts.length >= 4) {
+              expect(parts[3].length, hop1!.destination).toBeGreaterThan(2);
+            }
+          } else if (parts.length >= 3) {
+            expect(isValidServiceSlug(parts[2]), hop1!.destination).toBe(true);
+          }
         } else {
           expect(isValidServiceSlug(parts[1]), hop1!.destination).toBe(true);
           if (parts.length === 3) expect(isValidRegionSlug(parts[2]), hop1!.destination).toBe(true);
@@ -623,6 +653,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       '/sitemaps/services-ct-scans.xml',
       '/sitemaps/services-pet-ct-scans.xml',
       '/sitemaps/services-cardiology.xml',
+      '/sitemaps/services-interventional-cardiology.xml',
       '/sitemaps/services-liver-tests.xml',
       '/sitemaps/services-microbiome-testing.xml',
       '/sitemaps/services-urology-tests.xml',
@@ -676,6 +707,62 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     ).text();
     expect(partnersXml).toContain('/partners/we-care-diagnostics-410210');
     expect(partnersXml).not.toContain('prabha-ranjana');
+
+    const cleanedPartnerSlugs = [
+      'medicover-hospitals-kharghar-410210',
+      'rhea-speciality-clinic-and-urodynamic-centre-410210',
+      'welcare-chest-clinic-410210',
+      'lifeline-clinic-410210',
+      'heart-mate-advanced-cardiac-clinic-410210',
+      'apollo-hospitals-cbd-belapur-400614',
+      'heart-fitt-cardiac-wellness-clinic-400614',
+      'cranium-neurocare-clinic-nerul-east-400706',
+      'radicare-imaging-and-diagnostic-centre-400086',
+      'sushrut-hospital-chembur-400071',
+      'nebula-diagnostics-400083',
+      'gastrohub-d-n-nagar-andheri-west-400053',
+      'bliss-fetal-medicine-centre-401202',
+      'suyash-diagnostic-centre-401202',
+      'pune-institute-of-nephro-urology-411017',
+      'dr-dhake-urology-clinic-411033',
+    ];
+    for (const slug of cleanedPartnerSlugs) {
+      expect(partnersXml, slug).toContain(`/partners/${slug}`);
+      expect(getPartnerBySlug(slug), `getPartnerBySlug(${slug})`).toBeDefined();
+    }
+
+    const strippedFragments = [
+      'harish-r-naik',
+      'piyush-singhania',
+      'vinod-b-chavhan',
+      'deepali-sangale',
+      'anup-mahajani',
+      'dudekula',
+      'charan-reddy',
+      'dr-manisha',
+      'ankita-doshi',
+      'ravikiran-vutha',
+      'gargi-barelikar',
+      'dr-nitin',
+      'priyanka-s-chaudhari',
+      'sasalekar',
+      'sunil-mhaske',
+      'clinic-dr-rajesh-dhake',
+    ];
+    for (const frag of strippedFragments) {
+      expect(partnersXml, `removed fragment ${frag}`).not.toContain(frag);
+    }
+
+    // Zero parenthetical doctor suffixes remain, while 10 standalone doctor-named clinics stay intact
+    expect(MASTER_PARTNERS).toHaveLength(126);
+    expect(PINCODE_DIRECTORY).toHaveLength(68);
+    expect(MASTER_PARTNERS.filter((p) => /\((?:Also\s+)?Drs?\./i.test(p.partnerName))).toEqual([]);
+    const standaloneClinicIds = [5, 37, 42, 56, 88, 89, 96, 97, 98, 103];
+    for (const id of standaloneClinicIds) {
+      const p = MASTER_PARTNERS.find((m) => m.masterId === id);
+      expect(p, `standalone clinic ${id}`).toBeDefined();
+      expect(p!.partnerName).toMatch(/\bDr\.\s/);
+    }
 
     // Verify deprecated numbered sitemap rewrites & chunks return 404
     const nextConfigModule = await import('../next.config');

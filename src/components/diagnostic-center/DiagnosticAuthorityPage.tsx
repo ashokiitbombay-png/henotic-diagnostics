@@ -12,6 +12,11 @@ import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
 import DiagnosticSchema from './DiagnosticSchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import DiagnosticInteractiveSuite from './DiagnosticInteractiveSuite';
 import RelatedDiagnosticLinks from './RelatedDiagnosticLinks';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
@@ -74,17 +79,24 @@ export function buildDiagnosticMetadata(
       url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options?.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: heroAbs,
-          width: 1200,
-          height: 630,
-          alt: `${page.keyword} at Henotic Diagnostics`,
-          type: 'image/jpeg',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('diagnostic-services', {
+          keyword: page.keyword,
+          locationLabel: locationContext?.locationName || locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options?.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: heroAbs,
+            width: 1200,
+            height: 630,
+            alt: `${page.keyword} at Henotic Diagnostics`,
+            type: 'image/jpeg',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -166,6 +178,14 @@ export default function DiagnosticAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="diagnostic-services"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <DiagnosticInteractiveSuite data={data} />
 

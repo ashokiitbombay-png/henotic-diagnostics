@@ -136,6 +136,14 @@ import {
   STATIC_PET_CT_PAGES,
   isPetCtPillarSlug,
 } from '@/config/pet-ct-scans';
+import {
+  INTERVENTIONAL_COMPARISON_GUIDE,
+  INTERVENTIONAL_MACRO_HUBS,
+  INTERVENTIONAL_SILO_BASE_PATH,
+  PRIMARY_INTERVENTIONAL_SLUG,
+  STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES,
+  isInterventionalPillarSlug,
+} from '@/config/interventional-cardiology';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import { servicePath } from '@/lib/pseo/urls';
 import {
@@ -285,6 +293,9 @@ export default function HTMLSitemap() {
             <a href="/api/schema/pet-ct-scans" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> PET-CT &amp; Nuclear JSON-LD
             </a>
+            <a href="/api/schema/interventional-cardiology" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Interventional Cardiology JSON-LD
+            </a>
             <a href="/robots.txt" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Robots.txt
             </a>
@@ -322,6 +333,8 @@ export default function HTMLSitemap() {
               { name: 'Ultrasound vs Doppler vs CT & MRI Guide', href: '/guides/ultrasound-vs-sonography-vs-doppler-vs-ct-mri' },
               { name: 'PET CT & Nuclear Medicine Hub', href: '/services/pet-ct-scans' },
               { name: 'PET-CT vs SPECT Gamma vs CT & MRI Guide', href: '/guides/digital-tof-pet-ct-vs-spect-gamma-vs-ct-mri' },
+              { name: 'Interventional Cardiology Hub (26 Procedures)', href: INTERVENTIONAL_SILO_BASE_PATH },
+              { name: 'Angioplasty vs Stenting vs FFR/IVUS vs TAVR Guide', href: `/guides/${INTERVENTIONAL_COMPARISON_GUIDE.slug}` },
               { name: 'Pregnancy & Fetal Medicine Hub', href: '/services/pregnancy-fetal-medicine' },
               { name: 'NT vs Anomaly vs Growth Doppler BPP Guide', href: '/guides/nt-scan-vs-level-2-anomaly-scan-vs-growth-doppler-bpp' },
               { name: 'Doppler Studies & Color Doppler Hub', href: '/services/doppler-studies' },
@@ -1266,6 +1279,60 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
+        {/* Cardiology -> Interventional Cardiology (5-Level Nested Silo — 26 Procedures) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center"><BookOpen size={20} className="text-rose-600" /></div>
+            Cardiology &rarr; Interventional Cardiology (26 Procedures &amp; 5-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-purple-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-purple-800 mb-3">
+                Nested Sub-Silo Hub, All 26 Interventional Cardiology Procedures &amp; Decision Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={INTERVENTIONAL_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
+                >
+                  Interventional Cardiology Hub (26 Procedures)
+                </Link>
+                {STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${INTERVENTIONAL_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-purple-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all"
+                  >
+                    {p.keyword} ({p.startingPriceLabel})
+                  </Link>
+                ))}
+                <Link
+                  href={`/guides/${INTERVENTIONAL_COMPARISON_GUIDE.slug}`}
+                  className="px-3.5 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-900 hover:bg-fuchsia-100 transition-all"
+                >
+                  Guide: {INTERVENTIONAL_COMPARISON_GUIDE.keyword}
+                </Link>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-purple-800 mb-3">
+                Coronary Angioplasty &amp; Interventional Cardiology — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {INTERVENTIONAL_MACRO_HUBS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${INTERVENTIONAL_SILO_BASE_PATH}/${PRIMARY_INTERVENTIONAL_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-purple-50/40 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-800 transition-all text-center"
+                  >
+                    Angioplasty in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Services by Category */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
@@ -1337,7 +1404,9 @@ export default function HTMLSitemap() {
                       ? `${CT_SILO_BASE_PATH}/${slug}`
                       : isPetCtPillarSlug(slug)
                         ? `${PET_CT_SILO_BASE_PATH}/${slug}`
-                        : servicePath(slug)
+                        : isInterventionalPillarSlug(slug)
+                          ? `${INTERVENTIONAL_SILO_BASE_PATH}/${slug}`
+                          : servicePath(slug)
                       }
                       className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate"
                       title={formatSlug(slug)}
@@ -1424,6 +1493,14 @@ export default function HTMLSitemap() {
                     {getCategoryLabel(cat)}
                   </a>
                 ))}
+                <a
+                  href="/api/schema/interventional-cardiology"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-900 hover:border-rose-300 hover:bg-rose-100 transition-all text-center"
+                >
+                  Interventional Cardiology
+                </a>
               </div>
             </div>
           </div>

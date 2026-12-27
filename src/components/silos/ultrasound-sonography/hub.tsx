@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, MapPin, Radio, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   ALL_SONOGRAPHY_SERVICES,
   PRIMARY_ULTRASOUND_SLUG,
@@ -70,14 +75,17 @@ export const metadata: Metadata = {
     title: 'Ultrasound & Sonography Hub (34 USG Scans) | Henotic',
     description:
       'Explore 9 core Ultrasound & Sonography pillars, 34 diagnostic & guided USG scans, Ultrasound vs Doppler vs CT/MRI guide, and 9 regional Maharashtra macro-hubs.',
-    images: [
-      {
-        url: ULTRASOUND_HERO_SERP_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: 'Henotic Diagnostics Ultrasound & Sonography Hub',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('ultrasound-sonography').images,
+      [
+        {
+          url: ULTRASOUND_HERO_SERP_IMAGE,
+          width: 1200,
+          height: 630,
+          alt: 'Henotic Diagnostics Ultrasound & Sonography Hub',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -110,6 +118,8 @@ export default function UltrasoundSonographyHubPage() {
         heroImageOverride={ULTRASOUND_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="ultrasound-sonography" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Overview */}

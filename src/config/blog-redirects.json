@@ -1,7 +1,7 @@
 {
-  "cardiac-catheterization": "/services/cardiology/cardiac-catheterization",
-  "tavr": "/services/cardiology/tavr",
-  "angioplasty": "/services/cardiology/angioplasty",
+  "cardiac-catheterization": "/services/cardiology/interventional-cardiology/coronary-angiography",
+  "tavr": "/services/cardiology/interventional-cardiology/transcatheter-aortic-valve-replacement",
+  "angioplasty": "/services/cardiology/interventional-cardiology/coronary-angioplasty",
   "full-body-check-up": "/services/health-checkups/full-body-checkup",
   "ambulatory-bp-monitoring": "/services/cardiology/ambulatory-bp-monitoring",
   "modern-healthcare-plans": "/services/health-checkups/full-body-checkup",

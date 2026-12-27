@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, HeartPulse, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   HEALTH_CHECKUP_HERO_SERP_IMAGE,
   HEALTH_CHECKUP_MACRO_REGIONS,
@@ -80,14 +85,17 @@ export const metadata: Metadata = {
     title: 'Health Checkups & Preventive Screening Hub | Henotic Diagnostics',
     description:
       'Explore 9 core preventive health checkup pillars, Full Body vs Master vs Executive comparison guide, and 9 regional macro-hubs with free 24/7 home pickup.',
-    images: [
-      {
-        url: HEALTH_CHECKUP_HERO_SERP_IMAGE,
-        width: 1536,
-        height: 1024,
-        alt: 'Henotic Diagnostics Health Checkups & Preventive Screening Hub',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('health-checkups').images,
+      [
+        {
+          url: HEALTH_CHECKUP_HERO_SERP_IMAGE,
+          width: 1536,
+          height: 1024,
+          alt: 'Henotic Diagnostics Health Checkups & Preventive Screening Hub',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -132,6 +140,8 @@ export default function HealthCheckupsCategoryHubPage() {
         hideBreadcrumbSchema
         h1Id="service-hero-h1"
       />
+
+      <SerpImageGalleryStrip category="health-checkups" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-12 space-y-12 sm:space-y-16">
         {/* AEO Quick Answer */}

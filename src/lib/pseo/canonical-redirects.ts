@@ -96,6 +96,12 @@ import {
   PRIMARY_PET_CT_SLUG,
   isPetCtPillarSlug,
 } from '@/config/pet-ct-scans';
+import {
+  INTERVENTIONAL_REGION_ALIASES,
+  INTERVENTIONAL_SILO_BASE_PATH,
+  PRIMARY_INTERVENTIONAL_SLUG,
+  isInterventionalPillarSlug,
+} from '@/config/interventional-cardiology';
 
 export {
   ALLERGY_SILO_BASE_PATH,
@@ -112,6 +118,7 @@ export {
   MRI_SILO_BASE_PATH,
   CT_SILO_BASE_PATH,
   PET_CT_SILO_BASE_PATH,
+  INTERVENTIONAL_SILO_BASE_PATH,
 };
 
 export const GENETIC_SILO_BASE_PATH = '/services/genetic-testing';
@@ -1100,6 +1107,58 @@ export function resolvePetCtSiloCanonical(
 
   return {
     canonicalUrl: `${origin}${PET_CT_SILO_BASE_PATH}/${isPetCtPillarSlug(testSlug) ? testSlug : PRIMARY_PET_CT_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 helpers for the nested Interventional Cardiology silo.
+ */
+export const INTERVENTIONAL_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(INTERVENTIONAL_REGION_ALIASES).map(([alias, canonical]) => ({
+  source: `${INTERVENTIONAL_SILO_BASE_PATH}/${PRIMARY_INTERVENTIONAL_SLUG}/${alias}`,
+  destination: `${INTERVENTIONAL_SILO_BASE_PATH}/${PRIMARY_INTERVENTIONAL_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalInterventionalLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return INTERVENTIONAL_REGION_ALIASES[s] ?? s;
+}
+
+export function resolveInterventionalSiloCanonical(
+  procedureSlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!procedureSlug) {
+    return { canonicalUrl: `${origin}${INTERVENTIONAL_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const proc = procedureSlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${INTERVENTIONAL_SILO_BASE_PATH}/${proc}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (rawLoc in INTERVENTIONAL_REGION_ALIASES) {
+    const canonicalLoc = getCanonicalInterventionalLocationSlug(rawLoc);
+    const dest = `${INTERVENTIONAL_SILO_BASE_PATH}/${isInterventionalPillarSlug(proc) ? proc : PRIMARY_INTERVENTIONAL_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${INTERVENTIONAL_SILO_BASE_PATH}/${isInterventionalPillarSlug(proc) ? proc : PRIMARY_INTERVENTIONAL_SLUG}/${rawLoc}`,
     redirectTo: null,
   };
 }

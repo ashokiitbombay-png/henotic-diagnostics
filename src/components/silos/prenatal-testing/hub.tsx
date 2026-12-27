@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Baby, BookOpen, Dna, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   NIPT_HERO_BANNER_IMAGE,
   NIPT_MACRO_REGIONS,
@@ -72,7 +77,10 @@ export const metadata: Metadata = {
     title: 'NIPT & Prenatal Genetic Screening Hub | Henotic Diagnostics',
     description:
       'Explore 5 core NIPT prenatal screening pillars, Double Marker comparison guide, and 9 regional macro-hubs with doorstep Streck cfDNA BCT pickup.',
-    images: [{ url: NIPT_HERO_BANNER_IMAGE, width: 1200, height: 630, alt: 'Henotic Diagnostics NIPT & Prenatal Genetic Screening Hub' }],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('prenatal-testing').images,
+      [{ url: NIPT_HERO_BANNER_IMAGE, width: 1200, height: 630, alt: 'Henotic Diagnostics NIPT & Prenatal Genetic Screening Hub' }],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -108,6 +116,8 @@ export default function PrenatalTestingHubPage() {
         heroImageOverride={NIPT_HERO_BANNER_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="prenatal-testing" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Summary */}

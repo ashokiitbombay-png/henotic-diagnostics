@@ -109,6 +109,13 @@ import {
   toAbsolutePetCtImageUrl,
 } from '@/config/pet-ct-scans';
 import {
+  INTERVENTIONAL_CORE_PILLAR_LINKS,
+  INTERVENTIONAL_SILO_BASE_PATH,
+  STATIC_INTERVENTIONAL_GUIDES,
+  getInterventionalGuideBySlug,
+  toAbsoluteInterventionalImageUrl,
+} from '@/config/interventional-cardiology';
+import {
   buildAllergyGuideSchema,
   buildBreastGuideSchema,
   buildDexaGuideSchema,
@@ -118,6 +125,7 @@ import {
   buildGeneticGuideSchema,
   buildHealthCheckupGuideSchema,
   buildCtGuideSchemaGraph,
+  buildInterventionalGuideSchemaGraph,
   buildPetCtGuideSchemaGraph,
   buildMriGuideSchemaGraph,
   buildLiquidBiopsyGuideSchema,
@@ -152,6 +160,7 @@ export async function generateStaticParams() {
     ...STATIC_MRI_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_CT_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_PET_CT_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_INTERVENTIONAL_GUIDES.map((g) => ({ guideSlug: g.slug })),
   ];
 }
 
@@ -170,6 +179,7 @@ export async function generateMetadata({
   const mriGuide = getMriGuideBySlug(guideSlug);
   const ctGuide = getCtGuideBySlug(guideSlug);
   const petCtGuide = getPetCtGuideBySlug(guideSlug);
+  const interventionalGuide = getInterventionalGuideBySlug(guideSlug);
   const guide =
     getStaticGeneticGuide(guideSlug) ??
     getStaticAllergyGuide(guideSlug) ??
@@ -186,7 +196,8 @@ export async function generateMetadata({
     fertilityGuide ??
     mriGuide ??
     ctGuide ??
-    petCtGuide;
+    petCtGuide ??
+    interventionalGuide;
   if (!guide) notFound();
 
   const url = `${BASE_URL}/guides/${guide.slug}`;
@@ -208,7 +219,9 @@ export async function generateMetadata({
                   ? toAbsoluteCtImageUrl(guide.heroImage)
                   : petCtGuide
                     ? toAbsolutePetCtImageUrl(guide.heroImage)
-                    : guide.heroImage;
+                    : interventionalGuide
+                      ? toAbsoluteInterventionalImageUrl(guide.heroImage)
+                      : guide.heroImage;
   return {
     title: { absolute: guide.metaTitle },
     description: guide.metaDescription,
@@ -238,6 +251,131 @@ export default async function ComparisonGuidePage({
   params: Promise<{ guideSlug: string }>;
 }) {
   const { guideSlug } = await params;
+  const interventionalGuide = getInterventionalGuideBySlug(guideSlug);
+  if (interventionalGuide) {
+    const schemaJson = buildInterventionalGuideSchemaGraph(interventionalGuide);
+    return (
+      <div
+        className="min-h-screen text-slate-900 font-sans antialiased mt-[80px] pb-16 overflow-x-hidden"
+        style={{
+          background:
+            'radial-gradient(at 10% 18%, rgba(167,139,250,0.22) 0px, transparent 50%), radial-gradient(at 88% 12%, rgba(244,114,182,0.20) 0px, transparent 48%), linear-gradient(135deg, #eef4ff 0%, #f5f0ff 36%, #fdf2f8 70%, #ecfdf5 100%)',
+        }}
+      >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(schemaJson) }}
+        />
+        <ServiceHero
+          title={interventionalGuide.h1}
+          subtitle={interventionalGuide.heroSubtitle}
+          customBreadcrumbs={[
+            { name: 'Home', url: '/' },
+            { name: 'Guides', url: '/guides' },
+            { name: interventionalGuide.keyword, url: `/guides/${interventionalGuide.slug}` },
+          ]}
+          heroImageOverride={toAbsoluteInterventionalImageUrl(interventionalGuide.heroImage)}
+          hideBreadcrumbSchema
+        />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+          <div id="quick-answer" className="rounded-[2rem] bg-white/95 border border-purple-200 p-6 sm:p-8 shadow-sm">
+            <p className="text-[11px] font-black uppercase tracking-widest text-purple-800">{interventionalGuide.eyebrow}</p>
+            <p className="mt-2 text-sm sm:text-base font-medium leading-relaxed text-slate-800">{interventionalGuide.quickAnswer}</p>
+          </div>
+          <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-5 sm:p-8 shadow-sm space-y-4">
+            <h2 className="text-2xl font-black text-slate-950">Side-by-Side Procedure Pathway Comparison</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[700px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b-2 border-purple-200 bg-purple-50/70">
+                    <th className="p-3 font-black text-slate-900">Clinical Dimension</th>
+                    <th className="p-3 font-black text-emerald-900">Angiography / FFR / IVUS</th>
+                    <th className="p-3 font-black text-purple-900">Angioplasty / PCI / DES</th>
+                    <th className="p-3 font-black text-pink-900">Structural / Closures</th>
+                    <th className="p-3 font-black text-blue-900">IABP / Impella MCS</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {interventionalGuide.comparisonRows.map((row) => (
+                    <tr key={row.dimension}>
+                      <td className="p-3 font-bold text-slate-900">{row.dimension}</td>
+                      <td className="p-3 text-slate-700">{row.angiographyFfr}</td>
+                      <td className="p-3 text-slate-700">{row.pciStenting}</td>
+                      <td className="p-3 text-slate-700">{row.structural}</td>
+                      <td className="p-3 text-slate-700">{row.mcs}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {interventionalGuide.decisionCards.map((card, i) => (
+              <div
+                key={card.id}
+                className={`rounded-[2rem] border p-5 flex flex-col gap-3 shadow-sm ${
+                  i % 2 === 0 ? 'bg-purple-50/60 border-purple-200' : 'bg-white border-slate-200'
+                }`}
+              >
+                <span className="text-[10px] font-black uppercase tracking-wider text-purple-800">{card.badge}</span>
+                <h3 className="text-lg font-black text-slate-950 leading-snug">{card.title}</h3>
+                <p className="text-xs font-extrabold text-purple-900">{card.recommended}</p>
+                <p className="text-xs text-slate-700 leading-relaxed flex-1">{card.reason}</p>
+                <Link
+                  href={card.href}
+                  className="inline-flex items-center justify-center gap-1.5 mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition"
+                >
+                  {card.ctaLabel} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            ))}
+          </section>
+          <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-10 shadow-sm space-y-6">
+            {interventionalGuide.sections.map((sec, idx) => (
+              <article key={idx} className="space-y-2 pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-950">{sec.heading}</h2>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{sec.body}</p>
+              </article>
+            ))}
+          </section>
+          <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-8 shadow-sm space-y-4">
+            <h2 className="text-2xl font-black text-slate-950">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+              {interventionalGuide.faqs.map((faq, idx) => (
+                <div key={idx} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900">{faq.question}</h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-8 shadow-sm space-y-4">
+            <h2 className="text-lg font-black text-slate-950 flex items-center gap-2">
+              <HeartPulse className="w-5 h-5 text-purple-700" aria-hidden="true" />
+              Explore All 26 Interventional Cardiology Procedures
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={INTERVENTIONAL_SILO_BASE_PATH}
+                className="px-4 py-2 rounded-full bg-[#1e1240] text-amber-200 text-xs font-extrabold hover:bg-purple-800 transition"
+              >
+                Interventional Cardiology Hub
+              </Link>
+              {INTERVENTIONAL_CORE_PILLAR_LINKS.map((p) => (
+                <Link
+                  key={p.href}
+                  href={p.href}
+                  className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
+                >
+                  {p.keyword}
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
   const geneticGuide = getStaticGeneticGuide(guideSlug);
   const allergyGuide = geneticGuide ? undefined : getStaticAllergyGuide(guideSlug);
   const niptGuide = geneticGuide || allergyGuide ? undefined : getStaticNiptGuide(guideSlug);

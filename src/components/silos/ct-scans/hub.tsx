@@ -20,6 +20,11 @@ import { buildCtCategoryHubSchemaGraph } from '@/lib/pseo/schema-graph';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const CANONICAL_URL = `${BASE_URL}${CT_SILO_BASE_PATH}`;
@@ -67,15 +72,18 @@ export const metadata: Metadata = {
     title: 'CT Scan Services (128-Slice MDCT) — 27 Pillars & 89 Scans | Henotic',
     description:
       'AERB-aligned 128-slice low-dose CT across Mumbai, Navi Mumbai, Thane, Pune & Raigad. 89 official rates from ₹2,500.',
-    images: [
-      {
-        url: toAbsoluteCtImageUrl(CT_HERO_SERP_IMAGE),
-        width: 1200,
-        height: 675,
-        alt: 'Henotic Diagnostics 128-Slice Low-Dose CT Scan Services Hub',
-        type: 'image/webp',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('ct-scans').images,
+      [
+        {
+          url: toAbsoluteCtImageUrl(CT_HERO_SERP_IMAGE),
+          width: 1200,
+          height: 675,
+          alt: 'Henotic Diagnostics 128-Slice Low-Dose CT Scan Services Hub',
+          type: 'image/webp',
+        },
+      ],
+    ),
   },
 };
 
@@ -106,6 +114,8 @@ export default async function CtScansHubPage() {
         heroImageOverride={CT_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="ct-scans" canonicalUrl={CANONICAL_URL} />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {/* AEO Quick Answer */}

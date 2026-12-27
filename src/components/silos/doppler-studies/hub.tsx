@@ -8,6 +8,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Activity, ArrowRight, BookOpen, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import {
   ALL_DOPPLER_SERVICES,
   DOPPLER_HERO_SERP_IMAGE,
@@ -72,15 +77,18 @@ export const metadata: Metadata = {
     title: 'Doppler Studies & Color Doppler Hub (21 Scans) | Henotic',
     description:
       'Explore 9 core Color Doppler pillars, 21 contrast-free vascular & obstetric scans, Doppler vs CT Angio vs MR Angio guide, and 9 regional Maharashtra macro-hubs.',
-    images: [
-      {
-        url: HERO_ABS,
-        width: 1200,
-        height: 630,
-        alt: 'Henotic Diagnostics Color Doppler & Vascular Hemodynamics Hub',
-        type: 'image/jpeg',
-      },
-    ],
+    images: buildOpenGraphSerpImages(
+      getSerpGalleryForSilo('doppler-studies').images,
+      [
+        {
+          url: HERO_ABS,
+          width: 1200,
+          height: 630,
+          alt: 'Henotic Diagnostics Color Doppler & Vascular Hemodynamics Hub',
+          type: 'image/jpeg',
+        },
+      ],
+    ),
   },
   twitter: {
     card: 'summary_large_image',
@@ -113,6 +121,8 @@ export default function DopplerStudiesHubPage() {
         heroImageOverride={DOPPLER_HERO_SERP_IMAGE}
         hideBreadcrumbSchema
       />
+
+      <SerpImageGalleryStrip category="doppler-studies" canonicalUrl={CANONICAL} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-12">
         {/* AEO Overview */}

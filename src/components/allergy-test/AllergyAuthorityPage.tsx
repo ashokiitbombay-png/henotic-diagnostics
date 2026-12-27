@@ -7,6 +7,11 @@ import {
 } from '@/config/allergy-test';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import AllergySchema from './AllergySchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import AllergyInteractiveSuite from './AllergyInteractiveSuite';
 import RelatedAllergyLinks from './RelatedAllergyLinks';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
@@ -61,17 +66,24 @@ export function buildAllergyMetadata(
       url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options?.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: ALLERGY_HERO_SERP_IMAGE,
-          width: 1200,
-          height: 630,
-          alt: `${page.keyword} Lab at Henotic Diagnostics`,
-          type: 'image/webp',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('allergy-testing', {
+          keyword: page.keyword,
+          locationLabel: locationContext?.locationName || locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options?.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: ALLERGY_HERO_SERP_IMAGE,
+            width: 1200,
+            height: 630,
+            alt: `${page.keyword} Lab at Henotic Diagnostics`,
+            type: 'image/webp',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -165,6 +177,14 @@ export default function AllergyAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="allergy-testing"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-10 sm:space-y-16">
         <AllergyInteractiveSuite data={data} />

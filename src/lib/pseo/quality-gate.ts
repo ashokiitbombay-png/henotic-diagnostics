@@ -32,6 +32,11 @@ import { PRIMARY_MRI_SLUG } from '@/config/mri-services';
 import { PRIMARY_CT_SLUG } from '@/config/ct-scans';
 import { PRIMARY_PET_CT_SLUG } from '@/config/pet-ct-scans';
 import {
+  INTERVENTIONAL_CORE_PILLAR_SLUGS,
+  PRIMARY_INTERVENTIONAL_SLUG,
+  isInterventionalLocationAlias,
+} from '@/config/interventional-cardiology';
+import {
   getConfirmedPartnersForLocation,
   hasVerifiedPartnerInRegion,
 } from '@/lib/pseo/partner-coverage';
@@ -563,6 +568,10 @@ export function evaluateCtLocationGate(input: CtDoorwayInput): WesDoorwayResult 
   });
 }
 
+export interface InterventionalDoorwayInput extends BaseSiloDoorwayFields {
+  procedureSlug: string;
+}
+
 export function evaluatePetCtLocationGate(input: PetCtDoorwayInput): WesDoorwayResult {
   return evaluateSiloDoorwayGuard(input.petSlug, input, {
     primarySlug: PRIMARY_PET_CT_SLUG,
@@ -571,5 +580,20 @@ export function evaluatePetCtLocationGate(input: PetCtDoorwayInput): WesDoorwayR
     minFaqCount: 6,
     logisticsLabel: 'Verified In-Center Digital ToF PET-CT & Nuclear Suite Access',
     missingLogisticsReason: 'missing-pet-ct-suite-logistics',
+  });
+}
+
+const INTERVENTIONAL_ALLOWED_SET = new Set<string>(INTERVENTIONAL_CORE_PILLAR_SLUGS);
+
+export function evaluateInterventionalLocationGate(
+  input: InterventionalDoorwayInput,
+): WesDoorwayResult {
+  return evaluateSiloDoorwayGuard(input.procedureSlug, input, {
+    primarySlug: PRIMARY_INTERVENTIONAL_SLUG,
+    allowedServiceSlugs: INTERVENTIONAL_ALLOWED_SET,
+    isLocationAlias: isInterventionalLocationAlias,
+    minFaqCount: 6,
+    logisticsLabel: 'Verified Cath Lab & Cardiology Partner Access',
+    missingLogisticsReason: 'missing-interventional-cardiology-logistics',
   });
 }

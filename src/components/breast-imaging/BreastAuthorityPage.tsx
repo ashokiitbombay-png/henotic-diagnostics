@@ -12,6 +12,11 @@ import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
 import BreastSchema from './BreastSchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import BreastInteractiveSuite from './BreastInteractiveSuite';
 import RelatedBreastLinks from './RelatedBreastLinks';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
@@ -74,17 +79,24 @@ export function buildBreastMetadata(
       url: canonicalUrl,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        ...(options?.extraOgImages ?? []),
-        primaryImage,
-        {
-          url: heroAbs,
-          width: 1200,
-          height: 675,
-          alt: `${page.keyword} at Henotic Diagnostics`,
-          type: 'image/jpeg',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('breast-imaging', {
+          keyword: page.keyword,
+          locationLabel: locationContext?.locationName || locationContext?.regionName,
+          primaryImageOverride: page.primaryImage,
+        }).images,
+        [
+          ...(options?.extraOgImages ?? []),
+          primaryImage,
+          {
+            url: heroAbs,
+            width: 1200,
+            height: 675,
+            alt: `${page.keyword} at Henotic Diagnostics`,
+            type: 'image/jpeg',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -166,6 +178,14 @@ export default function BreastAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="breast-imaging"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <BreastInteractiveSuite data={data} />
 

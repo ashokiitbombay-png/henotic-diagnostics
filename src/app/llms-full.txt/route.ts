@@ -93,6 +93,12 @@ import {
   getAllCanonicalPetCtLocalities,
 } from '@/config/pet-ct-scans';
 import {
+  INTERVENTIONAL_REGION_ALIASES,
+  INTERVENTIONAL_SILO_BASE_PATH,
+  PRIMARY_INTERVENTIONAL_SLUG,
+  getAllCanonicalInterventionalLocalities,
+} from '@/config/interventional-cardiology';
+import {
   computeAllergyHubLogistics,
   computeBreastHubLogistics,
   computeDexaHubLogistics,
@@ -103,6 +109,7 @@ import {
   computeCtLocalityLogistics,
   computeMriLocalityLogistics,
   computePetCtLocalityLogistics,
+  computeInterventionalLocalityLogistics,
   computeLiquidBiopsyHubLogistics,
   computeNiptHubLogistics,
   computePathologyHubLogistics,
@@ -507,7 +514,25 @@ export async function GET() {
     );
   }
 
-  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n${ultrasoundMatrixLines.join('\n')}\n${pregnancyMatrixLines.join('\n')}\n${dopplerMatrixLines.join('\n')}\n${diagnosticMatrixLines.join('\n')}\n${pathologyMatrixLines.join('\n')}\n${breastMatrixLines.join('\n')}\n${fertilityMatrixLines.join('\n')}\n${mriMatrixLines.join('\n')}\n${ctMatrixLines.join('\n')}\n${petCtMatrixLines.join('\n')}\n`, {
+  const icLocalities = getAllCanonicalInterventionalLocalities();
+  const icMatrixLines = [
+    '',
+    '## Interventional Cardiology (26 Procedures & 28 Cath Lab Protocols) 349-Locality PIN & Hub Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Cardiac Hub | Distance (km) | Care Window | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+  for (const loc of icLocalities) {
+    const targetSlug = loc.slug in INTERVENTIONAL_REGION_ALIASES ? INTERVENTIONAL_REGION_ALIASES[loc.slug] : loc.slug;
+    const urlPath = `${INTERVENTIONAL_SILO_BASE_PATH}/${PRIMARY_INTERVENTIONAL_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`;
+    if (!isPublishedUrl(urlPath)) continue;
+    const logistics = computeInterventionalLocalityLogistics(loc.slug);
+    icMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? '24/7 Cath Lab & Transradial Day-Care'} | https://www.henoticdiagnostics.com${urlPath} |`,
+    );
+  }
+
+  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n${ultrasoundMatrixLines.join('\n')}\n${pregnancyMatrixLines.join('\n')}\n${dopplerMatrixLines.join('\n')}\n${diagnosticMatrixLines.join('\n')}\n${pathologyMatrixLines.join('\n')}\n${breastMatrixLines.join('\n')}\n${fertilityMatrixLines.join('\n')}\n${mriMatrixLines.join('\n')}\n${ctMatrixLines.join('\n')}\n${petCtMatrixLines.join('\n')}\n${icMatrixLines.join('\n')}\n`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',

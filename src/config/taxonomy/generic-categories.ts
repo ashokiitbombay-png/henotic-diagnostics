@@ -46,12 +46,7 @@ export const GENERIC_CATEGORIES: GenericCategoryDef[] = [
       "heart-screening",
       "cardiac-screening",
       "cardiac-risk-assessment",
-      "cardiac-evaluation",
-      "angiography",
-      "coronary-angiography",
-      "angioplasty",
-      "tavr",
-      "cardiac-catheterization"
+      "cardiac-evaluation"
     ]
   },
   {
@@ -166,8 +161,8 @@ export const GENERIC_CATEGORIES: GenericCategoryDef[] = [
   }
 ];
 
-/** Flat L3 services that keep an L3 page but never get L4 locality pages (inpatient procedures). */
-export const NO_LOCATION_SERVICES = new Set<string>(['angioplasty', 'tavr', 'cardiac-catheterization']);
+/** Flat L3 services that keep an L3 page but never get L4 locality pages (migrated to Interventional Cardiology silo). */
+export const NO_LOCATION_SERVICES = new Set<string>([]);
 
 /** Variant flat slugs consolidated (301) into their canonical primary service. */
 export const VARIANT_SERVICE_TO_PRIMARY: Record<string, string> = {

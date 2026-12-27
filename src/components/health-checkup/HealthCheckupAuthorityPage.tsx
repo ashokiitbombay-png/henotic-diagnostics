@@ -20,6 +20,11 @@ import TestimonialsSlider from './TestimonialsSlider';
 import HealthCheckupFAQ from './HealthCheckupFAQ';
 import RelatedCheckupLinks from './RelatedCheckupLinks';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const PAGE_BACKGROUND = 'linear-gradient(135deg, #e3f0fc 0%, #edf3fd 25%, #f4effb 60%, #fbe4f3 100%)';
@@ -71,7 +76,14 @@ export function buildHealthCheckupMetadata(
       url: canonical,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [ogImage],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('health-checkups', {
+          keyword: page.keyword,
+          locationLabel: data.locationContext?.locationName || data.locationContext?.regionName,
+          primaryImageOverride: options?.ogImageUrl ? undefined : page.primaryImage,
+        }).images,
+        [ogImage],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -145,6 +157,14 @@ export default function HealthCheckupAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="health-checkups"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={data.locationContext?.locationName || data.locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 space-y-14 sm:space-y-16 pt-8 sm:pt-10">
         <section id="packages" aria-labelledby="hc-packages-title" className="scroll-mt-28 text-center">

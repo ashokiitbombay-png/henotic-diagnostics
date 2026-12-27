@@ -139,4 +139,10 @@ export const CACHE_TAGS = {
   petCtScans: 'payload:pet-ct-scans',
   /** Isolated tag for the 5-level /services/pet-ct-scans physical silo */
   petCtSilo: 'payload:pet-ct-silo',
+
+  // ── Interventional Cardiology Nested Silo Tags ──────────────────────
+  /** Isolated tag for Interventional Cardiology catalog, trust signals & 26 canonical pillars */
+  interventionalCardiology: 'payload:interventional-cardiology',
+  /** Isolated tag for the nested /services/cardiology/interventional-cardiology silo */
+  interventionalCardiologySilo: 'payload:interventional-cardiology-silo',
 } as const;

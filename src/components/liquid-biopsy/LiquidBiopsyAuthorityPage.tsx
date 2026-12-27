@@ -10,6 +10,11 @@ import type { LiquidBiopsyHubLogistics } from '@/lib/pseo/haversine-hub';
 import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
 import LiquidBiopsySchema from './LiquidBiopsySchema';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForSilo,
+} from '@/config/seo/serp-galleries';
 import LiquidBiopsyInteractiveSuite from './LiquidBiopsyInteractiveSuite';
 import RelatedLiquidBiopsyLinks from './RelatedLiquidBiopsyLinks';
 import PatientBookingForm from '@/components/public/PatientBookingForm';
@@ -72,16 +77,23 @@ export function buildLiquidBiopsyMetadata(
       url,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        primaryImage,
-        {
-          url: LIQUID_BIOPSY_HERO_SERP_IMAGE,
-          width: 1200,
-          height: 630,
-          alt: `${page.keyword} Molecular Oncology Lab at Henotic Diagnostics`,
-          type: 'image/webp',
-        },
-      ],
+      images: buildOpenGraphSerpImages(
+        getSerpGalleryForSilo('liquid-biopsy', {
+          keyword: page.keyword,
+          locationLabel: data.locationContext?.locationName || data.locationContext?.regionName,
+          primaryImageOverride: options?.ogImageUrl ? undefined : page.primaryImage,
+        }).images,
+        [
+          primaryImage,
+          {
+            url: LIQUID_BIOPSY_HERO_SERP_IMAGE,
+            width: 1200,
+            height: 630,
+            alt: `${page.keyword} Molecular Oncology Lab at Henotic Diagnostics`,
+            type: 'image/webp',
+          },
+        ],
+      ),
     },
     twitter: {
       card: 'summary_large_image',
@@ -171,6 +183,14 @@ export default function LiquidBiopsyAuthorityPage({
       />
 
       {afterHeroSlot}
+
+      <SerpImageGalleryStrip
+        category="liquid-biopsy"
+        canonicalUrl={resolvedCanonical}
+        keyword={page.keyword}
+        locationLabel={locationContext?.locationName || locationContext?.regionName}
+        primaryImageOverride={page.primaryImage}
+      />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 sm:pt-10 space-y-10 sm:space-y-16">
         <LiquidBiopsyInteractiveSuite data={data} />

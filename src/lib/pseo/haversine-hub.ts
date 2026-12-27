@@ -127,6 +127,17 @@ import {
   type PetCtSiblingLocation,
 } from '@/config/pet-ct-scans';
 import {
+  INTERVENTIONAL_SILO_BASE_PATH,
+  PRIMARY_INTERVENTIONAL_SLUG,
+  getAllCanonicalInterventionalLocalities,
+  getInterventionalLocalitiesForShard,
+  getInterventionalLocationDetails,
+  getInterventionalMacroRegion,
+  getInterventionalMacroRegionForLocality,
+  type InterventionalMacroRegionHub,
+  type InterventionalSiblingLocation,
+} from '@/config/interventional-cardiology';
+import {
   PRIMARY_ULTRASOUND_SLUG,
   ULTRASOUND_SILO_BASE_PATH,
   getAllCanonicalUltrasoundLocalities,
@@ -2594,6 +2605,138 @@ export function computePetCtMacroHubLogistics(macroRegionSlug: string): PetCtMac
     uniquePincodes,
     localities,
     scanProtocol: PET_CT_SUITE_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+export const INTERVENTIONAL_CATH_PROTOCOL =
+  'In-center DM Cardiology FSCAI cath lab coordination · Transradial wrist-first access · ALARA low-dose fluoroscopy · FFR/iFR/IVUS/OCT & 24/7 STAT STEMI';
+
+export interface InterventionalHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  cathProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: InterventionalSiblingLocation[];
+}
+
+export interface InterventionalMacroHubLogistics {
+  macroHub: InterventionalMacroRegionHub;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  cathProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+export function computeInterventionalLocalityLogistics(
+  locationSlug: string,
+): InterventionalHubLogistics | null {
+  const loc = getInterventionalLocationDetails(locationSlug);
+  if (!loc) return null;
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_INTERVENTIONAL_SLUG);
+  const macroHub = getInterventionalMacroRegionForLocality(loc);
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(loc.latitude, loc.longitude, KHARGHAR_HUB.latitude, KHARGHAR_HUB.longitude),
+  );
+  const coldChainEtaMinutes =
+    loc.region === 'navi-mumbai' && distanceToFlagshipKm <= 10
+      ? 'Flagship Cardiac Desk · 4–6 hr Radial Day-Care & 24/7 STAT'
+      : '24/7 Cath Lab & Transradial Day-Care · Same-Day DICOM Report';
+  const corridorSummary =
+    loc.region.toLowerCase() === 'pune'
+      ? macroHub.corridorSummary
+      : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_INTERVENTIONAL_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+  const allLocalities = getAllCanonicalInterventionalLocalities();
+  const candidates: InterventionalSiblingLocation[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      distanceKm: dist,
+      href: `${INTERVENTIONAL_SILO_BASE_PATH}/${PRIMARY_INTERVENTIONAL_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+  return {
+    location: loc,
+    macroRegionSlug: macroHub.slug,
+    macroRegionName: macroHub.name,
+    nearestHubName:
+      loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubName : resolved.hub.name,
+    nearestHubLocality:
+      loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubLocality : resolved.hub.locality,
+    nearestHubPincode:
+      loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubPincode : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    cathProtocol: INTERVENTIONAL_CATH_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+export function computeInterventionalMacroHubLogistics(
+  macroRegionSlug: string,
+): InterventionalMacroHubLogistics | null {
+  const macroHub = getInterventionalMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+  const localities = macroHub.isComposite
+    ? getAllCanonicalInterventionalLocalities().filter((loc) =>
+        macroHub.legacyRegionKeys.includes(loc.region),
+      )
+    : getInterventionalLocalitiesForShard(macroHub.slug);
+  const uniquePincodes = Array.from(
+    new Set(localities.map((l) => l.pincode).filter(Boolean)),
+  ).sort();
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    cathProtocol: INTERVENTIONAL_CATH_PROTOCOL,
     nearestHubName: macroHub.dispatchHubName,
     nearestHubLocality: macroHub.dispatchHubLocality,
     nearestHubPincode: macroHub.dispatchHubPincode,
