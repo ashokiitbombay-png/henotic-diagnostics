@@ -401,5 +401,6 @@ export function buildUnifiedRedirects(): RedirectRule[] {
     ...categoryHubRedirects(),
     ...sitemapRedirects(),
     ...schemaRedirects(),
+    rule('/partners/we-care-diagnostics-dr-prabha-ranjana-410210', '/partners/we-care-diagnostics-410210'),
   ];
 }

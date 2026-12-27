@@ -306,6 +306,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       ['/services/angioplasty/pune', '/services/cardiology/angioplasty'],
       ['/services/nippt/mumbai-suburban/mumbra', '/services/prenatal-testing/nipt-test/thane/mumbra'],
       ['/services/pet-scan/western-suburbs/mira-bhayandar', '/services/pet-ct-scans/pet-ct/thane/mira-road'],
+      ['/partners/we-care-diagnostics-dr-prabha-ranjana-410210', '/partners/we-care-diagnostics-410210'],
       ['/services/echo-test/mumbai-suburban/navi-mumbai-east', '/services/cardiology/2d-echo/navi-mumbai/vashi'],
       ['/blog/pet-scan', '/services/pet-ct-scans/pet-ct'],
       ['/blog/musculoskeletal-ultrasonography', '/services/ultrasound-sonography/msk-soft-tissue-vascular-ultrasound'],
@@ -666,6 +667,15 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     ).text();
     expect(petCtXml).toContain('/services/pet-ct-scans/pet-ct/navi-mumbai/kharghar');
     expect(petCtXml).toContain('<image:image>');
+
+    const partnersXml = await (
+      await getSitemapShard(
+        new Request('https://www.henoticdiagnostics.com/sitemaps/partners.xml'),
+        { params: Promise.resolve({ file: 'partners.xml' }) },
+      )
+    ).text();
+    expect(partnersXml).toContain('/partners/we-care-diagnostics-410210');
+    expect(partnersXml).not.toContain('prabha-ranjana');
 
     // Verify deprecated numbered sitemap rewrites & chunks return 404
     const nextConfigModule = await import('../next.config');
