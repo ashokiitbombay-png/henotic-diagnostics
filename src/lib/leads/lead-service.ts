@@ -2,26 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { publishLeadEvent } from './lead-events';
-import type { LeadStaffRole, LeadWorkflowStatus } from './lead-validation';
+import type {
+  LEAD_BOOKING_CHANNELS,
+  LeadStaffRole,
+  LeadWorkflowStatus,
+} from './lead-validation';
 
-export type BookingLeadChannel =
-  | 'patient_booking_form'
-  | 'booking_form'
-  | 'floating_bar'
-  | 'direct_modal'
-  | 'allergy_modal'
-  | 'liquid_biopsy_modal'
-  | 'wes_modal'
-  | 'dexa_modal'
-  | 'nipt_modal'
-  | 'health_checkup_modal'
-  | 'health_packages_modal'
-  | 'about_form'
-  | 'contact_form'
-  | 'partner_modal'
-  | 'booking_system'
-  | 'cost_estimator'
-  | 'razorpay_checkout';
+export type BookingLeadChannel = (typeof LEAD_BOOKING_CHANNELS)[number];
 
 export interface PrescriptionMetadata {
   filename: string;

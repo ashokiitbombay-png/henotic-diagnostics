@@ -25,6 +25,7 @@ import {
   buildWhatsAppBookingMessage,
   buildWhatsAppSendUrl,
 } from '@/lib/whatsapp/booking-message';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 interface BreastBookingModalProps {
   open: boolean;
@@ -100,6 +101,23 @@ export default function BreastBookingModal({
     }
     setError('');
     setSubmitted(true);
+
+    void submitClientBooking({
+      name: patientName.trim(),
+      phone: cleaned,
+      service: serviceName,
+      location: defaultLocation || 'In-Center Breast Wing',
+      date: date || undefined,
+      time: slot,
+      collectionType: 'Center Visit',
+      notes: [
+        `Mode: ${mode === 'screening' ? 'Preventive Breast Screening' : 'Priority Symptomatic Diagnostic'}`,
+        notes.trim() || null,
+      ]
+        .filter(Boolean)
+        .join(' | '),
+      channel: 'breast_imaging_modal',
+    });
 
     const waText = buildWhatsAppBookingMessage({
       title: 'NEW BREAST IMAGING & MAMMOGRAPHY BOOKING REQUEST',

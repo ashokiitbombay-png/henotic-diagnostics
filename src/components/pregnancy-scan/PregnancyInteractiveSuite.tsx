@@ -50,6 +50,7 @@ import {
   buildWhatsAppBookingMessage,
   buildWhatsAppSendUrl,
 } from '@/lib/whatsapp/booking-message';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 
 function buildQuickDates() {
   const now = new Date();
@@ -214,6 +215,24 @@ export default function PregnancyInteractiveSuite({ data }: { data: PregnancyPag
     }
     setPhoneError('');
     const matched = ALL_PREGNANCY_SERVICES.find((s) => s.name === formData.scanName);
+
+    void submitClientBooking({
+      name: formData.name.trim() || 'Pregnancy Patient',
+      phone: digits,
+      service: formData.scanName,
+      date: formData.date || undefined,
+      time: formData.preferredSlot,
+      collectionType: 'Center Visit',
+      notes: [
+        formData.gestationalWeek.trim() ? `Gestational Week: ${formData.gestationalWeek.trim()}` : null,
+        formData.femaleRadiologist ? 'Female Radiologist / Trained Chaperone Requested' : null,
+        formData.notes.trim() || null,
+      ]
+        .filter(Boolean)
+        .join(' | ') || undefined,
+      channel: 'pregnancy_silo_modal',
+    });
+
     const waText = buildWhatsAppBookingMessage({
       title: 'NEW PREGNANCY & FETAL MEDICINE BOOKING REQUEST',
       serviceDetails: [

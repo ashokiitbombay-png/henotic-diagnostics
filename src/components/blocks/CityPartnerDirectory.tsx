@@ -39,6 +39,10 @@ import {
   type PartnerDepthMode,
 } from './SublimePartnerCard';
 import { formatPreferredTime12h, submitClientBooking } from '@/lib/booking/submit-client-booking';
+import {
+  buildWhatsAppBookingMessage,
+  buildWhatsAppSendUrl,
+} from '@/lib/whatsapp/booking-message';
 
 const VIEW_MODES = [
   { id: 'pincode', label: 'By Pincode', icon: MapPin },
@@ -217,22 +221,27 @@ export default function CityPartnerDirectory({
         channel: 'partner_modal',
       });
     }
-    const message = [
-      `HENOTIC DIAGNOSTICS — ${cityName.toUpperCase()} PARTNER CENTRE APPOINTMENT`,
-      `Partner Centre: ${bookingItem.centreTitle}`,
-      `Pincode / Area: PIN ${bookingItem.pincode} (${bookingItem.locality})`,
-      `Address: ${bookingItem.address}`,
-      `Scan / Test: ${patientForm.scanName || bookingItem.scanDefault}`,
-      `Patient Name: ${patientForm.name || 'Patient'}`,
-      patientForm.phone ? `Mobile: ${patientForm.phone}` : null,
-      `Age / Gender: ${patientForm.ageGender || 'Adult'}`,
-      `Preferred Date: ${patientForm.date || 'Earliest Slot'}`,
-      `Preferred Time: ${formattedTime}`,
-      `Central Helpline: ${HENOTIC_PHONE}`,
-    ].filter(Boolean).join('\n');
+    const message = buildWhatsAppBookingMessage({
+      title: `NEW ${cityName.toUpperCase()} PARTNER CENTRE BOOKING REQUEST`,
+      serviceDetails: [
+        { icon: '🏥', label: 'Partner Centre', value: bookingItem.centreTitle },
+        { icon: '🔬', label: 'Selected Test / Scan', value: patientForm.scanName || bookingItem.scanDefault },
+        { icon: '📍', label: 'Pincode / Area', value: `PIN ${bookingItem.pincode} (${bookingItem.locality})` },
+        { icon: '📋', label: 'Centre Address', value: bookingItem.address },
+      ],
+      patientDetails: [
+        { icon: '👤', label: 'Patient Name', value: patientForm.name.trim() || 'Patient' },
+        { icon: '📞', label: 'Phone Number', value: patientForm.phone.trim() },
+        { icon: '🩺', label: 'Age / Gender', value: patientForm.ageGender.trim() || 'Adult' },
+        { icon: '📅', label: 'Preferred Date', value: patientForm.date || 'Earliest available' },
+        { icon: '⏰', label: 'Preferred Time', value: formattedTime },
+        { icon: '📞', label: 'Central Helpline', value: HENOTIC_PHONE },
+      ],
+      portalName: `${cityName} Partner Portal`,
+    });
 
     window.open(
-      `${HENOTIC_WA_LINK}?text=${encodeURIComponent(message)}`,
+      buildWhatsAppSendUrl(message),
       '_blank',
       'noopener,noreferrer'
     );

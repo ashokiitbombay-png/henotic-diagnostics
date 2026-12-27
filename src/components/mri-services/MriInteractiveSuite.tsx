@@ -6,6 +6,7 @@ import {
   buildWhatsAppSendUrl,
   formatWhatsAppPrice,
 } from '@/lib/whatsapp/booking-message';
+import { submitClientBooking } from '@/lib/booking/submit-client-booking';
 import {
   Activity,
   AlertCircle,
@@ -491,6 +492,20 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
     if (!form.scan.trim()) return setFormError('Please enter the MRI scan prescribed.');
     setFormError('');
     const matchedPrice = lookupOfficialScanPrice(form.scan);
+
+    void submitClientBooking({
+      name: form.name.trim(),
+      phone,
+      service: form.scan.trim(),
+      location: form.location.trim() || 'Kharghar Flagship',
+      date: form.date || undefined,
+      time: form.time || undefined,
+      price: matchedPrice,
+      collectionType: 'Center Visit',
+      notes: form.notes.trim() || undefined,
+      channel: 'mri_silo_modal',
+    });
+
     const hasPriceInScan = /\(₹[\d,]+\)\s*$/.test(form.scan.trim());
     const message = buildWhatsAppBookingMessage({
       title: 'NEW 3.0T MRI SCAN BOOKING REQUEST',

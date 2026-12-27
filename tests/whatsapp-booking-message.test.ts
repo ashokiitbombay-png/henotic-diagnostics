@@ -34,6 +34,8 @@ const UNIFIED_BOOKING_FILES = [
   'src/app/about-us/AboutBookingForm.tsx',
   'src/app/contact/ContactBookingForm.tsx',
   'src/components/pricing/DiagnosticCostEstimator.tsx',
+  'src/components/blocks/CityPartnerDirectory.tsx',
+  'src/components/blocks/PartnerCentersGrid.tsx',
 ];
 
 describe('Unified WhatsApp booking message formatter', () => {
@@ -113,7 +115,7 @@ describe('Unified WhatsApp booking message formatter', () => {
     expect(url).not.toContain('wa.me');
   });
 
-  it('ensures all 22 booking modals and site-wide forms use the unified WhatsApp builder', () => {
+  it('ensures all 24 booking modals and site-wide forms use the unified WhatsApp builder', () => {
     const missing: string[] = [];
     for (const rel of UNIFIED_BOOKING_FILES) {
       const full = path.join(ROOT, rel);
