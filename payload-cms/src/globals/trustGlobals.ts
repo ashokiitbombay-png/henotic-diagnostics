@@ -78,8 +78,9 @@ export const DiagnosticTrust: GlobalConfig = {
   slug: 'diagnostic-trust',
   admin: { group: 'Diagnostic Services' },
   label: 'Diagnostic Services Trust & E-E-A-T',
+  access: { read: () => true },
   hooks: { afterChange: [createGlobalRevalidateHook('diagnostic-trust')] },
-  fields: trustFields,
+  fields: buildTrustGlobalFields(false),
 };
 
 export const PathologyTrust: GlobalConfig = {

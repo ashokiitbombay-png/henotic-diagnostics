@@ -108,6 +108,7 @@ echo "▸ Admin & Cron Security"
 check_var ADMIN_EXPORT_TOKEN required
 check_var ADMIN_TASK_TOKEN required
 check_var REMINDERS_API_KEY required
+check_var REVALIDATION_SECRET required
 
 echo ""
 echo "▸ Analytics & Tracking"
@@ -120,8 +121,12 @@ echo ""
 echo "▸ Live HTTP Health Checks (5s timeout)"
 if [[ "$(classify_val "${PAYLOAD_CMS_URL:-}")" == "CONFIGURED" ]]; then
   payload_base="${PAYLOAD_CMS_URL%/}"
-  payload_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api" || echo "000")"
-  echo "  • Payload API (${payload_base}/api): HTTP $payload_code"
+  payload_admin_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/admin" || echo "000")"
+  payload_ct_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api/ct-scans?limit=1" || echo "000")"
+  echo "  • Payload Admin (${payload_base}/admin): HTTP $payload_admin_code"
+  echo "  • Payload CT API (${payload_base}/api/ct-scans?limit=1): HTTP $payload_ct_code"
+  [[ "$payload_admin_code" != "200" ]] && ISSUES=$((ISSUES + 1))
+  [[ "$payload_ct_code" != "200" ]] && ISSUES=$((ISSUES + 1))
 else
   echo "  • Payload API: SKIPPED (PAYLOAD_CMS_URL not configured)"
 fi

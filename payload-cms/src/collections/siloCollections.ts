@@ -328,7 +328,9 @@ export const DiagnosticPanels: CollectionConfig = {
     group: 'Diagnostic Services',
     defaultColumns: ['code', 'title', 'sortOrder', 'isActive'],
   },
+  access: { read: () => true },
   hooks: { afterChange: [createCollectionRevalidateHook('diagnostic-panels')] },
+  defaultSort: 'sortOrder',
   fields: [
     ...buildPanelFields(),
     { name: 'scanType', type: 'text' },
@@ -344,6 +346,7 @@ export const DiagnosticPages: CollectionConfig = {
     group: 'Diagnostic Services',
     defaultColumns: ['slug', 'keyword', 'lastReviewed', 'isActive'],
   },
+  access: { read: () => true },
   hooks: { afterChange: [createCollectionRevalidateHook('diagnostic-pages')] },
   fields: buildAuthorityPageFields('diagnostic-panels'),
 };

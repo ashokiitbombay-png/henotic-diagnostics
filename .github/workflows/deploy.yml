@@ -125,5 +125,5 @@ jobs:
             else
               git reset --hard FETCH_HEAD
             fi
-            chmod +x deploy/gcp-vm/deploy.sh deploy/gcp-vm/rollback.sh deploy/gcp-vm/prune-isr-cache.sh deploy/gcp-vm/backup-leads.sh
+            chmod +x deploy/gcp-vm/*.sh
             ./deploy/gcp-vm/deploy.sh

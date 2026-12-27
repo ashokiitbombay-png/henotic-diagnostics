@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { CollectionConfig } from 'payload';
+import type { AuthStrategyResult, CollectionConfig } from 'payload';
 
 function timingSafeMatch(a: string, b: string): boolean {
   const len = Math.max(a.length, b.length);
@@ -62,9 +62,11 @@ export const Users: CollectionConfig = {
               id: 1,
               email: 'admin@henoticdiagnostics.com',
               role: 'admin',
+              createdAt: new Date(0).toISOString(),
+              updatedAt: new Date(0).toISOString(),
               collection: 'users',
               _strategy: 'env-api-key',
-            } as unknown as Record<string, unknown> & { id: number; collection: 'users' },
+            } as unknown as AuthStrategyResult['user'],
           };
         },
       },

@@ -1,4 +1,4 @@
-import type { Field } from 'payload';
+import type { CollectionSlug, Field } from 'payload';
 
 export const textArrayField = (name: string): Field => ({
   name,
@@ -70,7 +70,7 @@ export function buildPanelFields(extraFields: Field[] = []): Field[] {
 }
 
 export function buildAuthorityPageFields(
-  panelRelation: string,
+  panelRelation: CollectionSlug,
   extraFields: Field[] = [],
 ): Field[] {
   return [

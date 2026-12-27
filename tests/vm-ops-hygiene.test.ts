@@ -112,4 +112,14 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
       expect.arrayContaining(['current', '.live-releases']),
     );
   });
+
+  it('preserves executable permissions on backup-postgres.sh and checks REVALIDATION_SECRET + Payload admin in audit-prod-env.sh', () => {
+    const deployYml = readRepoFile('.github/workflows/deploy.yml');
+    const auditEnvSh = readRepoFile('deploy/gcp-vm/audit-prod-env.sh');
+    expect(deployYml).toMatch(/chmod\s+\+x\s+deploy\/gcp-vm\/\*\.sh|backup-postgres\.sh/);
+    expect(deploySh).toContain(' /services/ct-scans ');
+    expect(deploySh).toContain(' /services/ct-scans/ct-scan ');
+    expect(auditEnvSh).toContain('check_var REVALIDATION_SECRET required');
+    expect(auditEnvSh).toContain('${payload_base}/admin');
+  });
 });
