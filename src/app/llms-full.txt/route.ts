@@ -421,7 +421,7 @@ export async function GET() {
     if (!isPublishedUrl(`${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
     if (loc.slug in FERTILITY_REGION_ALIAS_MAP) {
       fertilityMatrixLines.push(
-        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${FERTILITY_REGION_ALIAS_MAP[loc.slug]} | — | — | https://www.henoticdiagnostics.com${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${FERTILITY_REGION_ALIAS_MAP[loc.slug]} |`,
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${FERTILITY_REGION_ALIAS_MAP[loc.slug]} | — | — | https://www.henoticdiagnostics.com${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${toMacroSlug(loc.region)}/${FERTILITY_REGION_ALIAS_MAP[loc.slug]} |`,
       );
       continue;
     }

@@ -285,7 +285,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(manifest.location.some((l) => l.region === 'mumbai-suburban')).toBe(false);
   });
 
-  it('keeps llms.txt and llms-full.txt synchronized on 61,964 URLs, 12 authority sitemaps, all 13 4-level silo sitemaps, and pricing', () => {
+  it('keeps llms.txt and llms-full.txt synchronized on 60,388 URLs, 25 unified XML shards, all 15 5-level silos (incl. CT Scans), pricing, and audit-links clean exit', () => {
     expect(fs.existsSync(path.join(ROOT, 'public/llms.txt'))).toBe(false);
     expect(fs.existsSync(path.join(ROOT, 'public/llms-full.txt'))).toBe(false);
     const llms = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms.txt'), 'utf8');
@@ -295,8 +295,14 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       ['llms.txt', llms],
       ['llms-full.txt', llmsFull],
     ]) {
-      expect(body, label).toContain('50,111');
-      expect(body, label).toContain('13 authority sitemaps');
+      expect(body, label).toContain('60,388');
+      expect(body, label).toContain('25 unified XML shards');
+      expect(body, label).toContain('/services/{category}/{service}/{region}/{locality}');
+      expect(body, label).not.toContain('50,111');
+      expect(body, label).not.toContain('13 authority sitemaps');
+      expect(body, label).not.toContain('genetics-core.xml');
+      expect(body, label).not.toContain('4-level physical silo');
+      expect(body, label).not.toContain('4-Level Silo Hub');
       expect(body, label).toContain('/services/allergy-testing');
       expect(body, label).toContain('/services/liquid-biopsy');
       expect(body, label).toContain('/api/schema/allergy-testing');
@@ -332,6 +338,10 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       expect(body, label).toContain('/services/mri-services');
       expect(body, label).toContain('/services/mri-services/mri-scan');
       expect(body, label).toContain('/api/schema/mri-services');
+      expect(body, label).toContain('/services/ct-scans');
+      expect(body, label).toContain('/services/ct-scans/ct-scan');
+      expect(body, label).toContain('/api/schema/ct-scans');
+      expect(body, label).toContain('/guides/128-slice-ct-scan-vs-hrct-vs-mri-vs-ultrasound');
       expect(body, label).toContain('/services/genetic-testing');
       expect(body, label).toContain('/api/schema/genetic-testing');
     }
@@ -340,5 +350,9 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(llmsFull).toContain('| Liquid Biopsy NGS (ctDNA Profiling) | ₹45,000 |');
     expect(llmsFull).toContain('| Whole Exome Sequencing (Singleton WES) | ₹40,000 |');
     expect(llmsFull).toContain('| Trio Whole Exome Sequencing (Family) | ₹85,000 |');
+
+    const auditLinksSrc = fs.readFileSync(path.join(ROOT, 'src/workers/audit-links.ts'), 'utf8');
+    expect(auditLinksSrc).toContain('process.exit(process.exitCode ?? 0)');
+    expect(auditLinksSrc).toContain("'/sitemaps/services-ct-scans.xml'");
   });
 });

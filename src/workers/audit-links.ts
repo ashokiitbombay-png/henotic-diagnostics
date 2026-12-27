@@ -24,6 +24,7 @@ async function checkLive(baseUrl: string) {
     '/sitemaps/partners.xml',
     '/sitemaps/services-bone-health.xml',
     '/sitemaps/services-mri-services.xml',
+    '/sitemaps/services-ct-scans.xml',
     '/api/schema/genetic-testing',
     '/api/schema/bone-health',
     '/api/schema/ct-scans',
@@ -184,6 +185,7 @@ async function main() {
     if (badDepth.length > 0) console.error('Bad depth:', badDepth.slice(0, 10));
     process.exitCode = 1;
   }
+  process.exit(process.exitCode ?? 0);
 }
 
 main().catch((err) => {
