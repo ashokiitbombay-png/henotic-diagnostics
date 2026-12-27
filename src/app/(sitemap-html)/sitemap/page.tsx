@@ -127,6 +127,15 @@ import {
   STATIC_CT_PAGES,
   isCtPillarSlug,
 } from '@/config/ct-scans';
+import {
+  PET_CT_COMPARISON_GUIDE,
+  PET_CT_MACRO_HUBS,
+  PET_CT_SILO_BASE_PATH,
+  PET_CT_VARIANT_ALIAS_REDIRECT_MAP,
+  PRIMARY_PET_CT_SLUG,
+  STATIC_PET_CT_PAGES,
+  isPetCtPillarSlug,
+} from '@/config/pet-ct-scans';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import { servicePath } from '@/lib/pseo/urls';
 import {
@@ -273,6 +282,9 @@ export default function HTMLSitemap() {
             <a href="/api/schema/ct-scans" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> CT Scan JSON-LD
             </a>
+            <a href="/api/schema/pet-ct-scans" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> PET-CT &amp; Nuclear JSON-LD
+            </a>
             <a href="/robots.txt" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Robots.txt
             </a>
@@ -308,6 +320,8 @@ export default function HTMLSitemap() {
               { name: 'Full Body vs Master vs Executive Checkup Guide', href: '/guides/full-body-checkup-vs-master-health-checkup-vs-executive-screening' },
               { name: 'Ultrasound & Sonography Hub', href: '/services/ultrasound-sonography' },
               { name: 'Ultrasound vs Doppler vs CT & MRI Guide', href: '/guides/ultrasound-vs-sonography-vs-doppler-vs-ct-mri' },
+              { name: 'PET CT & Nuclear Medicine Hub', href: '/services/pet-ct-scans' },
+              { name: 'PET-CT vs SPECT Gamma vs CT & MRI Guide', href: '/guides/digital-tof-pet-ct-vs-spect-gamma-vs-ct-mri' },
               { name: 'Pregnancy & Fetal Medicine Hub', href: '/services/pregnancy-fetal-medicine' },
               { name: 'NT vs Anomaly vs Growth Doppler BPP Guide', href: '/guides/nt-scan-vs-level-2-anomaly-scan-vs-growth-doppler-bpp' },
               { name: 'Doppler Studies & Color Doppler Hub', href: '/services/doppler-studies' },
@@ -1198,6 +1212,60 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
+        {/* PET CT & Nuclear Medicine 5-Level Silo */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center"><BookOpen size={20} className="text-purple-700" /></div>
+            PET CT &amp; Nuclear Medicine — Digital ToF &amp; Gamma SPECT (5-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-purple-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-purple-800 mb-3">
+                Category Hub, 28 Core PET-CT &amp; Nuclear Medicine Pillars &amp; Comparison Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={PET_CT_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
+                >
+                  PET CT &amp; Nuclear Medicine Hub (63 Protocols)
+                </Link>
+                {STATIC_PET_CT_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${PET_CT_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-800 transition-all"
+                  >
+                    {p.keyword} ({p.startingPriceLabel})
+                  </Link>
+                ))}
+                <Link
+                  href={`/guides/${PET_CT_COMPARISON_GUIDE.slug}`}
+                  className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-all"
+                >
+                  Guide: {PET_CT_COMPARISON_GUIDE.keyword}
+                </Link>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-purple-800 mb-3">
+                PET-CT &amp; Nuclear Medicine — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {PET_CT_MACRO_HUBS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-purple-50/40 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-800 transition-all text-center"
+                  >
+                    PET-CT in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Services by Category */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
@@ -1218,6 +1286,7 @@ export default function HTMLSitemap() {
                 !(s in BREAST_SILO_REDIRECTED_SLUGS && !isBreastPillarSlug(s)) &&
                 !(s in FERTILITY_SILO_REDIRECTED_SLUGS && !isFertilityPillarSlug(s)) &&
                 !(s in MRI_SILO_REDIRECTED_SLUGS && !isMriPillarSlug(s)) &&
+                !(s in PET_CT_VARIANT_ALIAS_REDIRECT_MAP) &&
                 s !== 'brain-ct-scan' &&
                 s !== 'ct-coronary-angiography' &&
                 s !== 'diagnostic-services' &&
@@ -1266,7 +1335,9 @@ export default function HTMLSitemap() {
                       ? `${MRI_SILO_BASE_PATH}/${slug}`
                     : isCtPillarSlug(slug)
                       ? `${CT_SILO_BASE_PATH}/${slug}`
-                                                  : servicePath(slug)
+                      : isPetCtPillarSlug(slug)
+                        ? `${PET_CT_SILO_BASE_PATH}/${slug}`
+                        : servicePath(slug)
                       }
                       className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate"
                       title={formatSlug(slug)}

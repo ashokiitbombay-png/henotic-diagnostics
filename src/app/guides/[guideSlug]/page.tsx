@@ -102,6 +102,13 @@ import {
   toAbsoluteCtImageUrl,
 } from '@/config/ct-scans';
 import {
+  PET_CT_CORE_PILLAR_LINKS,
+  PET_CT_SILO_BASE_PATH,
+  STATIC_PET_CT_GUIDES,
+  getPetCtGuideBySlug,
+  toAbsolutePetCtImageUrl,
+} from '@/config/pet-ct-scans';
+import {
   buildAllergyGuideSchema,
   buildBreastGuideSchema,
   buildDexaGuideSchema,
@@ -111,6 +118,7 @@ import {
   buildGeneticGuideSchema,
   buildHealthCheckupGuideSchema,
   buildCtGuideSchemaGraph,
+  buildPetCtGuideSchemaGraph,
   buildMriGuideSchemaGraph,
   buildLiquidBiopsyGuideSchema,
   buildNiptGuideSchema,
@@ -143,6 +151,7 @@ export async function generateStaticParams() {
     ...STATIC_FERTILITY_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_MRI_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_CT_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_PET_CT_GUIDES.map((g) => ({ guideSlug: g.slug })),
   ];
 }
 
@@ -160,6 +169,7 @@ export async function generateMetadata({
   const fertilityGuide = getFertilityGuideBySlug(guideSlug);
   const mriGuide = getMriGuideBySlug(guideSlug);
   const ctGuide = getCtGuideBySlug(guideSlug);
+  const petCtGuide = getPetCtGuideBySlug(guideSlug);
   const guide =
     getStaticGeneticGuide(guideSlug) ??
     getStaticAllergyGuide(guideSlug) ??
@@ -175,7 +185,8 @@ export async function generateMetadata({
     breastGuide ??
     fertilityGuide ??
     mriGuide ??
-    ctGuide;
+    ctGuide ??
+    petCtGuide;
   if (!guide) notFound();
 
   const url = `${BASE_URL}/guides/${guide.slug}`;
@@ -195,7 +206,9 @@ export async function generateMetadata({
                 ? toAbsoluteMriImageUrl(guide.heroImage)
                 : ctGuide
                   ? toAbsoluteCtImageUrl(guide.heroImage)
-                  : guide.heroImage;
+                  : petCtGuide
+                    ? toAbsolutePetCtImageUrl(guide.heroImage)
+                    : guide.heroImage;
   return {
     title: { absolute: guide.metaTitle },
     description: guide.metaDescription,
@@ -274,6 +287,10 @@ export default async function ComparisonGuidePage({
     geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide || mriGuide
       ? undefined
       : getCtGuideBySlug(guideSlug);
+  const petCtGuide =
+    geneticGuide || allergyGuide || niptGuide || dexaGuide || liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide || mriGuide || ctGuide
+      ? undefined
+      : getPetCtGuideBySlug(guideSlug);
   const guide =
     geneticGuide ??
     allergyGuide ??
@@ -289,7 +306,8 @@ export default async function ComparisonGuidePage({
     breastGuide ??
     fertilityGuide ??
     mriGuide ??
-    ctGuide;
+    ctGuide ??
+    petCtGuide;
   if (!guide) notFound();
 
   const isAllergy = Boolean(allergyGuide);
@@ -306,6 +324,7 @@ export default async function ComparisonGuidePage({
   const isFertility = Boolean(fertilityGuide);
   const isMri = Boolean(mriGuide);
   const isCt = Boolean(ctGuide);
+  const isPetCt = Boolean(petCtGuide);
   const schemaJson = geneticGuide
     ? buildGeneticGuideSchema(geneticGuide)
     : allergyGuide
@@ -332,7 +351,11 @@ export default async function ComparisonGuidePage({
                           ? buildBreastGuideSchema(breastGuide)
                           : fertilityGuide
                             ? buildFertilityGuideSchema(fertilityGuide)
-                            : mriGuide ? buildMriGuideSchemaGraph(mriGuide) : buildCtGuideSchemaGraph(ctGuide!);
+                            : mriGuide
+                              ? buildMriGuideSchemaGraph(mriGuide)
+                              : ctGuide
+                                ? buildCtGuideSchemaGraph(ctGuide)
+                                : buildPetCtGuideSchemaGraph(petCtGuide!);
 
   const tableHeaders: [string, string, string, string] = isAllergy
     ? ['Clinical Dimension', 'Specific IgE Blood Test', 'Skin Prick Test (SPT)', 'Total Serum IgE']
@@ -362,7 +385,9 @@ export default async function ComparisonGuidePage({
                             ? ['Clinical Dimension', '3.0 Tesla Wide-Bore MRI', '1.5 Tesla MRI', 'Multi-Slice CT Scan']
                             : isCt
                               ? ['Clinical Dimension', '128-Slice MDCT (NCCT/CECT)', 'HRCT & Low-Dose CT', '3.0T MRI / Ultrasound']
-                          : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
+                              : isPetCt
+                                ? ['Clinical Dimension', 'Digital ToF PET-CT', 'Gamma SPECT Scintigraphy', '128-Slice CT / 3.0T MRI']
+                                : ['Clinical Dimension', 'Clinical Exome (CES)', 'Whole Exome (WES)', 'Whole Genome (WGS)'];
 
   const tableRows: Array<{ label: string; col1: string; col2: string; col3: string }> = geneticGuide
     ? geneticGuide.comparisonRows.map((r) => ({ label: r.dimension, col1: r.ces, col2: r.wes, col3: r.wgs }))
@@ -457,12 +482,19 @@ export default async function ComparisonGuidePage({
                               col2: r.mri15t,
                               col3: r.ctScan,
                             }))
-                          : ctGuide!.comparisonRows.map((r) => ({
-                              label: r.dimension,
-                              col1: r.mdct,
-                              col2: r.hrctLdct,
-                              col3: r.mriUsg,
-                            }));
+                          : ctGuide
+                            ? ctGuide.comparisonRows.map((r) => ({
+                                label: r.dimension,
+                                col1: r.mdct,
+                                col2: r.hrctLdct,
+                                col3: r.mriUsg,
+                              }))
+                            : petCtGuide!.comparisonRows.map((r) => ({
+                                label: r.dimension,
+                                col1: r.petCt,
+                                col2: r.spectGamma,
+                                col3: r.ctMri,
+                              }));
 
   return (
     <div
@@ -512,7 +544,9 @@ export default async function ComparisonGuidePage({
                                       ? '3T MRI vs 1.5T MRI vs CT Scan'
                                       : isCt
                                         ? '128-Slice CT vs HRCT vs MRI & USG'
-                                        : 'WES vs CES vs WGS',
+                                        : isPetCt
+                                          ? 'PET-CT vs SPECT Gamma vs CT & MRI'
+                                          : 'WES vs CES vs WGS',
             url: `/guides/${guide.slug}`,
           },
         ]}
@@ -566,7 +600,9 @@ export default async function ComparisonGuidePage({
                                       ? 'Side-by-Side Matrix: 3T MRI vs 1.5T MRI vs CT Scan'
                                       : isCt
                                         ? 'Side-by-Side Matrix: 128-Slice CT vs HRCT/LDCT vs MRI & Ultrasound'
-                                        : 'Side-by-Side Matrix: CES vs WES vs WGS'}
+                                        : isPetCt
+                                          ? 'Side-by-Side Matrix: Digital ToF PET-CT vs SPECT Gamma vs CT & MRI'
+                                          : 'Side-by-Side Matrix: CES vs WES vs WGS'}
           </h2>
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left border-collapse min-w-[680px]">
@@ -627,11 +663,13 @@ export default async function ComparisonGuidePage({
                                       ? 'Which MRI or CT Modality Fits Your Diagnosis?'
                                       : isCt
                                         ? 'Which CT Scan Protocol Fits Your Symptoms?'
-                                        : 'Which Sequencing Test Should You Choose?'}
+                                        : isPetCt
+                                          ? 'Which PET-CT or Nuclear Medicine Scan Fits?'
+                                          : 'Which Sequencing Test Should You Choose?'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide || mriGuide || ctGuide
-              ? (liquidBiopsyGuide ?? healthCheckupGuide ?? ultrasoundGuide ?? pregnancyGuide ?? dopplerGuide ?? diagnosticGuide ?? pathologyGuide ?? breastGuide ?? fertilityGuide ?? mriGuide ?? ctGuide!).decisionCards.map((card, i) => (
+            {liquidBiopsyGuide || healthCheckupGuide || ultrasoundGuide || pregnancyGuide || dopplerGuide || diagnosticGuide || pathologyGuide || breastGuide || fertilityGuide || mriGuide || ctGuide || petCtGuide
+              ? (liquidBiopsyGuide ?? healthCheckupGuide ?? ultrasoundGuide ?? pregnancyGuide ?? dopplerGuide ?? diagnosticGuide ?? pathologyGuide ?? breastGuide ?? fertilityGuide ?? mriGuide ?? ctGuide ?? petCtGuide!).decisionCards.map((card, i) => (
                   <div
                     key={card.id}
                     className={`rounded-[2rem] border p-5 sm:p-6 flex flex-col gap-3 shadow-sm ${
@@ -770,6 +808,11 @@ export default async function ComparisonGuidePage({
               <>
                 <Scan className="w-5 h-5 text-[#0f4c81]" aria-hidden="true" />
                 Explore All 27 CT Scan &amp; 128-Slice MDCT Pillars
+              </>
+            ) : isPetCt ? (
+              <>
+                <Sparkles className="w-5 h-5 text-purple-700" aria-hidden="true" />
+                Explore All 28 PET-CT &amp; Nuclear Medicine Pillars
               </>
             ) : isFertility ? (
               <>
@@ -1031,6 +1074,24 @@ export default async function ComparisonGuidePage({
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-[#f1f6fc] hover:bg-blue-100 border border-[#0f4c81]/25 text-xs font-extrabold text-[#061428] transition"
+                  >
+                    {p.keyword}
+                  </Link>
+                ))}
+              </>
+            ) : isPetCt ? (
+              <>
+                <Link
+                  href={PET_CT_SILO_BASE_PATH}
+                  className="px-4 py-2 rounded-full bg-[#1e1240] text-amber-200 text-xs font-extrabold hover:bg-purple-800 transition"
+                >
+                  PET CT &amp; Nuclear Medicine Hub
+                </Link>
+                {PET_CT_CORE_PILLAR_LINKS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
                   >
                     {p.keyword}
                   </Link>

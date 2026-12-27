@@ -141,6 +141,13 @@ const SILOS: Record<SiloCategorySlug, SiloDef> = {
     location: () => import('./ct-scans/location') as Promise<SiloPageModule>,
     og: () => import('./ct-scans/og') as Promise<SiloOgModule>,
   },
+  'pet-ct-scans': {
+    paramName: 'petSlug',
+    hub: () => import('./pet-ct-scans/hub') as Promise<SiloHubModule>,
+    service: () => import('./pet-ct-scans/service') as Promise<SiloPageModule>,
+    location: () => import('./pet-ct-scans/location') as Promise<SiloPageModule>,
+    og: () => import('./pet-ct-scans/og') as Promise<SiloOgModule>,
+  },
 };
 
 export type SiloTemplateBlockType =

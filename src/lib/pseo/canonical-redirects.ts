@@ -89,6 +89,13 @@ import {
   PRIMARY_CT_SLUG,
   isCtPillarSlug,
 } from '@/config/ct-scans';
+import {
+  PET_CT_LEGACY_REDIRECT_MAP,
+  PET_CT_REGION_ALIASES,
+  PET_CT_SILO_BASE_PATH,
+  PRIMARY_PET_CT_SLUG,
+  isPetCtPillarSlug,
+} from '@/config/pet-ct-scans';
 
 export {
   ALLERGY_SILO_BASE_PATH,
@@ -104,6 +111,7 @@ export {
   BREAST_SILO_BASE_PATH,
   MRI_SILO_BASE_PATH,
   CT_SILO_BASE_PATH,
+  PET_CT_SILO_BASE_PATH,
 };
 
 export const GENETIC_SILO_BASE_PATH = '/services/genetic-testing';
@@ -1032,6 +1040,66 @@ export function resolveCtSiloCanonical(
 
   return {
     canonicalUrl: `${origin}${CT_SILO_BASE_PATH}/${isCtPillarSlug(testSlug) ? testSlug : PRIMARY_CT_SLUG}/${rawLoc}`,
+    redirectTo: null,
+  };
+}
+
+/**
+ * Canonical 301 helpers for the PET CT & Nuclear Medicine 5-level physical silo.
+ */
+export const PET_CT_SILO_LOCATION_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  statusCode: 301;
+}> = Object.entries(PET_CT_REGION_ALIASES).map(([alias, canonical]) => ({
+  source: `${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}/${alias}`,
+  destination: `${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}/${canonical}`,
+  statusCode: 301,
+}));
+
+export function getCanonicalPetCtLocationSlug(rawSlug: string): string {
+  const s = rawSlug.toLowerCase();
+  return PET_CT_REGION_ALIASES[s] ?? s;
+}
+
+export function isPetCtLocationAlias(rawSlug: string): boolean {
+  return rawSlug.toLowerCase() in PET_CT_REGION_ALIASES;
+}
+
+export function resolveLegacyPetCtRedirect(oldSlug: string): string | null {
+  return PET_CT_LEGACY_REDIRECT_MAP[oldSlug.toLowerCase()] ?? null;
+}
+
+export function resolvePetCtSiloCanonical(
+  petSlug?: string,
+  locationSlug?: string,
+): { canonicalUrl: string; redirectTo: string | null } {
+  const origin = 'https://www.henoticdiagnostics.com';
+
+  if (!petSlug) {
+    return { canonicalUrl: `${origin}${PET_CT_SILO_BASE_PATH}`, redirectTo: null };
+  }
+
+  const testSlug = petSlug.toLowerCase();
+  if (!locationSlug) {
+    return {
+      canonicalUrl: `${origin}${PET_CT_SILO_BASE_PATH}/${testSlug}`,
+      redirectTo: null,
+    };
+  }
+
+  const rawLoc = locationSlug.toLowerCase();
+  if (isPetCtLocationAlias(rawLoc)) {
+    const canonicalLoc = getCanonicalPetCtLocationSlug(rawLoc);
+    const dest = `${PET_CT_SILO_BASE_PATH}/${isPetCtPillarSlug(testSlug) ? testSlug : PRIMARY_PET_CT_SLUG}/${canonicalLoc}`;
+    return {
+      canonicalUrl: `${origin}${dest}`,
+      redirectTo: dest,
+    };
+  }
+
+  return {
+    canonicalUrl: `${origin}${PET_CT_SILO_BASE_PATH}/${isPetCtPillarSlug(testSlug) ? testSlug : PRIMARY_PET_CT_SLUG}/${rawLoc}`,
     redirectTo: null,
   };
 }

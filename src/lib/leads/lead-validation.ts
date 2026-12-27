@@ -65,6 +65,7 @@ export const LEAD_BOOKING_CHANNELS = [
   'pathology_silo_modal',
   'womens_fertility_modal',
   'ct_silo_modal',
+  'pet_ct_silo_modal',
   'mri_silo_modal',
   'breast_imaging_modal',
   'pregnancy_silo_modal',

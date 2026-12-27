@@ -21,44 +21,6 @@ export interface GenericCategoryDef {
 
 export const GENERIC_CATEGORIES: GenericCategoryDef[] = [
   {
-    "slug": "pet-ct-scans",
-    "legacyCategoryId": "pet-ct",
-    "title": "PET CT & Nuclear Medicine",
-    "shortTitle": "PET-CT Scans",
-    "description": "PET CT scanning and nuclear medicine services for oncology, cardiology, and neurology. Includes whole-body PET CT, FDG PET CT, bone scintigraphy, thyroid scan, renal scan (DTPA/EC/MAG3), SPECT imaging, myocardial perfusion scan, and GFR estimation.",
-    "icon": "Atom",
-    "services": [
-      "pet-ct",
-      "whole-body-pet-ct",
-      "fdg-pet-ct",
-      "oncology-pet-ct",
-      "cardiac-pet-ct",
-      "neurology-pet-ct",
-      "cancer-pet-scan",
-      "pet-cancer-screening",
-      "spect-scan",
-      "nuclear-medicine",
-      "dtpa-scan",
-      "ec-scan",
-      "renal-scan",
-      "renal-function-scan",
-      "mag3-scan",
-      "bone-scan",
-      "thyroid-scan",
-      "thyroid-uptake-scan",
-      "parathyroid-scan",
-      "gfr-test",
-      "myocardial-perfusion-scan",
-      "lung-perfusion-scan",
-      "gastric-emptying-study",
-      "hepatobiliary-scan",
-      "fapi-pet-ct",
-      "dota-pet-ct",
-      "dopa-pet-ct",
-      "psma-pet-scan"
-    ]
-  },
-  {
     "slug": "cardiology",
     "legacyCategoryId": "cardiology",
     "title": "Cardiology Diagnostics",
@@ -252,7 +214,7 @@ export const WES_FLAT_TO_SILO: Record<string, string> = {
   'whole-exome-sequencing-mitochondrial-dna': 'whole-exome-sequencing-mitochondrial-dna',
 };
 
-/** The 15 dedicated physical silo categories (URL slugs unchanged from production). */
+/** The 16 dedicated physical silo categories (URL slugs unchanged from production). */
 export const SILO_CATEGORY_SLUGS = [
   'genetic-testing',
   'allergy-testing',
@@ -269,6 +231,7 @@ export const SILO_CATEGORY_SLUGS = [
   'womens-fertility',
   'mri-services',
   'ct-scans',
+  'pet-ct-scans',
 ] as const;
 
 export type SiloCategorySlug = (typeof SILO_CATEGORY_SLUGS)[number];

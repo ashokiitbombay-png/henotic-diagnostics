@@ -620,8 +620,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       '/sitemaps/services-genetic-testing.xml',
       '/sitemaps/services-mri-services.xml',
       '/sitemaps/services-ct-scans.xml',
-      '/sitemaps/services-pet-ct-scans-1.xml',
-      '/sitemaps/services-pet-ct-scans-2.xml',
+      '/sitemaps/services-pet-ct-scans.xml',
       '/sitemaps/services-cardiology.xml',
       '/sitemaps/services-liver-tests.xml',
       '/sitemaps/services-microbiome-testing.xml',
@@ -631,7 +630,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     }
     expect(masterXml).toContain(`<lastmod>${SITEMAP_LASTMOD}</lastmod>`);
 
-    for (const file of ['core.xml', 'locations.xml', 'partners.xml', 'services-genetic-testing.xml', 'services-ct-scans.xml']) {
+    for (const file of ['core.xml', 'locations.xml', 'partners.xml', 'services-genetic-testing.xml', 'services-ct-scans.xml', 'services-pet-ct-scans.xml']) {
       const res = await getSitemapShard(
         new Request(`https://www.henoticdiagnostics.com/sitemaps/${file}`),
         { params: Promise.resolve({ file }) },
@@ -658,6 +657,15 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       )
     ).text();
     expect(ctXml).toContain('/services/ct-scans/ct-scan/navi-mumbai/kharghar');
+
+    const petCtXml = await (
+      await getSitemapShard(
+        new Request('https://www.henoticdiagnostics.com/sitemaps/services-pet-ct-scans.xml'),
+        { params: Promise.resolve({ file: 'services-pet-ct-scans.xml' }) },
+      )
+    ).text();
+    expect(petCtXml).toContain('/services/pet-ct-scans/pet-ct/navi-mumbai/kharghar');
+    expect(petCtXml).toContain('<image:image>');
 
     // Verify deprecated numbered sitemap rewrites & chunks return 404
     const nextConfigModule = await import('../next.config');

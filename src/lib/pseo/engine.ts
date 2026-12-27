@@ -28,6 +28,7 @@ import { HEALTH_CHECKUP_MACRO_REGIONS, getAllCanonicalHealthCheckupLocalities } 
 import { LIQUID_BIOPSY_MACRO_REGIONS, getAllCanonicalLiquidBiopsyLocalities } from '@/config/liquid-biopsy';
 import { MRI_MACRO_HUBS, getAllCanonicalMriLocalities } from '@/config/mri-services';
 import { CT_CORE_PILLAR_SLUGS, CT_MACRO_HUBS, getAllCanonicalCtLocalities } from '@/config/ct-scans';
+import { PET_CT_CORE_PILLAR_SLUGS, PET_CT_MACRO_HUBS, getAllCanonicalPetCtLocalities } from '@/config/pet-ct-scans';
 import { NIPT_MACRO_REGIONS, getAllCanonicalNiptLocalities } from '@/config/nipt-test';
 import { PATHOLOGY_MACRO_REGIONS, getAllCanonicalPathologyLocalities } from '@/config/pathology-test';
 import { PREGNANCY_MACRO_REGIONS, getAllCanonicalPregnancyLocalities } from '@/config/pregnancy-scan';
@@ -146,6 +147,11 @@ const SILO_CATALOG: Record<string, SiloCatalogEntry> = {
     pillars: () => CT_CORE_PILLAR_SLUGS,
     macroHubs: macro(CT_MACRO_HUBS),
     localities: locs(getAllCanonicalCtLocalities),
+  },
+  'pet-ct-scans': {
+    pillars: () => PET_CT_CORE_PILLAR_SLUGS,
+    macroHubs: macro(PET_CT_MACRO_HUBS),
+    localities: locs(getAllCanonicalPetCtLocalities),
   },
 };
 

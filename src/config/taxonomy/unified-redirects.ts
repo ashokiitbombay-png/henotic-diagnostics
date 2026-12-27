@@ -41,7 +41,7 @@ function emitGroupedRegionAliases(out: RedirectRule[], srcBase: string, dstBase:
 
 /** L4 & L5 region/location alias redirects inside unified generic categories. */
 function genericLocationAliasRedirects(): RedirectRule[] {
-  const genericOnlyCats = ['ct-scans', 'pet-ct-scans', 'cardiology', 'liver-tests', 'genomic-sequencing', 'microbiome-testing', 'urology-tests'];
+  const genericOnlyCats = ['ct-scans', 'cardiology', 'liver-tests', 'genomic-sequencing', 'microbiome-testing', 'urology-tests'];
   const catParam = `:gcat(${genericOnlyCats.join('|')})`;
   const out: RedirectRule[] = [];
   emitGroupedRegionAliases(out, `/services/${catParam}/:gsvc`, '/services/:gcat/:gsvc', false);
@@ -138,6 +138,87 @@ function ctScansSiloRedirects(): RedirectRule[] {
   out.push(rule(`/services/ct-scans/:idReg(${IDENTITY_REGIONS})`, '/services/ct-scans/ct-scan/:idReg'));
   out.push(rule(`/services/ct-scans/:subReg(${SUBURB_REGIONS})`, '/services/ct-scans/ct-scan/:subReg-mumbai'));
   out.push(rule('/services/ct-scans/mumbai-suburban', '/services/ct-scans/ct-scan/thane'));
+  return out;
+}
+
+const PET_CT_CANONICAL_SLUGS = [
+  'pet-ct',
+  'whole-body-pet-ct',
+  'fdg-pet-ct',
+  'oncology-pet-ct',
+  'cardiac-pet-ct',
+  'neurology-pet-ct',
+  'cancer-pet-scan',
+  'pet-cancer-screening',
+  'spect-scan',
+  'nuclear-medicine',
+  'dtpa-scan',
+  'ec-scan',
+  'renal-scan',
+  'renal-function-scan',
+  'mag3-scan',
+  'bone-scan',
+  'thyroid-scan',
+  'thyroid-uptake-scan',
+  'parathyroid-scan',
+  'gfr-test',
+  'myocardial-perfusion-scan',
+  'lung-perfusion-scan',
+  'gastric-emptying-study',
+  'hepatobiliary-scan',
+  'fapi-pet-ct',
+  'dota-pet-ct',
+  'dopa-pet-ct',
+  'psma-pet-scan',
+] as const;
+
+const PET_CT_ALIAS_PAIRS: Array<[string, string]> = [
+  ['pet-scan', 'pet-ct'],
+  ['whole-body-pet-scan', 'whole-body-pet-ct'],
+  ['ec-renal-scan', 'ec-scan'],
+  ['bone-scintigraphy', 'bone-scan'],
+  ['thyroid-scintigraphy', 'thyroid-scan'],
+  ['fapi-pet-scan', 'fapi-pet-ct'],
+  ['dota-pet-scan', 'dota-pet-ct'],
+  ['dopa-scan', 'dopa-pet-ct'],
+];
+
+/** Flat legacy PET-CT & Nuclear Medicine slugs, bare region paths & 8 aliases -> 1-hop 301. */
+function petCtSiloRedirects(): RedirectRule[] {
+  const out: RedirectRule[] = [];
+  const svc = `:petSvc(${PET_CT_CANONICAL_SLUGS.join('|')})`;
+  emitLegacyLocationTree(out, `/services/${svc}`, '/services/pet-ct-scans/:petSvc');
+  emitGroupedRegionAliases(out, '/services/pet-ct-scans/:petSvc', '/services/pet-ct-scans/:petSvc', true);
+  emitGroupedRegionAliases(out, '/services/pet-ct-scans/:petSvc', '/services/pet-ct-scans/:petSvc', false);
+  // Bare legacy region paths like /services/pet-ct-scans/navi-mumbai/kharghar
+  out.push(rule(`/services/pet-ct-scans/:idReg(${IDENTITY_REGIONS})/:location`, '/services/pet-ct-scans/pet-ct/:idReg/:location'));
+  out.push(rule(`/services/pet-ct-scans/:subReg(${SUBURB_REGIONS})/:location`, '/services/pet-ct-scans/pet-ct/:subReg-mumbai/:location'));
+  out.push(rule('/services/pet-ct-scans/mumbai-suburban/:location', '/services/pet-ct-scans/pet-ct/thane/:location'));
+  out.push(rule(`/services/pet-ct-scans/:idReg(${IDENTITY_REGIONS})`, '/services/pet-ct-scans/pet-ct/:idReg'));
+  out.push(rule(`/services/pet-ct-scans/:subReg(${SUBURB_REGIONS})`, '/services/pet-ct-scans/pet-ct/:subReg-mumbai'));
+  out.push(rule('/services/pet-ct-scans/mumbai-suburban', '/services/pet-ct-scans/pet-ct/thane'));
+  // Group aliases by canonical destination to keep custom route count compact
+  const byDest = new Map<string, string[]>();
+  for (const [alias, canon] of PET_CT_ALIAS_PAIRS) {
+    const arr = byDest.get(canon) ?? [];
+    arr.push(alias);
+    byDest.set(canon, arr);
+  }
+  for (const [canon, aliases] of byDest.entries()) {
+    const aliasPattern = aliases.length === 1 ? aliases[0] : `:petAlias(${aliases.join('|')})`;
+    const dst = `/services/pet-ct-scans/${canon}`;
+    out.push(rule(`/services/pet-ct-scans/${aliasPattern}/:region/:location`, `${dst}/:region/:location`));
+    out.push(rule(`/services/pet-ct-scans/${aliasPattern}/:region`, `${dst}/:region`));
+    out.push(rule(`/services/pet-ct-scans/${aliasPattern}`, dst));
+    out.push(rule(`/services/${aliasPattern}/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${dst}/thane/mira-road`));
+    out.push(rule(`/services/${aliasPattern}/:idReg(${IDENTITY_REGIONS})/:location`, `${dst}/:idReg/:location`));
+    out.push(rule(`/services/${aliasPattern}/:subReg(${SUBURB_REGIONS})/:location`, `${dst}/:subReg-mumbai/:location`));
+    out.push(rule(`/services/${aliasPattern}/mumbai-suburban/:location`, `${dst}/thane/:location`));
+    out.push(rule(`/services/${aliasPattern}/:idReg(${IDENTITY_REGIONS})`, `${dst}/:idReg`));
+    out.push(rule(`/services/${aliasPattern}/:subReg(${SUBURB_REGIONS})`, `${dst}/:subReg-mumbai`));
+    out.push(rule(`/services/${aliasPattern}/mumbai-suburban`, `${dst}/thane`));
+    out.push(rule(`/services/${aliasPattern}`, dst));
+  }
   return out;
 }
 
@@ -240,6 +321,7 @@ export const LEGACY_SITEMAP_TO_CATEGORY: Record<string, string> = {
   'mri-scans': 'mri-services',
   'nipt-tests': 'prenatal-testing',
   'pathology-tests': 'pathology-lab-tests',
+  'pet-ct-scans': 'pet-ct-scans',
   'pregnancy-scans': 'pregnancy-fetal-medicine',
   'ultrasound-scans': 'ultrasound-sonography',
   'womens-fertility': 'womens-fertility',
@@ -258,6 +340,7 @@ export const LEGACY_SILO_SHARD_PREFIX_TO_CATEGORY: Record<string, string> = {
   'liquid-biopsy': 'liquid-biopsy',
   mri: 'mri-services',
   pathology: 'pathology-lab-tests',
+  'pet-ct': 'pet-ct-scans',
   pregnancy: 'pregnancy-fetal-medicine',
   prenatal: 'prenatal-testing',
   ultrasound: 'ultrasound-sonography',
@@ -274,6 +357,7 @@ function sitemapRedirects(): RedirectRule[] {
     out.push(rule(`/sitemaps/${prefix}-locations/:region`, `/sitemaps/services-${category}.xml`));
   }
   // Retired tiered static chunks (sitemap-core.xml, sitemap-tier1a.xml, sitemap-pune-1.xml, …)
+  out.push(rule('/sitemaps/services-pet-ct-scans-:chunk(1|2).xml', '/sitemaps/services-pet-ct-scans.xml'));
   out.push(rule('/sitemaps/sitemap-:rest(.+)', '/sitemap.xml'));
   return out;
 }
@@ -291,6 +375,7 @@ export const LEGACY_SCHEMA_CATALOG_TO_CATEGORY: Record<string, string> = {
   mri: 'mri-services',
   nipt: 'prenatal-testing',
   pathology: 'pathology-lab-tests',
+  'pet-ct': 'pet-ct-scans',
   pregnancy: 'pregnancy-fetal-medicine',
   ultrasound: 'ultrasound-sonography',
   wes: 'genetic-testing',
@@ -308,6 +393,7 @@ export function buildUnifiedRedirects(): RedirectRule[] {
   return [
     ...shorthandClinicalAliasRedirects(),
     ...ctScansSiloRedirects(),
+    ...petCtSiloRedirects(),
     ...wesFlatRedirects(),
     ...consolidationRedirects(),
     ...genericServiceRedirects(),

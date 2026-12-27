@@ -116,6 +116,17 @@ import {
   type CtSiblingLocation,
 } from '@/config/ct-scans';
 import {
+  PET_CT_SILO_BASE_PATH,
+  PRIMARY_PET_CT_SLUG,
+  getAllCanonicalPetCtLocalities,
+  getPetCtLocalitiesForShard,
+  getPetCtLocationDetails,
+  getPetCtMacroRegion,
+  getPetCtMacroRegionForLocality,
+  type PetCtMacroRegionHub,
+  type PetCtSiblingLocation,
+} from '@/config/pet-ct-scans';
+import {
   PRIMARY_ULTRASOUND_SLUG,
   ULTRASOUND_SILO_BASE_PATH,
   getAllCanonicalUltrasoundLocalities,
@@ -2462,6 +2473,127 @@ export function computeCtMacroHubLogistics(macroRegionSlug: string): CtMacroHubL
     uniquePincodes,
     localities,
     scanProtocol: CT_SUITE_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+export const PET_CT_SUITE_PROTOCOL =
+  'In-center Digital ToF PET-CT & Dual-Head Gamma SPECT · AERB ALARA tracer dosing · Mandatory fasting & eGFR check (CECT only)';
+
+export interface PetCtHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  scanProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: PetCtSiblingLocation[];
+}
+
+export interface PetCtMacroHubLogistics {
+  macroHub: PetCtMacroRegionHub;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  scanProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+export function computePetCtLocalityLogistics(locationSlug: string): PetCtHubLogistics | null {
+  const loc = getPetCtLocationDetails(locationSlug);
+  if (!loc) return null;
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_PET_CT_SLUG);
+  const macroHub = getPetCtMacroRegionForLocality(loc);
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(loc.latitude, loc.longitude, KHARGHAR_HUB.latitude, KHARGHAR_HUB.longitude),
+  );
+  const coldChainEtaMinutes =
+    loc.region === 'navi-mumbai' && distanceToFlagshipKm <= 10
+      ? 'Flagship Digital ToF PET-CT · Daily batches & 24–48 hr MD report'
+      : 'Digital ToF PET-CT & Gamma SPECT · Scheduled batches & 24–48 hr report';
+  const corridorSummary =
+    loc.region.toLowerCase() === 'pune'
+      ? macroHub.corridorSummary
+      : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_PET_CT_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+  const allLocalities = getAllCanonicalPetCtLocalities();
+  const candidates: PetCtSiblingLocation[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      pincode: other.pincode,
+      distanceKm: dist,
+      href: `${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+  return {
+    location: loc,
+    macroRegionSlug: macroHub.slug,
+    macroRegionName: macroHub.name,
+    nearestHubName: loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubName : resolved.hub.name,
+    nearestHubLocality: loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubLocality : resolved.hub.locality,
+    nearestHubPincode: loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubPincode : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    scanProtocol: PET_CT_SUITE_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+export function computePetCtMacroHubLogistics(macroRegionSlug: string): PetCtMacroHubLogistics | null {
+  const macroHub = getPetCtMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+  const localities = macroHub.isComposite
+    ? getAllCanonicalPetCtLocalities().filter((loc) => macroHub.legacyRegionKeys.includes(loc.region))
+    : getPetCtLocalitiesForShard(macroHub.slug);
+  const uniquePincodes = Array.from(new Set(localities.map((l) => l.pincode).filter(Boolean))).sort();
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    scanProtocol: PET_CT_SUITE_PROTOCOL,
     nearestHubName: macroHub.dispatchHubName,
     nearestHubLocality: macroHub.dispatchHubLocality,
     nearestHubPincode: macroHub.dispatchHubPincode,

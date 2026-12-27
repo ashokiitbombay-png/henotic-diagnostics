@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { secret, path, service, post, page, purge, tag, tags, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, healthCheckupSilo, healthCheckupSlug, ultrasoundSilo, ultrasoundSlug, pregnancySilo, pregnancySlug, dopplerSilo, dopplerSlug, diagnosticSilo, diagnosticSlug, pathologySilo, pathologySlug, breastSilo, breastSlug, fertilitySilo, fertilitySlug, mriSilo, mriSlug, locationSlug } = body;
+    const { secret, path, service, post, page, purge, tag, tags, action, clearFailsafe, geneticSilo, geneticTestSlug, allergySilo, allergyTestSlug, niptSilo, niptTestSlug, dexaSilo, dexaScanSlug, liquidBiopsySilo, liquidBiopsySlug, healthCheckupSilo, healthCheckupSlug, ultrasoundSilo, ultrasoundSlug, pregnancySilo, pregnancySlug, dopplerSilo, dopplerSlug, diagnosticSilo, diagnosticSlug, pathologySilo, pathologySlug, breastSilo, breastSlug, fertilitySilo, fertilitySlug, mriSilo, mriSlug, petCtSilo, petCtSlug, locationSlug } = body;
 
     // Security: Timing-safe secret verification (header `x-revalidate-secret` OR JSON `body.secret`)
     const headerSecret = request.headers.get('x-revalidate-secret') || '';
@@ -245,7 +245,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Mode 7: Genetic Testing & WES 4-Level Silo Cascade ─────────────
-    if (geneticSilo === true || geneticTestSlug || (locationSlug && !allergySilo && !allergyTestSlug && !niptSilo && !niptTestSlug && !dexaSilo && !dexaScanSlug && !liquidBiopsySilo && !liquidBiopsySlug && !healthCheckupSilo && !healthCheckupSlug && !ultrasoundSilo && !ultrasoundSlug && !pregnancySilo && !pregnancySlug && !dopplerSilo && !dopplerSlug && !diagnosticSilo && !diagnosticSlug && !pathologySilo && !pathologySlug && !breastSilo && !breastSlug && !fertilitySilo && !fertilitySlug && !mriSilo && !mriSlug)) {
+    if (geneticSilo === true || geneticTestSlug || (locationSlug && !allergySilo && !allergyTestSlug && !niptSilo && !niptTestSlug && !dexaSilo && !dexaScanSlug && !liquidBiopsySilo && !liquidBiopsySlug && !healthCheckupSilo && !healthCheckupSlug && !ultrasoundSilo && !ultrasoundSlug && !pregnancySilo && !pregnancySlug && !dopplerSilo && !dopplerSlug && !diagnosticSilo && !diagnosticSlug && !pathologySilo && !pathologySlug && !breastSilo && !breastSlug && !fertilitySilo && !fertilitySlug && !mriSilo && !mriSlug && !petCtSilo && !petCtSlug)) {
       const targetPaths: string[] = ['/services/genetic-testing'];
       revalidateTag(CACHE_TAGS.wesTests, 'max');
       revalidateTag(CACHE_TAGS.geneticSilo, 'max');
@@ -658,6 +658,36 @@ export async function POST(request: NextRequest) {
         revalidated: true,
         mode: 'mri-silo-cascade',
         mriSlug: mriSlug || null,
+        locationSlug: locationSlug || null,
+        paths: targetPaths,
+        edgePurge,
+        now: Date.now(),
+      });
+    }
+
+    // ── Mode 21: PET CT & Nuclear Medicine 5-Level Silo Cascade ─────────
+    if (petCtSilo === true || petCtSlug) {
+      const targetPaths: string[] = ['/services/pet-ct-scans'];
+      revalidateTag(CACHE_TAGS.petCtScans, 'max');
+      revalidateTag(CACHE_TAGS.petCtSilo, 'max');
+
+      if (petCtSlug) {
+        revalidateTag(CACHE_TAGS.service(petCtSlug), 'max');
+        targetPaths.push(`/services/pet-ct-scans/${petCtSlug}`);
+      }
+      if (petCtSlug && locationSlug) {
+        const locPath = `/services/pet-ct-scans/${petCtSlug}/${locationSlug}`;
+        targetPaths.push(locPath);
+        revalidatePath(locPath, 'page');
+      } else {
+        revalidatePath('/services/pet-ct-scans', 'layout');
+      }
+
+      const edgePurge = await purgeNginxAndEdgeCache(targetPaths);
+      return NextResponse.json({
+        revalidated: true,
+        mode: 'pet-ct-silo-cascade',
+        petCtSlug: petCtSlug || null,
         locationSlug: locationSlug || null,
         paths: targetPaths,
         edgePurge,

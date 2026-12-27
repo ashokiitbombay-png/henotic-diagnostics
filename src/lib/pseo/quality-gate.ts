@@ -30,6 +30,7 @@ import { PRIMARY_BREAST_SLUG } from '@/config/breast-imaging';
 import { PRIMARY_FERTILITY_SLUG } from '@/config/womens-fertility';
 import { PRIMARY_MRI_SLUG } from '@/config/mri-services';
 import { PRIMARY_CT_SLUG } from '@/config/ct-scans';
+import { PRIMARY_PET_CT_SLUG } from '@/config/pet-ct-scans';
 import {
   getConfirmedPartnersForLocation,
   hasVerifiedPartnerInRegion,
@@ -49,6 +50,7 @@ import {
   isMriLocationAlias,
   isNiptLocationAlias,
   isPathologyLocationAlias,
+  isPetCtLocationAlias,
   isPregnancyLocationAlias,
   isUltrasoundLocationAlias,
   isWesLocationAlias,
@@ -267,6 +269,9 @@ export interface MriDoorwayInput extends BaseSiloDoorwayFields {
 }
 export interface CtDoorwayInput extends BaseSiloDoorwayFields {
   ctSlug: string;
+}
+export interface PetCtDoorwayInput extends BaseSiloDoorwayFields {
+  petSlug: string;
 }
 
 export interface WesDoorwayResult {
@@ -555,5 +560,16 @@ export function evaluateCtLocationGate(input: CtDoorwayInput): WesDoorwayResult 
     minFaqCount: 6,
     logisticsLabel: 'Verified In-Center 128-Slice CT Suite Access',
     missingLogisticsReason: 'missing-ct-suite-logistics',
+  });
+}
+
+export function evaluatePetCtLocationGate(input: PetCtDoorwayInput): WesDoorwayResult {
+  return evaluateSiloDoorwayGuard(input.petSlug, input, {
+    primarySlug: PRIMARY_PET_CT_SLUG,
+    allowedServiceSlugs: allowedSet('pet-ct-scans'),
+    isLocationAlias: isPetCtLocationAlias,
+    minFaqCount: 6,
+    logisticsLabel: 'Verified In-Center Digital ToF PET-CT & Nuclear Suite Access',
+    missingLogisticsReason: 'missing-pet-ct-suite-logistics',
   });
 }

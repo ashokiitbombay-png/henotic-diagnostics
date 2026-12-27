@@ -195,6 +195,7 @@ describe('Booking Payload Normalization & Zero Raw Zod Errors', () => {
       'womens_fertility_modal',
       'ct_silo_modal',
       'mri_silo_modal',
+      'pet_ct_silo_modal',
       'breast_imaging_modal',
       'pregnancy_silo_modal',
     ];
@@ -209,6 +210,7 @@ describe('Booking Payload Normalization & Zero Raw Zod Errors', () => {
       'src/components/pathology-test/PathologyBookingModal.tsx',
       'src/components/womens-fertility/FertilityBookingModal.tsx',
       'src/components/ct-scans/CtInteractiveSuite.tsx',
+      'src/components/pet-ct-scans/PetCtInteractiveSuite.tsx',
     ];
     for (const rel of modalFiles) {
       const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');

@@ -87,6 +87,12 @@ import {
   getAllCanonicalCtLocalities,
 } from '@/config/ct-scans';
 import {
+  PET_CT_REGION_ALIASES,
+  PET_CT_SILO_BASE_PATH,
+  PRIMARY_PET_CT_SLUG,
+  getAllCanonicalPetCtLocalities,
+} from '@/config/pet-ct-scans';
+import {
   computeAllergyHubLogistics,
   computeBreastHubLogistics,
   computeDexaHubLogistics,
@@ -96,6 +102,7 @@ import {
   computeHealthCheckupHubLogistics,
   computeCtLocalityLogistics,
   computeMriLocalityLogistics,
+  computePetCtLocalityLogistics,
   computeLiquidBiopsyHubLogistics,
   computeNiptHubLogistics,
   computePathologyHubLogistics,
@@ -477,7 +484,30 @@ export async function GET() {
     );
   }
 
-  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n${ultrasoundMatrixLines.join('\n')}\n${pregnancyMatrixLines.join('\n')}\n${dopplerMatrixLines.join('\n')}\n${diagnosticMatrixLines.join('\n')}\n${pathologyMatrixLines.join('\n')}\n${breastMatrixLines.join('\n')}\n${fertilityMatrixLines.join('\n')}\n${mriMatrixLines.join('\n')}\n${ctMatrixLines.join('\n')}\n`, {
+  const petCtLocalities = getAllCanonicalPetCtLocalities();
+  const petCtMatrixLines = [
+    '',
+    '## PET-CT & Nuclear Medicine (Digital ToF & Gamma SPECT — 28 Pillars & 63 Verified Protocols) 349-Locality PIN & Suite Matrix',
+    '',
+    '| Locality | Region | PIN | Lat | Lng | Nearest Verified PET-CT / SPECT Hub | Distance (km) | Service Window | Canonical URL |',
+    '|---|---|---|---|---|---|---:|---|---|',
+  ];
+  for (const loc of petCtLocalities) {
+    const targetSlug = loc.slug in PET_CT_REGION_ALIASES ? PET_CT_REGION_ALIASES[loc.slug] : loc.slug;
+    if (!isPublishedUrl(`${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}/${toMacroSlug(loc.region)}/${targetSlug}`)) continue;
+    if (loc.slug in PET_CT_REGION_ALIASES) {
+      petCtMatrixLines.push(
+        `| ${loc.name} (Alias) | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | Redirects 301 → ${PET_CT_REGION_ALIASES[loc.slug]} | — | — | https://www.henoticdiagnostics.com${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}/${toMacroSlug(loc.region)}/${PET_CT_REGION_ALIASES[loc.slug]} |`,
+      );
+      continue;
+    }
+    const logistics = computePetCtLocalityLogistics(loc.slug);
+    petCtMatrixLines.push(
+      `| ${loc.name} | ${loc.regionName} | ${loc.pincode} | ${loc.latitude} | ${loc.longitude} | ${logistics?.nearestHubName ?? 'Henotic Diagnostics Kharghar'} | ${logistics?.distanceToNearestHubKm ?? '—'} | ${logistics?.coldChainEtaMinutes ?? 'Digital ToF PET-CT · Daily tracer batches & 24–48 hr MD report'} | https://www.henoticdiagnostics.com${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}/${toMacroSlug(loc.region)}/${loc.slug} |`,
+    );
+  }
+
+  return new NextResponse(`${baseText}\n${matrixLines.join('\n')}\n${allergyMatrixLines.join('\n')}\n${niptMatrixLines.join('\n')}\n${dexaMatrixLines.join('\n')}\n${liquidBiopsyMatrixLines.join('\n')}\n${healthCheckupMatrixLines.join('\n')}\n${ultrasoundMatrixLines.join('\n')}\n${pregnancyMatrixLines.join('\n')}\n${dopplerMatrixLines.join('\n')}\n${diagnosticMatrixLines.join('\n')}\n${pathologyMatrixLines.join('\n')}\n${breastMatrixLines.join('\n')}\n${fertilityMatrixLines.join('\n')}\n${mriMatrixLines.join('\n')}\n${ctMatrixLines.join('\n')}\n${petCtMatrixLines.join('\n')}\n`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',

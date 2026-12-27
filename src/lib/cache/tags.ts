@@ -133,4 +133,10 @@ export const CACHE_TAGS = {
   ctScans: 'payload:ct-scans',
   /** Isolated tag for the 5-level /services/ct-scans physical silo */
   ctSilo: 'payload:ct-silo',
+
+  // ── PET CT & Nuclear Medicine Silo Tags ─────────────────────────────
+  /** Isolated tag for PET-CT & Nuclear Medicine catalog, trust signals, and 28 canonical silo pillars */
+  petCtScans: 'payload:pet-ct-scans',
+  /** Isolated tag for the 5-level /services/pet-ct-scans physical silo */
+  petCtSilo: 'payload:pet-ct-silo',
 } as const;

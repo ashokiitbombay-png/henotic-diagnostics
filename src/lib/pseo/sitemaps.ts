@@ -36,6 +36,12 @@ import { STATIC_BREAST_GUIDES } from '@/config/breast-imaging';
 import { STATIC_FERTILITY_GUIDES } from '@/config/womens-fertility';
 import { STATIC_MRI_GUIDES } from '@/config/mri-services';
 import { STATIC_CT_GUIDES } from '@/config/ct-scans';
+import {
+  PET_CT_DEFAULT_SERP_TRIO,
+  STATIC_PET_CT_GUIDES,
+  getPetCtPageBySlug,
+  toAbsolutePetCtImageUrl,
+} from '@/config/pet-ct-scans';
 
 export const SITEMAP_CHUNK_SIZE = 10_000;
 
@@ -45,6 +51,7 @@ interface UrlEntry {
   changefreq?: 'daily' | 'weekly' | 'monthly';
   priority?: number;
   image?: { loc: string; title: string };
+  images?: Array<{ loc: string; title: string; caption?: string }>;
 }
 
 function escapeXml(value: string): string {
@@ -57,7 +64,7 @@ function escapeXml(value: string): string {
 }
 
 function renderUrlset(entries: UrlEntry[]): string {
-  const hasImages = entries.some((e) => e.image);
+  const hasImages = entries.some((e) => e.image || (e.images && e.images.length > 0));
   const ns = hasImages
     ? 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
     : 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
@@ -70,7 +77,17 @@ function renderUrlset(entries: UrlEntry[]): string {
     ];
     if (e.changefreq) lines.push(`    <changefreq>${e.changefreq}</changefreq>`);
     if (e.priority !== undefined) lines.push(`    <priority>${e.priority.toFixed(2)}</priority>`);
-    if (e.image) {
+    if (e.images && e.images.length > 0) {
+      for (const img of e.images) {
+        lines.push(
+          '    <image:image>',
+          `      <image:loc>${escapeXml(img.loc)}</image:loc>`,
+          `      <image:title>${escapeXml(img.title)}</image:title>`,
+          ...(img.caption ? [`      <image:caption>${escapeXml(img.caption)}</image:caption>`] : []),
+          '    </image:image>',
+        );
+      }
+    } else if (e.image) {
       lines.push(
         '    <image:image>',
         `      <image:loc>${escapeXml(e.image.loc)}</image:loc>`,
@@ -86,6 +103,22 @@ function renderUrlset(entries: UrlEntry[]): string {
 }
 
 function recordToEntry(r: PublishedPageRecord): UrlEntry {
+  if (r.category === 'pet-ct-scans' && (r.level === 'category' || r.level === 'service')) {
+    const trio = r.level === 'service' && r.service
+      ? getPetCtPageBySlug(r.service)?.serpGallery ?? PET_CT_DEFAULT_SERP_TRIO
+      : PET_CT_DEFAULT_SERP_TRIO;
+    return {
+      loc: absoluteUrl(r.path),
+      lastmod: r.lastmod,
+      changefreq: r.changefreq,
+      priority: r.priority,
+      images: trio.map((img) => ({
+        loc: toAbsolutePetCtImageUrl(img.url),
+        title: img.title,
+        caption: img.caption,
+      })),
+    };
+  }
   const imgSlug = r.service || r.category;
   const rawImg = r.level === 'service' || r.level === 'category' ? getHeroImageForService(imgSlug) : undefined;
   const image = rawImg && rawImg.startsWith('https://cdn.henoticdiagnostics.com/')
@@ -117,6 +150,7 @@ function allGuideSlugs(): string[] {
     ...STATIC_FERTILITY_GUIDES,
     ...STATIC_MRI_GUIDES,
     ...STATIC_CT_GUIDES,
+    ...STATIC_PET_CT_GUIDES,
   ];
   return Array.from(new Set(guides.map((g) => g.slug)));
 }

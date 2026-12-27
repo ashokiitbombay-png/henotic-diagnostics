@@ -35,6 +35,7 @@ import { HEALTH_CHECKUP_LEGACY_REDIRECT_MAP, PRIMARY_HEALTH_CHECKUP_SLUG } from 
 import { LIQUID_BIOPSY_LEGACY_REDIRECT_MAP, PRIMARY_LIQUID_BIOPSY_SLUG } from '@/config/liquid-biopsy';
 import { MRI_LEGACY_REDIRECT_MAP, PRIMARY_MRI_SLUG } from '@/config/mri-services';
 import { CT_CORE_PILLAR_SLUGS, CT_LEGACY_REDIRECT_MAP, PRIMARY_CT_SLUG } from '@/config/ct-scans';
+import { PET_CT_CORE_PILLAR_SLUGS, PET_CT_LEGACY_REDIRECT_MAP, PRIMARY_PET_CT_SLUG } from '@/config/pet-ct-scans';
 import { NIPT_LEGACY_REDIRECT_MAP, PRIMARY_NIPT_SLUG } from '@/config/nipt-test';
 import { PATHOLOGY_LEGACY_REDIRECT_MAP, PRIMARY_PATHOLOGY_SLUG } from '@/config/pathology-test';
 import { PREGNANCY_LEGACY_REDIRECT_MAP, PRIMARY_PREGNANCY_SLUG } from '@/config/pregnancy-scan';
@@ -180,35 +181,8 @@ export const SILO_LOCATION_ENABLED_PILLARS: Record<SiloCategorySlug, readonly st
     'breast-mri',
     'whole-body-mri',
   ],
-  'ct-scans': [
-    'ct-scan',
-    'hrct-scan',
-    'hrct-chest',
-    'ct-brain',
-    'ct-neck',
-    'ct-face',
-    'ct-orbit',
-    'ct-pns',
-    'ct-temporal-bone',
-    'ct-spine',
-    'chest-ct-scan',
-    'abdomen-ct-scan',
-    'ct-abdomen-pelvis',
-    'ct-kub',
-    'cardiac-ct-scan',
-    'ct-angiography',
-    'coronary-ct-angiography',
-    'ct-pulmonary-angiography',
-    'ct-enterography',
-    'ct-colonography',
-    'ct-urology',
-    'ct-guided-biopsy',
-    'ct-guided-fnac',
-    'whole-body-ct-scan',
-    'contrast-ct-scan',
-    'low-dose-ct',
-    'lung-cancer-screening-ct',
-  ],
+  'ct-scans': CT_CORE_PILLAR_SLUGS,
+  'pet-ct-scans': PET_CT_CORE_PILLAR_SLUGS,
 };
 
 const SILO_LOCATION_ENABLED_SETS = Object.fromEntries(
@@ -243,6 +217,7 @@ export function getSiloPrimaryServiceMap(): Record<string, string> {
     'womens-fertility': PRIMARY_FERTILITY_SLUG,
     'mri-services': PRIMARY_MRI_SLUG,
     'ct-scans': PRIMARY_CT_SLUG,
+    'pet-ct-scans': PRIMARY_PET_CT_SLUG,
   };
 }
 
@@ -269,6 +244,7 @@ export function getSiloLegacyServiceMap(): Record<string, string> {
     ...FERTILITY_LEGACY_REDIRECT_MAP,
     ...MRI_LEGACY_REDIRECT_MAP,
     ...CT_LEGACY_REDIRECT_MAP,
+    ...PET_CT_LEGACY_REDIRECT_MAP,
     ...wes,
   };
   // Every silo pillar slug also resolves to itself (e.g. `mri-head-neck-ent`).
@@ -376,6 +352,7 @@ const SILO_CATEGORY_LABELS: Record<string, string> = {
   'womens-fertility': "Women's Health & Fertility",
   'mri-services': 'MRI Services',
   'ct-scans': 'CT Scan Services',
+  'pet-ct-scans': 'PET CT & Nuclear Medicine',
 };
 
 /** Human-readable label for a unified category slug (breadcrumbs, sitemaps, schema). */

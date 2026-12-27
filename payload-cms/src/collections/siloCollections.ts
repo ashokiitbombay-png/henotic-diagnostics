@@ -498,3 +498,41 @@ export const CtPages: CollectionConfig = {
   hooks: { afterChange: [createCollectionRevalidateHook('ct-pages')] },
   fields: buildAuthorityPageFields('ct-scans'),
 };
+
+export const PetCtScans: CollectionConfig = {
+  slug: 'pet-ct-scans',
+  labels: {
+    singular: 'PET-CT / Nuclear Medicine Protocol',
+    plural: 'PET-CT & Nuclear Medicine Protocols (63 Catalog)',
+  },
+  admin: {
+    useAsTitle: 'title',
+    group: 'PET-CT & Nuclear Medicine',
+    defaultColumns: ['code', 'title', 'category', 'tracerKind', 'sortOrder', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('pet-ct-scans')] },
+  defaultSort: 'sortOrder',
+  fields: buildPanelFields([
+    { name: 'category', type: 'text' },
+    { name: 'tracerKind', type: 'text' },
+    { name: 'uptakeWindow', type: 'text' },
+    { name: 'fastingRule', type: 'text' },
+  ]),
+};
+
+export const PetCtPages: CollectionConfig = {
+  slug: 'pet-ct-pages',
+  labels: {
+    singular: 'PET-CT Pillar Page',
+    plural: 'PET-CT & Nuclear Medicine Pillar Pages (28)',
+  },
+  admin: {
+    useAsTitle: 'keyword',
+    group: 'PET-CT & Nuclear Medicine',
+    defaultColumns: ['keyword', 'slug', 'lastReviewed', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: { afterChange: [createCollectionRevalidateHook('pet-ct-pages')] },
+  fields: buildAuthorityPageFields('pet-ct-scans'),
+};

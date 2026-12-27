@@ -127,3 +127,12 @@ export const CtTrust: GlobalConfig = {
   hooks: { afterChange: [createGlobalRevalidateHook('ct-trust')] },
   fields: buildTrustGlobalFields(false),
 };
+
+export const PetCtTrust: GlobalConfig = {
+  slug: 'pet-ct-trust',
+  admin: { group: 'PET-CT & Nuclear Medicine' },
+  label: 'PET-CT & Nuclear Medicine Trust & E-E-A-T',
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('pet-ct-trust')] },
+  fields: buildTrustGlobalFields(false),
+};

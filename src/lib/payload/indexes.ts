@@ -324,6 +324,8 @@ export const PAYLOAD_INDEXES: CollectionIndexes[] = [
   pageClusterIndexes('fertility-pages', 'Fertility'),
   panelClusterIndexes('mri-scans', 'MRI'),
   pageClusterIndexes('mri-pages', 'MRI'),
+  panelClusterIndexes('pet-ct-scans', 'PET-CT'),
+  pageClusterIndexes('pet-ct-pages', 'PET-CT'),
   {
     collection: 'booking_leads',
     payloadSlug: 'booking-leads',

@@ -99,9 +99,25 @@ import type {
   CtHubLogistics,
   FertilityHubLogistics,
   PathologyHubLogistics,
+  PetCtHubLogistics,
   MriHubLogistics,
   UltrasoundHubLogistics,
 } from './haversine-hub';
+import {
+  PET_CT_COMPARISON_GUIDE,
+  PET_CT_DEFAULT_SERP_TRIO,
+  PET_CT_GOOGLE_MAPS_URL,
+  PET_CT_MACRO_HUBS,
+  PET_CT_PHONE_DISPLAY,
+  PET_CT_SCAN_CATALOG,
+  PET_CT_SILO_BASE_PATH,
+  PRIMARY_PET_CT_SLUG,
+  STATIC_PET_CT_PAGES,
+  STATIC_PET_CT_TRUST_CONTENT,
+  toAbsolutePetCtImageUrl,
+  type PetCtGuideContent,
+  type PetCtPageData,
+} from '@/config/pet-ct-scans';
 import {
   CT_COMPARISON_GUIDE,
   CT_GOOGLE_MAPS_URL,
@@ -4959,6 +4975,392 @@ export function buildCtCatalogSchemaJsonLd(): Record<string, unknown> {
             position: 1,
             name: CT_COMPARISON_GUIDE.keyword,
             url: `${BASE_URL}/guides/${CT_COMPARISON_GUIDE.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildPetCtCategoryHubSchemaGraph(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  const hubUrl = `${BASE_URL}${PET_CT_SILO_BASE_PATH}`;
+  const serpNodes = PET_CT_DEFAULT_SERP_TRIO.map((img, idx) => ({
+    '@type': 'ImageObject',
+    '@id': `${hubUrl}#${idx === 0 ? 'primaryimage' : `serpimage-${idx + 1}`}`,
+    url: toAbsolutePetCtImageUrl(img.url),
+    contentUrl: toAbsolutePetCtImageUrl(img.url),
+    width: img.width,
+    height: img.height,
+    caption: img.caption,
+    description: img.alt,
+    inLanguage: 'en-IN',
+  }));
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#webpage`,
+        url: hubUrl,
+        name: 'PET-CT & Nuclear Medicine — 28 Pillars & 63 Scans | Henotic',
+        description:
+          'Explore Henotic Diagnostics Digital ToF PET-CT & Nuclear Medicine hub uniting 28 clinical pillars and 63 verified protocols from ₹5,500 (SPECT) and ₹18,000 (18F-FDG PET-CT).',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${hubUrl}#primaryimage` },
+        image: serpNodes.map((n) => ({ '@id': n['@id'] })),
+        breadcrumb: { '@id': `${hubUrl}#breadcrumb` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      ...serpNodes,
+      {
+        '@type': 'ImageGallery',
+        '@id': `${hubUrl}#gallery`,
+        name: 'Digital ToF PET-CT & Nuclear Medicine Facility Gallery',
+        associatedMedia: serpNodes.map((n) => ({ '@id': n['@id'] })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${hubUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'PET CT & Nuclear Medicine', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#pillars`,
+        name: 'Core PET-CT & Nuclear Medicine Clinical Pillars (28)',
+        numberOfItems: STATIC_PET_CT_PAGES.length,
+        itemListElement: STATIC_PET_CT_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${hubUrl}/${p.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${hubUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildPetCtPillarSchemaGraph({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: PetCtPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: PetCtHubLogistics;
+}): Record<string, unknown> {
+  const { page, catalog, trust, locationContext } = data;
+  const primaryImgAbs = toAbsolutePetCtImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.regionName}`
+    : locationContext?.regionName || 'Navi Mumbai, Mumbai, Thane, Pune & Raigad';
+
+  const highlightedSet = new Set(page.highlightedScanNames);
+  const featuredOffers = catalog.filter((item) => highlightedSet.has(item.name));
+  const offerList = featuredOffers.length ? featuredOffers : catalog.slice(0, 8);
+
+  const serpNodes = page.serpGallery.map((img, idx) => ({
+    '@type': 'ImageObject',
+    '@id': `${canonicalUrl}#${idx === 0 ? 'primaryimage' : `serpimage-${idx + 1}`}`,
+    url: toAbsolutePetCtImageUrl(img.url),
+    contentUrl: toAbsolutePetCtImageUrl(img.url),
+    width: img.width,
+    height: img.height,
+    caption: img.caption,
+    description: img.alt,
+    inLanguage: 'en-IN',
+  }));
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: page.metaTitle,
+        headline: page.h1,
+        description: page.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${canonicalUrl}#primaryimage` },
+        image: serpNodes.map((n) => ({ '@id': n['@id'] })),
+        breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+        lastReviewed: page.lastReviewed,
+        reviewedBy: trust.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+          description: `${d.degrees} (${d.registration})`,
+        })),
+        specialty: 'https://schema.org/Radiography',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      ...serpNodes,
+      {
+        '@type': 'ImageGallery',
+        '@id': `${canonicalUrl}#gallery`,
+        name: `${page.keyword} Facility & Clinical Imaging Gallery`,
+        associatedMedia: serpNodes.map((n) => ({ '@id': n['@id'] })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonicalUrl}#breadcrumb`,
+        itemListElement: breadcrumbs.map((c, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: c.name,
+          item: c.item,
+        })),
+      },
+      {
+        '@type': 'DiagnosticLab',
+        '@id': `${canonicalUrl}#lab`,
+        name: locationContext?.locationName
+          ? `Henotic Diagnostics — ${page.keyword} in ${locationContext.locationName}`
+          : `Henotic Diagnostics — ${page.keyword}`,
+        telephone: `+91${PET_CT_PHONE_DISPLAY.replace(/^0/, '')}`,
+        hasMap: PET_CT_GOOGLE_MAPS_URL,
+        url: canonicalUrl,
+        image: primaryImgAbs,
+        priceRange: '₹5,500 - ₹45,000',
+        areaServed: { '@type': 'Place', name: areaLabel },
+        ...(logistics
+          ? {
+              geo: {
+                '@type': 'GeoCoordinates',
+                latitude: logistics.location.latitude,
+                longitude: logistics.location.longitude,
+              },
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: logistics.location.name,
+                addressRegion: 'Maharashtra',
+                postalCode: logistics.location.pincode,
+                addressCountry: 'IN',
+              },
+            }
+          : {}),
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: String(trust.googleRating.rating),
+          reviewCount: String(trust.googleRating.reviewCount),
+          bestRating: '5',
+        },
+      },
+      {
+        '@type': 'MedicalProcedure',
+        '@id': `${canonicalUrl}#procedure`,
+        name: page.keyword,
+        procedureType: 'https://schema.org/NoninvasiveProcedure',
+        howPerformed:
+          'AERB-aligned Digital Time-of-Flight PET-CT or Dual-Head Gamma SPECT scintigraphy performed strictly in-center inside lead-shielded suites with calibrated trace radiopharmaceuticals and dual-MD reporting.',
+        provider: { '@id': `${canonicalUrl}#lab` },
+      },
+      {
+        '@type': 'MedicalTest',
+        '@id': `${canonicalUrl}#medicaltest`,
+        name: page.keyword,
+        alternateName: page.secondaryKeywords,
+        ...(page.snomedCode
+          ? {
+              code: {
+                '@type': 'MedicalCode',
+                code: page.snomedCode,
+                codingSystem: 'SNOMED CT',
+              },
+            }
+          : {}),
+        description: page.quickAnswer,
+        provider: { '@id': `${canonicalUrl}#lab` },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${canonicalUrl}#offers`,
+        name: `${page.keyword} Official Tariff Rates`,
+        numberOfItems: offerList.length,
+        itemListElement: offerList.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Offer',
+            name: item.name,
+            description: item.detail,
+            price: item.price,
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+            url: `${canonicalUrl}#pet-scan-list`,
+          },
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: page.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildPetCtGuideSchemaGraph(guide: PetCtGuideContent): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsolutePetCtImageUrl(guide.heroImage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Radiography',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_PET_CT_TRUST_CONTENT.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 675,
+        caption: guide.heroImageAlt,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildPetCtCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/pet-ct-scans`,
+    name: 'Henotic Diagnostics — PET-CT & Nuclear Medicine 63-Protocol Official Catalog',
+    description:
+      'Machine-readable JSON-LD catalog of 28 canonical PET-CT & Nuclear Medicine clinical pillars, 63 verified Digital ToF PET-CT & Gamma SPECT examinations (₹5,500–₹45,000), 9 Maharashtra macro-hubs, and the PET-CT vs SPECT vs CT/MRI comparison guide.',
+    url: `${BASE_URL}${PET_CT_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Official 63-Examination PET-CT & Nuclear Medicine Tariff Directory',
+        numberOfItems: PET_CT_SCAN_CATALOG.length,
+        itemListElement: PET_CT_SCAN_CATALOG.map((item) => ({
+          '@type': 'Offer',
+          name: item.name,
+          category: item.category,
+          description: item.detail,
+          price: item.price,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}#pet-scan-list`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Core PET-CT & Nuclear Medicine Clinical Pillars (28)',
+        numberOfItems: STATIC_PET_CT_PAGES.length,
+        itemListElement: STATIC_PET_CT_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${PET_CT_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional PET-CT & Nuclear Medicine Macro-Hubs (9)',
+        numberOfItems: PET_CT_MACRO_HUBS.length,
+        itemListElement: PET_CT_MACRO_HUBS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `PET-CT & Nuclear Medicine in ${r.name}`,
+          url: `${BASE_URL}${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'PET-CT & Nuclear Medicine Comparison Guides',
+        numberOfItems: 1,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: PET_CT_COMPARISON_GUIDE.keyword,
+            url: `${BASE_URL}/guides/${PET_CT_COMPARISON_GUIDE.slug}`,
           },
         ],
       },
