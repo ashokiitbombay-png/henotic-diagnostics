@@ -22,7 +22,7 @@ if [[ -f "$APP_DIR/.env.local" ]]; then
     line="${line%$'\r'}"
     [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
     [[ "$line" == export\ * ]] && line="${line#export }"
-    if [[ "$line" =~ ^(DATABASE_URL|PGDATABASE|PGUSER|PGHOST|PGPORT|PGPASSWORD|GCS_BACKUP_BUCKET|PG_BACKUP_RETENTION_DAYS|BACKUP_DIR)=(.*)$ ]]; then
+    if [[ "$line" =~ ^(DATABASE_URL|PGDATABASE|PGUSER|PGHOST|PGPORT|PGPASSWORD|GCS_BACKUP_BUCKET|GCS_BACKUP_KEY_FILE|PG_BACKUP_RETENTION_DAYS|BACKUP_DIR)=(.*)$ ]]; then
       key="${BASH_REMATCH[1]}"
       val="${BASH_REMATCH[2]}"
       if [[ "$val" =~ ^\"(.*)\"$ ]]; then
@@ -40,6 +40,7 @@ fi
 BACKUP_DIR="${BACKUP_DIR:-$APP_DIR/backups}"
 PG_BACKUP_RETENTION_DAYS="${PG_BACKUP_RETENTION_DAYS:-14}"
 GCS_BACKUP_BUCKET="${GCS_BACKUP_BUCKET:-}"
+GCS_BACKUP_KEY_FILE="${GCS_BACKUP_KEY_FILE:-}"
 DATABASE_URL="${DATABASE_URL:-}"
 PGDATABASE="${PGDATABASE:-henotic_leads}"
 
@@ -70,7 +71,13 @@ if [[ -n "$GCS_BACKUP_BUCKET" ]]; then
   GCS_DEST="gs://${BUCKET_PATH}/postgres/$(basename "$DUMP_PATH")"
 
   if command -v gcloud >/dev/null 2>&1; then
-    if gcloud storage cp "$DUMP_PATH" "$GCS_DEST" --quiet; then
+    if [[ -n "$GCS_BACKUP_KEY_FILE" && -r "$GCS_BACKUP_KEY_FILE" ]]; then
+      if CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="$GCS_BACKUP_KEY_FILE" gcloud storage cp "$DUMP_PATH" "$GCS_DEST" --quiet; then
+        echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [backup-postgres] Uploaded to $GCS_DEST via gcloud storage (scoped SA key)."
+      else
+        echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [backup-postgres] WARNING: GCS upload failed via gcloud storage (scoped SA key); local dump retained at $DUMP_PATH." >&2
+      fi
+    elif gcloud storage cp "$DUMP_PATH" "$GCS_DEST" --quiet; then
       echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [backup-postgres] Uploaded to $GCS_DEST via gcloud storage."
     else
       echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [backup-postgres] WARNING: GCS upload failed via gcloud storage; local dump retained at $DUMP_PATH." >&2

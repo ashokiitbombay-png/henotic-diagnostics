@@ -74,7 +74,9 @@ export async function runBuildCoverage(options: { dryRun?: boolean } = {}) {
     console.log(JSON.stringify({ mode: dryRun ? 'dry-run' : 'write', ...snapshot }, null, 2));
 
     if (!dryRun) {
-      const outPath = path.join(process.cwd(), 'data', 'coverage-snapshot.json');
+      const outPath =
+        process.env.COVERAGE_SNAPSHOT_FILE ||
+        path.join(process.env.LEAD_DATA_DIR || path.join(process.cwd(), 'data'), 'coverage-snapshot.json');
       fs.mkdirSync(/*turbopackIgnore: true*/ path.dirname(outPath), { recursive: true });
       fs.writeFileSync(/*turbopackIgnore: true*/ outPath, JSON.stringify(snapshot, null, 2), 'utf8');
       console.log(`[build-coverage] Wrote ${outPath}`);
@@ -94,6 +96,7 @@ if (isCliEntry) {
       if (!outcome.acquired) {
         console.log('[build-coverage] Skipped — another run holds the advisory lock.');
       }
+      process.exit(0);
     })
     .catch((err) => {
       console.error('[build-coverage] Fatal error:', err);

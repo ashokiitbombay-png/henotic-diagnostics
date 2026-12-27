@@ -133,7 +133,7 @@ export function scanExpiringPartnerVerifications(
 export function getPartnerExpiryReportFilePath(): string {
   return (
     process.env.PARTNER_EXPIRY_REPORT_FILE ||
-    path.join(process.cwd(), 'data', 'partner-expiry-report.json')
+    path.join(process.env.LEAD_DATA_DIR || path.join(process.cwd(), 'data'), 'partner-expiry-report.json')
   );
 }
 

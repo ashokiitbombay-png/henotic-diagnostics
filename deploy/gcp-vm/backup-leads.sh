@@ -22,7 +22,7 @@ if [[ -f "$APP_DIR/.env.local" ]]; then
     line="${line%$'\r'}"
     [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
     [[ "$line" == export\ * ]] && line="${line#export }"
-    if [[ "$line" =~ ^(LEAD_DATA_DIR|GCS_BACKUP_BUCKET|BACKUP_RETENTION_DAYS|BACKUP_DIR)=(.*)$ ]]; then
+    if [[ "$line" =~ ^(LEAD_DATA_DIR|GCS_BACKUP_BUCKET|GCS_BACKUP_KEY_FILE|BACKUP_RETENTION_DAYS|BACKUP_DIR)=(.*)$ ]]; then
       key="${BASH_REMATCH[1]}"
       val="${BASH_REMATCH[2]}"
       if [[ "$val" =~ ^\"(.*)\"$ ]]; then
@@ -41,6 +41,7 @@ DATA_DIR="${LEAD_DATA_DIR:-$APP_DIR/data}"
 BACKUP_DIR="${BACKUP_DIR:-$APP_DIR/backups}"
 BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-30}"
 GCS_BACKUP_BUCKET="${GCS_BACKUP_BUCKET:-}"
+GCS_BACKUP_KEY_FILE="${GCS_BACKUP_KEY_FILE:-}"
 
 mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR"
@@ -70,7 +71,13 @@ if [[ -n "$GCS_BACKUP_BUCKET" ]]; then
   GCS_DEST="gs://${BUCKET_PATH}/leads/$(basename "$ARCHIVE_PATH")"
 
   if command -v gcloud >/dev/null 2>&1; then
-    if gcloud storage cp "$ARCHIVE_PATH" "$GCS_DEST" --quiet; then
+    if [[ -n "$GCS_BACKUP_KEY_FILE" && -r "$GCS_BACKUP_KEY_FILE" ]]; then
+      if CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="$GCS_BACKUP_KEY_FILE" gcloud storage cp "$ARCHIVE_PATH" "$GCS_DEST" --quiet; then
+        echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [backup-leads] Uploaded to $GCS_DEST via gcloud storage (scoped SA key)."
+      else
+        echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [backup-leads] WARNING: GCS upload failed via gcloud storage (scoped SA key); local archive retained at $ARCHIVE_PATH." >&2
+      fi
+    elif gcloud storage cp "$ARCHIVE_PATH" "$GCS_DEST" --quiet; then
       echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [backup-leads] Uploaded to $GCS_DEST via gcloud storage."
     else
       echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [backup-leads] WARNING: GCS upload failed via gcloud storage; local archive retained at $ARCHIVE_PATH." >&2

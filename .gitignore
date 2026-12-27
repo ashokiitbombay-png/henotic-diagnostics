@@ -49,6 +49,7 @@ app-tree.txt
 current
 backups/
 /data/
+.secrets/
 
 # Standalone Payload CMS build/runtime artifacts
 payload-cms/node_modules/

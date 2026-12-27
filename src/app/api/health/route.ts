@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
+import { getRedisBackend, isRedisConfigured, pingRedis } from '@/lib/cache/redis';
 import { timingSafeCompare } from '@/lib/webhook/security';
 import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
 
@@ -114,7 +115,9 @@ export async function GET(request?: NextRequest) {
       memoryRssMb: Math.round(process.memoryUsage().rss / 1024 / 1024),
       dataDirWritable,
       failsafeCacheKeys,
-      redisConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN),
+      redisConfigured: isRedisConfigured(),
+      redisBackend: getRedisBackend(),
+      redisPingOk: await pingRedis(),
       mongoConfigured: Boolean(process.env.MONGODB_URI),
       razorpayConfigured: Boolean(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
       webhookSecretConfigured: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET),

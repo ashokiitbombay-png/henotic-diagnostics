@@ -1,23 +1,23 @@
 import { Ratelimit } from '@upstash/ratelimit';
-import { getRedis } from '@/lib/cache/redis';
-import { rateLimit as inMemoryRateLimit } from '@/lib/rate-limit';
+import { getRedis, isLocalRedisAdapter } from '@/lib/cache/redis';
+import { rateLimit as inMemoryRateLimit, runLocalRedisFixedWindow } from '@/lib/rate-limit';
 
 // ── Distributed Rate Limiter ─────────────────────────────────────────────
-// Uses @upstash/ratelimit for cross-worker rate limiting in serverless.
-// Falls back to in-memory rate limiter when Redis is unavailable.
+// Uses local Redis (REDIS_URL Lua fixed window) or @upstash/ratelimit for cross-worker
+// rate limiting. Falls back to in-memory rate limiter when Redis is unavailable.
 
 let _webhookLimiter: Ratelimit | null | undefined;
 let _revalidateLimiter: Ratelimit | null | undefined;
 
 /**
- * Get or create the webhook rate limiter.
+ * Get or create the webhook rate limiter (Upstash backend).
  * Sliding window: 100 requests per 10 seconds (handles WP bulk edit bursts).
  */
 function getWebhookLimiter(): Ratelimit | null {
   if (_webhookLimiter !== undefined) return _webhookLimiter;
 
   const redis = getRedis();
-  if (!redis) {
+  if (!redis || isLocalRedisAdapter(redis)) {
     _webhookLimiter = null;
     return null;
   }
@@ -33,14 +33,14 @@ function getWebhookLimiter(): Ratelimit | null {
 }
 
 /**
- * Get or create the revalidation API rate limiter.
+ * Get or create the revalidation API rate limiter (Upstash backend).
  * Fixed window: 30 requests per minute.
  */
 function getRevalidateLimiter(): Ratelimit | null {
   if (_revalidateLimiter !== undefined) return _revalidateLimiter;
 
   const redis = getRedis();
-  if (!redis) {
+  if (!redis || isLocalRedisAdapter(redis)) {
     _revalidateLimiter = null;
     return null;
   }
@@ -70,18 +70,31 @@ export interface RateLimitResult {
  * @returns RateLimitResult with success flag and retry metadata
  */
 export async function webhookRateLimit(identifier: string): Promise<RateLimitResult> {
-  const limiter = getWebhookLimiter();
-
-  if (limiter) {
+  const redis = getRedis();
+  if (redis && isLocalRedisAdapter(redis)) {
     try {
-      const { success, remaining, reset } = await limiter.limit(identifier);
+      const result = await runLocalRedisFixedWindow(redis, `rl:webhook:${identifier}`, 100, 10_000);
       return {
-        success,
-        remaining: remaining ?? 0,
-        resetSeconds: Math.max(0, Math.ceil((reset - Date.now()) / 1000)),
+        success: result.success,
+        remaining: result.remaining,
+        resetSeconds: Math.max(0, Math.ceil((result.resetTime - Date.now()) / 1000)),
       };
     } catch (err) {
-      console.warn('[Rate Limit] Redis rate limiter failed, falling back to in-memory:', err);
+      console.warn('[Rate Limit] Local Redis webhook limiter failed, falling back to in-memory:', err);
+    }
+  } else {
+    const limiter = getWebhookLimiter();
+    if (limiter) {
+      try {
+        const { success, remaining, reset } = await limiter.limit(identifier);
+        return {
+          success,
+          remaining: remaining ?? 0,
+          resetSeconds: Math.max(0, Math.ceil((reset - Date.now()) / 1000)),
+        };
+      } catch (err) {
+        console.warn('[Rate Limit] Redis rate limiter failed, falling back to in-memory:', err);
+      }
     }
   }
 
@@ -101,18 +114,31 @@ export async function webhookRateLimit(identifier: string): Promise<RateLimitRes
  * @returns RateLimitResult
  */
 export async function revalidateRateLimit(identifier: string): Promise<RateLimitResult> {
-  const limiter = getRevalidateLimiter();
-
-  if (limiter) {
+  const redis = getRedis();
+  if (redis && isLocalRedisAdapter(redis)) {
     try {
-      const { success, remaining, reset } = await limiter.limit(identifier);
+      const result = await runLocalRedisFixedWindow(redis, `rl:revalidate:${identifier}`, 30, 60_000);
       return {
-        success,
-        remaining: remaining ?? 0,
-        resetSeconds: Math.max(0, Math.ceil((reset - Date.now()) / 1000)),
+        success: result.success,
+        remaining: result.remaining,
+        resetSeconds: Math.max(0, Math.ceil((result.resetTime - Date.now()) / 1000)),
       };
     } catch (err) {
-      console.warn('[Rate Limit] Redis rate limiter failed, falling back to in-memory:', err);
+      console.warn('[Rate Limit] Local Redis revalidate limiter failed, falling back to in-memory:', err);
+    }
+  } else {
+    const limiter = getRevalidateLimiter();
+    if (limiter) {
+      try {
+        const { success, remaining, reset } = await limiter.limit(identifier);
+        return {
+          success,
+          remaining: remaining ?? 0,
+          resetSeconds: Math.max(0, Math.ceil((reset - Date.now()) / 1000)),
+        };
+      } catch (err) {
+        console.warn('[Rate Limit] Redis rate limiter failed, falling back to in-memory:', err);
+      }
     }
   }
 

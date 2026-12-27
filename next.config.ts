@@ -121,6 +121,7 @@ function buildSiloRedirects(opts: SiloRedirectOptions): RedirectRule[] {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  serverExternalPackages: ['ioredis'],
   // Disables per-process in-memory ISR cache so PM2 cluster workers share consistent disk ISR entries after /api/revalidate webhooks
   cacheMaxMemorySize: 0,
   outputFileTracingIncludes: {

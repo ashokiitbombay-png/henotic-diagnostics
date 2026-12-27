@@ -1,12 +1,26 @@
 import { Ratelimit } from '@upstash/ratelimit';
-import { getRedis } from '@/lib/cache/redis';
+import { getRedis, isLocalRedisAdapter, type LocalRedisAdapter } from '@/lib/cache/redis';
 
 /**
  * Rate limiter for API routes.
- * - `rateLimitDistributed()` uses Upstash Redis (`@upstash/ratelimit`) across PM2 workers when configured,
+ * - `rateLimitDistributed()` uses local Redis (`REDIS_URL` atomic Lua fixed window) OR
+ *   Upstash Redis (`@upstash/ratelimit`) across PM2 workers when configured,
  *   and falls back seamlessly to the in-memory sliding window limiter when Redis is unavailable.
  * - `rateLimit()` remains available for synchronous callers.
  */
+
+const FIXED_WINDOW_LUA = `
+local current = redis.call('INCR', KEYS[1])
+if current == 1 then
+  redis.call('PEXPIRE', KEYS[1], ARGV[1])
+end
+local ttl = redis.call('PTTL', KEYS[1])
+if ttl < 0 then
+  redis.call('PEXPIRE', KEYS[1], ARGV[1])
+  ttl = tonumber(ARGV[1])
+end
+return {current, ttl}
+`;
 
 interface RateLimitEntry {
   count: number;
@@ -36,8 +50,30 @@ export function resetRateLimitMemoryStore(): void {
   rateLimitStore.clear();
 }
 
+/** Atomic fixed-window counter executed via Lua on a local `ioredis` adapter. */
+export async function runLocalRedisFixedWindow(
+  client: LocalRedisAdapter,
+  key: string,
+  limit: number,
+  windowMs: number,
+): Promise<{ success: boolean; remaining: number; resetTime: number }> {
+  const safeWindowMs = Math.max(1000, Math.floor(windowMs));
+  const raw = await client.eval<[number | string, number | string]>(
+    FIXED_WINDOW_LUA,
+    [key],
+    [safeWindowMs],
+  );
+  const current = Number(raw?.[0] ?? 0);
+  const ttlMs = Math.max(0, Number(raw?.[1] ?? safeWindowMs));
+  return {
+    success: current <= limit,
+    remaining: Math.max(0, limit - current),
+    resetTime: Date.now() + ttlMs,
+  };
+}
+
 /**
- * Check if a request should be rate-limited using Upstash Redis across workers,
+ * Check if a request should be rate-limited using local Redis or Upstash Redis across workers,
  * falling back to the process-local in-memory store if Redis is unconfigured or errors.
  */
 export async function rateLimitDistributed(
@@ -47,6 +83,18 @@ export async function rateLimitDistributed(
 ): Promise<{ success: boolean; remaining: number; resetTime: number }> {
   const redis = getRedis();
   if (redis) {
+    if (isLocalRedisAdapter(redis)) {
+      try {
+        return await runLocalRedisFixedWindow(redis, `rl:api:${identifier}`, limit, windowMs);
+      } catch (err) {
+        console.warn(
+          '[Rate Limit] Local Redis limiter failed, falling back to in-memory:',
+          err instanceof Error ? err.message : String(err)
+        );
+        return rateLimit(identifier, limit, windowMs);
+      }
+    }
+
     let clientLimiters = distributedLimitersByClient.get(redis);
     if (!clientLimiters) {
       clientLimiters = new Map();

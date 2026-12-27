@@ -122,4 +122,30 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
     expect(auditEnvSh).toContain('check_var REVALIDATION_SECRET required');
     expect(auditEnvSh).toContain('${payload_base}/admin');
   });
+
+  it('configures henotic-worker, dual-mode Redis audit, GCS SA key backups, and staggered crons', () => {
+    const ecosystem = readRepoFile('ecosystem.config.cjs');
+    expect(ecosystem).toContain("name: 'henotic-worker'");
+    expect(ecosystem).toContain("cwd: '/var/www/henotic-diagnostics'");
+    expect(ecosystem).toContain("LEAD_DATA_DIR: '/var/www/henotic-diagnostics/data'");
+    expect(ecosystem).toContain("INTERNAL_SITE_URL: 'http://127.0.0.1:3000'");
+    expect(ecosystem).toContain("cron_restart: '15 3 * * *'");
+
+    const pgBackup = readRepoFile('deploy/gcp-vm/backup-postgres.sh');
+    const leadsBackup = readRepoFile('deploy/gcp-vm/backup-leads.sh');
+    for (const src of [pgBackup, leadsBackup]) {
+      expect(src).toContain('GCS_BACKUP_KEY_FILE');
+      expect(src).toContain('CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="$GCS_BACKUP_KEY_FILE"');
+    }
+
+    const auditEnvSh = readRepoFile('deploy/gcp-vm/audit-prod-env.sh');
+    expect(auditEnvSh).toContain('REDIS_URL');
+    expect(auditEnvSh).toContain('GCS_BACKUP_BUCKET');
+    expect(auditEnvSh).toContain('GCS_BACKUP_KEY_FILE');
+
+    expect(deploySh).toContain('--only henotic-worker');
+    expect(deploySh).toContain('backup-postgres.sh');
+    expect(deploySh).toContain('src/workers/build-coverage.ts');
+    expect(deploySh).toContain('src/workers/check-partner-expiry.ts');
+  });
 });

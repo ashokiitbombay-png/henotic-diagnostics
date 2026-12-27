@@ -74,6 +74,7 @@ if (isCliEntry) {
       if (!outcome.acquired) {
         console.log('[check-partner-expiry] Skipped — another run holds the advisory lock.');
       }
+      process.exit(0);
     })
     .catch((err) => {
       console.error('[check-partner-expiry] Fatal error:', err);

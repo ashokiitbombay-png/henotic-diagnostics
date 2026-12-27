@@ -25,7 +25,7 @@ import { postRevalidateTagsBatched, withWorkerAdvisoryLock } from '@/lib/pseo/wo
 export const QUALITY_GATE_LOCK_NAME = 'henotic:worker:run-quality-gate';
 
 async function notifyRevalidate(affectedTags: string[]): Promise<void> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '');
+  const siteUrl = (process.env.INTERNAL_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '');
   const secret = process.env.REVALIDATION_SECRET;
   if (!siteUrl || !secret) return;
   try {
@@ -115,17 +115,32 @@ export async function runQualityGate(options: { dryRun?: boolean; enforce?: bool
       return summary;
     }
 
+    // Keep proxy.ts's page-status.json lean (< 2 KB) in report-only mode while storing
+    // full verdict diagnostics in quality-gate-report.json.
     const nextFile: PageStatusFile = {
       mode,
       generatedAt: nowIso,
-      pages: verdicts,
+      pages: enforce ? verdicts : {},
       removed: [...removedSet],
     };
 
     const outPath = getPageStatusFilePath();
-    fs.mkdirSync(/*turbopackIgnore: true*/ path.dirname(outPath), { recursive: true });
+    const outDir = path.dirname(outPath);
+    fs.mkdirSync(/*turbopackIgnore: true*/ outDir, { recursive: true });
     fs.writeFileSync(/*turbopackIgnore: true*/ outPath, JSON.stringify(nextFile, null, 2), 'utf8');
     console.log(`[run-quality-gate] Wrote ${outPath} (mode=${mode})`);
+
+    const reportPath = path.join(outDir, 'quality-gate-report.json');
+    const reportPayload = {
+      generatedAt: nowIso,
+      ...summary,
+      failedPathsCount: Object.keys(verdicts).length,
+      sampleFailedPaths: Object.entries(verdicts)
+        .slice(0, 100)
+        .map(([p, entry]) => ({ path: p, status: entry.status, failedRules: entry.failedRules })),
+    };
+    fs.writeFileSync(/*turbopackIgnore: true*/ reportPath, JSON.stringify(reportPayload, null, 2), 'utf8');
+    console.log(`[run-quality-gate] Wrote ${reportPath}`);
 
     await notifyRevalidate([...affectedTags]);
     return summary;
@@ -142,6 +157,7 @@ if (isCliEntry) {
       if (!outcome.acquired) {
         console.log('[run-quality-gate] Skipped — another run holds the advisory lock.');
       }
+      process.exit(0);
     })
     .catch((err) => {
       console.error('[run-quality-gate] Fatal error:', err);

@@ -74,8 +74,8 @@ const REDIRECT_TTL_MS = 60_000;
 const REDIS_SYNC_THROTTLE_MS = 5_000;
 
 const lru = new Map<string, { at: number; value: RouteAction }>();
-let redirectsMemo: { at: number; map: Map<string, RedirectEntry> } | null = null;
-let pageStatusMemo: { at: number; file: PageStatusFile; removed: Set<string> } | null = null;
+let redirectsMemo: { at: number; filePath: string; mtimeMs: number; size: number; map: Map<string, RedirectEntry> } | null = null;
+let pageStatusMemo: { at: number; filePath: string; mtimeMs: number; size: number; file: PageStatusFile; removed: Set<string> } | null = null;
 let lastSeenRedisEpoch: number | null = null;
 let lastRedisSyncAttemptAt = 0;
 let redisSyncInFlight: Promise<boolean> | null = null;
@@ -86,20 +86,49 @@ function normalisePath(raw: string): string {
 }
 
 export function getPageStatusFilePath(): string {
-  return process.env.PAGE_STATUS_FILE || path.join(process.cwd(), 'data', 'page-status.json');
+  return (
+    process.env.PAGE_STATUS_FILE ||
+    path.join(process.env.LEAD_DATA_DIR || path.join(process.cwd(), 'data'), 'page-status.json')
+  );
 }
 
 export function getSlugRedirectsFilePath(): string {
-  return process.env.SLUG_REDIRECTS_FILE || path.join(process.cwd(), 'data', 'slug-redirects.json');
+  return (
+    process.env.SLUG_REDIRECTS_FILE ||
+    path.join(process.env.LEAD_DATA_DIR || path.join(process.cwd(), 'data'), 'slug-redirects.json')
+  );
 }
 
 function loadPageStatus(): { file: PageStatusFile; removed: Set<string> } {
   const now = Date.now();
-  if (pageStatusMemo && now - pageStatusMemo.at < STATUS_TTL_MS) return pageStatusMemo;
+  const filePath = getPageStatusFilePath();
+  if (pageStatusMemo && pageStatusMemo.filePath === filePath && now - pageStatusMemo.at < STATUS_TTL_MS) {
+    return pageStatusMemo;
+  }
+
+  let mtimeMs = -1;
+  let size = -1;
+  try {
+    const st = fs.statSync(/*turbopackIgnore: true*/ filePath);
+    mtimeMs = st.mtimeMs;
+    size = st.size;
+    if (
+      pageStatusMemo &&
+      pageStatusMemo.filePath === filePath &&
+      pageStatusMemo.mtimeMs === mtimeMs &&
+      pageStatusMemo.size === size
+    ) {
+      pageStatusMemo.at = now;
+      return pageStatusMemo;
+    }
+  } catch {
+    pageStatusMemo = { at: now, filePath, mtimeMs: -1, size: -1, file: EMPTY_STATUS_FILE, removed: new Set() };
+    return pageStatusMemo;
+  }
 
   let file = EMPTY_STATUS_FILE;
   try {
-    const raw = fs.readFileSync(/*turbopackIgnore: true*/ getPageStatusFilePath(), 'utf8');
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, 'utf8');
     const parsed = JSON.parse(raw) as Partial<PageStatusFile>;
     file = {
       mode: parsed.mode === 'enforce' ? 'enforce' : 'report-only',
@@ -118,17 +147,41 @@ function loadPageStatus(): { file: PageStatusFile; removed: Set<string> } {
     }
   }
 
-  pageStatusMemo = { at: now, file, removed };
+  pageStatusMemo = { at: now, filePath, mtimeMs, size, file, removed };
   return pageStatusMemo;
 }
 
 function loadSlugRedirects(): Map<string, RedirectEntry> {
   const now = Date.now();
-  if (redirectsMemo && now - redirectsMemo.at < REDIRECT_TTL_MS) return redirectsMemo.map;
+  const filePath = getSlugRedirectsFilePath();
+  if (redirectsMemo && redirectsMemo.filePath === filePath && now - redirectsMemo.at < REDIRECT_TTL_MS) {
+    return redirectsMemo.map;
+  }
+
+  let mtimeMs = -1;
+  let size = -1;
+  try {
+    const st = fs.statSync(/*turbopackIgnore: true*/ filePath);
+    mtimeMs = st.mtimeMs;
+    size = st.size;
+    if (
+      redirectsMemo &&
+      redirectsMemo.filePath === filePath &&
+      redirectsMemo.mtimeMs === mtimeMs &&
+      redirectsMemo.size === size
+    ) {
+      redirectsMemo.at = now;
+      return redirectsMemo.map;
+    }
+  } catch {
+    const empty = new Map<string, RedirectEntry>();
+    redirectsMemo = { at: now, filePath, mtimeMs: -1, size: -1, map: empty };
+    return empty;
+  }
 
   const map = new Map<string, RedirectEntry>();
   try {
-    const raw = fs.readFileSync(/*turbopackIgnore: true*/ getSlugRedirectsFilePath(), 'utf8');
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, 'utf8');
     const parsed = JSON.parse(raw) as RedirectRecord[] | Record<string, string>;
     if (Array.isArray(parsed)) {
       for (const row of parsed) {
@@ -149,7 +202,7 @@ function loadSlugRedirects(): Map<string, RedirectEntry> {
     // Missing file is normal before the Payload mirror is populated.
   }
 
-  redirectsMemo = { at: now, map };
+  redirectsMemo = { at: now, filePath, mtimeMs, size, map };
   return map;
 }
 

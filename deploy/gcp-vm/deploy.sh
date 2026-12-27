@@ -230,6 +230,16 @@ if [[ -n "${REVALIDATION_SECRET:-}" ]]; then
     -d "{\"secret\":\"${REVALIDATION_SECRET}\",\"purge\":true}" >/dev/null || true
 fi
 
+if [[ -x "$APP_DIR/node_modules/.bin/tsx" ]]; then
+  echo "⚙️ Registering scheduled PM2 maintenance worker (henotic-worker)..."
+  if pm2 describe henotic-worker >/dev/null 2>&1; then
+    pm2 reload "$APP_DIR/ecosystem.config.cjs" --only henotic-worker --update-env || true
+  else
+    pm2 start "$APP_DIR/ecosystem.config.cjs" --only henotic-worker || true
+  fi
+  pm2 save || true
+fi
+
 ACTIVE_RELEASE="$(readlink -f "$CURRENT_LINK" || true)"
 mapfile -t RELEASES < <(ls -1dt "$RELEASES_DIR"/*/ 2>/dev/null || true)
 if (( ${#RELEASES[@]} > KEEP_RELEASES )); then
@@ -300,6 +310,9 @@ fi
 
 if command -v crontab >/dev/null 2>&1; then
   ensure_cron_job "backup-leads.sh" "30 2 * * * /var/www/henotic-diagnostics/deploy/gcp-vm/backup-leads.sh >> /var/log/pm2/backup-leads.log 2>&1"
+  ensure_cron_job "backup-postgres.sh" "0 3 * * * /var/www/henotic-diagnostics/deploy/gcp-vm/backup-postgres.sh >> /var/log/pm2/backup-postgres.log 2>&1"
+  ensure_cron_job "src/workers/build-coverage.ts" "5 3 * * * cd /var/www/henotic-diagnostics && LEAD_DATA_DIR=/var/www/henotic-diagnostics/data ./node_modules/.bin/tsx --env-file=.env.local src/workers/build-coverage.ts >> /var/log/pm2/worker-coverage.log 2>&1"
+  ensure_cron_job "src/workers/check-partner-expiry.ts" "30 3 * * * cd /var/www/henotic-diagnostics && LEAD_DATA_DIR=/var/www/henotic-diagnostics/data ./node_modules/.bin/tsx --env-file=.env.local src/workers/check-partner-expiry.ts >> /var/log/pm2/worker-partner-expiry.log 2>&1"
 fi
 
 # Sync live Nginx cache directives safely without disturbing Certbot 443 TLS config, flush stale proxy cache, and purge Cloudflare if configured

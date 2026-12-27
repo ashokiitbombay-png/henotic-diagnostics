@@ -75,9 +75,34 @@ check_var PAYLOAD_API_KEY optional
 check_var PAYLOAD_WEBHOOK_SECRET optional
 
 echo ""
-echo "▸ Upstash Redis Rate Limiting"
-check_var UPSTASH_REDIS_REST_URL required
-check_var UPSTASH_REDIS_REST_TOKEN required
+echo "▸ Redis Multi-Instance Coordination (Local REDIS_URL or Upstash)"
+if [[ "$(classify_val "${REDIS_URL:-}")" == "CONFIGURED" ]]; then
+  printf "  ✅ %-32s CONFIGURED (local Redis)\n" "REDIS_URL"
+  check_var UPSTASH_REDIS_REST_URL optional
+  check_var UPSTASH_REDIS_REST_TOKEN optional
+elif [[ "$(classify_val "${UPSTASH_REDIS_REST_URL:-}")" == "CONFIGURED" && "$(classify_val "${UPSTASH_REDIS_REST_TOKEN:-}")" == "CONFIGURED" ]]; then
+  check_var REDIS_URL optional
+  check_var UPSTASH_REDIS_REST_URL required
+  check_var UPSTASH_REDIS_REST_TOKEN required
+else
+  check_var REDIS_URL required
+  check_var UPSTASH_REDIS_REST_URL optional
+  check_var UPSTASH_REDIS_REST_TOKEN optional
+fi
+
+echo ""
+echo "▸ Off-Site GCS Backups"
+check_var GCS_BACKUP_BUCKET optional
+if [[ "$(classify_val "${GCS_BACKUP_KEY_FILE:-}")" == "CONFIGURED" ]]; then
+  if [[ -r "$GCS_BACKUP_KEY_FILE" ]]; then
+    printf "  ✅ %-32s CONFIGURED (readable)\n" "GCS_BACKUP_KEY_FILE"
+  else
+    printf "  ⚠️  %-32s UNREADABLE (%s)\n" "GCS_BACKUP_KEY_FILE" "$GCS_BACKUP_KEY_FILE"
+    ISSUES=$((ISSUES + 1))
+  fi
+else
+  check_var GCS_BACKUP_KEY_FILE optional
+fi
 
 echo ""
 echo "▸ Razorpay Payments"
@@ -131,13 +156,28 @@ else
   echo "  • Payload API: SKIPPED (PAYLOAD_CMS_URL not configured)"
 fi
 
-if [[ "$(classify_val "${UPSTASH_REDIS_REST_URL:-}")" == "CONFIGURED" && "$(classify_val "${UPSTASH_REDIS_REST_TOKEN:-}")" == "CONFIGURED" ]]; then
+if [[ "$(classify_val "${REDIS_URL:-}")" == "CONFIGURED" ]]; then
+  if command -v redis-cli >/dev/null 2>&1 && command -v node >/dev/null 2>&1; then
+    redis_host="$(node -e "const u=new URL(process.env.REDIS_URL);console.log(u.hostname||'127.0.0.1')")"
+    redis_port="$(node -e "const u=new URL(process.env.REDIS_URL);console.log(u.port||'6379')")"
+    redis_pass="$(node -e "const u=new URL(process.env.REDIS_URL);console.log(decodeURIComponent(u.password||''))")"
+    if [[ -n "$redis_pass" ]]; then
+      redis_pong="$(REDISCLI_AUTH="$redis_pass" redis-cli -h "$redis_host" -p "$redis_port" --no-auth-warning ping 2>/dev/null || echo "FAIL")"
+    else
+      redis_pong="$(redis-cli -h "$redis_host" -p "$redis_port" ping 2>/dev/null || echo "FAIL")"
+    fi
+    echo "  • Redis (local PING): $redis_pong"
+    [[ "$redis_pong" != "PONG" ]] && ISSUES=$((ISSUES + 1))
+  else
+    echo "  • Redis (local PING): SKIPPED (redis-cli or node missing)"
+  fi
+elif [[ "$(classify_val "${UPSTASH_REDIS_REST_URL:-}")" == "CONFIGURED" && "$(classify_val "${UPSTASH_REDIS_REST_TOKEN:-}")" == "CONFIGURED" ]]; then
   upstash_base="${UPSTASH_REDIS_REST_URL%/}"
   upstash_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H "Authorization: Bearer ${UPSTASH_REDIS_REST_TOKEN}" "${upstash_base}/ping" || echo "000")"
   echo "  • Upstash Redis (/ping): HTTP $upstash_code"
   [[ "$upstash_code" != "200" ]] && ISSUES=$((ISSUES + 1))
 else
-  echo "  • Upstash Redis (/ping): SKIPPED (UPSTASH_REDIS_REST_* not configured)"
+  echo "  • Redis (PING): SKIPPED (neither REDIS_URL nor UPSTASH_REDIS_REST_* configured)"
 fi
 
 echo ""
