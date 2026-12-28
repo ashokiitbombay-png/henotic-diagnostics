@@ -132,6 +132,15 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
       return cleanSlug
         ? [`/services/mri-services/mri-scan/${cleanSlug}`, '/services/mri-services']
         : ['/services/mri-services'];
+    case 'interventional-cardiology':
+      return [
+        '/services/cardiology/interventional-cardiology',
+        '/services/cardiology/interventional-cardiology/coronary-angioplasty',
+      ];
+    case 'interventional-cardiology-page':
+      return cleanSlug
+        ? [`/services/cardiology/interventional-cardiology/${cleanSlug}`]
+        : ['/services/cardiology/interventional-cardiology'];
     case 'nipt-tests':
       return ['/services/prenatal-testing', '/services/prenatal-testing/nipt-test'];
     case 'nipt-page':

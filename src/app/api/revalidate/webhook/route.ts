@@ -112,6 +112,10 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
   'mri-pages': 'mri-page',
   'mri-scans': 'mri-services',
   'global:mri-trust': 'mri-services',
+  // Interventional Cardiology nested silo collections
+  'interventional-cardiology-pages': 'interventional-cardiology-page',
+  'interventional-cardiology-procedures': 'interventional-cardiology',
+  'global:interventional-cardiology-trust': 'interventional-cardiology',
       'genetic-services': 'wes-page',
       locations: 'genetic-silo',
       regions: 'genetic-silo',
@@ -460,6 +464,15 @@ export async function POST(request: NextRequest) {
     } else if (contentType === 'mri-silo') {
       revalidateTag(CACHE_TAGS.mriSilo, 'max');
       revalidateTag(CACHE_TAGS.location(slug), 'max');
+    } else if (contentType === 'interventional-cardiology') {
+      revalidateTag(CACHE_TAGS.interventionalCardiology, 'max');
+      revalidateTag(CACHE_TAGS.interventionalCardiologyTrust, 'max');
+      revalidateTag(CACHE_TAGS.interventionalCardiologySilo, 'max');
+    } else if (contentType === 'interventional-cardiology-page') {
+      revalidateTag(CACHE_TAGS.interventionalCardiologyPage(slug), 'max');
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.interventionalCardiology, 'max');
+      revalidateTag(CACHE_TAGS.interventionalCardiologySilo, 'max');
     } else if (contentType === 'post') {
       await wpCacheInvalidate('post', slug);
       await wpCachePurgeByPrefix('posts');

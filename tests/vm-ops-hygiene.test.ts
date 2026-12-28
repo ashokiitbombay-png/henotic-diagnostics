@@ -119,8 +119,16 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
     expect(deployYml).toMatch(/chmod\s+\+x\s+deploy\/gcp-vm\/\*\.sh|backup-postgres\.sh/);
     expect(deploySh).toContain(' /services/ct-scans ');
     expect(deploySh).toContain(' /services/ct-scans/ct-scan ');
+    expect(deploySh).toContain(' /services/cardiology/interventional-cardiology ');
+    expect(deploySh).toContain(' /services/cardiology/2d-echo ');
+    expect(deploySh).toContain(' /services/liver-tests/fibroscan ');
+    expect(deploySh).toContain(' /sitemaps/services-cardiology.xml ');
+    expect(deploySh).toContain(' /sitemaps/services-urology-tests.xml ');
+    expect(deploySh).toContain(' /guides/coronary-angioplasty-vs-stenting-vs-ffr-ivus-tavr-guide ');
+    expect(deploySh).toContain(' /guides/ecg-vs-2d-echo-vs-tmt-vs-holter-cardiac-test-guide ');
     expect(auditEnvSh).toContain('check_var REVALIDATION_SECRET required');
     expect(auditEnvSh).toContain('${payload_base}/admin');
+    expect(auditEnvSh).toContain('/api/interventional-cardiology-procedures?limit=1');
   });
 
   it('configures henotic-worker, dual-mode Redis audit, GCS SA key backups, and staggered crons', () => {

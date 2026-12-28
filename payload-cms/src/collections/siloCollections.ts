@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload';
+import type { CollectionConfig, CollectionSlug } from 'payload';
 import { createCollectionRevalidateHook } from '../hooks/revalidateWebhook';
 import { buildAuthorityPageFields, buildPanelFields, textArrayField } from './shared';
 
@@ -535,4 +535,50 @@ export const PetCtPages: CollectionConfig = {
   access: { read: () => true },
   hooks: { afterChange: [createCollectionRevalidateHook('pet-ct-pages')] },
   fields: buildAuthorityPageFields('pet-ct-scans'),
+};
+
+export const InterventionalCardiologyProcedures: CollectionConfig = {
+  slug: 'interventional-cardiology-procedures',
+  labels: {
+    singular: 'Interventional Cardiology Procedure',
+    plural: 'Interventional Cardiology Procedures (28 Catalog)',
+  },
+  admin: {
+    useAsTitle: 'title',
+    group: 'Interventional Cardiology',
+    defaultColumns: ['code', 'title', 'category', 'accessKind', 'sortOrder', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: {
+    afterChange: [createCollectionRevalidateHook('interventional-cardiology-procedures')],
+  },
+  defaultSort: 'sortOrder',
+  fields: buildPanelFields([
+    { name: 'slug', type: 'text', required: true, index: true },
+    { name: 'shortLabel', type: 'text' },
+    { name: 'category', type: 'text' },
+    { name: 'accessKind', type: 'text' },
+    { name: 'fastingRequired', type: 'checkbox', defaultValue: true },
+    { name: 'contrastRequired', type: 'checkbox', defaultValue: true },
+    { name: 'cathWindow', type: 'text' },
+    { name: 'recoveryWindow', type: 'text' },
+  ]),
+};
+
+export const InterventionalCardiologyPages: CollectionConfig = {
+  slug: 'interventional-cardiology-pages',
+  labels: {
+    singular: 'Interventional Cardiology Pillar Page',
+    plural: 'Interventional Cardiology Pillar Pages (26)',
+  },
+  admin: {
+    useAsTitle: 'keyword',
+    group: 'Interventional Cardiology',
+    defaultColumns: ['keyword', 'slug', 'lastReviewed', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: {
+    afterChange: [createCollectionRevalidateHook('interventional-cardiology-pages')],
+  },
+  fields: buildAuthorityPageFields('interventional-cardiology-procedures' as CollectionSlug),
 };

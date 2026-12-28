@@ -116,6 +116,15 @@ import {
   toAbsoluteInterventionalImageUrl,
 } from '@/config/interventional-cardiology';
 import {
+  STATIC_GENERIC_SILO_GUIDES,
+  getGenericSiloGuideBySlug,
+} from '@/config/generic-silos';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForCategory,
+} from '@/config/seo/serp-galleries';
+import {
   buildAllergyGuideSchema,
   buildBreastGuideSchema,
   buildDexaGuideSchema,
@@ -161,6 +170,7 @@ export async function generateStaticParams() {
     ...STATIC_CT_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_PET_CT_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_INTERVENTIONAL_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_GENERIC_SILO_GUIDES.map((g) => ({ guideSlug: g.slug })),
   ];
 }
 
@@ -180,6 +190,7 @@ export async function generateMetadata({
   const ctGuide = getCtGuideBySlug(guideSlug);
   const petCtGuide = getPetCtGuideBySlug(guideSlug);
   const interventionalGuide = getInterventionalGuideBySlug(guideSlug);
+  const genericSiloGuide = getGenericSiloGuideBySlug(guideSlug);
   const guide =
     getStaticGeneticGuide(guideSlug) ??
     getStaticAllergyGuide(guideSlug) ??
@@ -197,7 +208,8 @@ export async function generateMetadata({
     mriGuide ??
     ctGuide ??
     petCtGuide ??
-    interventionalGuide;
+    interventionalGuide ??
+    genericSiloGuide;
   if (!guide) notFound();
 
   const url = `${BASE_URL}/guides/${guide.slug}`;
@@ -222,10 +234,19 @@ export async function generateMetadata({
                     : interventionalGuide
                       ? toAbsoluteInterventionalImageUrl(guide.heroImage)
                       : guide.heroImage;
+  const ogImages = genericSiloGuide
+    ? buildOpenGraphSerpImages(
+        getSerpGalleryForCategory(genericSiloGuide.categorySlug, {
+          keyword: genericSiloGuide.keyword,
+        }).images,
+      )
+    : [{ url: ogImg, width: 1200, height: 630, alt: guide.heroImageAlt }];
   return {
     title: { absolute: guide.metaTitle },
     description: guide.metaDescription,
-    alternates: { canonical: url },
+    alternates: genericSiloGuide
+      ? { canonical: url, languages: { 'en-IN': url, 'x-default': url } }
+      : { canonical: url },
     robots: buildRobotsMetadata(true),
     openGraph: {
       type: 'article',
@@ -234,7 +255,7 @@ export async function generateMetadata({
       url,
       title: guide.metaTitle,
       description: guide.metaDescription,
-      images: [{ url: ogImg, width: 1200, height: 630, alt: guide.heroImageAlt }],
+      images: ogImages,
     },
     twitter: {
       card: 'summary_large_image',
@@ -368,6 +389,168 @@ export default async function ComparisonGuidePage({
                   className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
                 >
                   {p.keyword}
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
+  const genericSiloGuide = getGenericSiloGuideBySlug(guideSlug);
+  if (genericSiloGuide) {
+    const guideUrl = `${BASE_URL}/guides/${genericSiloGuide.slug}`;
+    const gallery = getSerpGalleryForCategory(genericSiloGuide.categorySlug, {
+      keyword: genericSiloGuide.keyword,
+    });
+    const schemaJson = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Article',
+          '@id': `${guideUrl}#article`,
+          headline: genericSiloGuide.h1,
+          description: genericSiloGuide.metaDescription,
+          url: guideUrl,
+          inLanguage: 'en-IN',
+          image: gallery.images.map((i) => i.url),
+          publisher: { '@id': `${BASE_URL}/#organization` },
+          author: { '@id': `${BASE_URL}/#organization` },
+          mainEntityOfPage: { '@id': `${guideUrl}#webpage` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+            { '@type': 'ListItem', position: 3, name: genericSiloGuide.keyword, item: guideUrl },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: genericSiloGuide.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+          })),
+        },
+      ],
+    };
+    return (
+      <div
+        className="min-h-screen text-slate-900 font-sans antialiased mt-[80px] pb-16 overflow-x-hidden"
+        style={{
+          background:
+            'radial-gradient(at 10% 18%, rgba(167,139,250,0.16) 0px, transparent 50%), radial-gradient(at 88% 12%, rgba(59,130,246,0.14) 0px, transparent 48%), linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f5f3ff 100%)',
+        }}
+      >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(schemaJson) }}
+        />
+        <ServiceHero
+          title={genericSiloGuide.h1}
+          subtitle={genericSiloGuide.heroSubtitle}
+          customBreadcrumbs={[
+            { name: 'Home', url: '/' },
+            { name: 'Guides', url: '/guides' },
+            { name: genericSiloGuide.keyword, url: `/guides/${genericSiloGuide.slug}` },
+          ]}
+          heroImageOverride={genericSiloGuide.heroImage}
+          hideBreadcrumbSchema
+        />
+        <SerpImageGalleryStrip
+          category={genericSiloGuide.categorySlug}
+          canonicalUrl={guideUrl}
+          keyword={genericSiloGuide.keyword}
+        />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+          <div id="quick-answer" className="rounded-[2rem] bg-white border border-blue-200/80 p-6 sm:p-8 shadow-sm">
+            <p className="text-[11px] font-black uppercase tracking-widest text-blue-800">{genericSiloGuide.eyebrow}</p>
+            <p className="mt-2 text-sm sm:text-base font-medium leading-relaxed text-slate-800">{genericSiloGuide.quickAnswer}</p>
+          </div>
+          <section className="rounded-[2rem] bg-white border border-slate-200/80 p-5 sm:p-8 shadow-sm space-y-4">
+            <h2 className="text-2xl font-black text-slate-950">Side-by-Side Clinical Comparison</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[700px] border-collapse text-left text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b-2 border-blue-200 bg-blue-50/70">
+                    {genericSiloGuide.comparisonHeaders.map((hdr) => (
+                      <th key={hdr} className="p-3 font-black text-slate-900">{hdr}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {genericSiloGuide.comparisonRows.map((row) => (
+                    <tr key={row.dimension}>
+                      <td className="p-3 font-bold text-slate-900">{row.dimension}</td>
+                      <td className="p-3 text-slate-700">{row.col1}</td>
+                      <td className="p-3 text-slate-700">{row.col2}</td>
+                      <td className="p-3 text-slate-700">{row.col3}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {genericSiloGuide.decisionCards.map((card, i) => (
+              <div
+                key={card.id}
+                className={`rounded-[2rem] border p-5 flex flex-col gap-3 shadow-sm ${
+                  i % 2 === 0 ? 'bg-blue-50/60 border-blue-200' : 'bg-white border-slate-200'
+                }`}
+              >
+                <span className="text-[10px] font-black uppercase tracking-wider text-blue-800">{card.badge}</span>
+                <h3 className="text-lg font-black text-slate-950 leading-snug">{card.title}</h3>
+                <p className="text-xs font-extrabold text-indigo-900">{card.recommended}</p>
+                <p className="text-xs text-slate-700 leading-relaxed flex-1">{card.reason}</p>
+                <Link
+                  href={card.href}
+                  className="inline-flex items-center justify-center gap-1.5 mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-blue-800 text-white text-xs font-extrabold transition"
+                >
+                  {card.ctaLabel} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            ))}
+          </section>
+          <section className="rounded-[2rem] bg-white border border-slate-200/80 p-6 sm:p-10 shadow-sm space-y-6">
+            {genericSiloGuide.sections.map((sec, idx) => (
+              <article key={idx} className="space-y-2 pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-950">{sec.heading}</h2>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{sec.body}</p>
+              </article>
+            ))}
+          </section>
+          <section className="rounded-[2rem] bg-white border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
+            <h2 className="text-2xl font-black text-slate-950">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+              {genericSiloGuide.faqs.map((faq, idx) => (
+                <div key={idx} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900">{faq.question}</h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="rounded-[2rem] bg-white border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
+            <h2 className="text-lg font-black text-slate-950">
+              Explore Related {genericSiloGuide.categoryTitle} Services
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={`/services/${genericSiloGuide.categorySlug}`}
+                className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-blue-800 transition"
+              >
+                {genericSiloGuide.categoryTitle} Hub
+              </Link>
+              {genericSiloGuide.relatedServiceLinks.map((lnk) => (
+                <Link
+                  key={lnk.href}
+                  href={lnk.href}
+                  className="px-4 py-2 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-extrabold text-blue-900 transition"
+                >
+                  {lnk.label}
                 </Link>
               ))}
             </div>

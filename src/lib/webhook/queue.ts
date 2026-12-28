@@ -228,6 +228,31 @@ export async function flushAndProcess(type: string): Promise<{
       return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
     }
 
+    if (type === 'interventional-cardiology') {
+      revalidateTag(CACHE_TAGS.interventionalCardiology, 'max');
+      revalidateTag(CACHE_TAGS.interventionalCardiologyTrust, 'max');
+      revalidateTag(CACHE_TAGS.interventionalCardiologySilo, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(
+        resolvePathsForContent('interventional-cardiology', ''),
+      );
+      console.log(`✅ [Queue] Tag-invalidated interventional cardiology suite`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
+    if (type === 'interventional-cardiology-page') {
+      for (const slug of slugs) {
+        revalidateTag(CACHE_TAGS.interventionalCardiologyPage(slug), 'max');
+        revalidateTag(CACHE_TAGS.service(slug), 'max');
+      }
+      revalidateTag(CACHE_TAGS.interventionalCardiology, 'max');
+      revalidateTag(CACHE_TAGS.interventionalCardiologySilo, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(
+        slugs.flatMap((slug) => resolvePathsForContent('interventional-cardiology-page', slug)),
+      );
+      console.log(`✅ [Queue] Tag-invalidated ${slugs.length} interventional cardiology page(s)`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
     if (type === 'post') {
       // Blog posts: purge list cache + invalidate each post tag
       await wpCachePurgeByPrefix('posts');

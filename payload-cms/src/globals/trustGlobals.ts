@@ -136,3 +136,12 @@ export const PetCtTrust: GlobalConfig = {
   hooks: { afterChange: [createGlobalRevalidateHook('pet-ct-trust')] },
   fields: buildTrustGlobalFields(false),
 };
+
+export const InterventionalCardiologyTrust: GlobalConfig = {
+  slug: 'interventional-cardiology-trust',
+  admin: { group: 'Interventional Cardiology' },
+  label: 'Interventional Cardiology Trust & E-E-A-T',
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('interventional-cardiology-trust')] },
+  fields: buildTrustGlobalFields(false),
+};

@@ -328,6 +328,8 @@ export const PAYLOAD_INDEXES: CollectionIndexes[] = [
   pageClusterIndexes('ct-pages', 'CT'),
   panelClusterIndexes('pet-ct-scans', 'PET-CT'),
   pageClusterIndexes('pet-ct-pages', 'PET-CT'),
+  panelClusterIndexes('interventional-cardiology-procedures', 'Interventional Cardiology'),
+  pageClusterIndexes('interventional-cardiology-pages', 'Interventional Cardiology'),
   {
     collection: 'booking_leads',
     payloadSlug: 'booking-leads',

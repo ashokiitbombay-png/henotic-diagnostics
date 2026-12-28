@@ -21,6 +21,13 @@ import { isHealthCheckupService } from '@/config/health-packages';
 import { getPricingForService } from '@/config/pricing';
 import { REGION_LOCATIONS } from '@/config/locations';
 import { getHeroImageForService } from '@/config/services';
+import { getGenericSiloService } from '@/config/generic-silos';
+import {
+  buildOpenGraphSerpImages,
+  getSerpGalleryForCategory,
+  isSerpGalleryCategorySlug,
+} from '@/config/seo/serp-galleries';
+import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
 import { formatSlug } from '@/lib/utils';
 import { buildLocalLogistics } from '@/lib/seo/local-content-builder';
 import {
@@ -37,7 +44,9 @@ const MUMBAI_SUB_REGIONS = ['south-mumbai', 'central-suburbs', 'western-suburbs'
 export function buildGenericRegionMetadata(service: string, region: string): Metadata {
   const isMumbaiUmbrella = region === 'mumbai';
   const directive = isMumbaiUmbrella ? { index: true } : getL2IndexingDirective(service, region);
-  const serviceName = formatSlug(service);
+  const profile = getGenericSiloService(service);
+  const resolvedCategory = profile?.category || resolveService(service)?.category;
+  const serviceName = profile?.displayName ?? formatSlug(service);
   const regionName = isMumbaiUmbrella ? 'Mumbai' : getRegionDisplayName(region);
   const heroImage = getHeroImageForService(service);
   const canonical = absoluteUrl(serviceLocationPath(service, region));
@@ -47,20 +56,30 @@ export function buildGenericRegionMetadata(service: string, region: string): Met
     ? `Book ${serviceName} in ${regionName} at up to 63% off. NABL-accredited health checkups with 24/7 home sample collection & same-day digital reports.`
     : `Book NABL-accredited ${serviceName} in ${regionName} at Henotic Diagnostics. Advanced imaging & pathology with same-day digital reports.`;
 
+  const gallery =
+    resolvedCategory && isSerpGalleryCategorySlug(resolvedCategory)
+      ? getSerpGalleryForCategory(resolvedCategory, { keyword: serviceName, locationLabel: regionName })
+      : null;
+  const ogImages = gallery
+    ? buildOpenGraphSerpImages(gallery.images)
+    : [{ url: heroImage, width: 1200, height: 630, alt: `${serviceName} in ${regionName} | Henotic Diagnostics` }];
+
   return {
     title,
     description,
     keywords: `${serviceName} in ${regionName}, best ${serviceName} centers ${regionName}, ${serviceName} cost ${regionName}, diagnostic center in ${regionName}`,
     robots: buildRobotsMetadata(directive.index),
-    alternates: { canonical },
+    alternates: { canonical, languages: { 'en-IN': canonical, 'x-default': canonical } },
     openGraph: {
       title,
       description,
       type: 'website',
+      siteName: 'Henotic Diagnostics',
+      locale: 'en_IN',
       url: canonical,
-      images: [{ url: heroImage, width: 1200, height: 630, alt: `${serviceName} in ${regionName} | Henotic Diagnostics` }],
+      images: ogImages,
     },
-    twitter: { card: 'summary_large_image', title, description, images: [heroImage] },
+    twitter: { card: 'summary_large_image', title, description, images: [gallery?.images[0].url ?? heroImage] },
   };
 }
 
@@ -104,6 +123,17 @@ export default async function GenericRegionPage({
     <div className="min-h-screen bg-slate-50 font-sans mt-[80px]">
       <MedicalPseoSchema type="service" serviceSlug={service} serviceName={serviceName} regionSlug={effectiveRegion} />
       <ServiceHero service={service} region={isMumbaiUmbrella ? 'mumbai' : region} subtitle={logistics.heroSubtitle} hideBreadcrumbSchema />
+
+      {isSerpGalleryCategorySlug(resolvedCategory) && (
+        <div className="pb-12 bg-slate-50">
+          <SerpImageGalleryStrip
+            category={resolvedCategory}
+            canonicalUrl={absoluteUrl(serviceLocationPath(service, region))}
+            keyword={getGenericSiloService(service)?.displayName ?? serviceName}
+            locationLabel={regionName}
+          />
+        </div>
+      )}
 
       <section className="py-12 bg-white border-b border-slate-200 relative -mt-10 rounded-t-[3rem] z-20">
         <div className="max-w-7xl mx-auto px-4 md:px-8">

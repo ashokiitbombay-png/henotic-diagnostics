@@ -22,12 +22,22 @@ interface ServiceTemplateProps {
   service: string;
   content?: string;
   formattedService: string;
+  heroTitle?: string;
+  heroSubtitle?: string;
+  topSlot?: React.ReactNode;
+  authorityOverviewSlot?: React.ReactNode;
+  bottomSlot?: React.ReactNode;
 }
 
 export default function ServiceTemplate({
   service,
   content,
-  formattedService
+  formattedService,
+  heroTitle,
+  heroSubtitle,
+  topSlot,
+  authorityOverviewSlot,
+  bottomSlot,
 }: ServiceTemplateProps) {
   const context = { serviceName: formattedService };
   const faqs = getFAQsForService(service, formattedService);
@@ -44,7 +54,9 @@ export default function ServiceTemplate({
         serviceName={formattedService}
         wpContent={content}
       />
-      <ServiceHero service={service} hideBreadcrumbSchema />
+      <ServiceHero service={service} title={heroTitle} subtitle={heroSubtitle} hideBreadcrumbSchema />
+
+      {topSlot}
 
       {/* 🌟 Health Checkup Packages Suite (17 Comprehensive Packages) */}
       {isHealthCheckupService(service) && (
@@ -76,6 +88,8 @@ export default function ServiceTemplate({
         </div>
 
         <div className="bg-white sm:rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] sm:border border-slate-200 overflow-visible mt-4">
+
+          {authorityOverviewSlot}
 
           {/* Render WP Content using our Block/Widget Architecture Bridge */}
           <div className="px-4 py-6 sm:p-8 md:p-12">
@@ -127,6 +141,8 @@ export default function ServiceTemplate({
           category={pricing.category}
         />
       )}
+
+      {bottomSlot}
 
       {/* Internal Linking */}
       <PeopleAlsoSearchFor currentServiceSlug={service} />

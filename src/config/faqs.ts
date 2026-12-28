@@ -1,6 +1,8 @@
 // FAQ Configuration for Henotic Diagnostics PSEO Platform
 // Includes universal FAQs, category-specific templates with {service} and {location} placeholders
 
+import { getGenericSiloService } from '@/config/generic-silos';
+
 export interface FAQ {
   question: string;
   answer: string;
@@ -567,6 +569,13 @@ export function getFAQsForService(
     question: faq.question.replace(/\{service\}/g, serviceName).replace(/\{location\}/g, location),
     answer: faq.answer.replace(/\{service\}/g, serviceName).replace(/\{location\}/g, location)
   });
+
+  // Bespoke unique FAQs for the 79 upgraded generic-silo services (1:1 parity with MedicalPseoSchema)
+  // Always append 2 concise universal operational FAQs (total 6 > UNIVERSAL_FAQS.length)
+  const bespoke = getGenericSiloService(serviceSlug);
+  if (bespoke && bespoke.faqs.length > 0) {
+    return [...bespoke.faqs, ...UNIVERSAL_FAQS.slice(0, 2).map(replacePlaceholders)];
+  }
 
   // Start with universal FAQs
   const contextualFAQs: FAQ[] = UNIVERSAL_FAQS.map(replacePlaceholders);

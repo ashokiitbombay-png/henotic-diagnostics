@@ -144,6 +144,7 @@ import {
   STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES,
   isInterventionalPillarSlug,
 } from '@/config/interventional-cardiology';
+import { GENERIC_SILO_CATEGORIES, STATIC_GENERIC_SILO_GUIDES } from '@/config/generic-silos';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import { servicePath } from '@/lib/pseo/urls';
 import {
@@ -343,6 +344,15 @@ export default function HTMLSitemap() {
               { name: 'Diagnostic Center vs Pathology vs Radiology Guide', href: '/guides/diagnostic-center-vs-pathology-lab-vs-radiology-center' },
               { name: 'CT Scan Services Hub (128-Slice MDCT)', href: CT_SILO_BASE_PATH },
               { name: 'CT Scan vs HRCT vs MRI & Ultrasound Guide', href: `/guides/${CT_COMPARISON_GUIDE.slug}` },
+              { name: GENERIC_SILO_CATEGORIES.cardiology.h1, href: '/services/cardiology' },
+              { name: GENERIC_SILO_CATEGORIES['liver-tests'].h1, href: '/services/liver-tests' },
+              { name: GENERIC_SILO_CATEGORIES['genomic-sequencing'].h1, href: '/services/genomic-sequencing' },
+              { name: GENERIC_SILO_CATEGORIES['microbiome-testing'].h1, href: '/services/microbiome-testing' },
+              { name: GENERIC_SILO_CATEGORIES['urology-tests'].h1, href: '/services/urology-tests' },
+              ...STATIC_GENERIC_SILO_GUIDES.map((g) => ({
+                name: `${g.keyword} Guide`,
+                href: `/guides/${g.slug}`,
+              })),
               { name: 'Geographical Directory (350+ Areas)', href: '/locations' },
               { name: 'City Diagnostic Hubs', href: '/city' },
               { name: 'Doctors', href: '/doctors' },

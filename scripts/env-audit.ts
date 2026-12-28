@@ -27,19 +27,20 @@ interface GroupSpec {
 
 const GROUPS: GroupSpec[] = [
   {
-    title: 'MongoDB & Payload CMS',
+    title: 'Payload CMS (PostgreSQL) & Legacy MongoDB',
     vars: [
-      { name: 'MONGODB_URI', required: true },
+      { name: 'MONGODB_URI', required: false },
       { name: 'PAYLOAD_CMS_URL', required: true, isUrl: true },
       { name: 'PAYLOAD_API_KEY' },
       { name: 'PAYLOAD_WEBHOOK_SECRET' },
     ],
   },
   {
-    title: 'Upstash Redis Rate Limiting',
+    title: 'Redis Coordination (Local REDIS_URL or Upstash)',
     vars: [
-      { name: 'UPSTASH_REDIS_REST_URL', required: true, isUrl: true },
-      { name: 'UPSTASH_REDIS_REST_TOKEN', required: true },
+      { name: 'REDIS_URL', required: false, isUrl: true },
+      { name: 'UPSTASH_REDIS_REST_URL', required: false, isUrl: true },
+      { name: 'UPSTASH_REDIS_REST_TOKEN', required: false },
     ],
   },
   {
@@ -78,6 +79,7 @@ const GROUPS: GroupSpec[] = [
       { name: 'ADMIN_EXPORT_TOKEN', required: true },
       { name: 'ADMIN_TASK_TOKEN', required: true },
       { name: 'REMINDERS_API_KEY', required: true },
+      { name: 'REVALIDATION_SECRET', required: true },
     ],
   },
   {
@@ -169,25 +171,34 @@ async function main(): Promise<void> {
 
   if (classifyEnv(process.env.MONGODB_URI) === 'CONFIGURED') {
     const mongoStatus = await checkMongoConnectivity(process.env.MONGODB_URI as string);
-    console.log(`  • MongoDB ping:          ${mongoStatus}`);
-    if (!mongoStatus.startsWith('OK')) issues++;
+    console.log(`  • MongoDB ping (legacy): ${mongoStatus}`);
   } else {
-    console.log('  • MongoDB ping:          SKIPPED (MONGODB_URI not configured)');
+    console.log('  • MongoDB ping (legacy): SKIPPED (MONGODB_URI not configured — PostgreSQL Payload active)');
   }
 
   if (classifyEnv(process.env.PAYLOAD_CMS_URL) === 'CONFIGURED') {
     const base = (process.env.PAYLOAD_CMS_URL as string).replace(/\/+$/, '');
-    const url = base.endsWith('/api') ? base : `${base}/api`;
-    const payloadStatus = await checkHttpHealth(url);
-    console.log(`  • Payload CMS API:       ${payloadStatus} (${safeHost(url)})`);
+    const apiBase = base.endsWith('/api') ? base : `${base}/api`;
+    const ctUrl = `${apiBase}/ct-scans?limit=1`;
+    const icUrl = `${apiBase}/interventional-cardiology-procedures?limit=1`;
+    const ctStatus = await checkHttpHealth(ctUrl);
+    const icStatus = await checkHttpHealth(icUrl);
+    console.log(`  • Payload CT API:        ${ctStatus} (${safeHost(ctUrl)})`);
+    console.log(`  • Payload IC API:        ${icStatus} (${safeHost(icUrl)})`);
+    if (ctStatus !== 'HTTP 200') issues++;
+    if (icStatus !== 'HTTP 200') issues++;
   } else {
     console.log('  • Payload CMS API:       SKIPPED (PAYLOAD_CMS_URL not configured)');
   }
 
-  if (
+  const hasLocalRedis = classifyEnv(process.env.REDIS_URL) === 'CONFIGURED';
+  const hasUpstash =
     classifyEnv(process.env.UPSTASH_REDIS_REST_URL) === 'CONFIGURED' &&
-    classifyEnv(process.env.UPSTASH_REDIS_REST_TOKEN) === 'CONFIGURED'
-  ) {
+    classifyEnv(process.env.UPSTASH_REDIS_REST_TOKEN) === 'CONFIGURED';
+
+  if (hasLocalRedis) {
+    console.log(`  • Redis (local URL):     CONFIGURED (${safeHost(process.env.REDIS_URL)})`);
+  } else if (hasUpstash) {
     const redisUrl = `${(process.env.UPSTASH_REDIS_REST_URL as string).replace(/\/+$/, '')}/ping`;
     const redisStatus = await checkHttpHealth(redisUrl, {
       Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
@@ -195,7 +206,8 @@ async function main(): Promise<void> {
     console.log(`  • Upstash Redis /ping:   ${redisStatus} (${safeHost(redisUrl)})`);
     if (redisStatus !== 'HTTP 200') issues++;
   } else {
-    console.log('  • Upstash Redis /ping:   SKIPPED (UPSTASH_REDIS_REST_* not configured)');
+    console.log('  • Redis Coordination:    MISSING (set REDIS_URL or UPSTASH_REDIS_REST_*)');
+    issues++;
   }
 
   console.log('\n' + '═'.repeat(64));

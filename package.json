@@ -41,6 +41,7 @@
     "test:watch": "vitest",
     "test:pseo": "playwright test tests/pseo-regression.spec.ts",
     "test:e2e:silos": "playwright test tests/six-silos-admin-e2e.spec.ts",
+    "test:e2e:phase5": "playwright test tests/phase5-interventional-and-generic-e2e.spec.ts",
     "test:dataloader": "vitest run tests/dataloader.test.ts",
     "test:cache-tags": "vitest run tests/cache-tags.test.ts",
     "payload:preflight": "tsx --env-file=.env.local scripts/payload-preflight.ts",

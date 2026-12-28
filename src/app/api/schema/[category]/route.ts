@@ -22,6 +22,12 @@ import { getCategorySlugs, getGenericCategoryDef, getServiceSlugs } from '@/lib/
 import { listPublishedPagesForCategory } from '@/lib/queries/published-pages';
 import { absoluteUrl, categoryPath, getCategoryLabel } from '@/lib/pseo/urls';
 import { getPricingForService } from '@/config/pricing';
+import { getGenericSiloCategory, getGenericSiloService } from '@/config/generic-silos';
+import {
+  getSerpGalleryForCategory,
+  isSerpGalleryCategorySlug,
+  toAbsoluteSerpImageUrl,
+} from '@/config/seo/serp-galleries';
 
 export const revalidate = 3600;
 
@@ -51,27 +57,66 @@ export function generateStaticParams() {
 
 function buildGenericCatalogJsonLd(category: string) {
   const def = getGenericCategoryDef(category);
+  const catConfig = getGenericSiloCategory(category);
   const label = def?.title ?? getCategoryLabel(category);
   const published = listPublishedPagesForCategory(category, { sitemapOnly: true });
   const serviceSlugs = getServiceSlugs(category);
   const hubUrl = absoluteUrl(categoryPath(category));
+  const gallery = isSerpGalleryCategorySlug(category) ? getSerpGalleryForCategory(category) : null;
 
   return {
     '@context': 'https://schema.org',
     '@type': 'DataCatalog',
     '@id': `${hubUrl}#datacatalog`,
     name: `Henotic Diagnostics — ${label} Catalog`,
-    description: def?.description ?? `NABL-accredited ${label} services offered by Henotic Diagnostics.`,
+    description:
+      catConfig?.metaDescription ??
+      def?.description ??
+      `NABL-accredited ${label} services offered by Henotic Diagnostics.`,
     url: hubUrl,
     inLanguage: 'en-IN',
     publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+    ...(gallery
+      ? {
+          image: gallery.images.map((img, idx) => ({
+            '@type': 'ImageObject',
+            '@id': `${hubUrl}#serp-image-${idx + 1}`,
+            url: toAbsoluteSerpImageUrl(img.url),
+            contentUrl: toAbsoluteSerpImageUrl(img.url),
+            name: img.title,
+            caption: img.caption,
+            width: img.width,
+            height: img.height,
+          })),
+        }
+      : {}),
+    ...(catConfig
+      ? {
+          subjectOf: {
+            '@type': 'Article',
+            name: catConfig.guideTitle,
+            url: absoluteUrl(`/guides/${catConfig.guideSlug}`),
+          },
+        }
+      : {}),
     dataset: serviceSlugs
       .filter((s) => published.some((p) => p.level === 'service' && p.service === s))
       .map((s) => {
         const pricing = getPricingForService(s);
+        const profile = getGenericSiloService(s);
         return {
           '@type': 'MedicalTest',
-          name: s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+          name: profile?.displayName ?? s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+          ...(profile ? { description: profile.quickAnswer } : {}),
+          ...(profile
+            ? {
+                code: {
+                  '@type': 'MedicalCode',
+                  codeValue: profile.snomedOrLoincCode.code,
+                  codingSystem: profile.snomedOrLoincCode.system,
+                },
+              }
+            : {}),
           url: absoluteUrl(`/services/${category}/${s}`),
           ...(pricing
             ? {

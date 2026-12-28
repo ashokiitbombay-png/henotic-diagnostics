@@ -21,6 +21,8 @@ import {
   buildInterventionalPageSchemaGraph,
 } from '@/lib/pseo/schema-graph';
 import { buildSitemapShardXml, listSitemapShards } from '@/lib/pseo/sitemaps';
+import { PAYLOAD_INDEXES } from '@/lib/payload/indexes';
+import { resolvePathsForContent } from '@/lib/cache/nginx-purge';
 
 const ROOT = process.cwd();
 
@@ -211,5 +213,36 @@ describe('Interventional Cardiology Nested Silo (/services/cardiology/interventi
       });
       expect(partners.length, `${locationSlug} (${pincode})`).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it('registers Payload CMS collections, trust global, indexes, and Nginx purge paths', () => {
+    const slugs = PAYLOAD_INDEXES.map((c) => c.payloadSlug);
+    expect(slugs).toContain('interventional-cardiology-procedures');
+    expect(slugs).toContain('interventional-cardiology-pages');
+
+    const siloSrc = fs.readFileSync(
+      path.join(ROOT, 'payload-cms/src/collections/siloCollections.ts'),
+      'utf8',
+    );
+    expect(siloSrc).toContain("slug: 'interventional-cardiology-procedures'");
+    expect(siloSrc).toContain("slug: 'interventional-cardiology-pages'");
+
+    const trustSrc = fs.readFileSync(
+      path.join(ROOT, 'payload-cms/src/globals/trustGlobals.ts'),
+      'utf8',
+    );
+    expect(trustSrc).toContain("slug: 'interventional-cardiology-trust'");
+
+    const cfgSrc = fs.readFileSync(
+      path.join(ROOT, 'payload-cms/src/payload.config.ts'),
+      'utf8',
+    );
+    expect(cfgSrc).toContain('InterventionalCardiologyProcedures');
+    expect(cfgSrc).toContain('InterventionalCardiologyPages');
+    expect(cfgSrc).toContain('InterventionalCardiologyTrust');
+
+    expect(
+      resolvePathsForContent('interventional-cardiology-page', 'coronary-stenting'),
+    ).toEqual(['/services/cardiology/interventional-cardiology/coronary-stenting']);
   });
 });

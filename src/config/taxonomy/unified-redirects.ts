@@ -15,6 +15,7 @@ import {
   GENERIC_SERVICE_TO_CATEGORY,
   LEGACY_CATEGORY_ID_TO_SLUG,
   NO_LOCATION_SERVICES,
+  SILO_CATEGORY_SLUGS,
   SYNONYM_SERVICE_TO_PRIMARY,
   VARIANT_SERVICE_TO_PRIMARY,
   WES_FLAT_TO_SILO,
@@ -28,69 +29,81 @@ export interface RedirectRule {
 
 const IDENTITY_REGIONS = 'south-mumbai|navi-mumbai|thane|pune|raigad';
 const SUBURB_REGIONS = 'central-suburbs|western-suburbs|eastern-suburbs';
+const CANONICAL_9_REGIONS =
+  'mumbai|south-mumbai|central-suburbs-mumbai|western-suburbs-mumbai|eastern-suburbs-mumbai|navi-mumbai|thane|pune|raigad';
 
 const rule = (source: string, destination: string): RedirectRule => ({ source, destination, statusCode: 301 });
 
-/** Emits grouped L4/L5 legacy region alias redirects using 3 rules per level (6 total). */
-function emitGroupedRegionAliases(out: RedirectRule[], srcBase: string, dstBase: string, includeLocation: boolean): void {
-  const locSuffix = includeLocation ? '/:location' : '';
-  out.push(rule(`${srcBase}/pune-city${locSuffix}`, `${dstBase}/pune${locSuffix}`));
-  out.push(rule(`${srcBase}/:subReg(${SUBURB_REGIONS})${locSuffix}`, `${dstBase}/:subReg-mumbai${locSuffix}`));
-  out.push(rule(`${srcBase}/mumbai-suburban${locSuffix}`, `${dstBase}/thane${locSuffix}`));
+/** Emits grouped L4/L5 legacy region alias redirects using 3 rules via :location*. */
+function emitGroupedRegionAliases(out: RedirectRule[], srcBase: string, dstBase: string): void {
+  out.push(rule(`${srcBase}/pune-city/:location*`, `${dstBase}/pune/:location*`));
+  out.push(rule(`${srcBase}/:subReg(${SUBURB_REGIONS})/:location*`, `${dstBase}/:subReg-mumbai/:location*`));
+  out.push(rule(`${srcBase}/mumbai-suburban/:location*`, `${dstBase}/thane/:location*`));
 }
 
-/** L4 & L5 region/location alias redirects inside unified generic categories. */
-function genericLocationAliasRedirects(): RedirectRule[] {
-  const genericOnlyCats = ['ct-scans', 'cardiology', 'liver-tests', 'genomic-sequencing', 'microbiome-testing', 'urology-tests'];
-  const catParam = `:gcat(${genericOnlyCats.join('|')})`;
-  const out: RedirectRule[] = [];
-  emitGroupedRegionAliases(out, `/services/${catParam}/:gsvc`, '/services/:gcat/:gsvc', false);
-  emitGroupedRegionAliases(out, `/services/${catParam}/:gsvc`, '/services/:gcat/:gsvc', true);
-  return out;
+/** Universal 6-rule in-silo region-alias normalizer across all 21 categories (16 silos + 5 generic). */
+function universalInSiloRegionAliasRedirects(): RedirectRule[] {
+  const all21Cats = Array.from(
+    new Set([
+      ...SILO_CATEGORY_SLUGS,
+      'cardiology',
+      'liver-tests',
+      'genomic-sequencing',
+      'microbiome-testing',
+      'urology-tests',
+    ]),
+  );
+  const thane20Cats = all21Cats.filter((c) => c !== 'mri-services');
+  return [
+    rule(`/services/:anyCat(${all21Cats.join('|')})/:svc/pune-city/:location*`, '/services/:anyCat/:svc/pune/:location*'),
+    rule(`/services/:anyCat(${all21Cats.join('|')})/:svc/:subReg(${SUBURB_REGIONS})/:location*`, '/services/:anyCat/:svc/:subReg-mumbai/:location*'),
+    rule(`/services/:thaneCat(${thane20Cats.join('|')})/:svc/mumbai-suburban/:location*`, '/services/:thaneCat/:svc/thane/:location*'),
+    rule('/services/mri-services/:svc/mumbai-suburban/:location', '/services/mri-services/:svc/thane/:location'),
+    rule('/services/mri-services/:svc/mumbai-suburban', '/services/mri-services/:svc/western-suburbs-mumbai'),
+    rule('/services/womens-fertility/:svc/south-central-mumbai/:location*', '/services/womens-fertility/:svc/south-mumbai/:location*'),
+  ];
 }
 
 /** Shorthand clinical & category aliases requested by users / external links -> 1-hop 301. */
 function shorthandClinicalAliasRedirects(): RedirectRule[] {
   const out: RedirectRule[] = [];
 
-  // Merge /services/mri-scans/mri-ls-spine and /services/mri-services/mri-ls-spine
+  // Merge /services/mri-scans/mri-ls-spine and /services/mri-services/mri-ls-spine (5 rules)
   const spineSrc = '/services/:mriCat(mri-scans|mri-services)/mri-ls-spine';
   const spineDst = '/services/mri-services/mri-spine';
-  emitGroupedRegionAliases(out, spineSrc, spineDst, true);
-  emitGroupedRegionAliases(out, spineSrc, spineDst, false);
-  out.push(rule(`${spineSrc}/:region/:location`, `${spineDst}/:region/:location`));
-  out.push(rule(`${spineSrc}/:region`, `${spineDst}/:region`));
+  emitGroupedRegionAliases(out, spineSrc, spineDst);
+  out.push(rule(`${spineSrc}/:region/:location*`, `${spineDst}/:region/:location*`));
   out.push(rule(spineSrc, spineDst));
 
-  // Generic /services/mri-scans/:service[...] -> /services/mri-services/:service[...]
-  emitGroupedRegionAliases(out, '/services/mri-scans/:service', '/services/mri-services/:service', true);
-  emitGroupedRegionAliases(out, '/services/mri-scans/:service', '/services/mri-services/:service', false);
-  out.push(rule('/services/mri-scans/:service/:region/:location', '/services/mri-services/:service/:region/:location'));
-  out.push(rule('/services/mri-scans/:service/:region', '/services/mri-services/:service/:region'));
+  // Generic /services/mri-scans/:service[...] -> /services/mri-services/:service[...] (5 rules)
+  emitGroupedRegionAliases(out, '/services/mri-scans/:service', '/services/mri-services/:service');
+  out.push(rule('/services/mri-scans/:service/:region/:location*', '/services/mri-services/:service/:region/:location*'));
   out.push(rule('/services/mri-scans/:service', '/services/mri-services/:service'));
 
-  // /services/ct-head and /services/ct-scans/ct-head -> /services/ct-scans/ct-brain
-  emitGroupedRegionAliases(out, '/services/ct-scans/ct-head', '/services/ct-scans/ct-brain', true);
-  emitGroupedRegionAliases(out, '/services/ct-scans/ct-head', '/services/ct-scans/ct-brain', false);
-  out.push(rule('/services/ct-scans/ct-head/:region/:location', '/services/ct-scans/ct-brain/:region/:location'));
-  out.push(rule('/services/ct-scans/ct-head/:region', '/services/ct-scans/ct-brain/:region'));
-  out.push(rule('/services/ct-scans/ct-head', '/services/ct-scans/ct-brain'));
-  out.push(rule('/services/ct-head', '/services/ct-scans/ct-brain'));
+  // /services/ct-head and /services/ct-scans/ct-head -> /services/ct-scans/ct-brain (5 rules)
+  const ctHeadSrc = '/services/:optCt(ct-scans)?/ct-head';
+  const ctHeadDst = '/services/ct-scans/ct-brain';
+  emitGroupedRegionAliases(out, ctHeadSrc, ctHeadDst);
+  out.push(rule(`${ctHeadSrc}/:cReg(${CANONICAL_9_REGIONS})/:location*`, `${ctHeadDst}/:cReg/:location*`));
+  out.push(rule(ctHeadSrc, ctHeadDst));
 
-  // In-silo CT Scan variant aliases -> canonical pillars
+  // In-silo + flat CT Scan variant aliases -> canonical pillars (11 rules each = 22 total)
   const ctAliasPairs: Array<[string, string]> = [
     ['brain-ct-scan', 'ct-brain'],
     ['ct-coronary-angiography', 'coronary-ct-angiography'],
   ];
   for (const [aliasSvc, canonicalSvc] of ctAliasPairs) {
-    const src = `/services/ct-scans/${aliasSvc}`;
+    const src = `/services/:optCt(ct-scans)?/${aliasSvc}`;
     const dst = `/services/ct-scans/${canonicalSvc}`;
-    emitGroupedRegionAliases(out, src, dst, true);
-    emitGroupedRegionAliases(out, src, dst, false);
-    out.push(rule(`${src}/:region/:location`, `${dst}/:region/:location`));
-    out.push(rule(`${src}/:region`, `${dst}/:region`));
+    out.push(rule(`${src}/pune/pune-city`, `${dst}/pune`));
+    out.push(rule(`${src}/raigad/:rLoc(old-panvel|khandeshwar|karanjade)`, `${dst}/navi-mumbai/:rLoc`));
+    out.push(rule(`${src}/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${dst}/thane/mira-road`));
+    out.push(rule(`${src}/mumbai-suburban/bhiwandi-town`, `${dst}/thane/bhiwandi`));
+    out.push(rule(`${src}/mumbai-suburban/thane-city`, `${dst}/thane/thane-west`));
+    out.push(rule(`${src}/mumbai-suburban/navi-mumbai-east`, `${dst}/navi-mumbai/vashi`));
+    emitGroupedRegionAliases(out, src, dst);
+    out.push(rule(`${src}/:cReg(${CANONICAL_9_REGIONS})/:location*`, `${dst}/:cReg/:location*`));
     out.push(rule(src, dst));
-    emitLegacyLocationTree(out, `/services/${aliasSvc}`, dst);
   }
 
   return out;
@@ -131,13 +144,10 @@ function ctScansSiloRedirects(): RedirectRule[] {
   const out: RedirectRule[] = [];
   const svc = `:ctSvc(${CT_CANONICAL_SLUGS.join('|')})`;
   emitLegacyLocationTree(out, `/services/${svc}`, '/services/ct-scans/:ctSvc');
-  // Bare legacy region paths like /services/ct-scans/navi-mumbai/kharghar (strictly 9 region keys)
-  out.push(rule(`/services/ct-scans/:idReg(${IDENTITY_REGIONS})/:location`, '/services/ct-scans/ct-scan/:idReg/:location'));
-  out.push(rule(`/services/ct-scans/:subReg(${SUBURB_REGIONS})/:location`, '/services/ct-scans/ct-scan/:subReg-mumbai/:location'));
-  out.push(rule('/services/ct-scans/mumbai-suburban/:location', '/services/ct-scans/ct-scan/thane/:location'));
-  out.push(rule(`/services/ct-scans/:idReg(${IDENTITY_REGIONS})`, '/services/ct-scans/ct-scan/:idReg'));
-  out.push(rule(`/services/ct-scans/:subReg(${SUBURB_REGIONS})`, '/services/ct-scans/ct-scan/:subReg-mumbai'));
-  out.push(rule('/services/ct-scans/mumbai-suburban', '/services/ct-scans/ct-scan/thane'));
+  // Bare legacy region paths like /services/ct-scans/navi-mumbai/kharghar (merged via :location*)
+  out.push(rule(`/services/ct-scans/:idReg(${IDENTITY_REGIONS})/:location*`, '/services/ct-scans/ct-scan/:idReg/:location*'));
+  out.push(rule(`/services/ct-scans/:subReg(${SUBURB_REGIONS})/:location*`, '/services/ct-scans/ct-scan/:subReg-mumbai/:location*'));
+  out.push(rule('/services/ct-scans/mumbai-suburban/:location*', '/services/ct-scans/ct-scan/thane/:location*'));
   return out;
 }
 
@@ -188,16 +198,11 @@ function petCtSiloRedirects(): RedirectRule[] {
   const out: RedirectRule[] = [];
   const svc = `:petSvc(${PET_CT_CANONICAL_SLUGS.join('|')})`;
   emitLegacyLocationTree(out, `/services/${svc}`, '/services/pet-ct-scans/:petSvc');
-  emitGroupedRegionAliases(out, '/services/pet-ct-scans/:petSvc', '/services/pet-ct-scans/:petSvc', true);
-  emitGroupedRegionAliases(out, '/services/pet-ct-scans/:petSvc', '/services/pet-ct-scans/:petSvc', false);
-  // Bare legacy region paths like /services/pet-ct-scans/navi-mumbai/kharghar
-  out.push(rule(`/services/pet-ct-scans/:idReg(${IDENTITY_REGIONS})/:location`, '/services/pet-ct-scans/pet-ct/:idReg/:location'));
-  out.push(rule(`/services/pet-ct-scans/:subReg(${SUBURB_REGIONS})/:location`, '/services/pet-ct-scans/pet-ct/:subReg-mumbai/:location'));
-  out.push(rule('/services/pet-ct-scans/mumbai-suburban/:location', '/services/pet-ct-scans/pet-ct/thane/:location'));
-  out.push(rule(`/services/pet-ct-scans/:idReg(${IDENTITY_REGIONS})`, '/services/pet-ct-scans/pet-ct/:idReg'));
-  out.push(rule(`/services/pet-ct-scans/:subReg(${SUBURB_REGIONS})`, '/services/pet-ct-scans/pet-ct/:subReg-mumbai'));
-  out.push(rule('/services/pet-ct-scans/mumbai-suburban', '/services/pet-ct-scans/pet-ct/thane'));
-  // Group aliases by canonical destination to keep custom route count compact
+  // Bare legacy region paths like /services/pet-ct-scans/navi-mumbai/kharghar (merged via :location*)
+  out.push(rule(`/services/pet-ct-scans/:idReg(${IDENTITY_REGIONS})/:location*`, '/services/pet-ct-scans/pet-ct/:idReg/:location*'));
+  out.push(rule(`/services/pet-ct-scans/:subReg(${SUBURB_REGIONS})/:location*`, '/services/pet-ct-scans/pet-ct/:subReg-mumbai/:location*'));
+  out.push(rule('/services/pet-ct-scans/mumbai-suburban/:location*', '/services/pet-ct-scans/pet-ct/thane/:location*'));
+  // Group aliases by canonical destination with optional :optPet(pet-ct-scans)? prefix (6 rules x 8 = 48)
   const byDest = new Map<string, string[]>();
   for (const [alias, canon] of PET_CT_ALIAS_PAIRS) {
     const arr = byDest.get(canon) ?? [];
@@ -206,18 +211,14 @@ function petCtSiloRedirects(): RedirectRule[] {
   }
   for (const [canon, aliases] of byDest.entries()) {
     const aliasPattern = aliases.length === 1 ? aliases[0] : `:petAlias(${aliases.join('|')})`;
+    const src = `/services/:optPet(pet-ct-scans)?/${aliasPattern}`;
     const dst = `/services/pet-ct-scans/${canon}`;
-    out.push(rule(`/services/pet-ct-scans/${aliasPattern}/:region/:location`, `${dst}/:region/:location`));
-    out.push(rule(`/services/pet-ct-scans/${aliasPattern}/:region`, `${dst}/:region`));
-    out.push(rule(`/services/pet-ct-scans/${aliasPattern}`, dst));
-    out.push(rule(`/services/${aliasPattern}/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${dst}/thane/mira-road`));
-    out.push(rule(`/services/${aliasPattern}/:idReg(${IDENTITY_REGIONS})/:location`, `${dst}/:idReg/:location`));
-    out.push(rule(`/services/${aliasPattern}/:subReg(${SUBURB_REGIONS})/:location`, `${dst}/:subReg-mumbai/:location`));
-    out.push(rule(`/services/${aliasPattern}/mumbai-suburban/:location`, `${dst}/thane/:location`));
-    out.push(rule(`/services/${aliasPattern}/:idReg(${IDENTITY_REGIONS})`, `${dst}/:idReg`));
-    out.push(rule(`/services/${aliasPattern}/:subReg(${SUBURB_REGIONS})`, `${dst}/:subReg-mumbai`));
-    out.push(rule(`/services/${aliasPattern}/mumbai-suburban`, `${dst}/thane`));
-    out.push(rule(`/services/${aliasPattern}`, dst));
+    out.push(rule(`${src}/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${dst}/thane/mira-road`));
+    out.push(rule(`${src}/pune-city/:location*`, `${dst}/pune/:location*`));
+    out.push(rule(`${src}/:cReg(${CANONICAL_9_REGIONS})/:location*`, `${dst}/:cReg/:location*`));
+    out.push(rule(`${src}/:subReg(${SUBURB_REGIONS})/:location*`, `${dst}/:subReg-mumbai/:location*`));
+    out.push(rule(`${src}/mumbai-suburban/:location*`, `${dst}/thane/:location*`));
+    out.push(rule(src, dst));
   }
   return out;
 }
@@ -289,31 +290,25 @@ function interventionalCardiologySiloRedirects(): RedirectRule[] {
   const procPattern = `:icProc(${INTERVENTIONAL_CARDIOLOGY_SLUGS.join('|')})`;
   emitLegacyLocationTree(out, `/services/${procPattern}`, `${base}/:icProc`);
 
-  // Legacy /services/cardiology/coronary-angiography[...] -> nested canonical (single-hop normalized)
+  // Legacy /services/cardiology/coronary-angiography[...] -> nested canonical (6 rules via :location*)
+  const caSrc = '/services/cardiology/coronary-angiography';
   const caDst = `${base}/coronary-angiography`;
-  out.push(rule('/services/cardiology/coronary-angiography/pune-city', `${caDst}/pune`));
-  out.push(rule(`/services/cardiology/coronary-angiography/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${caDst}/thane/mira-road`));
-  out.push(rule(`/services/cardiology/coronary-angiography/:idReg(${IDENTITY_REGIONS})/:location`, `${caDst}/:idReg/:location`));
-  out.push(rule(`/services/cardiology/coronary-angiography/:cSub(${SUBURB_REGIONS})/:location`, `${caDst}/:cSub-mumbai/:location`));
-  out.push(rule('/services/cardiology/coronary-angiography/mumbai-suburban/:location', `${caDst}/thane/:location`));
-  out.push(rule(`/services/cardiology/coronary-angiography/:idReg(${IDENTITY_REGIONS})`, `${caDst}/:idReg`));
-  out.push(rule(`/services/cardiology/coronary-angiography/:cSub(${SUBURB_REGIONS})`, `${caDst}/:cSub-mumbai`));
-  out.push(rule('/services/cardiology/coronary-angiography/mumbai-suburban', `${caDst}/thane`));
-  out.push(rule('/services/cardiology/coronary-angiography', caDst));
+  out.push(rule(`${caSrc}/pune-city/:location*`, `${caDst}/pune/:location*`));
+  out.push(rule(`${caSrc}/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${caDst}/thane/mira-road`));
+  out.push(rule(`${caSrc}/:cReg(${CANONICAL_9_REGIONS})/:location*`, `${caDst}/:cReg/:location*`));
+  out.push(rule(`${caSrc}/:cSub(${SUBURB_REGIONS})/:location*`, `${caDst}/:cSub-mumbai/:location*`));
+  out.push(rule(`${caSrc}/mumbai-suburban/:location*`, `${caDst}/thane/:location*`));
+  out.push(rule(caSrc, caDst));
 
-  // In-silo region alias normalization
-  emitGroupedRegionAliases(out, `${base}/:icRegProc`, `${base}/:icRegProc`, true);
-  emitGroupedRegionAliases(out, `${base}/:icRegProc`, `${base}/:icRegProc`, false);
+  // In-silo region alias normalization (3 rules)
+  emitGroupedRegionAliases(out, `${base}/:icRegProc`, `${base}/:icRegProc`);
 
-  // Bare skipped-procedure region paths
-  out.push(rule(`${base}/:idReg(${IDENTITY_REGIONS})/:location`, `${base}/coronary-angioplasty/:idReg/:location`));
-  out.push(rule(`${base}/:subReg(${SUBURB_REGIONS})/:location`, `${base}/coronary-angioplasty/:subReg-mumbai/:location`));
-  out.push(rule(`${base}/mumbai-suburban/:location`, `${base}/coronary-angioplasty/thane/:location`));
-  out.push(rule(`${base}/:idReg(${IDENTITY_REGIONS})`, `${base}/coronary-angioplasty/:idReg`));
-  out.push(rule(`${base}/:subReg(${SUBURB_REGIONS})`, `${base}/coronary-angioplasty/:subReg-mumbai`));
-  out.push(rule(`${base}/mumbai-suburban`, `${base}/coronary-angioplasty/thane`));
+  // Bare skipped-procedure region paths (3 rules)
+  out.push(rule(`${base}/:idReg(${IDENTITY_REGIONS})/:location*`, `${base}/coronary-angioplasty/:idReg/:location*`));
+  out.push(rule(`${base}/:subReg(${SUBURB_REGIONS})/:location*`, `${base}/coronary-angioplasty/:subReg-mumbai/:location*`));
+  out.push(rule(`${base}/mumbai-suburban/:location*`, `${base}/coronary-angioplasty/thane/:location*`));
 
-  // Full L1/L2/L3/region trees for the 3 legacy production slug groups
+  // Full L1/L2/L3/region trees for the 3 legacy production slug groups via :optCard(cardiology)? (11 x 3 = 33 rules)
   const byDest = new Map<string, string[]>();
   for (const [alias, canon] of LEGACY_INTERVENTIONAL_ALIAS_PAIRS) {
     const arr = byDest.get(canon) ?? [];
@@ -322,29 +317,28 @@ function interventionalCardiologySiloRedirects(): RedirectRule[] {
   }
   for (const [canon, aliases] of byDest.entries()) {
     const aliasPattern = aliases.length === 1 ? aliases[0] : `:icAlias(${aliases.join('|')})`;
+    const src = `/services/:optCard(cardiology)?/${aliasPattern}`;
     const dst = `${base}/${canon}`;
-    out.push(rule(`/services/cardiology/${aliasPattern}/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${dst}/thane/mira-road`));
-    out.push(rule(`/services/cardiology/${aliasPattern}/:idReg(${IDENTITY_REGIONS})/:location`, `${dst}/:idReg/:location`));
-    out.push(rule(`/services/cardiology/${aliasPattern}/:subReg(${SUBURB_REGIONS})/:location`, `${dst}/:subReg-mumbai/:location`));
-    out.push(rule(`/services/cardiology/${aliasPattern}/mumbai-suburban/:location`, `${dst}/thane/:location`));
-    out.push(rule(`/services/cardiology/${aliasPattern}/:idReg(${IDENTITY_REGIONS})`, `${dst}/:idReg`));
-    out.push(rule(`/services/cardiology/${aliasPattern}/:subReg(${SUBURB_REGIONS})`, `${dst}/:subReg-mumbai`));
-    out.push(rule(`/services/cardiology/${aliasPattern}/mumbai-suburban`, `${dst}/thane`));
-    out.push(rule(`/services/cardiology/${aliasPattern}`, dst));
-    emitLegacyLocationTree(out, `/services/${aliasPattern}`, dst);
+    out.push(rule(`${src}/pune/pune-city`, `${dst}/pune`));
+    out.push(rule(`${src}/raigad/:rLoc(old-panvel|khandeshwar|karanjade)`, `${dst}/navi-mumbai/:rLoc`));
+    out.push(rule(`${src}/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${dst}/thane/mira-road`));
+    out.push(rule(`${src}/mumbai-suburban/bhiwandi-town`, `${dst}/thane/bhiwandi`));
+    out.push(rule(`${src}/mumbai-suburban/thane-city`, `${dst}/thane/thane-west`));
+    out.push(rule(`${src}/mumbai-suburban/navi-mumbai-east`, `${dst}/navi-mumbai/vashi`));
+    emitGroupedRegionAliases(out, src, dst);
+    out.push(rule(`${src}/:cReg(${CANONICAL_9_REGIONS})/:location*`, `${dst}/:cReg/:location*`));
+    out.push(rule(src, dst));
   }
 
-  // Compact L1 redirects for the 13 new shorthand procedure aliases
+  // Compact L1 redirects for the 13 new shorthand procedure aliases (13 rules via :optCard(cardiology)?)
   for (const [alias, canon] of SHORTHAND_INTERVENTIONAL_ALIAS_PAIRS) {
-    const dst = `${base}/${canon}`;
-    out.push(rule(`/services/cardiology/${alias}`, dst));
-    out.push(rule(`/services/${alias}`, dst));
+    out.push(rule(`/services/:optCard(cardiology)?/${alias}`, `${base}/${canon}`));
   }
 
   return out;
 }
 
-/** Compact 13-rule legacy region/location tree (equivalent to the prior 28 per-region rules). */
+/** Compact 10-rule legacy region/location tree (uses :location* to merge L2 + L3 region rules). */
 function emitLegacyLocationTree(out: RedirectRule[], sourceBase: string, destBase: string): void {
   out.push(rule(`${sourceBase}/pune/pune-city`, `${destBase}/pune`));
   out.push(rule(`${sourceBase}/raigad/:rLoc(old-panvel|khandeshwar|karanjade)`, `${destBase}/navi-mumbai/:rLoc`));
@@ -352,12 +346,9 @@ function emitLegacyLocationTree(out: RedirectRule[], sourceBase: string, destBas
   out.push(rule(`${sourceBase}/mumbai-suburban/bhiwandi-town`, `${destBase}/thane/bhiwandi`));
   out.push(rule(`${sourceBase}/mumbai-suburban/thane-city`, `${destBase}/thane/thane-west`));
   out.push(rule(`${sourceBase}/mumbai-suburban/navi-mumbai-east`, `${destBase}/navi-mumbai/vashi`));
-  out.push(rule(`${sourceBase}/:idReg(${IDENTITY_REGIONS})/:location`, `${destBase}/:idReg/:location`));
-  out.push(rule(`${sourceBase}/:subReg(${SUBURB_REGIONS})/:location`, `${destBase}/:subReg-mumbai/:location`));
-  out.push(rule(`${sourceBase}/mumbai-suburban/:location`, `${destBase}/thane/:location`));
-  out.push(rule(`${sourceBase}/:idReg(${IDENTITY_REGIONS})`, `${destBase}/:idReg`));
-  out.push(rule(`${sourceBase}/:subReg(${SUBURB_REGIONS})`, `${destBase}/:subReg-mumbai`));
-  out.push(rule(`${sourceBase}/mumbai-suburban`, `${destBase}/thane`));
+  out.push(rule(`${sourceBase}/:idReg(${IDENTITY_REGIONS})/:location*`, `${destBase}/:idReg/:location*`));
+  out.push(rule(`${sourceBase}/:subReg(${SUBURB_REGIONS})/:location*`, `${destBase}/:subReg-mumbai/:location*`));
+  out.push(rule(`${sourceBase}/mumbai-suburban/:location*`, `${destBase}/thane/:location*`));
   out.push(rule(sourceBase, destBase));
 }
 
@@ -471,13 +462,34 @@ export const LEGACY_SILO_SHARD_PREFIX_TO_CATEGORY: Record<string, string> = {
 
 function sitemapRedirects(): RedirectRule[] {
   const out: RedirectRule[] = [];
+  const sameSitemap: string[] = [];
   for (const [legacy, category] of Object.entries(LEGACY_SITEMAP_TO_CATEGORY)) {
-    out.push(rule(`/sitemap-${legacy}.xml`, `/sitemaps/services-${category}.xml`));
+    if (legacy === category) sameSitemap.push(legacy);
+    else out.push(rule(`/sitemap-${legacy}.xml`, `/sitemaps/services-${category}.xml`));
   }
+  if (sameSitemap.length > 0) {
+    out.push(rule(`/sitemap-:same(${sameSitemap.join('|')}).xml`, '/sitemaps/services-:same.xml'));
+  }
+
+  const samePrefix: string[] = [];
+  const diffByCat = new Map<string, string[]>();
   for (const [prefix, category] of Object.entries(LEGACY_SILO_SHARD_PREFIX_TO_CATEGORY)) {
-    out.push(rule(`/sitemaps/${prefix}-core.xml`, `/sitemaps/services-${category}.xml`));
-    out.push(rule(`/sitemaps/${prefix}-locations/:region`, `/sitemaps/services-${category}.xml`));
+    if (prefix === category) {
+      samePrefix.push(prefix);
+    } else {
+      const list = diffByCat.get(category) ?? [];
+      list.push(prefix);
+      diffByCat.set(category, list);
+    }
   }
+  if (samePrefix.length > 0) {
+    out.push(rule(`/sitemaps/:same(${samePrefix.join('|')})-:kind(core\\.xml|locations/[^/]+)`, '/sitemaps/services-:same.xml'));
+  }
+  for (const [category, prefixes] of diffByCat.entries()) {
+    const pPattern = prefixes.length === 1 ? prefixes[0] : `:pfx(${prefixes.join('|')})`;
+    out.push(rule(`/sitemaps/${pPattern}-:kind(core\\.xml|locations/[^/]+)`, `/sitemaps/services-${category}.xml`));
+  }
+
   // Retired tiered static chunks (sitemap-core.xml, sitemap-tier1a.xml, sitemap-pune-1.xml, …)
   out.push(rule('/sitemaps/services-pet-ct-scans-:chunk(1|2).xml', '/sitemaps/services-pet-ct-scans.xml'));
   out.push(rule('/sitemaps/sitemap-:rest(.+)', '/sitemap.xml'));
@@ -505,9 +517,16 @@ export const LEGACY_SCHEMA_CATALOG_TO_CATEGORY: Record<string, string> = {
 };
 
 function schemaRedirects(): RedirectRule[] {
-  return Object.entries(LEGACY_SCHEMA_CATALOG_TO_CATEGORY).map(([legacy, category]) =>
-    rule(`/api/schema/${legacy}-catalog`, `/api/schema/${category}`),
-  );
+  const out: RedirectRule[] = [];
+  const sameSchema: string[] = [];
+  for (const [legacy, category] of Object.entries(LEGACY_SCHEMA_CATALOG_TO_CATEGORY)) {
+    if (legacy === category) sameSchema.push(legacy);
+    else out.push(rule(`/api/schema/${legacy}-catalog`, `/api/schema/${category}`));
+  }
+  if (sameSchema.length > 0) {
+    out.push(rule(`/api/schema/:same(${sameSchema.join('|')})-catalog`, '/api/schema/:same'));
+  }
+  return out;
 }
 
 function partnerComplianceRedirects(): RedirectRule[] {
@@ -542,7 +561,7 @@ export function buildUnifiedRedirects(): RedirectRule[] {
     ...wesFlatRedirects(),
     ...consolidationRedirects(),
     ...genericServiceRedirects(),
-    ...genericLocationAliasRedirects(),
+    ...universalInSiloRegionAliasRedirects(),
     ...categoryHubRedirects(),
     ...sitemapRedirects(),
     ...schemaRedirects(),

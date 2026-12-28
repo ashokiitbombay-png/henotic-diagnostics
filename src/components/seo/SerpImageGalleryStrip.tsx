@@ -1,14 +1,14 @@
 import {
   buildSerpGalleryJsonLd,
-  getSerpGalleryForSilo,
+  getSerpGalleryForCategory,
   toAbsoluteSerpImageUrl,
+  type AnySerpGalleryCategorySlug,
   type GetSerpGalleryOptions,
-  type SerpGallerySiloSlug,
 } from '@/config/seo/serp-galleries';
 import { safeJsonLd } from '@/lib/pseo/schema-graph';
 
 export interface SerpImageGalleryStripProps extends GetSerpGalleryOptions {
-  category: SerpGallerySiloSlug;
+  category: AnySerpGalleryCategorySlug;
   canonicalUrl: string;
   heading?: string;
 }
@@ -29,7 +29,7 @@ export default function SerpImageGalleryStrip({
   locationLabel,
   primaryImageOverride,
 }: SerpImageGalleryStripProps) {
-  const gallery = getSerpGalleryForSilo(category, {
+  const gallery = getSerpGalleryForCategory(category, {
     keyword,
     locationLabel,
     primaryImageOverride,

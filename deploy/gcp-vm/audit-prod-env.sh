@@ -68,8 +68,8 @@ echo "🔎 Auditing $ENV_FILE (read-only; secrets masked)"
 echo "================================================================"
 
 echo ""
-echo "▸ MongoDB & Payload CMS"
-check_var MONGODB_URI required
+echo "▸ Payload CMS (PostgreSQL) & Legacy MongoDB"
+check_var MONGODB_URI optional
 check_var PAYLOAD_CMS_URL required
 check_var PAYLOAD_API_KEY optional
 check_var PAYLOAD_WEBHOOK_SECRET optional
@@ -148,10 +148,13 @@ if [[ "$(classify_val "${PAYLOAD_CMS_URL:-}")" == "CONFIGURED" ]]; then
   payload_base="${PAYLOAD_CMS_URL%/}"
   payload_admin_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/admin" || echo "000")"
   payload_ct_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api/ct-scans?limit=1" || echo "000")"
+  payload_ic_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api/interventional-cardiology-procedures?limit=1" || echo "000")"
   echo "  • Payload Admin (${payload_base}/admin): HTTP $payload_admin_code"
   echo "  • Payload CT API (${payload_base}/api/ct-scans?limit=1): HTTP $payload_ct_code"
+  echo "  • Payload IC API (${payload_base}/api/interventional-cardiology-procedures?limit=1): HTTP $payload_ic_code"
   [[ "$payload_admin_code" != "200" ]] && ISSUES=$((ISSUES + 1))
   [[ "$payload_ct_code" != "200" ]] && ISSUES=$((ISSUES + 1))
+  [[ "$payload_ic_code" != "200" ]] && ISSUES=$((ISSUES + 1))
 else
   echo "  • Payload API: SKIPPED (PAYLOAD_CMS_URL not configured)"
 fi

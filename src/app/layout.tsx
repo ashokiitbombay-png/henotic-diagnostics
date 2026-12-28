@@ -8,6 +8,7 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import ClientWidgets from "@/components/layout/ClientWidgets";
 import Providers from '@/providers/Providers';
 import SecondFooter from "@/components/layout/SecondFooter";
+import SecondFooterGate from "@/components/layout/SecondFooterGate";
 import "./globals.css";
 
 /**
@@ -124,7 +125,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           
-          <SecondFooter />
+          <SecondFooterGate>
+            <SecondFooter />
+          </SecondFooterGate>
           <SiteFooter />
           <ClientWidgets />
         </Providers>

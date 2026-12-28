@@ -11,6 +11,15 @@ const require = createRequire(import.meta.url);
 const { pathToRegexp, compile } = require(
   path.join(process.cwd(), 'node_modules/next/dist/compiled/path-to-regexp'),
 );
+const { checkCustomRoutes } = require(
+  path.join(process.cwd(), 'node_modules/next/dist/lib/load-custom-routes'),
+);
+const { getPathMatch } = require(
+  path.join(process.cwd(), 'node_modules/next/dist/shared/lib/router/utils/path-match'),
+);
+const { prepareDestination } = require(
+  path.join(process.cwd(), 'node_modules/next/dist/shared/lib/router/utils/prepare-destination'),
+);
 
 describe('Unified single-hop 301/308 redirects (next.config.ts + proxy LRU)', () => {
   const originalEnv = { ...process.env };
@@ -34,7 +43,8 @@ describe('Unified single-hop 301/308 redirects (next.config.ts + proxy LRU)', ()
     };
     const rules = await nextConfig.redirects();
     const [headers, rewrites] = await Promise.all([nextConfig.headers(), nextConfig.rewrites()]);
-    expect(rules.length + headers.length + rewrites.length).toBeLessThanOrEqual(1000);
+    expect(rules.length + headers.length + rewrites.length).toBeLessThanOrEqual(700);
+    expect(() => checkCustomRoutes(rules, 'redirect')).not.toThrow();
 
     // Shadowed duplicate legal pages must be removed so 301s own them cleanly
     for (const removedDir of ['refund-returns', 'return-policy', 'disclaimers']) {
@@ -93,6 +103,38 @@ describe('Unified single-hop 301/308 redirects (next.config.ts + proxy LRU)', ()
       expect(hop1!.statusCode, src).toBe(301);
       expect(hop1!.destination, src).toBe(expected);
       expect(matchOnce(hop1!.destination), `${src} -> 2nd hop`).toBeNull();
+    }
+
+    // Verify Next.js runtime matcher + prepareDestination produce clean URLs with empty query strings
+    const runtimeCases: Array<[string, string]> = [
+      ['/services/cardiology/angioplasty/pune', '/services/cardiology/interventional-cardiology/coronary-angioplasty/pune'],
+      ['/services/angioplasty/pune', '/services/cardiology/interventional-cardiology/coronary-angioplasty/pune'],
+      ['/services/cardiology/ptca/navi-mumbai/kharghar', '/services/cardiology/interventional-cardiology/coronary-angioplasty/navi-mumbai/kharghar'],
+      ['/services/cardiology/tmvr', '/services/cardiology/interventional-cardiology/transcatheter-mitral-valve-repair'],
+      ['/services/tmvr', '/services/cardiology/interventional-cardiology/transcatheter-mitral-valve-repair'],
+      ['/services/pet-scan/western-suburbs/mira-bhayandar', '/services/pet-ct-scans/pet-ct/thane/mira-road'],
+      ['/services/pet-ct-scans/pet-scan/pune-city', '/services/pet-ct-scans/pet-ct/pune'],
+      ['/services/pet-ct-scans/pet-scan/pune-city/wakad', '/services/pet-ct-scans/pet-ct/pune/wakad'],
+      ['/sitemaps/bone-health-core.xml', '/sitemaps/services-bone-health.xml'],
+      ['/sitemaps/bone-health-locations/mumbai', '/sitemaps/services-bone-health.xml'],
+      ['/sitemaps/wes-core.xml', '/sitemaps/services-genetic-testing.xml'],
+      ['/services/mri-services/mri-scan/mumbai-suburban', '/services/mri-services/mri-scan/western-suburbs-mumbai'],
+      ['/services/mri-scan/mumbai-suburban/mumbra', '/services/mri-services/mri-scan/thane/mumbra'],
+      ['/services/womens-fertility/follicular-study/south-central-mumbai', '/services/womens-fertility/follicular-study/south-mumbai'],
+    ];
+    const nextMatchers = rules.map((r) => ({ ...r, match: getPathMatch(r.source) }));
+    for (const [src, expected] of runtimeCases) {
+      let resolved: { pathname: string; query: Record<string, unknown> } | null = null;
+      for (const r of nextMatchers) {
+        const params = r.match(src);
+        if (!params) continue;
+        const prep = prepareDestination({ appendParamsToQuery: false, destination: r.destination, params, query: {} });
+        resolved = { pathname: prep.parsedDestination.pathname, query: prep.parsedDestination.query };
+        break;
+      }
+      expect(resolved, `runtime ${src}`).not.toBeNull();
+      expect(resolved!.pathname, `runtime path ${src}`).toBe(expected);
+      expect(resolved!.query, `runtime query ${src}`).toEqual({});
     }
   }, 15000);
 

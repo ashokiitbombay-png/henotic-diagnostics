@@ -52,11 +52,11 @@ import {
   getInterventionalPageBySlug,
   toAbsoluteInterventionalImageUrl,
 } from '@/config/interventional-cardiology';
+import { STATIC_GENERIC_SILO_GUIDES } from '@/config/generic-silos';
 import {
-  SILO_SERP_GALLERIES,
-  getSerpGalleryForSilo,
+  getSerpGalleryForCategory,
+  isSerpGalleryCategorySlug,
   toAbsoluteSerpImageUrl,
-  type SerpGallerySiloSlug,
 } from '@/config/seo/serp-galleries';
 
 export const SITEMAP_CHUNK_SIZE = 10_000;
@@ -152,8 +152,8 @@ function recordToEntry(r: PublishedPageRecord): UrlEntry {
       })),
     };
   }
-  if (r.category in SILO_SERP_GALLERIES && (r.level === 'category' || r.level === 'service')) {
-    const gallery = getSerpGalleryForSilo(r.category as SerpGallerySiloSlug, {
+  if (isSerpGalleryCategorySlug(r.category) && (r.level === 'category' || r.level === 'service')) {
+    const gallery = getSerpGalleryForCategory(r.category, {
       keyword: r.level === 'service' ? r.title : undefined,
     });
     return {
@@ -201,6 +201,7 @@ function allGuideSlugs(): string[] {
     ...STATIC_CT_GUIDES,
     ...STATIC_PET_CT_GUIDES,
     ...STATIC_INTERVENTIONAL_GUIDES,
+    ...STATIC_GENERIC_SILO_GUIDES,
   ];
   return Array.from(new Set(guides.map((g) => g.slug)));
 }

@@ -9,6 +9,7 @@ import { STATIC_NIPT_GUIDES } from '@/config/nipt-test';
 import { STATIC_DEXA_GUIDES } from '@/config/dexa-scan';
 import { STATIC_LIQUID_BIOPSY_GUIDES } from '@/config/liquid-biopsy';
 import { STATIC_HEALTH_CHECKUP_GUIDES } from '@/config/health-checkup';
+import { STATIC_GENERIC_SILO_GUIDES } from '@/config/generic-silos';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 
 export const revalidate = 86400;
@@ -38,6 +39,10 @@ export default function GuidesIndexPage() {
     ...STATIC_HEALTH_CHECKUP_GUIDES.map((g) => ({
       ...g,
       category: 'Health Checkups & Preventive Screening',
+    })),
+    ...STATIC_GENERIC_SILO_GUIDES.map((g) => ({
+      ...g,
+      category: g.categoryTitle,
     })),
   ];
 

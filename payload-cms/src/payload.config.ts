@@ -44,6 +44,8 @@ import {
   CtPages,
   PetCtScans,
   PetCtPages,
+  InterventionalCardiologyProcedures,
+  InterventionalCardiologyPages,
 } from './collections/siloCollections';
 import {
   HealthCheckupTrust,
@@ -62,6 +64,7 @@ import {
   MriTrust,
   CtTrust,
   PetCtTrust,
+  InterventionalCardiologyTrust,
 } from './globals/trustGlobals';
 
 const filename = fileURLToPath(import.meta.url);
@@ -117,6 +120,8 @@ export default buildConfig({
     CtPages,
     PetCtScans,
     PetCtPages,
+    InterventionalCardiologyProcedures,
+    InterventionalCardiologyPages,
     Regions,
     Locations,
     PrescriptionUploads,
@@ -139,6 +144,7 @@ export default buildConfig({
     MriTrust,
     CtTrust,
     PetCtTrust,
+    InterventionalCardiologyTrust,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || 'henotic-payload-build-placeholder-secret',

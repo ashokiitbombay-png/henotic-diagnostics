@@ -14,7 +14,7 @@ const r301 = (source: string, destination: string): RedirectRule => ({
   statusCode: 301,
 });
 
-/** Groups [slug, destination] pairs sharing the same destination into a single path-to-regexp rule. */
+/** Groups [slug, destination] pairs sharing the same destination (or identity category) into compact path-to-regexp rules. */
 function groupByDest(pairs: Array<[string, string]>, sourcePrefix = '/services'): RedirectRule[] {
   const grouped = new Map<string, string[]>();
   for (const [slug, dest] of pairs) {
@@ -23,9 +23,26 @@ function groupByDest(pairs: Array<[string, string]>, sourcePrefix = '/services')
     grouped.set(dest, list);
   }
   const out: RedirectRule[] = [];
+  const identityByCat = new Map<string, string[]>();
   for (const [dest, slugs] of grouped.entries()) {
+    if (slugs.length === 1 && sourcePrefix === '/services') {
+      const m = dest.match(/^\/services\/([^/]+)\/([^/]+)$/);
+      if (m && m[2] === slugs[0]) {
+        const list = identityByCat.get(m[1]) ?? [];
+        list.push(slugs[0]);
+        identityByCat.set(m[1], list);
+        continue;
+      }
+    }
     const srcSlug = slugs.length === 1 ? slugs[0] : `:s(${slugs.join('|')})`;
     out.push(r301(`${sourcePrefix}/${srcSlug}`, dest));
+  }
+  for (const [cat, slugs] of identityByCat.entries()) {
+    if (slugs.length === 1) {
+      out.push(r301(`${sourcePrefix}/${slugs[0]}`, `/services/${cat}/${slugs[0]}`));
+    } else {
+      out.push(r301(`${sourcePrefix}/:idSlug(${slugs.join('|')})`, `/services/${cat}/:idSlug`));
+    }
   }
   return out;
 }
@@ -70,12 +87,10 @@ function buildSiloRedirects(opts: SiloRedirectOptions): RedirectRule[] {
   } = opts;
 
   const srcBase = `/services/:${param}(${legacySlugs})`;
-  const idRegsL2 = includeMumbaiInL2 ? IDENTITY_REGIONS_WITH_MUMBAI : IDENTITY_REGIONS;
   const out: RedirectRule[] = [];
 
   if (specialLocationRewrites) {
     out.push(r301(`${srcBase}/pune/pune-city`, `${primaryDest}/pune`));
-    out.push(r301(`${srcBase}/mumbai-suburban/:mLoc(mumbra|diva|shahapur|wada)`, `${primaryDest}/thane/:mLoc`));
     out.push(r301(`${srcBase}/:mrReg(mumbai-suburban|western-suburbs)/mira-bhayandar`, `${primaryDest}/thane/mira-road`));
     out.push(r301(`${srcBase}/mumbai-suburban/bhiwandi-town`, `${primaryDest}/thane/bhiwandi`));
     out.push(r301(`${srcBase}/mumbai-suburban/thane-city`, `${primaryDest}/thane/thane-west`));
@@ -92,23 +107,17 @@ function buildSiloRedirects(opts: SiloRedirectOptions): RedirectRule[] {
     );
   }
 
-  // L3 legacy regions -> canonical 5-segment path
-  out.push(r301(`${srcBase}/:idReg(${IDENTITY_REGIONS})/:location`, `${primaryDest}/:idReg/:location`));
-  out.push(r301(`${srcBase}/:subReg(${SUBURB_REGIONS})/:location`, `${primaryDest}/:subReg-mumbai/:location`));
-  out.push(r301(`${srcBase}/mumbai-suburban/:location`, `${primaryDest}/thane/:location`));
-
-  // L2 legacy regions -> canonical 4-segment macro-hub
-  out.push(r301(`${srcBase}/:idReg(${idRegsL2})`, `${primaryDest}/:idReg`));
-  out.push(r301(`${srcBase}/:subReg(${SUBURB_REGIONS})`, `${primaryDest}/:subReg-mumbai`));
-  out.push(r301(`${srcBase}/mumbai-suburban`, `${primaryDest}/${mumbaiSuburbanL2Macro}`));
-
-  // Primary-pillar direct region aliases
-  out.push(r301(`${primaryDest}/pune-city`, `${primaryDest}/pune`));
-  out.push(r301(`${primaryDest}/:subReg(${SUBURB_REGIONS})`, `${primaryDest}/:subReg-mumbai`));
-  if (extraAliasPair) {
-    out.push(r301(`${primaryDest}/${extraAliasPair[0]}`, `${primaryDest}/${extraAliasPair[1]}`));
+  // L2 + L3 legacy regions -> canonical 4- / 5-segment paths (merged via :location*)
+  out.push(r301(`${srcBase}/:idReg(${IDENTITY_REGIONS})/:location*`, `${primaryDest}/:idReg/:location*`));
+  if (includeMumbaiInL2) {
+    out.push(r301(`${srcBase}/mumbai`, `${primaryDest}/mumbai`));
+  }
+  out.push(r301(`${srcBase}/:subReg(${SUBURB_REGIONS})/:location*`, `${primaryDest}/:subReg-mumbai/:location*`));
+  if (mumbaiSuburbanL2Macro === 'thane') {
+    out.push(r301(`${srcBase}/mumbai-suburban/:location*`, `${primaryDest}/thane/:location*`));
   } else {
-    out.push(r301(`${primaryDest}/mumbai-suburban`, `${primaryDest}/${mumbaiSuburbanL2Macro}`));
+    out.push(r301(`${srcBase}/mumbai-suburban/:location`, `${primaryDest}/thane/:location`));
+    out.push(r301(`${srcBase}/mumbai-suburban`, `${primaryDest}/${mumbaiSuburbanL2Macro}`));
   }
 
   if (variantAliasPairs && variantAliasPairs.length > 0 && variantAliasPrefix) {
@@ -684,9 +693,10 @@ const nextConfig: NextConfig = {
     // 1-4. Unified 5-level engine redirects (flat L1/L2/L3, variants, synonyms, WES, CT, category hubs, retired sitemaps & schema catalogs)
     const unifiedRedirects = buildUnifiedRedirects();
 
-    // 5. Duplicate WordPress /blog/* -> canonical /services/* 301 redirects
-    const blogToServiceRedirects = Object.entries(blogRedirects as Record<string, string>).map(
-      ([slug, destination]) => r301(`/blog/${slug}`, destination),
+    // 5. Duplicate WordPress /blog/* -> canonical /services/* 301 redirects (grouped by dest)
+    const blogToServiceRedirects = groupByDest(
+      Object.entries(blogRedirects as Record<string, string>),
+      '/blog',
     );
 
     // 6. Legal page consolidation -> 1-hop 301
@@ -694,13 +704,6 @@ const nextConfig: NextConfig = {
       r301('/refund-returns', '/refund-policy'),
       r301('/return-policy', '/refund-policy'),
       r301('/disclaimers', '/medical-disclaimer'),
-    ];
-
-    // 7. Genetic Testing -> WES 5-level physical silo location aliases -> 1-hop 301
-    const geneticSiloRedirects: RedirectRule[] = [
-      r301('/services/genetic-testing/whole-exome-sequencing/pune-city', '/services/genetic-testing/whole-exome-sequencing/pune'),
-      r301(`/services/genetic-testing/whole-exome-sequencing/:subReg(${SUBURB_REGIONS})`, '/services/genetic-testing/whole-exome-sequencing/:subReg-mumbai'),
-      r301('/services/genetic-testing/whole-exome-sequencing/mumbai-suburban', '/services/genetic-testing/whole-exome-sequencing/thane'),
     ];
 
     return [
@@ -720,7 +723,6 @@ const nextConfig: NextConfig = {
       ...unifiedRedirects,
       ...blogToServiceRedirects,
       ...legalRedirects,
-      ...geneticSiloRedirects,
     ];
   },
   async rewrites() {

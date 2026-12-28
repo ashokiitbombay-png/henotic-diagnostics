@@ -138,6 +138,8 @@ async function testSitemapIndex() {
       '/sitemaps/services-prenatal-testing.xml',
       '/sitemaps/services-bone-health.xml',
       '/sitemaps/services-allergy-testing.xml',
+      '/sitemaps/services-interventional-cardiology.xml',
+      '/sitemaps/services-cardiology.xml',
     ]) {
       const { res: sRes, ms: sMs } = await timedFetch(`${BASE}${shard}`);
       const sText = await sRes.text();
@@ -311,44 +313,55 @@ async function testJsonLdSchemas() {
     }
   }
 
-  // Generic hyper-local L5 page (PET-CT)
-  try {
-    const { res, ms } = await timedFetch(`${BASE}/services/pet-ct-scans/pet-ct/navi-mumbai/vashi`, {
-      headers: BROWSER_HEADERS,
-    });
-    const html = await res.text();
-    const { count, types } = collectJsonLdTypes(html);
+  // Dedicated bespoke 5-level silos: PET-CT L5, Interventional Cardiology L3 & Phase 4 Generic L3
+  const bespokeChecks: Array<{ label: string; path: string; requiredTypes: string[] }> = [
+    {
+      label: 'PET-CT L5',
+      path: '/services/pet-ct-scans/pet-ct/navi-mumbai/vashi',
+      requiredTypes: ['MedicalProcedure', 'DiagnosticLab', 'MedicalWebPage', 'BreadcrumbList', 'FAQPage', 'ImageGallery', 'MedicalTest'],
+    },
+    {
+      label: 'Interventional Cardiology L3',
+      path: '/services/cardiology/interventional-cardiology/coronary-angioplasty',
+      requiredTypes: ['MedicalProcedure', 'MedicalWebPage', 'BreadcrumbList', 'FAQPage', 'ImageGallery'],
+    },
+    {
+      label: 'Liver FibroScan L3',
+      path: '/services/liver-tests/fibroscan',
+      requiredTypes: ['MedicalWebPage', 'BreadcrumbList', 'FAQPage', 'ImageGallery'],
+    },
+  ];
 
-    results.push({
-      name: 'Schema (PET-CT L5): JSON-LD Block Count',
-      status: count >= 3 ? 'PASS' : 'FAIL',
-      details: `${count} JSON-LD blocks (expected >=3)`,
-      latencyMs: ms,
-    });
+  for (const check of bespokeChecks) {
+    try {
+      const { res, ms } = await timedFetch(`${BASE}${check.path}`, { headers: BROWSER_HEADERS });
+      const html = await res.text();
+      const { count, types } = collectJsonLdTypes(html);
 
-    for (const reqType of ['DiagnosticProcedure', 'MedicalClinic', 'MedicalWebPage', 'BreadcrumbList']) {
       results.push({
-        name: `Schema (PET-CT L5): ${reqType}`,
-        status: types.has(reqType) ? 'PASS' : 'FAIL',
-        details: types.has(reqType) ? 'Found' : 'Missing',
+        name: `Schema (${check.label}): JSON-LD Block Count`,
+        status: count >= 3 ? 'PASS' : 'FAIL',
+        details: `${count} JSON-LD blocks (expected >=3)`,
+        latencyMs: ms,
       });
+
+      for (const reqType of check.requiredTypes) {
+        results.push({
+          name: `Schema (${check.label}): ${reqType}`,
+          status: types.has(reqType) ? 'PASS' : 'FAIL',
+          details: types.has(reqType) ? 'Found' : 'Missing',
+        });
+      }
+
+      results.push({
+        name: `Schema (${check.label}): Latency`,
+        status: ms < 3000 ? 'PASS' : 'WARN',
+        details: `${ms}ms`,
+        latencyMs: ms,
+      });
+    } catch (err: any) {
+      results.push({ name: `Schema (${check.label})`, status: 'FAIL', details: err.message });
     }
-
-    const hasTestType = types.has('MedicalTest') || types.has('ImagingTest') || types.has('PathologyTest');
-    results.push({
-      name: 'Schema (PET-CT L5): MedicalTest / ImagingTest',
-      status: hasTestType ? 'PASS' : 'FAIL',
-      details: hasTestType ? 'Found MedicalTest/ImagingTest' : 'Missing',
-    });
-
-    results.push({
-      name: 'Schema (PET-CT L5): Latency',
-      status: ms < 3000 ? 'PASS' : 'WARN',
-      details: `${ms}ms`,
-      latencyMs: ms,
-    });
-  } catch (err: any) {
-    results.push({ name: 'Schema (PET-CT L5)', status: 'FAIL', details: err.message });
   }
 }
 

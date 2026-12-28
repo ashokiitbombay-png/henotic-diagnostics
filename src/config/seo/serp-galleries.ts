@@ -2,6 +2,15 @@ import type { SiloCategorySlug } from '@/config/taxonomy/generic-categories';
 
 export type SerpGallerySiloSlug = Exclude<SiloCategorySlug, 'pet-ct-scans'>;
 
+export type GenericCategorySerpSlug =
+  | 'cardiology'
+  | 'liver-tests'
+  | 'genomic-sequencing'
+  | 'microbiome-testing'
+  | 'urology-tests';
+
+export type AnySerpGalleryCategorySlug = SerpGallerySiloSlug | GenericCategorySerpSlug;
+
 export interface SerpGalleryImage {
   url: string;
   alt: string;
@@ -512,6 +521,173 @@ export const SILO_SERP_GALLERIES: Record<SerpGallerySiloSlug, SiloSerpGalleryCon
   },
 };
 
+export const GENERIC_CATEGORY_SERP_GALLERIES: Record<GenericCategorySerpSlug, SiloSerpGalleryConfig> = {
+  cardiology: {
+    heading: 'Inside Our Non-Invasive Cardiology & Cardiac Diagnostic Suites',
+    accentBorderClass: 'border-rose-200/80',
+    accentTextClass: 'text-rose-900',
+    hoverBorderClass: 'hover:border-rose-300',
+    images: [
+      {
+        url: `${CDN}/Hero%20Image/2d-echo-test-henotic-diagnostics_cta.webp`,
+        alt: '2D Echocardiography and Color Doppler cardiac imaging suite at Henotic Diagnostics',
+        title: '2D Echo & Color Doppler Suite — Henotic Diagnostics',
+        caption: 'Real-time 2D Echocardiography, Stress Echo & ejection fraction assessment with cardiologist reporting.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/Hero%20Image/holter-monitoring-henotic-diagnostics_cta.webp`,
+        alt: '24/48/72-hour ambulatory Holter ECG monitoring and telemetry at Henotic Diagnostics',
+        title: 'Ambulatory Holter & BP Monitoring — Henotic Diagnostics',
+        caption: 'Continuous 24, 48 & 72-hour rhythm Holter plus 24-hour ambulatory blood pressure tracking.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/Cardiac%20Catheterization/content/cardiac-hemodynamic-monitoring-system-henotic-diagnostics-mobile-with-bg.webp`,
+        alt: 'Advanced cardiac hemodynamic monitoring and ECG evaluation suite at Henotic Diagnostics',
+        title: 'Cardiac Hemodynamic Monitoring — Henotic Diagnostics',
+        caption: 'Multi-parameter cardiac risk evaluation, TMT stress testing & specialist clinical correlation.',
+        width: 1200,
+        height: 675,
+      },
+    ],
+  },
+  'liver-tests': {
+    heading: 'Inside Our Liver FibroScan & Elastography Diagnostic Suites',
+    accentBorderClass: 'border-amber-200/80',
+    accentTextClass: 'text-amber-900',
+    hoverBorderClass: 'hover:border-amber-300',
+    images: [
+      {
+        url: `${CDN}/Hero%20Image/liver-fibroscan-henotic-diagnostics_cta.webp`,
+        alt: 'Non-invasive FibroScan transient elastography liver stiffness testing at Henotic Diagnostics',
+        title: 'Liver FibroScan & CAP Steatosis — Henotic Diagnostics',
+        caption: 'Painless transient elastography measuring liver stiffness (kPa) and CAP fatty liver grading.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/Ultrasound/henotic-diagnostics-sonography-ultrasound-pregnancy-scan-anomaly%20scan-nt-scan-kharghar-taloja%2C%20roadpali-navi%20mumbai.webp`,
+        alt: 'High-resolution abdominal ultrasound and shear-wave liver elastography suite at Henotic Diagnostics',
+        title: 'Liver Ultrasound & Elastography — Henotic Diagnostics',
+        caption: 'Correlated hepatic ultrasound, portal Doppler & fibrosis staging under MD Radiologist supervision.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/Laboratory/henotic-diagnostics.webp`,
+        alt: 'NABL-accredited automated biochemistry lab for liver function and fibrosis panels',
+        title: 'NABL Hepatic Pathology Lab — Henotic Diagnostics',
+        caption: 'ISO 15189 liver enzyme, bilirubin, viral hepatitis & FIB-4 blood panels with same-day digital PDF.',
+        width: 1200,
+        height: 675,
+      },
+    ],
+  },
+  'genomic-sequencing': {
+    heading: 'Inside Our Next-Generation Genomic Sequencing & Bioinformatics Lab',
+    accentBorderClass: 'border-indigo-200/80',
+    accentTextClass: 'text-indigo-900',
+    hoverBorderClass: 'hover:border-indigo-300',
+    images: [
+      {
+        url: `${CDN}/Liquid%20Bipsy%20Ngs/henotic-diagnostics-advanced-ngs-sequencing-platform-mobile-with-bg.webp`,
+        alt: 'High-throughput NGS sequencing platform for WGS, gene panels and RNA sequencing',
+        title: 'High-Throughput NGS Platform — Henotic Diagnostics',
+        caption: 'Clinical-grade Whole Genome Sequencing (30×), targeted panels, RNA-seq & long-read genomics.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/Liquid%20Bipsy%20Ngs/henotic-diagnostics-bioinformatics-genomic-data-analysis-mobile-with-bg.webp`,
+        alt: 'Clinical bioinformatics pipeline and ACMG genomic variant classification team',
+        title: 'Genomic Bioinformatics Pipeline — Henotic Diagnostics',
+        caption: 'Board-certified ACMG/AMP variant interpretation, CNV calling & clinical geneticist sign-off.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/Liquid%20Bipsy%20Ngs/henotic-diagnostics-ngs-library-preparation-automation-mobile-with-bg.webp`,
+        alt: 'Automated genomic DNA library preparation lab at Henotic Diagnostics',
+        title: 'Automated Library Preparation — Henotic Diagnostics',
+        caption: 'Barcoded EDTA/tissue sample handling with traceable ISO 15189 quality control checkpoints.',
+        width: 1200,
+        height: 675,
+      },
+    ],
+  },
+  'microbiome-testing': {
+    heading: 'Inside Our Gut Microbiome Sequencing & Molecular Pathology Lab',
+    accentBorderClass: 'border-emerald-200/80',
+    accentTextClass: 'text-emerald-900',
+    hoverBorderClass: 'hover:border-emerald-300',
+    images: [
+      {
+        url: `${CDN}/Hero%20Image/pathology-lab-henotic-diagnostics_cta.webp`,
+        alt: 'Home-stabilized stool collection and molecular sample reception at Henotic Diagnostics',
+        title: 'Microbiome Sample Processing — Henotic Diagnostics',
+        caption: 'Doorstep DNA-stabilized stool collection with cold-chain-free ambient nucleic acid preservation.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/NIPT/next-generation-sequencing-lab-henotic-diagnostics.webp`,
+        alt: 'Next-generation sequencing facility for 16S rRNA and shotgun metagenomic profiling',
+        title: '16S rRNA & Metagenomic NGS Lab — Henotic Diagnostics',
+        caption: 'High-depth 16S rRNA amplicon and shotgun metagenomic gut flora sequencing workflows.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/Laboratory/henotic-diagnostics.webp`,
+        alt: 'NABL-accredited molecular pathology lab delivering gut dysbiosis and microbiome reports',
+        title: 'Microbiome Reporting & QC — Henotic Diagnostics',
+        caption: 'Actionable alpha/beta diversity, SCFA pathway & dysbiosis scoring reviewed by clinical specialists.',
+        width: 1200,
+        height: 675,
+      },
+    ],
+  },
+  'urology-tests': {
+    heading: 'Inside Our Urodynamics, Uroflowmetry & Urology Diagnostic Suites',
+    accentBorderClass: 'border-sky-200/80',
+    accentTextClass: 'text-sky-900',
+    hoverBorderClass: 'hover:border-sky-300',
+    images: [
+      {
+        url: `${CDN}/Hero%20Image/medical-imaging-diagnostics-henotic-diagnostics-hero-image.webp`,
+        alt: 'Private multi-specialty diagnostic imaging and urodynamic evaluation facility at Henotic Diagnostics',
+        title: 'Urodynamic Diagnostic Facility — Henotic Diagnostics',
+        caption: 'Discreet, specialist-supervised uroflowmetry, cystometry & pressure-flow bladder studies.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/Ultrasound/henotic-diagnostics-sonography-ultrasound-pregnancy-scan-anomaly%20scan-nt-scan-kharghar-taloja%2C%20roadpali-navi%20mumbai.webp`,
+        alt: 'High-resolution KUB and post-void residual bladder ultrasound suite at Henotic Diagnostics',
+        title: 'Post-Void Residual Bladder Ultrasound — Henotic Diagnostics',
+        caption: 'Real-time bladder volume, prostate & urinary tract ultrasound integrated with flow studies.',
+        width: 1200,
+        height: 675,
+      },
+      {
+        url: `${CDN}/Trust%20Signal/reception-desk-henotic-diagnostics_hero.webp`,
+        alt: 'Private patient reception and appointment coordination desk at Henotic Diagnostics',
+        title: 'Dedicated Urology Care Desk — Henotic Diagnostics',
+        caption: 'Fast appointment coordination, same-day digital PDF curves & urologist-ready reports.',
+        width: 1200,
+        height: 675,
+      },
+    ],
+  },
+};
+
+export function isSerpGalleryCategorySlug(slug: string): slug is AnySerpGalleryCategorySlug {
+  return slug in SILO_SERP_GALLERIES || slug in GENERIC_CATEGORY_SERP_GALLERIES;
+}
+
 export interface GetSerpGalleryOptions {
   keyword?: string;
   locationLabel?: string;
@@ -525,8 +701,8 @@ export interface GetSerpGalleryOptions {
   };
 }
 
-export function getSerpGalleryForSilo(
-  category: SerpGallerySiloSlug,
+function buildLocalizedSerpGallery(
+  cfg: SiloSerpGalleryConfig,
   opts?: GetSerpGalleryOptions,
 ): {
   heading: string;
@@ -535,7 +711,6 @@ export function getSerpGalleryForSilo(
   hoverBorderClass: string;
   images: [SerpGalleryImage, SerpGalleryImage, SerpGalleryImage];
 } {
-  const cfg = SILO_SERP_GALLERIES[category];
   const kw = opts?.keyword?.trim();
   const loc = opts?.locationLabel?.trim();
 
@@ -587,6 +762,36 @@ export function getSerpGalleryForSilo(
     hoverBorderClass: cfg.hoverBorderClass,
     images,
   };
+}
+
+export function getSerpGalleryForSilo(
+  category: SerpGallerySiloSlug,
+  opts?: GetSerpGalleryOptions,
+): {
+  heading: string;
+  accentBorderClass: string;
+  accentTextClass: string;
+  hoverBorderClass: string;
+  images: [SerpGalleryImage, SerpGalleryImage, SerpGalleryImage];
+} {
+  return buildLocalizedSerpGallery(SILO_SERP_GALLERIES[category], opts);
+}
+
+export function getSerpGalleryForCategory(
+  category: AnySerpGalleryCategorySlug,
+  opts?: GetSerpGalleryOptions,
+): {
+  heading: string;
+  accentBorderClass: string;
+  accentTextClass: string;
+  hoverBorderClass: string;
+  images: [SerpGalleryImage, SerpGalleryImage, SerpGalleryImage];
+} {
+  const cfg =
+    category in SILO_SERP_GALLERIES
+      ? SILO_SERP_GALLERIES[category as SerpGallerySiloSlug]
+      : GENERIC_CATEGORY_SERP_GALLERIES[category as GenericCategorySerpSlug];
+  return buildLocalizedSerpGallery(cfg, opts);
 }
 
 export interface OgImageEntry {

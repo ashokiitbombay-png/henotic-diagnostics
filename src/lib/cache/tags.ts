@@ -143,6 +143,8 @@ export const CACHE_TAGS = {
   // ── Interventional Cardiology Nested Silo Tags ──────────────────────
   /** Isolated tag for Interventional Cardiology catalog, trust signals & 26 canonical pillars */
   interventionalCardiology: 'payload:interventional-cardiology',
+  interventionalCardiologyPage: (slug: string) => `payload:interventional-cardiology-page:${slug}`,
+  interventionalCardiologyTrust: 'payload:interventional-cardiology-trust',
   /** Isolated tag for the nested /services/cardiology/interventional-cardiology silo */
   interventionalCardiologySilo: 'payload:interventional-cardiology-silo',
 } as const;
