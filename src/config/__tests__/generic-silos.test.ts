@@ -28,11 +28,10 @@ const RETIRED_PARTNER_RE = new RegExp(
   'i',
 );
 
-describe('Phase 4 — Generic Authority Silos (5 Categories + 79 Unique Services + 5 Guides)', () => {
-  it('defines all 5 generic categories with 3 distinct verified full-bleed CDN images each', () => {
+describe('Phase 4 — Generic Authority Silos (4 Categories + 68 Unique Services + 4 Guides)', () => {
+  it('defines all 4 generic categories with 3 distinct verified full-bleed CDN images each', () => {
     expect(GENERIC_SILO_CATEGORY_SLUGS).toEqual([
       'cardiology',
-      'liver-tests',
       'genomic-sequencing',
       'microbiome-testing',
       'urology-tests',
@@ -69,10 +68,10 @@ describe('Phase 4 — Generic Authority Silos (5 Categories + 79 Unique Services
     }
   });
 
-  it('covers all 79 generic services with unique metadata, copy, indications, prep & FAQs', () => {
+  it('covers all 68 generic services with unique metadata, copy, indications, prep & FAQs', () => {
     const expectedSlugs = GENERIC_CATEGORIES.flatMap((c) => c.services);
-    expect(expectedSlugs).toHaveLength(79);
-    expect(GENERIC_SILO_SERVICES).toHaveLength(79);
+    expect(expectedSlugs).toHaveLength(68);
+    expect(GENERIC_SILO_SERVICES).toHaveLength(68);
 
     const titles = new Set<string>();
     const descs = new Set<string>();
@@ -109,8 +108,8 @@ describe('Phase 4 — Generic Authority Silos (5 Categories + 79 Unique Services
     }
   });
 
-  it('defines 5 valid clinical comparison guides included in core.xml', () => {
-    expect(STATIC_GENERIC_SILO_GUIDES).toHaveLength(5);
+  it('defines 4 valid clinical comparison guides included in core.xml', () => {
+    expect(STATIC_GENERIC_SILO_GUIDES).toHaveLength(4);
     const coreXml = buildSitemapShardXml('core.xml') || '';
 
     for (const g of STATIC_GENERIC_SILO_GUIDES) {
@@ -125,7 +124,7 @@ describe('Phase 4 — Generic Authority Silos (5 Categories + 79 Unique Services
     }
   });
 
-  it('emits >=3 <image:image> entries with <image:caption> across all 5 upgraded XML shards', () => {
+  it('emits >=3 <image:image> entries with <image:caption> across all 4 upgraded XML shards', () => {
     for (const slug of GENERIC_SILO_CATEGORY_SLUGS) {
       const xml = buildSitemapShardXml(`services-${slug}.xml`) || '';
       expect(xml.length, `empty shard ${slug}`).toBeGreaterThan(200);

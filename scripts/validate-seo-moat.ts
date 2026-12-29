@@ -327,8 +327,8 @@ async function testJsonLdSchemas() {
     },
     {
       label: 'Liver FibroScan L3',
-      path: '/services/liver-tests/fibroscan',
-      requiredTypes: ['MedicalWebPage', 'BreadcrumbList', 'FAQPage', 'ImageGallery'],
+      path: '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan',
+      requiredTypes: ['MedicalProcedure', 'MedicalWebPage', 'BreadcrumbList', 'FAQPage', 'ImageGallery'],
     },
   ];
 

@@ -147,4 +147,10 @@ export const CACHE_TAGS = {
   interventionalCardiologyTrust: 'payload:interventional-cardiology-trust',
   /** Isolated tag for the nested /services/cardiology/interventional-cardiology silo */
   interventionalCardiologySilo: 'payload:interventional-cardiology-silo',
+
+  // ── Liver & FibroScan® Nested Silo Tags ─────────────────────────────
+  liverFibroscan: 'payload:liver-fibroscan',
+  liverFibroscanPage: (slug: string) => `payload:liver-fibroscan-page:${slug}`,
+  liverFibroscanTrust: 'payload:liver-fibroscan-trust',
+  liverFibroscanSilo: 'payload:liver-fibroscan-silo',
 } as const;

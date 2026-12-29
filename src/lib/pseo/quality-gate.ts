@@ -37,6 +37,11 @@ import {
   isInterventionalLocationAlias,
 } from '@/config/interventional-cardiology';
 import {
+  LIVER_CORE_PILLAR_SLUGS,
+  PRIMARY_LIVER_SLUG,
+  isLiverLocationAlias,
+} from '@/config/liver-fibroscan';
+import {
   getConfirmedPartnersForLocation,
   hasVerifiedPartnerInRegion,
 } from '@/lib/pseo/partner-coverage';
@@ -595,5 +600,24 @@ export function evaluateInterventionalLocationGate(
     minFaqCount: 6,
     logisticsLabel: 'Verified Cath Lab & Cardiology Partner Access',
     missingLogisticsReason: 'missing-interventional-cardiology-logistics',
+  });
+}
+
+export interface LiverDoorwayInput extends BaseSiloDoorwayFields {
+  serviceSlug: string;
+}
+
+const LIVER_ALLOWED_SET = new Set<string>(LIVER_CORE_PILLAR_SLUGS);
+
+export function evaluateLiverLocationGate(
+  input: LiverDoorwayInput,
+): WesDoorwayResult {
+  return evaluateSiloDoorwayGuard(input.serviceSlug, input, {
+    primarySlug: PRIMARY_LIVER_SLUG,
+    allowedServiceSlugs: LIVER_ALLOWED_SET,
+    isLocationAlias: isLiverLocationAlias,
+    minFaqCount: 6,
+    logisticsLabel: 'Verified In-Center FibroScan® & Elastography Access',
+    missingLogisticsReason: 'missing-liver-fibroscan-logistics',
   });
 }

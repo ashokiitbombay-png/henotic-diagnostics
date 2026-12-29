@@ -786,7 +786,21 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
   if (s.includes('mammography') || s.includes('tomosynthesis') || s.includes('sonomammography')) {
     return 'mammography';
   }
-  if (s.includes('fibroscan') || s.includes('elastography') || s.includes('fatty-liver')) {
+  if (
+    s.includes('fibroscan') ||
+    s.includes('elastography') ||
+    s.includes('fatty-liver') ||
+    s.includes('liver-health') ||
+    s.includes('liver-screening') ||
+    s.includes('liver-fibrosis') ||
+    s.includes('liver-stiffness') ||
+    s.includes('cirrhosis') ||
+    s.includes('chronic-liver') ||
+    s.includes('hepatic') ||
+    s.includes('masld') ||
+    s.includes('mash') ||
+    s.includes('spleen-stiffness')
+  ) {
     return 'fibroscan';
   }
   if (

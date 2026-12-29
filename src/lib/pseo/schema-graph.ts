@@ -99,6 +99,7 @@ import type {
   CtHubLogistics,
   FertilityHubLogistics,
   InterventionalHubLogistics,
+  LiverHubLogistics,
   PathologyHubLogistics,
   PetCtHubLogistics,
   MriHubLogistics,
@@ -121,6 +122,27 @@ import {
   type InterventionalGuideContent,
   type InterventionalPageData,
 } from '@/config/interventional-cardiology';
+import {
+  LIVER_CATALOG_MAX_PRICE,
+  LIVER_CATALOG_MIN_PRICE,
+  LIVER_COMPARISON_GUIDE,
+  LIVER_CORE_PILLAR_LINKS,
+  LIVER_DEFAULT_SERP_TRIO,
+  LIVER_FIBROSCAN_CATALOG,
+  LIVER_GOOGLE_MAPS_URL,
+  LIVER_HEALTH_HUB_PATH,
+  LIVER_MACRO_HUBS,
+  LIVER_PHONE_DISPLAY,
+  LIVER_SILO_BASE_PATH,
+  PRIMARY_LIVER_SLUG,
+  STATIC_LIVER_FIBROSCAN_PAGES,
+  STATIC_LIVER_TRUST_CONTENT,
+  getLiverPricingForSlug,
+  toAbsoluteLiverImageUrl,
+  type LiverFaqItem,
+  type LiverGuideContent,
+  type LiverPageData,
+} from '@/config/liver-fibroscan';
 import {
   PET_CT_COMPARISON_GUIDE,
   PET_CT_DEFAULT_SERP_TRIO,
@@ -5787,6 +5809,438 @@ export function buildInterventionalCatalogSchemaJsonLd(): Record<string, unknown
             position: 1,
             name: INTERVENTIONAL_COMPARISON_GUIDE.keyword,
             url: `${BASE_URL}/guides/${INTERVENTIONAL_COMPARISON_GUIDE.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildLiverHubSchemaGraph(
+  faqs: LiverFaqItem[],
+  canonicalUrl: string = `${BASE_URL}${LIVER_SILO_BASE_PATH}`,
+): Record<string, unknown> {
+  const galleryNodes = LIVER_DEFAULT_SERP_TRIO.map((img, idx) => ({
+    '@type': 'ImageObject',
+    '@id': `${canonicalUrl}#gallery-img-${idx + 1}`,
+    url: toAbsoluteLiverImageUrl(img.url),
+    contentUrl: toAbsoluteLiverImageUrl(img.url),
+    width: img.width,
+    height: img.height,
+    name: img.title,
+    caption: img.caption,
+  }));
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: 'Liver Fibrosis Assessment & FibroScan® Hub | Henotic Diagnostics',
+        description:
+          'Non-invasive Liver Fibrosis Assessment hub uniting 10 unique clinical pathways and 107 verified FibroScan® VCTE, CAP™ & 100 Hz Spleen SSM protocols (₹5,500–₹9,500).',
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${canonicalUrl}#gallery-img-1` },
+        breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+        hasPart: { '@id': `${canonicalUrl}#pillar-list` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'ImageGallery',
+        '@id': `${canonicalUrl}#image-gallery`,
+        name: 'Inside Our Dedicated FibroScan® & Liver Elastography Suites',
+        associatedMedia: galleryNodes,
+      },
+      ...galleryNodes,
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonicalUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${BASE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Liver Health', item: `${BASE_URL}${LIVER_HEALTH_HUB_PATH}` },
+          ...(canonicalUrl.endsWith(LIVER_SILO_BASE_PATH)
+            ? [{ '@type': 'ListItem', position: 4, name: 'Liver Fibrosis Assessment & FibroScan®', item: canonicalUrl }]
+            : []),
+        ],
+      },
+      {
+        '@type': 'MedicalClinic',
+        '@id': `${canonicalUrl}#clinic`,
+        name: 'Henotic Diagnostics — Liver & FibroScan® Centre',
+        url: canonicalUrl,
+        telephone: `+91${LIVER_PHONE_DISPLAY.replace(/^0/, '')}`,
+        hasMap: LIVER_GOOGLE_MAPS_URL,
+        image: toAbsoluteLiverImageUrl(LIVER_DEFAULT_SERP_TRIO[0].url),
+        priceRange: `₹${LIVER_CATALOG_MIN_PRICE.toLocaleString('en-IN')} - ₹${LIVER_CATALOG_MAX_PRICE.toLocaleString('en-IN')}`,
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: STATIC_LIVER_TRUST_CONTENT.googleRating.ratingValue,
+          reviewCount: '1100',
+          bestRating: '5',
+        },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${canonicalUrl}#pillar-list`,
+        name: 'Liver & FibroScan® Canonical Clinical Pathways (10)',
+        numberOfItems: LIVER_CORE_PILLAR_LINKS.length,
+        itemListElement: LIVER_CORE_PILLAR_LINKS.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${LIVER_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildLiverPageSchemaGraph({
+  data,
+  canonicalUrl,
+  breadcrumbs,
+  logistics,
+}: {
+  data: LiverPageData;
+  canonicalUrl: string;
+  breadcrumbs: BreadcrumbItem[];
+  logistics?: LiverHubLogistics;
+}): Record<string, unknown> {
+  const { page, catalog, trust, locationContext } = data;
+  const pricing = getLiverPricingForSlug(data.routeSlug);
+  const primaryImgAbs = toAbsoluteLiverImageUrl(page.primaryImage.url);
+  const areaLabel = locationContext?.locationName
+    ? `${locationContext.locationName}, ${locationContext.macroRegionName}, Maharashtra`
+    : locationContext?.macroRegionName
+      ? `${locationContext.macroRegionName}, Maharashtra`
+      : 'Navi Mumbai, Mumbai, Thane, Pune & Raigad, Maharashtra';
+
+  const offerList = catalog.slice(0, 12);
+  const galleryNodes = page.serpGallery.map((img, idx) => ({
+    '@type': 'ImageObject',
+    '@id': `${canonicalUrl}#gallery-img-${idx + 1}`,
+    url: toAbsoluteLiverImageUrl(img.url),
+    contentUrl: toAbsoluteLiverImageUrl(img.url),
+    width: img.width,
+    height: img.height,
+    name: img.title,
+    caption: img.caption,
+  }));
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: page.metaTitle,
+        headline: page.h1,
+        description: page.metaDescription,
+        inLanguage: 'en-IN',
+        lastReviewed: page.lastReviewed,
+        specialty: 'https://schema.org/Gastroenterology',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${canonicalUrl}#gallery-img-1` },
+        breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+        about: { '@id': `${canonicalUrl}#procedure` },
+        reviewedBy: trust.leaders.map((doc) => ({
+          '@type': 'Physician',
+          name: doc.name,
+          medicalSpecialty: doc.role,
+          identifier: doc.registration,
+        })),
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'ImageGallery',
+        '@id': `${canonicalUrl}#image-gallery`,
+        name: `${page.keyword} — Dedicated FibroScan® Suites`,
+        associatedMedia: galleryNodes,
+      },
+      ...galleryNodes,
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonicalUrl}#breadcrumb`,
+        itemListElement: breadcrumbs.map((b, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: b.name,
+          item: b.item,
+        })),
+      },
+      {
+        '@type': 'MedicalClinic',
+        '@id': `${canonicalUrl}#clinic`,
+        name: locationContext?.locationName
+          ? `Henotic Diagnostics — ${page.keyword} in ${locationContext.locationName}`
+          : `Henotic Diagnostics — ${page.keyword}`,
+        telephone: `+91${LIVER_PHONE_DISPLAY.replace(/^0/, '')}`,
+        hasMap: LIVER_GOOGLE_MAPS_URL,
+        url: canonicalUrl,
+        image: primaryImgAbs,
+        priceRange: `₹${LIVER_CATALOG_MIN_PRICE.toLocaleString('en-IN')} - ₹${LIVER_CATALOG_MAX_PRICE.toLocaleString('en-IN')}`,
+        areaServed: { '@type': 'Place', name: areaLabel },
+        ...(logistics
+          ? {
+              geo: {
+                '@type': 'GeoCoordinates',
+                latitude: logistics.location.latitude,
+                longitude: logistics.location.longitude,
+              },
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: logistics.location.name,
+                addressRegion: 'Maharashtra',
+                postalCode: logistics.location.pincode,
+                addressCountry: 'IN',
+              },
+            }
+          : {}),
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: trust.googleRating.ratingValue,
+          reviewCount: '1100',
+          bestRating: '5',
+        },
+      },
+      {
+        '@type': 'MedicalProcedure',
+        '@id': `${canonicalUrl}#procedure`,
+        name: page.keyword,
+        alternateName: page.secondaryKeywords,
+        procedureType: 'https://schema.org/NoninvasiveProcedure',
+        description: page.quickAnswer,
+        code: [
+          {
+            '@type': 'MedicalCode',
+            code: page.snomedCode,
+            codingSystem: 'SNOMED CT',
+          },
+          ...(page.loincCode
+            ? [{ '@type': 'MedicalCode', code: page.loincCode, codingSystem: 'LOINC' }]
+            : []),
+        ],
+        howPerformed: page.sections[0]?.body || page.intro,
+        provider: { '@id': `${canonicalUrl}#clinic` },
+        offers: {
+          '@type': 'Offer',
+          price: pricing.henoticPrice,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${canonicalUrl}#liver-procedure-list`,
+        },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${canonicalUrl}#offers`,
+        name: `${page.keyword} Verified Tariff Options`,
+        numberOfItems: offerList.length,
+        itemListElement: offerList.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Offer',
+            name: item.name,
+            description: item.description,
+            price: item.price,
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+            url: `${canonicalUrl}#liver-procedure-list`,
+          },
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: page.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildLiverGuideSchemaGraph(
+  guide: LiverGuideContent,
+): Record<string, unknown> {
+  const pageUrl = `${BASE_URL}/guides/${guide.slug}`;
+  const heroAbs = toAbsoluteLiverImageUrl(guide.heroImage);
+  const galleryNodes = guide.serpGallery.map((img, idx) => ({
+    '@type': 'ImageObject',
+    '@id': `${pageUrl}#gallery-img-${idx + 1}`,
+    url: toAbsoluteLiverImageUrl(img.url),
+    contentUrl: toAbsoluteLiverImageUrl(img.url),
+    width: img.width,
+    height: img.height,
+    name: img.title,
+    caption: img.caption,
+  }));
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'MedicalWebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: guide.metaTitle,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+        publisher: { '@id': ORG_ID },
+        primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        lastReviewed: guide.lastReviewed,
+        specialty: 'https://schema.org/Gastroenterology',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#service-hero-h1', '#quick-answer'],
+        },
+      },
+      {
+        '@type': 'ImageGallery',
+        '@id': `${pageUrl}#image-gallery`,
+        name: guide.keyword,
+        associatedMedia: galleryNodes,
+      },
+      ...galleryNodes,
+      {
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: heroAbs,
+        dateModified: guide.lastReviewed,
+        datePublished: guide.lastReviewed,
+        author: STATIC_LIVER_TRUST_CONTENT.leaders.map((d) => ({
+          '@type': 'Physician',
+          name: d.name,
+        })),
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: heroAbs,
+        contentUrl: heroAbs,
+        width: 1200,
+        height: 675,
+        caption: guide.serpGallery[0].caption,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${BASE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.keyword, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: guide.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildLiverCatalogSchemaJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    '@id': `${BASE_URL}/api/schema/liver-fibroscan`,
+    name: 'Henotic Diagnostics — Liver & FibroScan® 107-Protocol Elastography Catalog',
+    description:
+      'Machine-readable JSON-LD DataCatalog covering 10 canonical Liver & FibroScan® landing pages, 107 verified VCTE/CAP™/100 Hz Spleen SSM protocols (₹5,500–₹9,500), 9 Maharashtra regional macro-hubs, 3-image SERP galleries, and clinical decision guide.',
+    url: `${BASE_URL}${LIVER_SILO_BASE_PATH}`,
+    provider: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+    image: LIVER_DEFAULT_SERP_TRIO.map((img) => ({
+      '@type': 'ImageObject',
+      url: toAbsoluteLiverImageUrl(img.url),
+      caption: img.caption,
+      name: img.title,
+    })),
+    hasPart: [
+      {
+        '@type': 'OfferCatalog',
+        name: '107 Verified Liver & FibroScan® Elastography Protocols',
+        numberOfItems: LIVER_FIBROSCAN_CATALOG.length,
+        itemListElement: LIVER_FIBROSCAN_CATALOG.map((item) => ({
+          '@type': 'Offer',
+          name: item.name,
+          category: item.category,
+          description: item.description,
+          price: item.price,
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: `${BASE_URL}${LIVER_SILO_BASE_PATH}/${PRIMARY_LIVER_SLUG}#liver-procedure-list`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: '10 Canonical Liver & FibroScan® Pillars',
+        numberOfItems: STATIC_LIVER_FIBROSCAN_PAGES.length,
+        itemListElement: STATIC_LIVER_FIBROSCAN_PAGES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.keyword,
+          url: `${BASE_URL}${LIVER_SILO_BASE_PATH}/${p.slug}`,
+          description: p.metaDescription,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Regional Liver & FibroScan® Macro-Hubs (9)',
+        numberOfItems: LIVER_MACRO_HUBS.length,
+        itemListElement: LIVER_MACRO_HUBS.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `Liver FibroScan® Test in ${r.name}`,
+          url: `${BASE_URL}${LIVER_SILO_BASE_PATH}/${PRIMARY_LIVER_SLUG}/${r.slug}`,
+        })),
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Liver & FibroScan® Clinical Comparison Guides',
+        numberOfItems: 1,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: LIVER_COMPARISON_GUIDE.keyword,
+            url: `${BASE_URL}/guides/${LIVER_COMPARISON_GUIDE.slug}`,
           },
         ],
       },

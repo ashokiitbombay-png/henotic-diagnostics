@@ -4,7 +4,6 @@ export type SerpGallerySiloSlug = Exclude<SiloCategorySlug, 'pet-ct-scans'>;
 
 export type GenericCategorySerpSlug =
   | 'cardiology'
-  | 'liver-tests'
   | 'genomic-sequencing'
   | 'microbiome-testing'
   | 'urology-tests';
@@ -549,38 +548,6 @@ export const GENERIC_CATEGORY_SERP_GALLERIES: Record<GenericCategorySerpSlug, Si
         alt: 'Advanced cardiac hemodynamic monitoring and ECG evaluation suite at Henotic Diagnostics',
         title: 'Cardiac Hemodynamic Monitoring — Henotic Diagnostics',
         caption: 'Multi-parameter cardiac risk evaluation, TMT stress testing & specialist clinical correlation.',
-        width: 1200,
-        height: 675,
-      },
-    ],
-  },
-  'liver-tests': {
-    heading: 'Inside Our Liver FibroScan & Elastography Diagnostic Suites',
-    accentBorderClass: 'border-amber-200/80',
-    accentTextClass: 'text-amber-900',
-    hoverBorderClass: 'hover:border-amber-300',
-    images: [
-      {
-        url: `${CDN}/Hero%20Image/liver-fibroscan-henotic-diagnostics_cta.webp`,
-        alt: 'Non-invasive FibroScan transient elastography liver stiffness testing at Henotic Diagnostics',
-        title: 'Liver FibroScan & CAP Steatosis — Henotic Diagnostics',
-        caption: 'Painless transient elastography measuring liver stiffness (kPa) and CAP fatty liver grading.',
-        width: 1200,
-        height: 675,
-      },
-      {
-        url: `${CDN}/Ultrasound/henotic-diagnostics-sonography-ultrasound-pregnancy-scan-anomaly%20scan-nt-scan-kharghar-taloja%2C%20roadpali-navi%20mumbai.webp`,
-        alt: 'High-resolution abdominal ultrasound and shear-wave liver elastography suite at Henotic Diagnostics',
-        title: 'Liver Ultrasound & Elastography — Henotic Diagnostics',
-        caption: 'Correlated hepatic ultrasound, portal Doppler & fibrosis staging under MD Radiologist supervision.',
-        width: 1200,
-        height: 675,
-      },
-      {
-        url: `${CDN}/Laboratory/henotic-diagnostics.webp`,
-        alt: 'NABL-accredited automated biochemistry lab for liver function and fibrosis panels',
-        title: 'NABL Hepatic Pathology Lab — Henotic Diagnostics',
-        caption: 'ISO 15189 liver enzyme, bilirubin, viral hepatitis & FIB-4 blood panels with same-day digital PDF.',
         width: 1200,
         height: 675,
       },

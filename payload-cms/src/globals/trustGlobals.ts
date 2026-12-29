@@ -145,3 +145,12 @@ export const InterventionalCardiologyTrust: GlobalConfig = {
   hooks: { afterChange: [createGlobalRevalidateHook('interventional-cardiology-trust')] },
   fields: buildTrustGlobalFields(false),
 };
+
+export const LiverFibroscanTrust: GlobalConfig = {
+  slug: 'liver-fibroscan-trust',
+  admin: { group: 'Liver & FibroScan®' },
+  label: 'Liver & FibroScan® Trust & E-E-A-T',
+  access: { read: () => true },
+  hooks: { afterChange: [createGlobalRevalidateHook('liver-fibroscan-trust')] },
+  fields: buildTrustGlobalFields(false),
+};

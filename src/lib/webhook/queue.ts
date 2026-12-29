@@ -321,6 +321,22 @@ export async function flushAndProcess(type: string): Promise<{
         isPage: true,
         extraPageTag: (slug) => CACHE_TAGS.interventionalCardiologyPage(slug),
       },
+      'liver-fibroscan': {
+        collections: ['liver-fibroscan-panels'],
+        globalSlug: 'liver-fibroscan-trust',
+        tags: [
+          CACHE_TAGS.liverFibroscan,
+          CACHE_TAGS.liverFibroscanTrust,
+          CACHE_TAGS.liverFibroscanSilo,
+        ],
+      },
+      'liver-fibroscan-page': {
+        collections: ['liver-fibroscan-pages'],
+        globalSlug: 'liver-fibroscan-trust',
+        tags: [CACHE_TAGS.liverFibroscan, CACHE_TAGS.liverFibroscanSilo],
+        isPage: true,
+        extraPageTag: (slug) => CACHE_TAGS.liverFibroscanPage(slug),
+      },
     };
 
     const siloConfig = siloFlushMap[type];

@@ -117,7 +117,11 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
   'interventional-cardiology-pages': 'interventional-cardiology-page',
   'interventional-cardiology-procedures': 'interventional-cardiology',
   'global:interventional-cardiology-trust': 'interventional-cardiology',
-  // Specialty Generic Authority Silos (cardiology, liver-tests, genomic-sequencing, microbiome-testing, urology-tests)
+  // Liver & FibroScan® nested silo collections
+  'liver-fibroscan-pages': 'liver-fibroscan-page',
+  'liver-fibroscan-panels': 'liver-fibroscan',
+  'global:liver-fibroscan-trust': 'liver-fibroscan',
+  // Specialty Generic Authority Silos (cardiology, genomic-sequencing, microbiome-testing, urology-tests)
   'specialty-silo-categories': 'page',
   'specialty-silo-services': 'service',
   'specialty-silo-guides': 'page',
@@ -495,6 +499,15 @@ export async function POST(request: NextRequest) {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.interventionalCardiology, 'max');
       revalidateTag(CACHE_TAGS.interventionalCardiologySilo, 'max');
+    } else if (contentType === 'liver-fibroscan') {
+      revalidateTag(CACHE_TAGS.liverFibroscan, 'max');
+      revalidateTag(CACHE_TAGS.liverFibroscanTrust, 'max');
+      revalidateTag(CACHE_TAGS.liverFibroscanSilo, 'max');
+    } else if (contentType === 'liver-fibroscan-page') {
+      revalidateTag(CACHE_TAGS.liverFibroscanPage(slug), 'max');
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+      revalidateTag(CACHE_TAGS.liverFibroscan, 'max');
+      revalidateTag(CACHE_TAGS.liverFibroscanSilo, 'max');
     } else if (contentType === 'post') {
       await wpCacheInvalidate('post', slug);
       await wpCachePurgeByPrefix('posts');

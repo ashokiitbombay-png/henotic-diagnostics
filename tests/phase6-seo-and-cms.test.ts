@@ -12,6 +12,12 @@ import {
   INTERVENTIONAL_SILO_BASE_PATH,
   STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES,
 } from '@/config/interventional-cardiology';
+import {
+  LIVER_COMPARISON_GUIDE,
+  LIVER_HEALTH_HUB_PATH,
+  LIVER_SILO_BASE_PATH,
+  STATIC_LIVER_FIBROSCAN_PAGES,
+} from '@/config/liver-fibroscan';
 import { CITIES } from '@/config/cities';
 
 const ROOT = process.cwd();
@@ -55,6 +61,18 @@ describe('Phase 6 — Unified IndexNow & Payload CMS Generic Silo Parity', () =>
       ),
     ).toBe(true);
 
+    // Liver Health -> Liver Fibrosis Assessment & FibroScan® hubs + 10 pillars + guide
+    expect(urlSet.has(`https://www.henoticdiagnostics.com${LIVER_HEALTH_HUB_PATH}`)).toBe(true);
+    expect(urlSet.has(`https://www.henoticdiagnostics.com${LIVER_SILO_BASE_PATH}`)).toBe(true);
+    for (const svc of STATIC_LIVER_FIBROSCAN_PAGES) {
+      expect(
+        urlSet.has(`https://www.henoticdiagnostics.com${LIVER_SILO_BASE_PATH}/${svc.slug}`),
+      ).toBe(true);
+    }
+    expect(
+      urlSet.has(`https://www.henoticdiagnostics.com/guides/${LIVER_COMPARISON_GUIDE.slug}`),
+    ).toBe(true);
+
     // No retired legacy flat service URLs
     expect(urlSet.has('https://www.henoticdiagnostics.com/services/mri-scan')).toBe(false);
     expect(urlSet.has('https://www.henoticdiagnostics.com/services/ct-scan')).toBe(false);
@@ -83,5 +101,18 @@ describe('Phase 6 — Unified IndexNow & Payload CMS Generic Silo Parity', () =>
 
     const seedPath = path.join(ROOT, 'scripts/payload-seed-generic-silos.ts');
     expect(fs.existsSync(seedPath)).toBe(true);
+  });
+
+  it('registers the Liver & FibroScan® nested silo collections, trust global, DDL & seeder', () => {
+    const payloadConfig = fs.readFileSync(
+      path.join(ROOT, 'payload-cms/src/payload.config.ts'),
+      'utf8',
+    );
+    expect(payloadConfig).toContain('LiverFibroscanPanels');
+    expect(payloadConfig).toContain('LiverFibroscanPages');
+    expect(payloadConfig).toContain('LiverFibroscanTrust');
+
+    expect(fs.existsSync(path.join(ROOT, 'scripts/payload-seed-liver-fibroscan.ts'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'deploy/gcp-vm/sql/005-liver-fibroscan.sql'))).toBe(true);
   });
 });

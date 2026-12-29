@@ -583,6 +583,51 @@ export const InterventionalCardiologyPages: CollectionConfig = {
   fields: buildAuthorityPageFields('interventional-cardiology-procedures' as CollectionSlug),
 };
 
+export const LiverFibroscanPanels: CollectionConfig = {
+  slug: 'liver-fibroscan-panels',
+  labels: {
+    singular: 'Liver FibroScan Protocol',
+    plural: 'Liver & FibroScan Protocols (107 Catalog)',
+  },
+  admin: {
+    useAsTitle: 'title',
+    group: 'Liver & FibroScan®',
+    defaultColumns: ['code', 'title', 'category', 'modality', 'sortOrder', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: {
+    afterChange: [createCollectionRevalidateHook('liver-fibroscan-panels')],
+  },
+  defaultSort: 'sortOrder',
+  fields: buildPanelFields([
+    { name: 'slug', type: 'text', required: true, index: true },
+    { name: 'shortLabel', type: 'text' },
+    { name: 'category', type: 'text' },
+    { name: 'modality', type: 'text' },
+    { name: 'fastingWindow', type: 'text' },
+    { name: 'scanWindow', type: 'text' },
+    { name: 'reportTat', type: 'text' },
+  ]),
+};
+
+export const LiverFibroscanPages: CollectionConfig = {
+  slug: 'liver-fibroscan-pages',
+  labels: {
+    singular: 'Liver FibroScan Pillar Page',
+    plural: 'Liver & FibroScan Pillar Pages (11)',
+  },
+  admin: {
+    useAsTitle: 'keyword',
+    group: 'Liver & FibroScan®',
+    defaultColumns: ['keyword', 'slug', 'lastReviewed', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: {
+    afterChange: [createCollectionRevalidateHook('liver-fibroscan-pages')],
+  },
+  fields: buildAuthorityPageFields('liver-fibroscan-panels' as CollectionSlug),
+};
+
 export const SpecialtySiloCategories: CollectionConfig = {
   slug: 'specialty-silo-categories',
   labels: {

@@ -138,6 +138,17 @@ import {
   type InterventionalSiblingLocation,
 } from '@/config/interventional-cardiology';
 import {
+  LIVER_SILO_BASE_PATH,
+  PRIMARY_LIVER_SLUG,
+  getAllCanonicalLiverLocalities,
+  getLiverLocalitiesForShard,
+  getLiverLocationDetails,
+  getLiverMacroRegion,
+  getLiverMacroRegionForLocality,
+  type LiverMacroRegionHub,
+  type LiverSiblingLocation,
+} from '@/config/liver-fibroscan';
+import {
   PRIMARY_ULTRASOUND_SLUG,
   ULTRASOUND_SILO_BASE_PATH,
   getAllCanonicalUltrasoundLocalities,
@@ -2737,6 +2748,139 @@ export function computeInterventionalMacroHubLogistics(
     uniquePincodes,
     localities,
     cathProtocol: INTERVENTIONAL_CATH_PROTOCOL,
+    nearestHubName: macroHub.dispatchHubName,
+    nearestHubLocality: macroHub.dispatchHubLocality,
+    nearestHubPincode: macroHub.dispatchHubPincode,
+    coldChainEtaMinutes: macroHub.coldChainEta,
+    corridorSummary: macroHub.corridorSummary,
+  };
+}
+
+export const LIVER_ELASTOGRAPHY_PROTOCOL =
+  'In-center FibroScan® VCTE (kPa) + CAP™ (dB/m) & 100 Hz Spleen SSM · Auto-matched S/M/XL probes · ≥10 valid shots · IQR/median ≤30% WFUMB gating · ~2 hr MD PDF';
+
+export interface LiverHubLogistics {
+  location: LocationItem;
+  macroRegionSlug: string;
+  macroRegionName: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  nearestHubAddress: string;
+  isFlagshipHub: boolean;
+  isRegionalPartner: boolean;
+  distanceToNearestHubKm: number;
+  distanceToFlagshipKm: number;
+  coldChainEtaMinutes: string;
+  elastographyProtocol: string;
+  corridorSummary: string;
+  microNeighborhoods: string[];
+  exactPincodePartnersCount: number;
+  nearestSiblings: LiverSiblingLocation[];
+}
+
+export interface LiverMacroHubLogistics {
+  macroHub: LiverMacroRegionHub;
+  localityCount: number;
+  uniquePincodes: string[];
+  localities: LocationItem[];
+  elastographyProtocol: string;
+  nearestHubName: string;
+  nearestHubLocality: string;
+  nearestHubPincode: string;
+  coldChainEtaMinutes: string;
+  corridorSummary: string;
+}
+
+export function computeLiverLocalityLogistics(
+  locationSlug: string,
+): LiverHubLogistics | null {
+  const loc = getLiverLocationDetails(locationSlug);
+  if (!loc) return null;
+  const resolved = resolveNearestFulfillmentHub(loc.region, loc.slug, PRIMARY_LIVER_SLUG);
+  const macroHub = getLiverMacroRegionForLocality(loc);
+  const distanceToNearestHubKm = roundKm(resolved.distanceKm ?? 0);
+  const distanceToFlagshipKm = roundKm(
+    calculateHaversineKm(loc.latitude, loc.longitude, KHARGHAR_HUB.latitude, KHARGHAR_HUB.longitude),
+  );
+  const coldChainEtaMinutes =
+    loc.region === 'navi-mumbai' && distanceToFlagshipKm <= 10
+      ? 'Flagship Suite · 10–15 Min Scan & ~2 hr MD PDF'
+      : '10–15 Min Painless Scan · Same-Day ~2 hr MD PDF';
+  const corridorSummary =
+    loc.region.toLowerCase() === 'pune'
+      ? macroHub.corridorSummary
+      : getEstimatedTravelSummary(distanceToNearestHubKm, loc.region, resolved.hub);
+  const exactPincodePartnersCount = selectPartnersForPseo({
+    serviceSlug: PRIMARY_LIVER_SLUG,
+    regionSlug: loc.region,
+    locationSlug: loc.slug,
+    locationName: loc.name,
+    pincode: loc.pincode,
+    strictPincodeOnly: true,
+    limit: 12,
+  }).length;
+  const microNeighborhoods = CITY_MICRO_NEIGHBORHOODS[loc.slug.toLowerCase()] || [];
+  const allLocalities = getAllCanonicalLiverLocalities();
+  const candidates: LiverSiblingLocation[] = [];
+  for (const other of allLocalities) {
+    if (other.slug === loc.slug) continue;
+    const dist = roundKm(
+      calculateHaversineKm(loc.latitude, loc.longitude, other.latitude, other.longitude),
+    );
+    candidates.push({
+      slug: other.slug,
+      name: other.name,
+      region: other.region,
+      pincode: other.pincode,
+      distanceKm: dist,
+      href: `${LIVER_SILO_BASE_PATH}/${PRIMARY_LIVER_SLUG}/${toMacroSlug(other.region)}/${other.slug}`,
+    });
+  }
+  candidates.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+  return {
+    location: loc,
+    macroRegionSlug: macroHub.slug,
+    macroRegionName: macroHub.name,
+    nearestHubName:
+      loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubName : resolved.hub.name,
+    nearestHubLocality:
+      loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubLocality : resolved.hub.locality,
+    nearestHubPincode:
+      loc.region.toLowerCase() === 'pune' ? macroHub.dispatchHubPincode : resolved.hub.pincode,
+    nearestHubAddress: resolved.hub.address,
+    isFlagshipHub: Boolean(resolved.hub.isFlagship),
+    isRegionalPartner: resolved.isRegionalPartner,
+    distanceToNearestHubKm,
+    distanceToFlagshipKm,
+    coldChainEtaMinutes,
+    elastographyProtocol: LIVER_ELASTOGRAPHY_PROTOCOL,
+    corridorSummary,
+    microNeighborhoods,
+    exactPincodePartnersCount,
+    nearestSiblings: candidates.slice(0, 5),
+  };
+}
+
+export function computeLiverMacroHubLogistics(
+  macroRegionSlug: string,
+): LiverMacroHubLogistics | null {
+  const macroHub = getLiverMacroRegion(macroRegionSlug);
+  if (!macroHub) return null;
+  const localities = macroHub.isComposite
+    ? getAllCanonicalLiverLocalities().filter((loc) =>
+        macroHub.legacyRegionKeys.includes(loc.region),
+      )
+    : getLiverLocalitiesForShard(macroHub.slug);
+  const uniquePincodes = Array.from(
+    new Set(localities.map((l) => l.pincode).filter(Boolean)),
+  ).sort();
+  return {
+    macroHub,
+    localityCount: localities.length,
+    uniquePincodes,
+    localities,
+    elastographyProtocol: LIVER_ELASTOGRAPHY_PROTOCOL,
     nearestHubName: macroHub.dispatchHubName,
     nearestHubLocality: macroHub.dispatchHubLocality,
     nearestHubPincode: macroHub.dispatchHubPincode,

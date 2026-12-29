@@ -1,6 +1,5 @@
 export type GenericSiloCategorySlug =
   | 'cardiology'
-  | 'liver-tests'
   | 'genomic-sequencing'
   | 'microbiome-testing'
   | 'urology-tests';

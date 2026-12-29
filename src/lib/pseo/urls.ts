@@ -42,6 +42,11 @@ import { PREGNANCY_LEGACY_REDIRECT_MAP, PRIMARY_PREGNANCY_SLUG } from '@/config/
 import { PRIMARY_ULTRASOUND_SLUG, ULTRASOUND_LEGACY_REDIRECT_MAP } from '@/config/ultrasound-scan';
 import { FERTILITY_LEGACY_REDIRECT_MAP, PRIMARY_FERTILITY_SLUG } from '@/config/womens-fertility';
 import { PRIMARY_WES_SLUG } from '@/config/wes-test';
+import {
+  LIVER_CORE_PILLAR_SLUGS,
+  LIVER_SILO_BASE_PATH,
+  resolveCanonicalLiverPillarSlug,
+} from '@/config/liver-fibroscan';
 
 export const SITE_URL = 'https://www.henoticdiagnostics.com';
 
@@ -322,6 +327,18 @@ export function resolveService(slug: string): ResolvedService | null {
   if (category) {
     return { category, service: primary, kind: 'generic', ownsLocations: !NO_LOCATION_SERVICES.has(primary) };
   }
+  const liverPillar =
+    raw === 'liver-fibrosis-assessment'
+      ? ''
+      : resolveCanonicalLiverPillarSlug(raw);
+  if (liverPillar !== undefined) {
+    return {
+      category: 'liver-health/liver-fibrosis-assessment',
+      service: liverPillar,
+      kind: 'silo',
+      ownsLocations: Boolean(liverPillar && LIVER_CORE_PILLAR_SLUGS.includes(liverPillar)),
+    };
+  }
   return null;
 }
 
@@ -353,6 +370,9 @@ const SILO_CATEGORY_LABELS: Record<string, string> = {
   'mri-services': 'MRI Services',
   'ct-scans': 'CT Scan Services',
   'pet-ct-scans': 'PET CT & Nuclear Medicine',
+  'liver-health': 'Liver Health & FibroScan®',
+  'liver-health/liver-fibrosis-assessment': 'Liver Fibrosis Assessment & FibroScan®',
+  'liver-fibroscan': 'Liver & FibroScan®',
 };
 
 /** Human-readable label for a unified category slug (breadcrumbs, sitemaps, schema). */

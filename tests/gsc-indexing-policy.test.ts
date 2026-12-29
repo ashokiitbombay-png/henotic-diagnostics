@@ -511,12 +511,16 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
           parts[1] === 'ct-scans' ||
           parts[1] === 'pet-ct-scans' ||
           parts[1] === 'cardiology' ||
-          parts[1] === 'liver-tests' ||
+          parts[1] === 'liver-health' ||
           parts[1] === 'genomic-sequencing' ||
           parts[1] === 'microbiome-testing' ||
           parts[1] === 'urology-tests'
         ) {
           if (parts[1] === 'cardiology' && parts[2] === 'interventional-cardiology') {
+            if (parts.length >= 4) {
+              expect(parts[3].length, hop1!.destination).toBeGreaterThan(2);
+            }
+          } else if (parts[1] === 'liver-health' && parts[2] === 'liver-fibrosis-assessment') {
             if (parts.length >= 4) {
               expect(parts[3].length, hop1!.destination).toBeGreaterThan(2);
             }
@@ -654,7 +658,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       '/sitemaps/services-pet-ct-scans.xml',
       '/sitemaps/services-cardiology.xml',
       '/sitemaps/services-interventional-cardiology.xml',
-      '/sitemaps/services-liver-tests.xml',
+      '/sitemaps/services-liver-fibroscan.xml',
       '/sitemaps/services-microbiome-testing.xml',
       '/sitemaps/services-urology-tests.xml',
     ]) {
@@ -987,7 +991,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     const llmsTxt = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms.txt'), 'utf8');
     expect(llmsTxt).toContain('llms-full.txt');
     expect(llmsTxt).toContain('sitemap.xml');
-    expect(llmsTxt).toContain('/services/liver-tests/fibroscan');
+    expect(llmsTxt).toContain('/services/liver-health/liver-fibrosis-assessment/liver-fibroscan');
     expect(llmsTxt).not.toContain('/services/liver-fibroscan');
   });
 

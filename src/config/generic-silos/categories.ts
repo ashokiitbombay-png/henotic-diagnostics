@@ -2,7 +2,6 @@ import type { GenericSiloCategoryConfig, GenericSiloCategorySlug } from './types
 
 export const GENERIC_SILO_CATEGORY_SLUGS: GenericSiloCategorySlug[] = [
   'cardiology',
-  'liver-tests',
   'genomic-sequencing',
   'microbiome-testing',
   'urology-tests',
@@ -113,113 +112,6 @@ export const GENERIC_SILO_CATEGORIES: Record<GenericSiloCategorySlug, GenericSil
       {
         question: 'How soon are digital cardiac test reports delivered?',
         answer: 'Resting ECG PDFs are typically issued within 30–60 minutes, while 2D Echo, Color Echo, TMT, and Stress Echo reports are delivered the same day within 2–4 hours. Holter and ABPM reports are delivered within 24 hours after the wearable monitor is returned and analyzed.',
-      },
-    ],
-  },
-  'liver-tests': {
-    slug: 'liver-tests',
-    eyebrow: 'Non-Invasive Hepatology & Elastography · 11 Tests',
-    h1: 'Liver FibroScan & Elastography Testing',
-    metaTitle: 'Liver FibroScan, Elastography & Fatty Liver | Henotic',
-    metaDescription:
-      'Painless FibroScan (kPa + CAP), liver elastography, fatty liver grading & cirrhosis screening with fast specialist reporting and transparent pricing.',
-    quickAnswer:
-      'Our liver diagnostics suite offers painless, radiation-free FibroScan (transient elastography) measuring both liver stiffness (kPa for F0–F4 fibrosis staging) and Controlled Attenuation Parameter (CAP dB/m for S0–S3 fatty liver grading), alongside shear-wave liver elastography, cirrhosis monitoring, and chronic liver disease screening panels.',
-    heroGradientClass: 'from-amber-950 via-[#2c1a0e] to-[#1e1b4b]',
-    accentBadgeClass: 'bg-amber-400/20 text-amber-100 border-amber-300/30',
-    clinicalReviewer: {
-      name: 'Dr. Pratibha Patil',
-      credentials: 'MD Radiodiagnosis',
-      role: 'Senior Consultant Radiologist',
-    },
-    accreditationBadges: [
-      'NABL ISO 15189 Lab Partner',
-      'Painless 10-Min Scan',
-      'kPa + CAP Quantitative Report',
-      'Same-Day Digital PDF',
-    ],
-    modalityComparisonTitle: 'Comparing Liver FibroScan, Ultrasound & LFT Blood Panels',
-    modalityComparisonHeaders: ['Clinical Dimension', 'FibroScan (TE + CAP)', 'Abdominal Ultrasound', 'LFT & FIB-4 Blood Panel'],
-    modalityComparisonRows: [
-      {
-        label: 'What It Quantifies',
-        col1: 'Exact liver stiffness (kPa, F0–F4) & fat content (CAP dB/m, S0–S3)',
-        col2: 'Liver size, gross echogenicity, gallstones, ducts, spleen & ascites',
-        col3: 'Liver enzymes (AST/ALT/GGT/ALP), bilirubin, albumin & platelets',
-      },
-      {
-        label: 'Detects Early Fibrosis?',
-        col1: 'Yes — quantifies subtle F1–F2 stiffening before cirrhosis appears',
-        col2: 'Limited — mainly detects late nodular or shrunken cirrhotic liver',
-        col3: 'Indirect — normal LFTs do NOT rule out significant fibrosis',
-      },
-      {
-        label: 'Invasiveness & Comfort',
-        col1: 'Non-invasive probe touch on right ribs (~10 minutes)',
-        col2: 'Non-invasive gel scan (~15 minutes)',
-        col3: 'Single venous blood draw (home pickup available)',
-      },
-      {
-        label: 'Recommended Fasting',
-        col1: 'Strict 3–4 hours fasting (prevents false high kPa)',
-        col2: '6–8 hours fasting recommended for gallbladder assessment',
-        col3: '8–12 hours if paired with lipid/glucose metabolic panels',
-      },
-      {
-        label: 'Ideal Monitoring Cadence',
-        col1: 'Every 6–12 months for MASLD/NAFLD, alcohol or hepatitis follow-up',
-        col2: 'Every 6 months for focal lesion surveillance in cirrhosis',
-        col3: 'Every 3–6 months during metabolic or antiviral therapy',
-      },
-    ],
-    prepProtocolCards: [
-      {
-        title: 'Fast for 3–4 Hours',
-        detail: 'Eating increases hepatic blood flow and artificially elevates stiffness (kPa) readings; plain water is allowed.',
-      },
-      {
-        title: 'Wear Loose Clothing',
-        detail: 'Wear a shirt or top that easily exposes the right lower rib cage while lying comfortably flat with your right arm raised.',
-      },
-      {
-        title: 'Share Body Habitus Notes',
-        detail: 'Tell the desk at booking if you have ascites or a higher BMI so the appropriate probe size (M or XL) is scheduled.',
-      },
-      {
-        title: 'Carry Recent LFT & USG',
-        detail: 'Bring ALT, AST, platelets, HbA1c, and prior ultrasound reports so stiffness scores correlate cleanly with FIB-4 risk.',
-      },
-    ],
-    reportTatSummary: 'Same-day quantitative PDF (2–4 hrs) with kPa, IQR/Med validity & CAP score.',
-    collectionMode: 'center',
-    guideSlug: 'fibroscan-vs-liver-ultrasound-vs-lft-fatty-liver-guide',
-    guideTitle: 'FibroScan vs Liver Ultrasound vs LFT: Fatty Liver Guide',
-    guideCtaSummary: 'Understand why normal LFT enzymes can miss silent fibrosis and when doctors pair FibroScan (kPa/CAP) with ultrasound.',
-    featuredSlugs: ['fibroscan', 'liver-elastography', 'fatty-liver-scan', 'liver-stiffness-test', 'cirrhosis-screening', 'liver-fibrosis-assessment'],
-    faqs: [
-      {
-        question: 'Can FibroScan replace a liver biopsy?',
-        answer: 'For routine fatty liver (MASLD/NAFLD) grading and tracking fibrosis progression over time, FibroScan reliably separates mild from advanced scarring without needles, pain, or recovery time. Biopsy is still reserved for ambiguous autoimmune, overlap, or unexplained cholestatic liver diseases.',
-      },
-      {
-        question: 'What do kPa and CAP numbers mean on a FibroScan report?',
-        answer: 'kPa (kilopascals) measures stiffness reflecting fibrosis — typically below ~7 kPa suggests minimal scarring (F0–F1), while higher values indicate advancing fibrosis requiring hepatologist correlation. CAP (dB/m) measures liver fat (steatosis), typically graded S0 to S3 above ~240–290 dB/m.',
-      },
-      {
-        question: 'Why must I fast for 3–4 hours before a liver stiffness test?',
-        answer: 'Digesting a meal transiently increases blood flow through the portal vein into the liver, which can artificially raise stiffness readings by 1–3 kPa and overstate fibrosis stage. Plain water is fine during the fast.',
-      },
-      {
-        question: 'Can acute hepatitis or heavy alcohol skew FibroScan results?',
-        answer: 'Yes. Active inflammation (very high ALT/AST), acute congestion, biliary obstruction, or non-fasting state can elevate kPa independently of true scarring. Doctors always interpret kPa alongside recent LFTs, clinical context, and IQR/Median validity below 30%.',
-      },
-      {
-        question: 'What is the difference between FibroScan and shear-wave liver elastography?',
-        answer: 'FibroScan uses dedicated vibration-controlled transient elastography (VCTE) with CAP fat quantification on a non-imaging probe. Ultrasound shear-wave elastography (SWE/ARFI) overlays stiffness maps directly onto live B-mode liver images, which helps avoid cysts or focal masses.',
-      },
-      {
-        question: 'How quickly will I receive my fatty liver or cirrhosis screening report?',
-        answer: 'Quantitative FibroScan and liver elastography reports — including valid measurement count, median kPa, IQR/Med percentage, and CAP score — are delivered digitally on the same day, usually within 2–4 hours.',
       },
     ],
   },

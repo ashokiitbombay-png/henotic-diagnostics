@@ -272,6 +272,114 @@ export function listPublishedInterventionalCardiologyPages(
 }
 
 /**
+ * Nested Liver Health → Liver Fibrosis Assessment & FibroScan® silo inventory:
+ *   - 1 L2 Hub (`/services/liver-health`)
+ *   - 1 L2.5 Sub-Hub (`/services/liver-health/liver-fibrosis-assessment`)
+ *   - 10 L3 service pillars
+ *   - 10 × 9 L4 regional macro-hubs
+ *   - L5 localities: primary `liver-fibroscan` emits all 349 canonical localities;
+ *     other 9 pillars emit high-intent Navi Mumbai + metro localities in XML sitemap
+ *     (all L5 URLs resolve 200 OK via ISR).
+ */
+export function listPublishedLiverFibroscanPages(
+  options: { sitemapOnly?: boolean } = {},
+): PublishedPageRecord[] {
+  const hubPath = '/services/liver-health';
+  const basePath = '/services/liver-health/liver-fibrosis-assessment';
+  const primarySlug = 'liver-fibroscan';
+  const slugs = [
+    'liver-fibroscan',
+    'liver-elastography',
+    'fatty-liver-assessment',
+    'fatty-liver-screening',
+    'fatty-liver-scan',
+    'liver-health-assessment',
+    'liver-screening',
+    'liver-stiffness-test',
+    'cirrhosis-screening',
+    'chronic-liver-disease-screening',
+  ];
+  const nodes = getLocationNodes('pet-ct-scans', 'pet-ct');
+  const out: PublishedPageRecord[] = [];
+
+  out.push({
+    path: hubPath,
+    level: 'category',
+    category: 'liver-fibroscan',
+    templateType: 'silo',
+    title: 'Liver Health',
+    status: getEffectiveStatus(hubPath),
+    inSitemap: true,
+    priority: 0.92,
+    changefreq: 'weekly',
+    lastmod: SITEMAP_LASTMOD,
+  });
+
+  out.push({
+    path: basePath,
+    level: 'category',
+    category: 'liver-fibroscan',
+    templateType: 'silo',
+    title: 'Liver Fibrosis Assessment & FibroScan®',
+    status: getEffectiveStatus(basePath),
+    inSitemap: true,
+    priority: 0.95,
+    changefreq: 'weekly',
+    lastmod: SITEMAP_LASTMOD,
+  });
+
+  for (const svc of slugs) {
+    const svcPath = `${basePath}/${svc}`;
+    out.push({
+      path: svcPath,
+      level: 'service',
+      category: 'liver-fibroscan',
+      service: svc,
+      templateType: 'silo',
+      title: formatSlug(svc),
+      status: getEffectiveStatus(svcPath),
+      inSitemap: true,
+      priority: 0.9,
+      changefreq: 'weekly',
+      lastmod: SITEMAP_LASTMOD,
+    });
+
+    for (const node of nodes) {
+      const nodePath =
+        node.kind === 'macro'
+          ? `${svcPath}/${node.slug}`
+          : `${svcPath}/${node.macroRegion}/${node.slug}`;
+      const inSitemap =
+        svc === primarySlug
+          ? true
+          : node.kind === 'macro' || isHighIntentSubServiceSitemapLocality(node.region, node.slug);
+      out.push({
+        path: nodePath,
+        level: 'location',
+        category: 'liver-fibroscan',
+        service: svc,
+        location: node.slug,
+        locationKind: node.kind,
+        region: node.region,
+        pincode: node.pincode,
+        templateType: 'silo',
+        title:
+          node.kind === 'macro'
+            ? `${formatSlug(svc)} in ${formatSlug(node.slug)}`
+            : `${formatSlug(svc)} in ${formatSlug(node.slug)}, ${getRegionDisplayName(node.region)}`,
+        status: getEffectiveStatus(nodePath),
+        inSitemap,
+        priority: node.kind === 'macro' ? 0.85 : 0.7,
+        changefreq: node.kind === 'macro' ? 'weekly' : 'monthly',
+        lastmod: SITEMAP_LASTMOD,
+      });
+    }
+  }
+
+  return out.filter((p) => p.status === 'published' && (!options.sitemapOnly || p.inSitemap));
+}
+
+/**
  * Route guard: resolves an L2/L3/L4/L5 path to its effective status, or `null` when the
  * page does not exist in the catalogue (→ 404).
  *   - 1 arg:  /services/{category}

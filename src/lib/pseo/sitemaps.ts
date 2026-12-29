@@ -17,6 +17,7 @@ import { getHeroImageForService } from '@/config/services';
 import blogRedirects from '@/config/blog-redirects.json';
 import {
   listPublishedInterventionalCardiologyPages,
+  listPublishedLiverFibroscanPages,
   listPublishedPagesForCategory,
   type PublishedPageRecord,
 } from '@/lib/queries/published-pages';
@@ -52,6 +53,12 @@ import {
   getInterventionalPageBySlug,
   toAbsoluteInterventionalImageUrl,
 } from '@/config/interventional-cardiology';
+import {
+  LIVER_DEFAULT_SERP_TRIO,
+  STATIC_LIVER_GUIDES,
+  getLiverPageBySlug,
+  toAbsoluteLiverImageUrl,
+} from '@/config/liver-fibroscan';
 import { STATIC_GENERIC_SILO_GUIDES } from '@/config/generic-silos';
 import {
   getSerpGalleryForCategory,
@@ -119,6 +126,23 @@ function renderUrlset(entries: UrlEntry[]): string {
 }
 
 function recordToEntry(r: PublishedPageRecord): UrlEntry {
+  if (r.category === 'liver-fibroscan' && (r.level === 'category' || r.level === 'service')) {
+    const trio =
+      r.level === 'service' && r.service
+        ? getLiverPageBySlug(r.service)?.serpGallery ?? LIVER_DEFAULT_SERP_TRIO
+        : LIVER_DEFAULT_SERP_TRIO;
+    return {
+      loc: absoluteUrl(r.path),
+      lastmod: r.lastmod,
+      changefreq: r.changefreq,
+      priority: r.priority,
+      images: trio.map((img) => ({
+        loc: toAbsoluteLiverImageUrl(img.url),
+        title: img.title,
+        caption: img.caption,
+      })),
+    };
+  }
   if (r.category === 'interventional-cardiology' && (r.level === 'category' || r.level === 'service')) {
     const trio =
       r.level === 'service' && r.service
@@ -201,6 +225,7 @@ function allGuideSlugs(): string[] {
     ...STATIC_CT_GUIDES,
     ...STATIC_PET_CT_GUIDES,
     ...STATIC_INTERVENTIONAL_GUIDES,
+    ...STATIC_LIVER_GUIDES,
     ...STATIC_GENERIC_SILO_GUIDES,
   ];
   return Array.from(new Set(guides.map((g) => g.slug)));
@@ -302,6 +327,7 @@ export function listSitemapShards(): string[] {
     }
     if (category === 'cardiology') {
       shards.push('services-interventional-cardiology.xml');
+      shards.push('services-liver-fibroscan.xml');
     }
   }
   return shards;
@@ -327,6 +353,10 @@ export function buildSitemapShardXml(filename: string): string | null {
   if (clean === 'partners.xml') return renderUrlset(buildPartnerEntries());
   if (clean === 'services-interventional-cardiology.xml') {
     const records = listPublishedInterventionalCardiologyPages({ sitemapOnly: true });
+    return renderUrlset(records.map(recordToEntry));
+  }
+  if (clean === 'services-liver-fibroscan.xml') {
+    const records = listPublishedLiverFibroscanPages({ sitemapOnly: true });
     return renderUrlset(records.map(recordToEntry));
   }
 

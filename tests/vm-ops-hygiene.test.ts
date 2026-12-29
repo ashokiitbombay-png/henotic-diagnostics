@@ -121,7 +121,7 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
     expect(deploySh).toContain(' /services/ct-scans/ct-scan ');
     expect(deploySh).toContain(' /services/cardiology/interventional-cardiology ');
     expect(deploySh).toContain(' /services/cardiology/2d-echo ');
-    expect(deploySh).toContain(' /services/liver-tests/fibroscan ');
+    expect(deploySh).toContain(' /services/liver-health/liver-fibrosis-assessment/liver-fibroscan ');
     expect(deploySh).toContain(' /sitemaps/services-cardiology.xml ');
     expect(deploySh).toContain(' /sitemaps/services-urology-tests.xml ');
     expect(deploySh).toContain(' /guides/coronary-angioplasty-vs-stenting-vs-ffr-ivus-tavr-guide ');

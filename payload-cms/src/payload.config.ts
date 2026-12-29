@@ -54,6 +54,8 @@ import {
   PetCtPages,
   InterventionalCardiologyProcedures,
   InterventionalCardiologyPages,
+  LiverFibroscanPanels,
+  LiverFibroscanPages,
   SpecialtySiloCategories,
   SpecialtySiloServices,
   SpecialtySiloGuides,
@@ -76,6 +78,7 @@ import {
   CtTrust,
   PetCtTrust,
   InterventionalCardiologyTrust,
+  LiverFibroscanTrust,
 } from './globals/trustGlobals';
 
 const filename = fileURLToPath(import.meta.url);
@@ -133,6 +136,8 @@ export default buildConfig({
     PetCtPages,
     InterventionalCardiologyProcedures,
     InterventionalCardiologyPages,
+    LiverFibroscanPanels,
+    LiverFibroscanPages,
     SpecialtySiloCategories,
     SpecialtySiloServices,
     SpecialtySiloGuides,
@@ -165,6 +170,7 @@ export default buildConfig({
     CtTrust,
     PetCtTrust,
     InterventionalCardiologyTrust,
+    LiverFibroscanTrust,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || 'henotic-payload-build-placeholder-secret',

@@ -33,6 +33,12 @@ import {
   INTERVENTIONAL_SILO_BASE_PATH,
   STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES,
 } from '../src/config/interventional-cardiology';
+import {
+  LIVER_COMPARISON_GUIDE,
+  LIVER_HEALTH_HUB_PATH,
+  LIVER_SILO_BASE_PATH,
+  STATIC_LIVER_FIBROSCAN_PAGES,
+} from '../src/config/liver-fibroscan';
 import { getCategorySlugs } from '../src/lib/pseo/engine';
 import { buildSitemapShardXml, listSitemapShards } from '../src/lib/pseo/sitemaps';
 
@@ -93,6 +99,14 @@ export async function collectIndexNowUrls(
     }
     urlSet.add(`${BASE_URL}/guides/${INTERVENTIONAL_COMPARISON_GUIDE.slug}`);
 
+    // Liver Health -> Liver Fibrosis Assessment & FibroScan® nested silo: hubs + 10 pillars + guide
+    urlSet.add(`${BASE_URL}${LIVER_HEALTH_HUB_PATH}`);
+    urlSet.add(`${BASE_URL}${LIVER_SILO_BASE_PATH}`);
+    for (const svc of STATIC_LIVER_FIBROSCAN_PAGES) {
+      urlSet.add(`${BASE_URL}${LIVER_SILO_BASE_PATH}/${svc.slug}`);
+    }
+    urlSet.add(`${BASE_URL}/guides/${LIVER_COMPARISON_GUIDE.slug}`);
+
     return Array.from(urlSet);
   }
 
@@ -146,6 +160,13 @@ export async function collectIndexNowUrls(
     urlSet.add(`${BASE_URL}${INTERVENTIONAL_SILO_BASE_PATH}/${proc.slug}`);
   }
   urlSet.add(`${BASE_URL}/guides/${INTERVENTIONAL_COMPARISON_GUIDE.slug}`);
+
+  urlSet.add(`${BASE_URL}${LIVER_HEALTH_HUB_PATH}`);
+  urlSet.add(`${BASE_URL}${LIVER_SILO_BASE_PATH}`);
+  for (const svc of STATIC_LIVER_FIBROSCAN_PAGES) {
+    urlSet.add(`${BASE_URL}${LIVER_SILO_BASE_PATH}/${svc.slug}`);
+  }
+  urlSet.add(`${BASE_URL}/guides/${LIVER_COMPARISON_GUIDE.slug}`);
 
   for (const city of CITIES) {
     urlSet.add(`${BASE_URL}/city/${city.slug}`);

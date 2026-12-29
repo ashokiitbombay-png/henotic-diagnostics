@@ -144,6 +144,16 @@ import {
   STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES,
   isInterventionalPillarSlug,
 } from '@/config/interventional-cardiology';
+import {
+  LIVER_COMPARISON_GUIDE,
+  LIVER_HEALTH_HUB_PATH,
+  LIVER_MACRO_HUBS,
+  LIVER_SILO_BASE_PATH,
+  LIVER_VARIANT_ALIAS_REDIRECT_MAP,
+  PRIMARY_LIVER_SLUG,
+  STATIC_LIVER_FIBROSCAN_PAGES,
+  isLiverPillarSlug,
+} from '@/config/liver-fibroscan';
 import { GENERIC_SILO_CATEGORIES, STATIC_GENERIC_SILO_GUIDES } from '@/config/generic-silos';
 import { Map, FileText, Stethoscope, MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import { servicePath } from '@/lib/pseo/urls';
@@ -297,6 +307,9 @@ export default function HTMLSitemap() {
             <a href="/api/schema/interventional-cardiology" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Interventional Cardiology JSON-LD
             </a>
+            <a href="/api/schema/liver-fibroscan" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
+              <FileText size={16} /> Liver &amp; FibroScan® JSON-LD
+            </a>
             <a href="/robots.txt" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Robots.txt
             </a>
@@ -346,7 +359,8 @@ export default function HTMLSitemap() {
               { name: 'CT Scan Services Hub (128-Slice MDCT)', href: CT_SILO_BASE_PATH },
               { name: 'CT Scan vs HRCT vs MRI & Ultrasound Guide', href: `/guides/${CT_COMPARISON_GUIDE.slug}` },
               { name: GENERIC_SILO_CATEGORIES.cardiology.h1, href: '/services/cardiology' },
-              { name: GENERIC_SILO_CATEGORIES['liver-tests'].h1, href: '/services/liver-tests' },
+              { name: 'Liver Health & FibroScan® Hub (107 Protocols)', href: LIVER_SILO_BASE_PATH },
+              { name: 'FibroScan vs Ultrasound vs LFT Guide', href: `/guides/${LIVER_COMPARISON_GUIDE.slug}` },
               { name: GENERIC_SILO_CATEGORIES['genomic-sequencing'].h1, href: '/services/genomic-sequencing' },
               { name: GENERIC_SILO_CATEGORIES['microbiome-testing'].h1, href: '/services/microbiome-testing' },
               { name: GENERIC_SILO_CATEGORIES['urology-tests'].h1, href: '/services/urology-tests' },
@@ -1344,6 +1358,66 @@ export default function HTMLSitemap() {
           </div>
         </section>
 
+        {/* Liver Health -> Liver Fibrosis Assessment & FibroScan® (5-Level Nested Silo — 10 Pillars + Sub-Hub) */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center"><BookOpen size={20} className="text-emerald-700" /></div>
+            Liver Health &rarr; Liver Fibrosis Assessment &amp; FibroScan&reg; (5-Level Silo)
+          </h2>
+          <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6 space-y-6">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-emerald-800 mb-3">
+                Hubs, All 10 Canonical Liver &amp; FibroScan&reg; Pages &amp; Clinical Guide
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <Link
+                  href={LIVER_HEALTH_HUB_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition-all"
+                >
+                  Liver Health Category Hub
+                </Link>
+                <Link
+                  href={LIVER_SILO_BASE_PATH}
+                  className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
+                >
+                  Liver Fibrosis Assessment Hub (107 Protocols)
+                </Link>
+                {STATIC_LIVER_FIBROSCAN_PAGES.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`${LIVER_SILO_BASE_PATH}/${p.slug}`}
+                    className="px-3.5 py-2.5 rounded-xl bg-white border border-purple-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all"
+                  >
+                    {p.keyword} ({p.startingPriceLabel})
+                  </Link>
+                ))}
+                <Link
+                  href={`/guides/${LIVER_COMPARISON_GUIDE.slug}`}
+                  className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-all"
+                >
+                  Guide: {LIVER_COMPARISON_GUIDE.keyword}
+                </Link>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-wider text-purple-800 mb-3">
+                Liver FibroScan&reg; Test — 9 Regional Macro-Hubs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {LIVER_MACRO_HUBS.map((hub) => (
+                  <Link
+                    key={hub.slug}
+                    href={`${LIVER_SILO_BASE_PATH}/${PRIMARY_LIVER_SLUG}/${hub.slug}`}
+                    className="px-3 py-2 rounded-lg bg-purple-50/40 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-800 transition-all text-center"
+                  >
+                    FibroScan&reg; in {hub.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Services by Category */}
         <section className="mb-12">
           <h2 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
@@ -1365,6 +1439,7 @@ export default function HTMLSitemap() {
                 !(s in FERTILITY_SILO_REDIRECTED_SLUGS && !isFertilityPillarSlug(s)) &&
                 !(s in MRI_SILO_REDIRECTED_SLUGS && !isMriPillarSlug(s)) &&
                 !(s in PET_CT_VARIANT_ALIAS_REDIRECT_MAP) &&
+                !(s in LIVER_VARIANT_ALIAS_REDIRECT_MAP) &&
                 s !== 'brain-ct-scan' &&
                 s !== 'ct-coronary-angiography' &&
                 s !== 'diagnostic-services' &&
@@ -1417,7 +1492,11 @@ export default function HTMLSitemap() {
                         ? `${PET_CT_SILO_BASE_PATH}/${slug}`
                         : isInterventionalPillarSlug(slug)
                           ? `${INTERVENTIONAL_SILO_BASE_PATH}/${slug}`
-                          : servicePath(slug)
+                          : isLiverPillarSlug(slug)
+                            ? `${LIVER_SILO_BASE_PATH}/${slug}`
+                            : slug === 'liver-fibrosis-assessment'
+                              ? LIVER_SILO_BASE_PATH
+                              : servicePath(slug)
                       }
                       className="px-3 py-2 rounded-lg bg-white border border-slate-100 text-xs font-semibold text-slate-600 hover:border-purple-300 hover:text-purple-600 transition-all truncate"
                       title={formatSlug(slug)}
@@ -1511,6 +1590,14 @@ export default function HTMLSitemap() {
                   className="px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-900 hover:border-rose-300 hover:bg-rose-100 transition-all text-center"
                 >
                   Interventional Cardiology
+                </a>
+                <a
+                  href="/api/schema/liver-fibroscan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 hover:border-emerald-300 hover:bg-emerald-100 transition-all text-center"
+                >
+                  Liver &amp; FibroScan&reg;
                 </a>
               </div>
             </div>

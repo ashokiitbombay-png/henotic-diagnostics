@@ -43,21 +43,20 @@ function emitGroupedRegionAliases(out: RedirectRule[], srcBase: string, dstBase:
 
 /** Universal 6-rule in-silo region-alias normalizer across all 21 categories (16 silos + 5 generic). */
 function universalInSiloRegionAliasRedirects(): RedirectRule[] {
-  const all21Cats = Array.from(
+  const all20Cats = Array.from(
     new Set([
       ...SILO_CATEGORY_SLUGS,
       'cardiology',
-      'liver-tests',
       'genomic-sequencing',
       'microbiome-testing',
       'urology-tests',
     ]),
   );
-  const thane20Cats = all21Cats.filter((c) => c !== 'mri-services');
+  const thane19Cats = all20Cats.filter((c) => c !== 'mri-services');
   return [
-    rule(`/services/:anyCat(${all21Cats.join('|')})/:svc/pune-city/:location*`, '/services/:anyCat/:svc/pune/:location*'),
-    rule(`/services/:anyCat(${all21Cats.join('|')})/:svc/:subReg(${SUBURB_REGIONS})/:location*`, '/services/:anyCat/:svc/:subReg-mumbai/:location*'),
-    rule(`/services/:thaneCat(${thane20Cats.join('|')})/:svc/mumbai-suburban`, '/services/:thaneCat/:svc/thane'),
+    rule(`/services/:anyCat(${all20Cats.join('|')})/:svc/pune-city/:location*`, '/services/:anyCat/:svc/pune/:location*'),
+    rule(`/services/:anyCat(${all20Cats.join('|')})/:svc/:subReg(${SUBURB_REGIONS})/:location*`, '/services/:anyCat/:svc/:subReg-mumbai/:location*'),
+    rule(`/services/:thaneCat(${thane19Cats.join('|')})/:svc/mumbai-suburban`, '/services/:thaneCat/:svc/thane'),
     rule('/services/mri-services/:svc/mumbai-suburban', '/services/mri-services/:svc/western-suburbs-mumbai'),
     rule('/services/womens-fertility/:svc/south-central-mumbai/:location*', '/services/womens-fertility/:svc/south-mumbai/:location*'),
   ];
@@ -492,6 +491,7 @@ function sitemapRedirects(): RedirectRule[] {
   }
 
   // Retired tiered static chunks (sitemap-core.xml, sitemap-tier1a.xml, sitemap-pune-1.xml, …)
+  out.push(rule('/sitemaps/services-liver-tests.xml', '/sitemaps/services-liver-fibroscan.xml'));
   out.push(rule('/sitemaps/services-pet-ct-scans-:chunk(1|2).xml', '/sitemaps/services-pet-ct-scans.xml'));
   out.push(rule('/sitemaps/sitemap-:rest(.+)', '/sitemap.xml'));
   return out;
@@ -527,6 +527,7 @@ function schemaRedirects(): RedirectRule[] {
   if (sameSchema.length > 0) {
     out.push(rule(`/api/schema/:same(${sameSchema.join('|')})-catalog`, '/api/schema/:same'));
   }
+  out.push(rule('/api/schema/liver-tests', '/api/schema/liver-fibroscan'));
   return out;
 }
 
@@ -553,12 +554,82 @@ function partnerComplianceRedirects(): RedirectRule[] {
 }
 
 /** Ordered rule list — MUST be placed after the 13 dedicated silo sections in next.config.ts. */
+const LIVER_FIBROSCAN_PILLAR_SLUGS = [
+  'liver-fibroscan',
+  'liver-elastography',
+  'fatty-liver-assessment',
+  'fatty-liver-screening',
+  'fatty-liver-scan',
+  'liver-health-assessment',
+  'liver-screening',
+  'liver-stiffness-test',
+  'cirrhosis-screening',
+  'chronic-liver-disease-screening',
+] as const;
+
+/**
+ * Legacy `/services/liver-tests/*` and flat Liver & FibroScan® URLs -> single-hop 301
+ * into `/services/liver-health/liver-fibrosis-assessment/[service][/:region][/:location]`.
+ * Kept compact with path-to-regexp to stay well under the 700 custom-routes ceiling.
+ */
+function liverFibroscanSiloRedirects(): RedirectRule[] {
+  const out: RedirectRule[] = [];
+  const base = '/services/liver-health/liver-fibrosis-assessment';
+  const primary = `${base}/liver-fibroscan`;
+
+  // Duplicate segment guard
+  out.push(rule(`${base}/liver-fibrosis-assessment`, base));
+
+  // Legacy hub + liver-fibrosis-assessment under /services/liver-tests or flat
+  out.push(rule(`/services/liver-tests/liver-fibrosis-assessment/:idReg(${IDENTITY_REGIONS})/:location*`, `${primary}/:idReg/:location*`));
+  out.push(rule(`/services/liver-tests/liver-fibrosis-assessment/:subReg(${SUBURB_REGIONS})/:location*`, `${primary}/:subReg-mumbai/:location*`));
+  out.push(rule('/services/liver-tests/liver-fibrosis-assessment', base));
+  out.push(rule('/services/liver-fibrosis-assessment', base));
+  out.push(rule('/services/liver-tests', base));
+
+  // Aliases (`fibroscan`, `fibroscan-test`, `liver-fibroscan`) -> primary pillar (1-hop 301)
+  const fibSrc = '/services/:optLiv(liver-tests)?/:lfFib(fibroscan|fibroscan-test|liver-fibroscan)';
+  out.push(rule(`${fibSrc}/pune/pune-city`, `${primary}/pune`));
+  out.push(rule(`${fibSrc}/:cReg(${CANONICAL_9_REGIONS})/:location*`, `${primary}/:cReg/:location*`));
+  out.push(rule(`${fibSrc}/:subReg(${SUBURB_REGIONS})/:location*`, `${primary}/:subReg-mumbai/:location*`));
+  out.push(rule(`${fibSrc}/mumbai-suburban/:location*`, `${primary}/thane/:location*`));
+  out.push(rule(fibSrc, primary));
+
+  // `hepatic-elastography` -> `liver-elastography` (1-hop 301)
+  const hepSrc = '/services/:optLiv(liver-tests)?/hepatic-elastography';
+  out.push(rule(`${hepSrc}/:cReg(${CANONICAL_9_REGIONS})/:location*`, `${base}/liver-elastography/:cReg/:location*`));
+  out.push(rule(`${hepSrc}/:subReg(${SUBURB_REGIONS})/:location*`, `${base}/liver-elastography/:subReg-mumbai/:location*`));
+  out.push(rule(hepSrc, `${base}/liver-elastography`));
+
+  // All 9 non-primary canonical slugs under /services/liver-tests or flat -> nested L3/L4/L5
+  const otherSlugs = LIVER_FIBROSCAN_PILLAR_SLUGS.filter((s) => s !== 'liver-fibroscan');
+  const otherSrc = `/services/:optLiv(liver-tests)?/:lfSvc(${otherSlugs.join('|')})`;
+  out.push(rule(`${otherSrc}/pune/pune-city`, `${base}/:lfSvc/pune`));
+  out.push(rule(`${otherSrc}/:cReg(${CANONICAL_9_REGIONS})/:location*`, `${base}/:lfSvc/:cReg/:location*`));
+  out.push(rule(`${otherSrc}/:subReg(${SUBURB_REGIONS})/:location*`, `${base}/:lfSvc/:subReg-mumbai/:location*`));
+  out.push(rule(`${otherSrc}/mumbai-suburban/:location*`, `${base}/:lfSvc/thane/:location*`));
+  out.push(rule(otherSrc, `${base}/:lfSvc`));
+
+  // In-silo region alias normalization (leave 6-segment mumbai/* & mumbai-suburban/* to proxy.ts exact resolver)
+  out.push(rule(`${base}/:lfRegSvc/pune-city/:location*`, `${base}/:lfRegSvc/pune/:location*`));
+  out.push(rule(`${base}/:lfRegSvc/:subReg(${SUBURB_REGIONS})/:location*`, `${base}/:lfRegSvc/:subReg-mumbai/:location*`));
+  out.push(rule(`${base}/:lfRegSvc/mumbai-suburban`, `${base}/:lfRegSvc/thane`));
+
+  // Bare skipped-service region paths -> primary `liver-fibroscan`
+  out.push(rule(`${base}/:idReg(${IDENTITY_REGIONS})/:location*`, `${primary}/:idReg/:location*`));
+  out.push(rule(`${base}/:subReg(${SUBURB_REGIONS})/:location*`, `${primary}/:subReg-mumbai/:location*`));
+  out.push(rule(`${base}/mumbai-suburban/:location*`, `${primary}/thane/:location*`));
+
+  return out;
+}
+
 export function buildUnifiedRedirects(): RedirectRule[] {
   return [
     ...shorthandClinicalAliasRedirects(),
     ...ctScansSiloRedirects(),
     ...petCtSiloRedirects(),
     ...interventionalCardiologySiloRedirects(),
+    ...liverFibroscanSiloRedirects(),
     ...wesFlatRedirects(),
     ...consolidationRedirects(),
     ...genericServiceRedirects(),

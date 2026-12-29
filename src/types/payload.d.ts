@@ -1230,6 +1230,65 @@ export interface PayloadInterventionalTrust {
   awards?: Array<{ awardId?: string; title: string; category?: string; year?: string; organization?: string; description?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string }>;
 }
 
+// ── Liver & FibroScan® Nested Silo Content ───────────────────────────────
+export interface PayloadLiverFibroscanPanel {
+  id: string;
+  code: string;
+  slug?: string;
+  shortLabel?: string;
+  badgeNumber?: string;
+  topPillLabel?: string;
+  title: string;
+  subtitle?: string;
+  shortTag?: string;
+  category?: string;
+  modality?: string;
+  fastingWindow?: string;
+  scanWindow?: string;
+  reportTat?: string;
+  pricing: PayloadPricing;
+  popular?: boolean;
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export interface PayloadLiverFibroscanPage {
+  id: string;
+  slug: string;
+  keyword?: string;
+  secondaryKeywords?: PayloadTextRow[];
+  metaTitle?: string;
+  metaDescription?: string;
+  h1?: string;
+  heroSubtitle?: string;
+  eyebrow?: string;
+  intro?: string;
+  quickAnswer?: string;
+  primaryImage?: {
+    media?: PayloadMediaUpload | string | null;
+    url?: string;
+    alt?: string;
+    caption?: string;
+    width?: number;
+    height?: number;
+  };
+  whoShouldBook?: PayloadTextRow[];
+  sections?: Array<{ heading: string; body: string }>;
+  faqs?: Array<{ question: string; answer: string }>;
+  relatedSlugs?: PayloadTextRow[];
+  lastReviewed?: string;
+  isActive?: boolean;
+}
+
+export interface PayloadLiverFibroscanTrust {
+  googleRating?: { rating?: number; reviewCount?: number; profileUrl?: string; mapsUrl?: string };
+  infrastructure?: Array<{ title: string; subtitle?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; tag?: string }>;
+  doctors?: Array<{ name: string; roleTitle?: string; degrees?: string; registration?: string; bio?: string; focus?: PayloadTextRow[]; image?: PayloadMediaUpload | string | null; imageUrl?: string }>;
+  certificates?: Array<{ certId?: string; name: string; authority?: string; logo?: PayloadMediaUpload | string | null; logoUrl?: string; certImage?: PayloadMediaUpload | string | null; certImageUrl?: string; desc?: string }>;
+  awards?: Array<{ awardId?: string; title: string; category?: string; year?: string; organization?: string; description?: string; badgeLabel?: string; image?: PayloadMediaUpload | string | null; imageUrl?: string }>;
+  testimonials?: Array<{ name: string; service?: string; quote: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; rating?: number }>;
+}
+
 /** Payload global slug → document type mapping */
 export interface PayloadGlobalMap {
   'health-checkup-trust': PayloadHealthCheckupTrust;
@@ -1247,6 +1306,7 @@ export interface PayloadGlobalMap {
   'fertility-trust': PayloadFertilityTrust;
   'mri-trust': PayloadMriTrust;
   'interventional-cardiology-trust': PayloadInterventionalTrust;
+  'liver-fibroscan-trust': PayloadLiverFibroscanTrust;
 }
 
 export type PayloadGlobalSlug = keyof PayloadGlobalMap;
@@ -1308,6 +1368,8 @@ export interface PayloadCollectionMap {
   'mri-pages': PayloadMriPage;
   'interventional-cardiology-procedures': PayloadInterventionalProcedure;
   'interventional-cardiology-pages': PayloadInterventionalPage;
+  'liver-fibroscan-panels': PayloadLiverFibroscanPanel;
+  'liver-fibroscan-pages': PayloadLiverFibroscanPage;
   'booking-leads': Record<string, unknown>;
   'prescription-uploads': PayloadMediaUpload;
 }

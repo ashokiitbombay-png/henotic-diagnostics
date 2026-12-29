@@ -208,7 +208,8 @@ test.describe('Phase 5 — Interventional Cardiology 5-Level Silo & Interactive 
 test.describe('Phase 5 — Phase 4 Upgraded Generic Silos & 5 Comparison Guides E2E', () => {
   const genericHubs = [
     '/services/cardiology',
-    '/services/liver-tests',
+    '/services/liver-health',
+    '/services/liver-health/liver-fibrosis-assessment',
     '/services/genomic-sequencing',
     '/services/microbiome-testing',
     '/services/urology-tests',
@@ -237,7 +238,7 @@ test.describe('Phase 5 — Phase 4 Upgraded Generic Silos & 5 Comparison Guides 
 
   const genericPillars = [
     '/services/cardiology/2d-echo',
-    '/services/liver-tests/fibroscan',
+    '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan',
     '/services/genomic-sequencing/whole-genome-sequencing',
     '/services/microbiome-testing/16s-rrna-sequencing',
     '/services/urology-tests/uroflowmetry',
@@ -279,6 +280,32 @@ test.describe('Phase 5 — Phase 4 Upgraded Generic Silos & 5 Comparison Guides 
     expect(html).toContain('410210');
     expect(html).not.toContain(LEGACY_GCS_BUCKET);
     expect(collectJsonLdTypesFromHtml(html).has('ImageGallery')).toBe(true);
+  });
+
+  test('Liver FibroScan L5 Localities render PIN-matched cards & zero Sion-Panvel in Pune', async ({
+    page,
+  }) => {
+    const khargharRes = await page.goto(
+      '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan/navi-mumbai/kharghar',
+      { waitUntil: 'domcontentloaded' },
+    );
+    expect(khargharRes?.status()).toBe(200);
+    await expect(page.locator('main')).toHaveCount(1);
+    const khargharHtml = await page.content();
+    expect(khargharHtml).toContain('410210');
+    expect(khargharHtml).not.toContain(LEGACY_GCS_BUCKET);
+    expect(collectJsonLdTypesFromHtml(khargharHtml).has('ImageGallery')).toBe(true);
+
+    const banerRes = await page.goto(
+      '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan/pune/baner',
+      { waitUntil: 'domcontentloaded' },
+    );
+    expect(banerRes?.status()).toBe(200);
+    await expect(page.locator('main')).toHaveCount(1);
+    const banerHtml = await page.content();
+    expect(banerHtml).toContain('411045');
+    expect(banerHtml).not.toMatch(/sion[\s\u2013-]+panvel/i);
+    expect(banerHtml).not.toContain(LEGACY_GCS_BUCKET);
   });
 
   const comparisonGuides = [

@@ -387,6 +387,38 @@ function resolveCanonicalServiceRedirect(normalizedPath: string): RouteAction | 
     return null;
   }
 
+  // Handle 6-segment Liver & FibroScan® locality aliases (e.g. /mumbai/andheri -> /western-suburbs-mumbai/andheri)
+  if (
+    segs.length === 6 &&
+    segs[1] === 'liver-health' &&
+    segs[2] === 'liver-fibrosis-assessment' &&
+    (segs[4] === 'mumbai' || segs[4] === 'mumbai-suburban') &&
+    segs[5] !== 'opengraph-image'
+  ) {
+    const destLoc = LOCALITY_SLUG_ALIAS_MAP[segs[5]] ?? segs[5];
+    const canonicalMacro = getCanonicalMacroRegionForLocation(destLoc);
+    const serviceAliasMap: Record<string, string> = {
+      fibroscan: 'liver-fibroscan',
+      'fibroscan-test': 'liver-fibroscan',
+      'hepatic-elastography': 'liver-elastography',
+    };
+    const destSvc = serviceAliasMap[segs[3]] ?? segs[3];
+    if (
+      canonicalMacro &&
+      ((segs[4] === 'mumbai' && MUMBAI_SUB_MACRO_REGIONS.has(canonicalMacro)) ||
+        (segs[4] === 'mumbai-suburban' &&
+          (canonicalMacro === 'thane' ||
+            MUMBAI_SUB_MACRO_REGIONS.has(canonicalMacro) ||
+            (segs[5] === 'navi-mumbai-east' && destLoc === 'vashi'))))
+    ) {
+      return {
+        action: '301',
+        destination: `/services/liver-health/liver-fibrosis-assessment/${destSvc}/${canonicalMacro}/${destLoc}`,
+      };
+    }
+    return null;
+  }
+
   if (segs.length !== 4 && segs.length !== 5) return null;
   const last = segs[segs.length - 1];
   if (last === 'opengraph-image') return null;

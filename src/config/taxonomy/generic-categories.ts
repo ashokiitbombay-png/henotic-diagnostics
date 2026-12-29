@@ -50,27 +50,6 @@ export const GENERIC_CATEGORIES: GenericCategoryDef[] = [
     ]
   },
   {
-    "slug": "liver-tests",
-    "legacyCategoryId": "liver",
-    "title": "Liver & Fibroscan",
-    "shortTitle": "Liver Tests",
-    "description": "Advanced liver diagnostics including FibroScan (transient elastography), liver stiffness measurement, fatty liver assessment, liver fibrosis staging, cirrhosis screening, and comprehensive chronic liver disease evaluation for NAFLD/NASH patients.",
-    "icon": "Stethoscope",
-    "services": [
-      "fibroscan",
-      "liver-elastography",
-      "fatty-liver-assessment",
-      "fatty-liver-screening",
-      "fatty-liver-scan",
-      "liver-health-assessment",
-      "liver-screening",
-      "liver-fibrosis-assessment",
-      "liver-stiffness-test",
-      "cirrhosis-screening",
-      "chronic-liver-disease-screening"
-    ]
-  },
-  {
     "slug": "genetic-testing",
     "legacyCategoryId": "genetics",
     "title": "Genetic Testing",
@@ -174,9 +153,6 @@ export const VARIANT_SERVICE_TO_PRIMARY: Record<string, string> = {
   "bone-scintigraphy": "bone-scan",
   "thyroid-scintigraphy": "thyroid-scan",
   "ec-renal-scan": "ec-scan",
-  "fibroscan-test": "fibroscan",
-  "liver-fibroscan": "fibroscan",
-  "hepatic-elastography": "liver-elastography",
   "genetic-counselling-service": "genetic-counselling",
   "chromosomal-testing": "chromosomal-analysis",
   "chromosome-analysis": "chromosomal-analysis",
@@ -250,7 +226,7 @@ export const LEGACY_CATEGORY_ID_TO_SLUG: Record<string, string> = {
   'ct-scan': 'ct-scans',
   'pet-ct': 'pet-ct-scans',
   cardiology: 'cardiology',
-  liver: 'liver-tests',
+  liver: 'liver-health/liver-fibrosis-assessment',
   'genomic-sequencing': 'genomic-sequencing',
   microbiome: 'microbiome-testing',
   urology: 'urology-tests',

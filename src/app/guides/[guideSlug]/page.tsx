@@ -116,10 +116,18 @@ import {
   toAbsoluteInterventionalImageUrl,
 } from '@/config/interventional-cardiology';
 import {
+  LIVER_CORE_PILLAR_LINKS,
+  LIVER_SILO_BASE_PATH,
+  STATIC_LIVER_GUIDES,
+  getLiverGuideBySlug,
+  toAbsoluteLiverImageUrl,
+} from '@/config/liver-fibroscan';
+import {
   STATIC_GENERIC_SILO_GUIDES,
   getGenericSiloGuideBySlug,
 } from '@/config/generic-silos';
 import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
+import LiverFibroscanSerpGalleryStrip from '@/components/liver-fibroscan/LiverFibroscanSerpGalleryStrip';
 import {
   buildOpenGraphSerpImages,
   getSerpGalleryForCategory,
@@ -135,6 +143,7 @@ import {
   buildHealthCheckupGuideSchema,
   buildCtGuideSchemaGraph,
   buildInterventionalGuideSchemaGraph,
+  buildLiverGuideSchemaGraph,
   buildPetCtGuideSchemaGraph,
   buildMriGuideSchemaGraph,
   buildLiquidBiopsyGuideSchema,
@@ -170,6 +179,7 @@ export async function generateStaticParams() {
     ...STATIC_CT_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_PET_CT_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_INTERVENTIONAL_GUIDES.map((g) => ({ guideSlug: g.slug })),
+    ...STATIC_LIVER_GUIDES.map((g) => ({ guideSlug: g.slug })),
     ...STATIC_GENERIC_SILO_GUIDES.map((g) => ({ guideSlug: g.slug })),
   ];
 }
@@ -190,6 +200,7 @@ export async function generateMetadata({
   const ctGuide = getCtGuideBySlug(guideSlug);
   const petCtGuide = getPetCtGuideBySlug(guideSlug);
   const interventionalGuide = getInterventionalGuideBySlug(guideSlug);
+  const liverGuide = getLiverGuideBySlug(guideSlug);
   const genericSiloGuide = getGenericSiloGuideBySlug(guideSlug);
   const guide =
     getStaticGeneticGuide(guideSlug) ??
@@ -209,6 +220,7 @@ export async function generateMetadata({
     ctGuide ??
     petCtGuide ??
     interventionalGuide ??
+    liverGuide ??
     genericSiloGuide;
   if (!guide) notFound();
 
@@ -233,14 +245,18 @@ export async function generateMetadata({
                     ? toAbsolutePetCtImageUrl(guide.heroImage)
                     : interventionalGuide
                       ? toAbsoluteInterventionalImageUrl(guide.heroImage)
-                      : guide.heroImage;
-  const ogImages = genericSiloGuide
-    ? buildOpenGraphSerpImages(
-        getSerpGalleryForCategory(genericSiloGuide.categorySlug, {
-          keyword: genericSiloGuide.keyword,
-        }).images,
-      )
-    : [{ url: ogImg, width: 1200, height: 630, alt: guide.heroImageAlt }];
+                      : liverGuide
+                        ? toAbsoluteLiverImageUrl(guide.heroImage)
+                        : guide.heroImage;
+  const ogImages = liverGuide
+    ? buildOpenGraphSerpImages(liverGuide.serpGallery)
+    : genericSiloGuide
+      ? buildOpenGraphSerpImages(
+          getSerpGalleryForCategory(genericSiloGuide.categorySlug, {
+            keyword: genericSiloGuide.keyword,
+          }).images,
+        )
+      : [{ url: ogImg, width: 1200, height: 630, alt: 'heroImageAlt' in guide ? guide.heroImageAlt : guide.keyword }];
   return {
     title: { absolute: guide.metaTitle },
     description: guide.metaDescription,
@@ -272,6 +288,113 @@ export default async function ComparisonGuidePage({
   params: Promise<{ guideSlug: string }>;
 }) {
   const { guideSlug } = await params;
+  const liverGuide = getLiverGuideBySlug(guideSlug);
+  if (liverGuide) {
+    const schemaJson = buildLiverGuideSchemaGraph(liverGuide);
+    return (
+      <div
+        className="min-h-screen text-slate-900 font-sans antialiased mt-[80px] pb-16 overflow-x-hidden"
+        style={{
+          background:
+            'radial-gradient(at 10% 18%, rgba(167,139,250,0.22) 0px, transparent 50%), radial-gradient(at 88% 12%, rgba(16,185,129,0.14) 0px, transparent 48%), linear-gradient(135deg, #eef4ff 0%, #f5f0ff 36%, #ecfdf5 100%)',
+        }}
+      >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(schemaJson) }}
+        />
+        <ServiceHero
+          title={liverGuide.h1}
+          subtitle={liverGuide.heroSubtitle}
+          customBreadcrumbs={[
+            { name: 'Home', url: '/' },
+            { name: 'Guides', url: '/guides' },
+            { name: liverGuide.keyword, url: `/guides/${liverGuide.slug}` },
+          ]}
+          heroImageOverride={toAbsoluteLiverImageUrl(liverGuide.heroImage)}
+          hideBreadcrumbSchema
+        />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8 mt-6">
+          <div id="quick-answer" className="rounded-[2rem] bg-white/95 border border-purple-200 p-6 sm:p-8 shadow-sm">
+            <p className="text-[11px] font-black uppercase tracking-widest text-purple-800">{liverGuide.eyebrow}</p>
+            <p className="mt-2 text-sm sm:text-base font-medium leading-relaxed text-slate-800">{liverGuide.quickAnswer}</p>
+          </div>
+          <LiverFibroscanSerpGalleryStrip
+            images={liverGuide.serpGallery}
+            heading="Inside Our Dedicated FibroScan® & Liver Diagnostics Suites"
+          />
+          <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-4 sm:p-6 shadow-sm overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
+              <thead className="bg-slate-900 text-white">
+                <tr>
+                  {liverGuide.comparisonHeaders.map((h) => (
+                    <th key={h} className="px-4 py-3 font-bold">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {liverGuide.comparisonRows.map((row) => (
+                  <tr key={row.criterion}>
+                    <td className="px-4 py-3 font-extrabold text-slate-900">{row.criterion}</td>
+                    <td className="px-4 py-3 font-semibold text-purple-900">{row.fibroscan}</td>
+                    <td className="px-4 py-3 text-slate-700">{row.ultrasound}</td>
+                    <td className="px-4 py-3 text-slate-700">{row.lftFib4}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {liverGuide.decisionCards.map((card) => (
+              <div key={card.title} className="rounded-2xl bg-white border border-purple-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+                <div>
+                  <span className="inline-block rounded-full bg-purple-100 px-2.5 py-0.5 text-[10px] font-black uppercase text-purple-900">{card.badge}</span>
+                  <h2 className="mt-2 text-lg font-black text-slate-950">{card.title}</h2>
+                  <p className="mt-1 text-xs sm:text-sm text-slate-600">{card.summary}</p>
+                  <p className="mt-2 text-xs font-extrabold text-emerald-800">Recommended: {card.recommendedTest}</p>
+                </div>
+                <Link href={card.href} className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition">
+                  View Protocols <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            ))}
+          </section>
+          <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-10 shadow-sm space-y-6">
+            {liverGuide.sections.map((sec) => (
+              <article key={sec.heading} className="space-y-2 pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-950">{sec.heading}</h2>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{sec.body}</p>
+              </article>
+            ))}
+          </section>
+          <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-8 shadow-sm space-y-4">
+            <h2 className="text-2xl font-black text-slate-950">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+              {liverGuide.faqs.map((faq) => (
+                <div key={faq.question} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900">{faq.question}</h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-8 shadow-sm space-y-4">
+            <h2 className="text-lg font-black text-slate-950">Explore All 10 Liver &amp; FibroScan® Pillars</h2>
+            <div className="flex flex-wrap gap-2">
+              <Link href={LIVER_SILO_BASE_PATH} className="px-4 py-2 rounded-full bg-[#1e1240] text-amber-200 text-xs font-extrabold hover:bg-purple-800 transition">
+                Liver Fibrosis Assessment Hub
+              </Link>
+              {LIVER_CORE_PILLAR_LINKS.map((p) => (
+                <Link key={p.slug} href={`${LIVER_SILO_BASE_PATH}/${p.slug}`} className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition">
+                  {p.keyword}
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
   const interventionalGuide = getInterventionalGuideBySlug(guideSlug);
   if (interventionalGuide) {
     const schemaJson = buildInterventionalGuideSchemaGraph(interventionalGuide);
