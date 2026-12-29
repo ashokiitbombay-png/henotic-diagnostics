@@ -242,7 +242,7 @@ async function main() {
         aerbLicenseId: p.equipment.aerbLicence || undefined,
       },
       isFlagship: p.isFlagship,
-      is24x7: p.is24x7,
+      is_24x7: p.is24x7,
       verifiedAt: p.verifiedAt,
       isActive: p.isActive,
     });
@@ -303,8 +303,8 @@ async function main() {
         categorySlug: item.categorySlug,
         serviceSlug: item.serviceSlug,
         serviceTitle: item.serviceTitle,
-        priceINR: item.priceINR,
-        contrastAddonINR: item.contrastAddonINR,
+        priceInr: item.priceINR,
+        contrastAddonInr: item.contrastAddonINR,
         turnaroundTimeText: item.turnaroundTimeText,
         centerSpecificPrepNotes: item.centerSpecificPrepNotes,
         confirmedServiceablePincodes: [{ pincode: '410210' }],
@@ -354,7 +354,7 @@ async function main() {
       matchedPartnerServices: matchedPsId ? [matchedPsId] : undefined,
       status: 'published',
       wasEverPublished: true,
-      minVerifiedPriceINR: page.minVerifiedPriceINR,
+      minVerifiedPriceInr: page.minVerifiedPriceINR,
       lastQualityCheckAt: nowIso,
     });
   }
