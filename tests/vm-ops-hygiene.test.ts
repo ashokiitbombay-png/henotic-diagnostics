@@ -174,4 +174,22 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
     expect(auditEnvSh).toContain('check_var CLOUDFLARE_API_TOKEN optional');
     expect(auditEnvSh).toContain('Cloudflare Zone API');
   });
+
+  it('clears stale PM2 MONGODB_URI, probes Payload v3 + Redis Pub/Sub, and avoids dynamic-font glyphs in OG route', () => {
+    const ecosystem = readRepoFile('ecosystem.config.cjs');
+    const vmEcosystem = readRepoFile('deploy/gcp-vm/ecosystem.config.cjs');
+    expect(ecosystem.match(/MONGODB_URI: localEnv\.MONGODB_URI \|\| ''/g)?.length).toBe(2);
+    expect(vmEcosystem.match(/MONGODB_URI: localEnv\.MONGODB_URI \|\| ''/g)?.length).toBe(2);
+
+    const auditEnvSh = readRepoFile('deploy/gcp-vm/audit-prod-env.sh');
+    expect(auditEnvSh).toContain('/api/liver-fibroscan-panels?limit=1');
+    expect(auditEnvSh).toContain('/api/specialty-silo-services?limit=1');
+    expect(auditEnvSh).toContain('/api/partners?limit=1');
+    expect(auditEnvSh).toContain('/api/published-pages?limit=1');
+    expect(auditEnvSh).toContain('publish henotic:health:ping ok');
+
+    const ogRoute = readRepoFile('src/app/api/og/route.tsx');
+    expect(ogRoute).not.toContain('✓');
+    expect(ogRoute).not.toContain('★');
+  });
 });

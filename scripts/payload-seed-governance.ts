@@ -138,6 +138,54 @@ const FLAGSHIP_PARTNER_SERVICES = [
     turnaroundTimeText: 'Same Day MD Report (2–4 hrs)',
     centerSpecificPrepNotes: 'Low-dose high-resolution protocol; no fasting needed for plain HRCT.',
   },
+  {
+    categorySlug: 'liver-health/liver-fibrosis-assessment',
+    serviceSlug: 'liver-fibroscan',
+    serviceTitle: 'Liver FibroScan® (Transient Elastography + CAP)',
+    priceINR: 7500,
+    turnaroundTimeText: 'Same Day Report (30–60 mins)',
+    centerSpecificPrepNotes: 'Fast 3–4 hours prior to scan; plain water permitted. Carry prior LFT/ultrasound reports.',
+  },
+  {
+    categorySlug: 'cardiology/interventional-cardiology',
+    serviceSlug: 'coronary-angiography',
+    serviceTitle: 'Coronary Angiography (Diagnostic Cath Lab)',
+    priceINR: 40000,
+    turnaroundTimeText: 'Same Day Cath Report & Film',
+    centerSpecificPrepNotes: 'Fasting 6–8 hours; recent serum creatinine, CBC, PT/INR, ECG, and 2D Echo mandatory.',
+  },
+  {
+    categorySlug: 'cardiology',
+    serviceSlug: '2d-echo',
+    serviceTitle: '2D Echocardiography with Colour Doppler',
+    priceINR: 3000,
+    turnaroundTimeText: 'Same Day Cardiologist Report',
+    centerSpecificPrepNotes: 'No fasting required. Carry prior ECG/stress test records for comparison.',
+  },
+  {
+    categorySlug: 'urology-tests',
+    serviceSlug: 'uroflowmetry',
+    serviceTitle: 'Uroflowmetry (Urine Flow Rate Study)',
+    priceINR: 1200,
+    turnaroundTimeText: 'Same Day Report',
+    centerSpecificPrepNotes: 'Arrive with a comfortably full bladder; drink 500–750 ml water 45–60 minutes before test.',
+  },
+  {
+    categorySlug: 'microbiome-testing',
+    serviceSlug: '16s-rrna-sequencing',
+    serviceTitle: '16S rRNA Gut Microbiome Sequencing',
+    priceINR: 6500,
+    turnaroundTimeText: '14–21 Working Days',
+    centerSpecificPrepNotes: 'Avoid antibiotics/probiotics 2–4 weeks prior if clinically safe; use sterile home-collection kit.',
+  },
+  {
+    categorySlug: 'genomic-sequencing',
+    serviceSlug: 'whole-genome-sequencing',
+    serviceTitle: 'Whole Genome Sequencing (WGS)',
+    priceINR: 45000,
+    turnaroundTimeText: '4–6 Weeks (Clinical Bioinformatics)',
+    centerSpecificPrepNotes: 'EDTA blood sample (home pickup available). Clinical indication & genetic counseling recommended.',
+  },
 ];
 
 const CURATED_SLUG_REDIRECTS = [
@@ -189,6 +237,22 @@ const CURATED_SLUG_REDIRECTS = [
     kind: 'synonym',
     reason: 'Canonicalized synonym slug to ultrasound-guided-fnac-biopsy',
   },
+  {
+    fromPath: '/services/liver-tests/fibroscan',
+    toPath: '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan',
+    statusCode: '301',
+    segments: '3',
+    kind: 'legacy',
+    reason: 'Retired liver-tests silo consolidated into 5-level liver-health/liver-fibrosis-assessment hierarchy',
+  },
+  {
+    fromPath: '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan/mumbai/andheri',
+    toPath: '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan/western-suburbs-mumbai/andheri',
+    statusCode: '301',
+    segments: '5',
+    kind: 'alias',
+    reason: 'Consolidated legacy mumbai region alias for Andheri into western-suburbs-mumbai',
+  },
 ];
 
 const FLAGSHIP_PILLAR_PAGES = [
@@ -200,6 +264,18 @@ const FLAGSHIP_PILLAR_PAGES = [
   { categorySlug: 'bone-health', serviceSlug: 'dexa-bone-scan', minVerifiedPriceINR: 4500 },
   { categorySlug: 'mri-services', serviceSlug: 'mri-brain', minVerifiedPriceINR: 5500 },
   { categorySlug: 'ct-scans', serviceSlug: 'hrct-chest', minVerifiedPriceINR: 3500 },
+  { categorySlug: 'liver-health/liver-fibrosis-assessment', serviceSlug: 'liver-fibroscan', minVerifiedPriceINR: 7500 },
+  { categorySlug: 'cardiology/interventional-cardiology', serviceSlug: 'coronary-angiography', minVerifiedPriceINR: 40000 },
+  { categorySlug: 'cardiology', serviceSlug: '2d-echo', minVerifiedPriceINR: 3000 },
+  { categorySlug: 'urology-tests', serviceSlug: 'uroflowmetry', minVerifiedPriceINR: 1200 },
+  { categorySlug: 'microbiome-testing', serviceSlug: '16s-rrna-sequencing', minVerifiedPriceINR: 6500 },
+  { categorySlug: 'genomic-sequencing', serviceSlug: 'whole-genome-sequencing', minVerifiedPriceINR: 45000 },
+];
+
+const NESTED_HUB_PAGES = [
+  { canonicalPath: '/services/liver-health', categorySlug: 'liver-health' },
+  { canonicalPath: '/services/liver-health/liver-fibrosis-assessment', categorySlug: 'liver-health/liver-fibrosis-assessment' },
+  { canonicalPath: '/services/cardiology/interventional-cardiology', categorySlug: 'cardiology/interventional-cardiology' },
 ];
 
 async function main() {
@@ -333,12 +409,21 @@ async function main() {
   console.log(`  ✔ processed ${CURATED_SLUG_REDIRECTS.length} slug redirect(s)`);
 
   const categories = getCategorySlugs();
-  console.log(`\n▸ published-pages (${categories.length} L2 hubs + ${FLAGSHIP_PILLAR_PAGES.length} flagship L3 pillars)`);
+  console.log(`\n▸ published-pages (${categories.length} L2 hubs + ${NESTED_HUB_PAGES.length} nested hubs + ${FLAGSHIP_PILLAR_PAGES.length} flagship pillars)`);
   for (const categorySlug of categories) {
     const canonicalPath = `/services/${categorySlug}`;
     await upsert('published-pages', { canonicalPath }, `canonicalPath=${canonicalPath}`, {
       canonicalPath,
       categorySlug,
+      status: 'published',
+      wasEverPublished: true,
+      lastQualityCheckAt: nowIso,
+    });
+  }
+  for (const hub of NESTED_HUB_PAGES) {
+    await upsert('published-pages', { canonicalPath: hub.canonicalPath }, `canonicalPath=${hub.canonicalPath}`, {
+      canonicalPath: hub.canonicalPath,
+      categorySlug: hub.categorySlug,
       status: 'published',
       wasEverPublished: true,
       lastQualityCheckAt: nowIso,
@@ -358,7 +443,7 @@ async function main() {
       lastQualityCheckAt: nowIso,
     });
   }
-  console.log(`  ✔ processed ${categories.length + FLAGSHIP_PILLAR_PAGES.length} published page(s)`);
+  console.log(`  ✔ processed ${categories.length + NESTED_HUB_PAGES.length + FLAGSHIP_PILLAR_PAGES.length} published page(s)`);
 }
 
 main().catch((err) => {

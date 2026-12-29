@@ -162,12 +162,24 @@ if [[ "$(classify_val "${PAYLOAD_CMS_URL:-}")" == "CONFIGURED" ]]; then
   payload_admin_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/admin" || echo "000")"
   payload_ct_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api/ct-scans?limit=1" || echo "000")"
   payload_ic_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api/interventional-cardiology-procedures?limit=1" || echo "000")"
+  payload_liver_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api/liver-fibroscan-panels?limit=1" || echo "000")"
+  payload_specialty_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api/specialty-silo-services?limit=1" || echo "000")"
+  payload_partners_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api/partners?limit=1" || echo "000")"
+  payload_published_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${payload_base}/api/published-pages?limit=1" || echo "000")"
   echo "  • Payload Admin (${payload_base}/admin): HTTP $payload_admin_code"
   echo "  • Payload CT API (${payload_base}/api/ct-scans?limit=1): HTTP $payload_ct_code"
   echo "  • Payload IC API (${payload_base}/api/interventional-cardiology-procedures?limit=1): HTTP $payload_ic_code"
+  echo "  • Payload Liver API (${payload_base}/api/liver-fibroscan-panels?limit=1): HTTP $payload_liver_code"
+  echo "  • Payload Specialty API (${payload_base}/api/specialty-silo-services?limit=1): HTTP $payload_specialty_code"
+  echo "  • Payload Partners API (${payload_base}/api/partners?limit=1): HTTP $payload_partners_code"
+  echo "  • Payload PublishedPages API (${payload_base}/api/published-pages?limit=1): HTTP $payload_published_code"
   [[ "$payload_admin_code" != "200" ]] && ISSUES=$((ISSUES + 1))
   [[ "$payload_ct_code" != "200" ]] && ISSUES=$((ISSUES + 1))
   [[ "$payload_ic_code" != "200" ]] && ISSUES=$((ISSUES + 1))
+  [[ "$payload_liver_code" != "200" ]] && ISSUES=$((ISSUES + 1))
+  [[ "$payload_specialty_code" != "200" ]] && ISSUES=$((ISSUES + 1))
+  [[ "$payload_partners_code" != "200" ]] && ISSUES=$((ISSUES + 1))
+  [[ "$payload_published_code" != "200" ]] && ISSUES=$((ISSUES + 1))
 else
   echo "  • Payload API: SKIPPED (PAYLOAD_CMS_URL not configured)"
 fi
@@ -179,11 +191,15 @@ if [[ "$(classify_val "${REDIS_URL:-}")" == "CONFIGURED" ]]; then
     redis_pass="$(node -e "const u=new URL(process.env.REDIS_URL);console.log(decodeURIComponent(u.password||''))")"
     if [[ -n "$redis_pass" ]]; then
       redis_pong="$(REDISCLI_AUTH="$redis_pass" redis-cli -h "$redis_host" -p "$redis_port" --no-auth-warning ping 2>/dev/null || echo "FAIL")"
+      redis_pub="$(REDISCLI_AUTH="$redis_pass" redis-cli -h "$redis_host" -p "$redis_port" --no-auth-warning publish henotic:health:ping ok 2>/dev/null || echo "FAIL")"
     else
       redis_pong="$(redis-cli -h "$redis_host" -p "$redis_port" ping 2>/dev/null || echo "FAIL")"
+      redis_pub="$(redis-cli -h "$redis_host" -p "$redis_port" publish henotic:health:ping ok 2>/dev/null || echo "FAIL")"
     fi
     echo "  • Redis (local PING): $redis_pong"
+    echo "  • Redis (Pub/Sub PUBLISH henotic:health:ping): $redis_pub"
     [[ "$redis_pong" != "PONG" ]] && ISSUES=$((ISSUES + 1))
+    [[ ! "$redis_pub" =~ ^[0-9]+$ ]] && ISSUES=$((ISSUES + 1))
   else
     echo "  • Redis (local PING): SKIPPED (redis-cli or node missing)"
   fi

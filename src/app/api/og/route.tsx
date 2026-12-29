@@ -132,6 +132,9 @@ export async function GET(request: NextRequest) {
               <span
                 key={badge}
                 style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
                   color: 'rgba(255,255,255,0.4)',
                   fontSize: '14px',
                   fontWeight: 700,
@@ -139,7 +142,19 @@ export async function GET(request: NextRequest) {
                   textTransform: 'uppercase' as const,
                 }}
               >
-                ✓ {badge}
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#4ade80"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                {badge}
               </span>
             ))}
           </div>
@@ -150,7 +165,21 @@ export async function GET(request: NextRequest) {
               gap: '6px',
             }}
           >
-            <span style={{ color: '#facc15', fontSize: '18px' }}>★ 4.9</span>
+            <span
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                color: '#facc15',
+                fontSize: '18px',
+                fontWeight: 700,
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#facc15">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              4.9
+            </span>
             <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '14px', fontWeight: 600 }}>
               (1,030+ reviews)
             </span>

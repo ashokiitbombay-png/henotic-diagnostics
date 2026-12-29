@@ -124,14 +124,18 @@ function ensureDataDirectory(dataDir: string) {
 }
 
 let cachedClientPromise: Promise<any> | null = null;
+let mongoBackoffUntil = 0;
+const MONGO_ERROR_BACKOFF_MS = 10 * 60 * 1000;
 
 /**
  * Connect to MongoDB if available and valid.
- * Uses a cached singleton connection pool with a short 2.5s connect timeout.
+ * Uses a cached singleton connection pool with a short 2.5s connect timeout
+ * and a 10-minute circuit breaker after connection/DNS failure.
  */
 async function getMongoCollection(collectionName: string) {
-  const uri = process.env.MONGODB_URI;
+  const uri = process.env.MONGODB_URI?.trim();
   if (!uri) return null;
+  if (Date.now() < mongoBackoffUntil) return null;
 
   try {
     if (!cachedClientPromise) {
@@ -143,10 +147,12 @@ async function getMongoCollection(collectionName: string) {
       cachedClientPromise = client.connect();
     }
     const client = await cachedClientPromise;
+    mongoBackoffUntil = 0;
     return { client, collection: client.db('henotic_production').collection(collectionName) };
   } catch (err) {
     console.warn(`[LeadService] MongoDB connection unavailable (${collectionName}):`, err instanceof Error ? err.message : String(err));
     cachedClientPromise = null;
+    mongoBackoffUntil = Date.now() + MONGO_ERROR_BACKOFF_MS;
     return null;
   }
 }

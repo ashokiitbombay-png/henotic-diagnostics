@@ -71,6 +71,7 @@ module.exports = {
         LEAD_DATA_DIR: localEnv.LEAD_DATA_DIR || path.join(APP_ROOT, 'data'),
         DATABASE_URL: localEnv.DATABASE_URL || '',
         PAYLOAD_CMS_URL: localEnv.PAYLOAD_CMS_URL || '',
+        MONGODB_URI: localEnv.MONGODB_URI || '',
         NEXT_TELEMETRY_DISABLED: '1',
       },
     },
@@ -121,6 +122,7 @@ module.exports = {
       env: {
         ...localEnv,
         NODE_ENV: 'production',
+        MONGODB_URI: localEnv.MONGODB_URI || '',
         NEXT_TELEMETRY_DISABLED: '1',
       },
     },
