@@ -110,10 +110,10 @@ export default function PayOnlinePage() {
       </section>
 
       {/* Interactive Gateway */}
-      <section className="max-w-6xl mx-auto px-4 md:px-8">
+      <section className="max-w-6xl mx-auto px-4 md:px-8 min-h-[960px]">
         <Suspense
           fallback={
-            <div className="rounded-3xl bg-white border border-slate-200 p-10 text-center text-sm font-bold text-slate-500">
+            <div className="min-h-[960px] rounded-3xl bg-white border border-slate-200 p-10 flex items-center justify-center text-center text-sm font-bold text-slate-500">
               Loading secure payment gateway...
             </div>
           }
