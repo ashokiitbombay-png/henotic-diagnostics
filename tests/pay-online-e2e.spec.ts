@@ -183,11 +183,12 @@ test.describe('Phase 4 E2E: /pay-online, /admin UTR Verification & /reports Port
   }) => {
     const guards = attachErrorGuards(page);
 
-    await page.goto('/reports', { waitUntil: 'domcontentloaded' });
+    await page.goto('/reports', { waitUntil: 'load' });
     await expect(page.getByText(/Service Coming Soon/i)).toHaveCount(0);
     await expect(page.getByText(/Report delivery coming soon/i)).toHaveCount(0);
 
     await page.locator('#report-phone').fill('9820012345');
+    await expect(page.locator('#report-phone')).toHaveValue('9820012345');
     await page.locator('#report-lab-id').fill('HNT-E2E-RPT');
     await page.locator('#report-test-name').fill('NT Scan');
     await page.getByRole('button', { name: /Continue to Instant PDF Delivery/i }).click();
