@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Calendar, CheckCircle2, Clock, MapPin, Phone, ShieldCheck, X } from 'lucide-react';
+import { buildPayOnlineUrl, parseLeadingInrAmount } from '@/config/payment';
 import {
   ULTRASOUND_PHONE_DISPLAY,
   ULTRASOUND_PHONE_HREF,
@@ -164,6 +166,19 @@ export default function UltrasoundBookingModal({
                 >
                   Confirm on WhatsApp
                 </a>
+                <Link
+                  href={buildPayOnlineUrl({
+                    amount: parseLeadingInrAmount(preselectedPrice),
+                    service: preselectedService,
+                    slug: serviceSlug,
+                    name,
+                    phone,
+                    ref: submittedRef,
+                  })}
+                  className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition"
+                >
+                  Pay Online (UPI / Bank)
+                </Link>
                 <button
                   type="button"
                   onClick={() => {

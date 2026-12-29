@@ -102,9 +102,9 @@ export const STATIC_BREAST_GUIDES: BreastGuideContent[] = [
       },
       {
         dimension: 'Indicative Starting Price',
-        ffdm2d: '₹2,499 (Annual Digital Screening Package)',
+        ffdm2d: '₹2,500 (Annual Digital Mammography Only)',
         dbt3d: '₹3,500 – ₹4,999 (Dual DBT + Sono option)',
-        sonomammography: '₹1,699 (Under-40 Sono + Doppler Package)',
+        sonomammography: '₹3,500 (Bilateral Sonomammography + Doppler)',
       },
     ],
     decisionCards: [

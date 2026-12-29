@@ -53,7 +53,6 @@ function extractFirstImageUrl(html: string | undefined): string | null {
 
 /** Domains whitelisted in next.config.js for next/image optimization. */
 const OPTIMIZED_DOMAINS = [
-  "storage.googleapis.com",
   "cdn.henoticdiagnostics.com",
   "secure.gravatar.com",
 ];

@@ -66,7 +66,7 @@ const HERO_ABS = toAbsoluteDopplerImageUrl(DOPPLER_HERO_SERP_IMAGE);
 export const metadata: Metadata = {
   title: { absolute: 'Doppler Studies & Color Doppler Hub (21 Scans) | Henotic' },
   description:
-    'Contrast-free Color Doppler hub covering 9 clinical pillars & 21 vascular/obstetric scans from ₹1,800: Carotid, Renal, PAD, Venous Reflux, Urgent DVT & Obstetric Doppler.',
+    'Contrast-free Color Doppler hub covering 9 clinical pillars & 21 vascular/obstetric scans from ₹3,000: Carotid, Renal, PAD, Venous Reflux, Urgent DVT & Obstetric Doppler.',
   alternates: { canonical: CANONICAL },
   robots: buildRobotsMetadata(true),
   openGraph: {
@@ -136,12 +136,12 @@ export default function DopplerStudiesHubPage() {
           </span>
           <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
             Henotic Diagnostics&apos; Vascular Hemodynamics &amp; Doppler division delivers
-            angle-corrected triplex imaging starting from <strong>₹1,800</strong> — anchored by{' '}
-            <strong>Carotid &amp; Vertebral NASCET Duplex (₹2,200)</strong>,{' '}
-            <strong>Bilateral Renal Artery RAR Doppler (₹2,800)</strong>,{' '}
-            <strong>Urgent Lower Limb DVT Triage (₹2,200)</strong>,{' '}
-            <strong>Standing Venous Reflux Mapping (₹2,600)</strong>, and{' '}
-            <strong>PCPNDT-compliant Obstetric UtA/UA/MCA Doppler (₹2,400)</strong>. Zero contrast
+            angle-corrected triplex imaging starting from <strong>₹3,000</strong> — anchored by{' '}
+            <strong>Carotid &amp; Vertebral NASCET Duplex (₹3,500)</strong>,{' '}
+            <strong>Bilateral Renal Artery RAR Doppler (₹3,500)</strong>,{' '}
+            <strong>Urgent Lower Limb DVT Triage (₹3,000)</strong>,{' '}
+            <strong>Standing Venous Reflux Mapping (₹3,000)</strong>, and{' '}
+            <strong>PCPNDT-compliant Obstetric UtA/UA/MCA Doppler (₹3,500)</strong>. Zero contrast
             dye, zero ionizing radiation, MD Radiologist waveforms in 15–45 minutes.
           </p>
         </section>
@@ -175,7 +175,7 @@ export default function DopplerStudiesHubPage() {
                     loading="lazy"
                   />
                   <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-950 text-white text-xs font-black">
-                    {pillar.startingPriceLabel ?? 'From ₹1,800'}
+                    {pillar.startingPriceLabel ?? 'From ₹3,000'}
                   </span>
                 </div>
                 <div className="p-5 sm:p-6 flex-1 flex flex-col">

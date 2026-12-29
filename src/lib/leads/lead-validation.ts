@@ -76,6 +76,7 @@ export const LEAD_BOOKING_CHANNELS = [
   'booking_system',
   'cost_estimator',
   'razorpay_checkout',
+  'direct_upi_bank',
 ] as const;
 
 function coerceTrimmedString(val: unknown): string {

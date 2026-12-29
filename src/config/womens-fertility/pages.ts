@@ -465,7 +465,7 @@ export const STATIC_FERTILITY_PAGES: FertilityPageContent[] = [
     intro:
       'Blocked fallopian tubes account for 25–30% of female fertility challenges yet cause zero daily symptoms. Our Digital HSG suite replaces rushed hospital X-ray rooms with calm, unhurried female-led care — capturing razor-sharp permanent fluoroscopy films valued by fertility surgeons and IVF clinics worldwide.',
     quickAnswer:
-      'Book a low-dose Digital HSG Test (Hysterosalpingography) at Henotic Diagnostics from ₹2,800 (strictly between Cycle Days 7 and 10 post-period). Performed by our female-led team using warm water-soluble contrast under AERB ALARA fluoroscopy, it verifies bilateral fallopian tube spill and uterine cavity shape in ~15–20 minutes with permanent digital films.',
+      'Book a low-dose Digital HSG Test (Hysterosalpingography) at Henotic Diagnostics at ₹5,500 (strictly between Cycle Days 7 and 10 post-period). Performed by our female-led team using warm water-soluble contrast under AERB ALARA fluoroscopy, it verifies bilateral fallopian tube spill and uterine cavity shape in ~15–20 minutes with permanent digital films.',
     primaryImage: {
       url: FERTILITY_IMAGES.hsgSsgSuite,
       alt: 'Spotless modern low-dose digital fluoroscopy suite for gentle HSG testing',
@@ -473,7 +473,7 @@ export const STATIC_FERTILITY_PAGES: FertilityPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,800',
+    startingPriceLabel: '₹5,500',
     defaultPillarId: 'tubal-reproductive',
     featuredPackageCodes: ['FER-PKG-03', 'FER-PKG-02', 'FER-PKG-01', 'FER-PKG-04'],
     highlightedServiceSlugs: ['hsg-test'],
@@ -554,7 +554,7 @@ export const STATIC_FERTILITY_PAGES: FertilityPageContent[] = [
     ],
     metaTitle: 'SSG Test — Radiation-Free Tubal Patency | Henotic',
     metaDescription:
-      'Gentle 100% radiation-free SSG Test (Saline Sonosalpingography) strictly on Days 7–10. Zero X-ray, zero iodine dye, superior polyp & cavity clarity from ₹2,500.',
+      'Gentle 100% radiation-free SSG Test (Saline Sonosalpingography) strictly on Days 7–10. Zero X-ray, zero iodine dye, superior polyp & cavity clarity at ₹9,500.',
     h1: 'SSG Test (Saline Sonosalpingography) — Zero-Radiation Tubal Patency',
     heroSubtitle:
       'Gentler ultrasound-guided fallopian tube openness & uterine cavity check using warm sterile saline — zero X-ray radiation, zero iodine dye allergy risk, and real-time polyp/fibroid detection.',
@@ -562,7 +562,7 @@ export const STATIC_FERTILITY_PAGES: FertilityPageContent[] = [
     intro:
       'SSG (Sonosalpingography / Saline Infusion Sonography) combines tubal patency verification with high-resolution pelvic ultrasound in a single 15–25 minute female-led visit. Using only body-temperature sterile saline and Color Doppler sound waves, it avoids both X-ray exposure and iodinated dye discomfort.',
     quickAnswer:
-      'Book a 100% radiation-free SSG Test (Sonosalpingography) at Henotic Diagnostics from ₹2,500 (package ₹3,199), strictly scheduled on Cycle Days 7–10 post-period. Using warm sterile saline and real-time TVS Doppler ultrasound, our female MD Radiologist checks bilateral tubal spill, polyps, septum, fibroids, and ovaries safely — even for iodine-allergic patients.',
+      'Book a 100% radiation-free SSG Test (Sonosalpingography) at Henotic Diagnostics at ₹9,500, strictly scheduled on Cycle Days 7–10 post-period. Using warm sterile saline and real-time TVS Doppler ultrasound, our female MD Radiologist checks bilateral tubal spill, polyps, septum, fibroids, and ovaries safely — even for iodine-allergic patients.',
     primaryImage: {
       url: FERTILITY_IMAGES.hormoneLab,
       alt: 'Clean modern women’s reproductive diagnostics suite for gentle radiation-free SSG test',
@@ -570,7 +570,7 @@ export const STATIC_FERTILITY_PAGES: FertilityPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,500',
+    startingPriceLabel: '₹9,500',
     defaultPillarId: 'tubal-reproductive',
     featuredPackageCodes: ['FER-PKG-03', 'FER-PKG-02', 'FER-PKG-01', 'FER-PKG-04'],
     highlightedServiceSlugs: ['ssg-test'],

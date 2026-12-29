@@ -1814,7 +1814,7 @@ export function buildUltrasoundCategoryHubSchema(
         url: hubUrl,
         name: 'Ultrasound & Sonography Hub (34 USG Scans) | Henotic Diagnostics',
         description:
-          'PCPNDT-compliant Ultrasound & Sonography hub uniting 9 clinical pillars, 34 diagnostic & guided USG scans (₹1,200+), Color Doppler, ACR TI-RADS/BI-RADS reporting, and 9 regional Maharashtra macro-hubs.',
+          'PCPNDT-compliant Ultrasound & Sonography hub uniting 9 clinical pillars, 34 diagnostic & guided USG scans (₹2,000+), Color Doppler, ACR TI-RADS/BI-RADS reporting, and 9 regional Maharashtra macro-hubs.',
         inLanguage: 'en-IN',
         isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
         publisher: { '@id': ORG_ID },
@@ -2106,7 +2106,7 @@ export function buildUltrasoundCatalogSchemaJsonLd(): Record<string, unknown> {
     '@id': `${BASE_URL}/api/schema/ultrasound-catalog`,
     name: 'Henotic Diagnostics — Ultrasound & Sonography Catalog (34 USG Scans)',
     description:
-      'Machine-readable JSON-LD catalog of 9 Ultrasound & Sonography clinical pillars, 34 diagnostic & guided USG scans, 4 transparent packages (₹1,650–₹3,500+), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+      'Machine-readable JSON-LD catalog of 9 Ultrasound & Sonography clinical pillars, 34 diagnostic & guided USG scans, 4 transparent packages (₹2,200–₹6,500+), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
     url: `${BASE_URL}${ULTRASOUND_SILO_BASE_PATH}`,
     provider: { '@id': ORG_ID },
     inLanguage: 'en-IN',
@@ -2192,7 +2192,7 @@ export function buildPregnancyCategoryHubSchema(
         url: hubUrl,
         name: 'Pregnancy & Fetal Medicine Hub (30 Prenatal Scans) | Henotic',
         description:
-          'PCPNDT-compliant Pregnancy & Fetal Medicine hub covering 10 clinical pillars & 30 prenatal scans from ₹1,400: Early Viability, Dating, FMF NT Scan, Level 2 Anomaly, Growth, Cervical Length, Doppler, Fetal Echo, BPP & Twins.',
+          'PCPNDT-compliant Pregnancy & Fetal Medicine hub covering 10 clinical pillars & 30 prenatal scans from ₹2,000: Early Viability, Dating, FMF NT Scan, Level 2 Anomaly, Growth, Cervical Length, Doppler, Fetal Echo, BPP & Twins.',
         inLanguage: 'en-IN',
         isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
         publisher: { '@id': ORG_ID },
@@ -2487,7 +2487,7 @@ export function buildPregnancyCatalogSchemaJsonLd(): Record<string, unknown> {
     '@id': `${BASE_URL}/api/schema/pregnancy-catalog`,
     name: 'Henotic Diagnostics — Pregnancy & Fetal Medicine Catalog (30 Prenatal Scans)',
     description:
-      'Machine-readable JSON-LD catalog of 10 Pregnancy & Fetal Medicine clinical pillars, 30 PCPNDT-compliant prenatal scans, 4 transparent packages (₹2,200–₹3,500), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+      'Machine-readable JSON-LD catalog of 10 Pregnancy & Fetal Medicine clinical pillars, 30 PCPNDT-compliant prenatal scans, 4 transparent packages (₹3,000–₹4,500), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
     url: `${BASE_URL}${PREGNANCY_SILO_BASE_PATH}`,
     provider: { '@id': ORG_ID },
     inLanguage: 'en-IN',
@@ -2574,7 +2574,7 @@ export function buildDopplerCategoryHubSchema(
         url: hubUrl,
         name: 'Doppler Studies & Vascular Color Doppler Hub (21 Scans) | Henotic',
         description:
-          'Contrast-free, radiation-free Doppler Studies hub covering 9 clinical pillars & 21 vascular/obstetric scans from ₹1,800: Carotid, Renal, PAD, Lower/Upper Limb, Venous Reflux, Urgent DVT & Obstetric Doppler.',
+          'Contrast-free, radiation-free Doppler Studies hub covering 9 clinical pillars & 21 vascular/obstetric scans from ₹3,000: Carotid, Renal, PAD, Lower/Upper Limb, Venous Reflux, Urgent DVT & Obstetric Doppler.',
         inLanguage: 'en-IN',
         isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
         publisher: { '@id': ORG_ID },
@@ -2869,7 +2869,7 @@ export function buildDopplerCatalogSchemaJsonLd(): Record<string, unknown> {
     '@id': `${BASE_URL}/api/schema/doppler-catalog`,
     name: 'Henotic Diagnostics — Doppler Studies & Vascular Hemodynamics Catalog (21 Scans)',
     description:
-      'Machine-readable JSON-LD catalog of 9 Doppler Studies clinical pillars, 21 contrast-free vascular & obstetric Doppler scans, 4 transparent packages (₹2,200–₹2,800), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
+      'Machine-readable JSON-LD catalog of 9 Doppler Studies clinical pillars, 21 contrast-free vascular & obstetric Doppler scans, 4 transparent packages (₹3,000–₹3,500), 9 Maharashtra regional macro-hubs, and clinical comparison guides.',
     url: `${BASE_URL}${DOPPLER_SILO_BASE_PATH}`,
     provider: { '@id': ORG_ID },
     inLanguage: 'en-IN',
@@ -3639,7 +3639,7 @@ export function buildBreastCategoryHubSchema(
         url: hubUrl,
         name: 'Breast Imaging, 3D Mammography & Sonomammography Hub | Henotic Diagnostics',
         description:
-          '100% female-led AERB low-dose Breast Imaging hub featuring 5 non-cannibalizing clinical pillars, 4 screening packages (₹1,699–₹5,499), ACR BI-RADS 0–6 explorer, and 9 regional Maharashtra macro-hubs.',
+          '100% female-led AERB low-dose Breast Imaging hub featuring 5 non-cannibalizing clinical pillars, 4 screening packages (₹2,500–₹5,499), ACR BI-RADS 0–6 explorer, and 9 regional Maharashtra macro-hubs.',
         inLanguage: 'en-IN',
         isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
         publisher: { '@id': ORG_ID },
@@ -3756,7 +3756,7 @@ export function buildBreastPillarSchema({
       hasMap: BREAST_GOOGLE_MAPS_URL,
       url: canonicalUrl,
       image: primaryImgAbs,
-      priceRange: '₹1,400 - ₹5,800',
+      priceRange: '₹2,500 - ₹5,499',
       areaServed: { '@type': 'Place', name: areaLabel },
       ...(logistics
         ? {

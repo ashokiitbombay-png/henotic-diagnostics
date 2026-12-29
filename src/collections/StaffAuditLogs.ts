@@ -60,6 +60,7 @@ export const StaffAuditLogs = {
         { label: 'View Prescription', value: 'view_prescription' },
         { label: 'Export Leads CSV', value: 'export_leads_csv' },
         { label: 'View Patient Lead', value: 'view_patient_lead' },
+        { label: 'Verify Payment UTR', value: 'verify_payment_utr' },
       ],
     },
     { name: 'targetCollection', type: 'text', required: true, index: true },

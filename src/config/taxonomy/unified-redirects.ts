@@ -57,8 +57,7 @@ function universalInSiloRegionAliasRedirects(): RedirectRule[] {
   return [
     rule(`/services/:anyCat(${all21Cats.join('|')})/:svc/pune-city/:location*`, '/services/:anyCat/:svc/pune/:location*'),
     rule(`/services/:anyCat(${all21Cats.join('|')})/:svc/:subReg(${SUBURB_REGIONS})/:location*`, '/services/:anyCat/:svc/:subReg-mumbai/:location*'),
-    rule(`/services/:thaneCat(${thane20Cats.join('|')})/:svc/mumbai-suburban/:location*`, '/services/:thaneCat/:svc/thane/:location*'),
-    rule('/services/mri-services/:svc/mumbai-suburban/:location', '/services/mri-services/:svc/thane/:location'),
+    rule(`/services/:thaneCat(${thane20Cats.join('|')})/:svc/mumbai-suburban`, '/services/:thaneCat/:svc/thane'),
     rule('/services/mri-services/:svc/mumbai-suburban', '/services/mri-services/:svc/western-suburbs-mumbai'),
     rule('/services/womens-fertility/:svc/south-central-mumbai/:location*', '/services/womens-fertility/:svc/south-mumbai/:location*'),
   ];
@@ -300,8 +299,10 @@ function interventionalCardiologySiloRedirects(): RedirectRule[] {
   out.push(rule(`${caSrc}/mumbai-suburban/:location*`, `${caDst}/thane/:location*`));
   out.push(rule(caSrc, caDst));
 
-  // In-silo region alias normalization (3 rules)
-  emitGroupedRegionAliases(out, `${base}/:icRegProc`, `${base}/:icRegProc`);
+  // In-silo region alias normalization (3 rules — leave 6-segment mumbai-suburban/:location to proxy.ts exact resolver)
+  out.push(rule(`${base}/:icRegProc/pune-city/:location*`, `${base}/:icRegProc/pune/:location*`));
+  out.push(rule(`${base}/:icRegProc/:subReg(${SUBURB_REGIONS})/:location*`, `${base}/:icRegProc/:subReg-mumbai/:location*`));
+  out.push(rule(`${base}/:icRegProc/mumbai-suburban`, `${base}/:icRegProc/thane`));
 
   // Bare skipped-procedure region paths (3 rules)
   out.push(rule(`${base}/:idReg(${IDENTITY_REGIONS})/:location*`, `${base}/coronary-angioplasty/:idReg/:location*`));

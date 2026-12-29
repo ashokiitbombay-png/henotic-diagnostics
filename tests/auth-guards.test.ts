@@ -4,9 +4,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { GET as getAdminLeads } from '@/app/api/admin/leads/route';
+import { POST as verifyAdminPayment } from '@/app/api/admin/payments/verify/route';
 import { GET as exportCsv } from '@/app/api/leads/export-csv/route';
 import { GET as getPrescription } from '@/app/api/leads/prescriptions/[filename]/route';
 import { POST as verifyOtp } from '@/app/api/reports/verify-otp/route';
+import { GET as downloadReport } from '@/app/api/reports/download/route';
 import { resetRateLimitMemoryStore } from '@/lib/rate-limit';
 
 describe('Auth Guards (401 unauthenticated vs 403 wrong role)', () => {
@@ -102,5 +104,48 @@ describe('Auth Guards (401 unauthenticated vs 403 wrong role)', () => {
     );
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(res.status).toBeLessThan(500);
+  });
+
+  it('returns 401 unauth, 403 for coordinator, and 404 past guard for admin on /api/admin/payments/verify', async () => {
+    const unauth = await verifyAdminPayment(
+      new NextRequest('http://localhost:3000/api/admin/payments/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: 'pay_missing' }),
+      }),
+    );
+    expect(unauth.status).toBe(401);
+
+    const coord = await verifyAdminPayment(
+      new NextRequest('http://localhost:3000/api/admin/payments/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-admin-token': COORD_TOKEN },
+        body: JSON.stringify({ id: 'pay_missing' }),
+      }),
+    );
+    expect(coord.status).toBe(403);
+
+    const admin = await verifyAdminPayment(
+      new NextRequest('http://localhost:3000/api/admin/payments/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-admin-token': ADMIN_TOKEN },
+        body: JSON.stringify({ id: 'pay_missing' }),
+      }),
+    );
+    expect(admin.status).toBe(404);
+  });
+
+  it('returns 401 on unauthenticated or forged cookie requests to /api/reports/download', async () => {
+    const unauth = await downloadReport(
+      new NextRequest('http://localhost:3000/api/reports/download?id=HNT-TEST-01'),
+    );
+    expect(unauth.status).toBe(401);
+
+    const forged = await downloadReport(
+      new NextRequest('http://localhost:3000/api/reports/download?id=HNT-TEST-01', {
+        headers: { cookie: 'henotic_report_session=ZmFrZQ.badsignature' },
+      }),
+    );
+    expect(forged.status).toBe(401);
   });
 });

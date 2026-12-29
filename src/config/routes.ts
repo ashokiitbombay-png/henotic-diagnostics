@@ -6,6 +6,7 @@ export const routesConfig = {
   contact: '/contact',
   services: '/services',
   pricing: '/pricing',
+  payOnline: '/pay-online',
   locations: '/locations',
   city: '/city',
   compare: '/compare',

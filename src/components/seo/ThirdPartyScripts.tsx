@@ -2,9 +2,20 @@
 
 import { useEffect } from "react";
 
+const DEFAULT_GTM_ID = "GTM-WKF28JPK";
+
+function resolveGtmId(): string {
+  const candidate = (process.env.NEXT_PUBLIC_GTM_ID || "").trim();
+  if (/^GTM-[A-Z0-9]{5,}$/i.test(candidate) && !/^GTM-X+$/i.test(candidate)) {
+    return candidate;
+  }
+  return DEFAULT_GTM_ID;
+}
+
 export default function ThirdPartyScripts() {
   useEffect(() => {
     let scriptsLoaded = false;
+    const gtmId = resolveGtmId();
 
     const loadScripts = () => {
       if (scriptsLoaded) return;
@@ -26,7 +37,7 @@ export default function ThirdPartyScripts() {
         new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
         j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-        })(window,document,'script','dataLayer','GTM-WKF28JPK');
+        })(window,document,'script','dataLayer','${gtmId}');
       `;
       document.head.appendChild(gtmScript);
 

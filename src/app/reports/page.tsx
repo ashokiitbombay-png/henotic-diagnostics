@@ -15,6 +15,8 @@ import {
   Loader2,
   Smartphone,
   ClipboardList,
+  MessageCircle,
+  ExternalLink,
   X,
 } from 'lucide-react';
 
@@ -26,7 +28,32 @@ interface Report {
   testName: string;
   date: string;
   status: 'Ready' | 'Processing';
-  labId: string;
+  doctor?: string;
+  location?: string;
+  hasFile?: boolean;
+  downloadUrl: string;
+  whatsappUrl: string;
+}
+
+const REPORT_DESK_PHONE = '918879327184';
+const REPORT_DESK_HELPLINE = '088793 27184';
+
+function buildClientReportDeskWhatsAppUrl(params: {
+  phone?: string;
+  labId?: string;
+  testName?: string;
+}): string {
+  const cleanPhone = (params.phone || '').replace(/\D/g, '').slice(-10);
+  const lines = [
+    '*REPORT DELIVERY REQUEST — HENOTIC DIAGNOSTICS*',
+    '────────────────────',
+    cleanPhone ? `Registered Mobile: +91 ${cleanPhone}` : null,
+    params.labId?.trim() ? `Lab / Booking ID: ${params.labId.trim()}` : null,
+    params.testName?.trim() ? `Test / Scan Name: ${params.testName.trim()}` : null,
+    '────────────────────',
+    'Please share my signed PDF diagnostic report on WhatsApp.',
+  ].filter(Boolean);
+  return `https://api.whatsapp.com/send?phone=${REPORT_DESK_PHONE}&text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -157,25 +184,41 @@ function OTPInput({ value, onChange }: { value: string; onChange: (val: string) 
 export default function ReportPortalPage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [phone, setPhone] = useState('');
+  const [labIdInput, setLabIdInput] = useState('');
+  const [testNameInput, setTestNameInput] = useState('');
+  const [instantRequestReady, setInstantRequestReady] = useState(false);
   const [otp, setOtp] = useState('');
   const [reports, setReports] = useState<Report[]>([]);
+  const [whatsappDeskUrl, setWhatsappDeskUrl] = useState('');
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
 
   const HAS_BACKEND = process.env.NEXT_PUBLIC_HAS_REPORT_BACKEND === 'true';
 
-  /* ── Step 1: Send OTP (mock) ──────────────────────────────────────────── */
+  /* ── Step 1: Send OTP (when SMS OTP backend is active) or Instant Desk Handoff ── */
   const handleSendOTP = useCallback((e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length !== 10) {
-      setError('Please enter a valid 10-digit mobile number.');
+    if (!/^[6-9]\d{9}$/.test(cleaned)) {
+      setError('Please enter a valid 10-digit Indian mobile number.');
       return;
     }
     setError('');
-    setStep(2);
-  }, [phone]);
+    if (HAS_BACKEND) {
+      setStep(2);
+      return;
+    }
+    setWhatsappDeskUrl(
+      buildClientReportDeskWhatsAppUrl({
+        phone: cleaned,
+        labId: labIdInput,
+        testName: testNameInput,
+      }),
+    );
+    setInstantRequestReady(true);
+  }, [phone, labIdInput, testNameInput, HAS_BACKEND]);
 
   /* ── Step 2: Verify OTP ──────────────────────────────────────────────── */
   const handleVerifyOTP = useCallback(async (e: React.FormEvent) => {
@@ -192,13 +235,18 @@ export default function ReportPortalPage() {
       const res = await fetch('/api/reports/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ phone: phone.replace(/\D/g, ''), otp }),
       });
 
       const data = await res.json();
 
       if (data.verified) {
-        setReports(data.reports);
+        const list: Report[] = Array.isArray(data.reports) ? data.reports : [];
+        setReports(list);
+        setWhatsappDeskUrl(
+          data.whatsappDeskUrl || buildClientReportDeskWhatsAppUrl({ phone }),
+        );
         setStep(3);
       } else {
         setError(data.message || 'Invalid OTP. Please try again.');
@@ -209,6 +257,52 @@ export default function ReportPortalPage() {
       setLoading(false);
     }
   }, [otp, phone]);
+
+  /* ── Authenticated report download handler ───────────────────────────── */
+  const handleDownloadReport = useCallback(async (report: Report) => {
+    setDownloadingId(report.id);
+    try {
+      const res = await fetch(report.downloadUrl, {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        setToast('Your secure session expired. Please verify your mobile number again.');
+        setStep(1);
+        setOtp('');
+        setReports([]);
+        return;
+      }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        setToast(errData?.error || 'Could not download report. Use WhatsApp PDF delivery for instant dispatch.');
+        return;
+      }
+      const blob = await res.blob();
+      const disposition = res.headers.get('content-disposition') || '';
+      const nameMatch = disposition.match(/filename="([^"]+)"/i);
+      const ext = (res.headers.get('content-type') || '').includes('pdf') ? 'pdf' : 'html';
+      const filename = nameMatch?.[1] || `Henotic-Report-${report.id}.${ext}`;
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      if (!report.hasFile) {
+        setToast('Official Report Delivery Slip downloaded. Tap WhatsApp PDF for the signed lab PDF.');
+      }
+    } catch {
+      setToast('Network error while downloading report. Please tap WhatsApp PDF for instant dispatch.');
+    } finally {
+      setDownloadingId(null);
+    }
+  }, []);
 
   /* ── Format date ─────────────────────────────────────────────────────── */
   const formatDate = (dateStr: string) => {
@@ -266,74 +360,173 @@ export default function ReportPortalPage() {
 
           <div className="p-8 sm:p-12">
 
-            {/* ── STEP 1: Phone Number ────────────────────────────────── */}
-            {step === 1 && (
-              <form onSubmit={handleSendOTP} className="space-y-8">
+            {/* ── STEP 1: Phone Number / Instant Report Desk Request ──── */}
+            {step === 1 && !instantRequestReady && (
+              <form onSubmit={handleSendOTP} className="space-y-6">
                 <div className="text-center mb-2">
                   <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4568dc] to-[#b06ab3] shadow-lg shadow-purple-300/30 mb-5">
                     <Phone className="text-white" size={28} />
                   </div>
-                  <h2 className="text-2xl font-extrabold text-slate-900 mb-2">Enter Your Phone Number</h2>
+                  <h2 className="text-2xl font-extrabold text-slate-900 mb-2">
+                    {HAS_BACKEND ? 'Enter Your Phone Number' : 'Instant Digital Report Request'}
+                  </h2>
                   <p className="text-sm font-medium text-slate-500">
-                    We&apos;ll send a verification code to your registered mobile number.
+                    {HAS_BACKEND
+                      ? "We'll send a verification code to your registered mobile number."
+                      : 'Receive your signed NABL/MD diagnostic PDF directly via our 24/7 WhatsApp Report Desk within 5–10 minutes.'}
                   </p>
                 </div>
 
                 {!HAS_BACKEND && (
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center shadow-inner">
-                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600 mb-3">
-                      <Clock size={24} />
-                    </div>
-                    <h3 className="text-lg font-black text-slate-900 mb-2">Service Coming Soon</h3>
-                    <p className="text-sm font-medium text-slate-600 leading-relaxed">
-                      Online report download is launching soon. For now, please collect your reports at our center or call <a href="tel:08879327184" className="text-[#4568dc] font-bold">08879327184</a>.
-                    </p>
+                  <div className="rounded-2xl bg-emerald-50/90 border border-emerald-200 px-5 py-3.5 text-xs font-semibold text-emerald-900 flex items-center gap-2.5">
+                    <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                    <span>
+                      <strong>24/7 Active Report Desk:</strong> Enter your registered mobile below for instant WhatsApp PDF delivery or call <a href="tel:08879327184" className="underline font-extrabold">{REPORT_DESK_HELPLINE}</a>.
+                    </span>
                   </div>
                 )}
 
-                <div className="relative">
+                <div className="space-y-4">
                   <div className="flex items-stretch rounded-2xl bg-white/90 backdrop-blur-xl border-2 border-slate-200 shadow-sm focus-within:border-[#4568dc] focus-within:ring-4 focus-within:ring-[#4568dc]/15 transition-all overflow-hidden">
-                    {/* Country code */}
                     <div className="flex items-center gap-1.5 px-4 bg-slate-50 border-r border-slate-200 shrink-0">
                       <span className="text-lg">🇮🇳</span>
                       <span className="text-sm font-extrabold text-slate-700">+91</span>
                     </div>
-                    {/* Phone input */}
                     <input
+                      id="report-phone"
                       type="tel"
                       value={phone}
                       onChange={(e) => {
                         setPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
                         setError('');
                       }}
-                      placeholder="Enter 10-digit mobile number"
-                      className="flex-1 py-5 px-4 text-lg font-bold text-slate-900 placeholder-slate-400 outline-none bg-transparent"
+                      placeholder="Enter 10-digit registered mobile"
+                      className="flex-1 py-4 px-4 text-lg font-bold text-slate-900 placeholder-slate-400 outline-none bg-transparent"
                       maxLength={10}
                       inputMode="numeric"
                       autoFocus
-                      disabled={!HAS_BACKEND}
                       aria-label="Phone number"
                     />
                   </div>
+
+                  {!HAS_BACKEND && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        id="report-lab-id"
+                        type="text"
+                        value={labIdInput}
+                        onChange={(e) => setLabIdInput(e.target.value)}
+                        placeholder="Lab / Booking ID (Optional)"
+                        className="w-full rounded-xl bg-white/90 border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none focus:border-[#4568dc] focus:ring-2 focus:ring-[#4568dc]/15"
+                        aria-label="Lab or Booking ID"
+                      />
+                      <input
+                        id="report-test-name"
+                        type="text"
+                        value={testNameInput}
+                        onChange={(e) => setTestNameInput(e.target.value)}
+                        placeholder="Test / Scan Name (Optional)"
+                        className="w-full rounded-xl bg-white/90 border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none focus:border-[#4568dc] focus:ring-2 focus:ring-[#4568dc]/15"
+                        aria-label="Test or Scan Name"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {error && (
-                  <div className="flex items-center gap-2 text-red-600 text-sm font-bold animate-pulse">
+                  <div className="flex items-center gap-2 text-red-600 text-sm font-bold">
                     <AlertCircle size={16} /> {error}
                   </div>
                 )}
 
                 <button
                   type="submit"
-                  disabled={!HAS_BACKEND}
-                  className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-[#4568dc] to-[#b06ab3] px-8 py-5 text-lg font-black text-white shadow-[0_15px_35px_-5px_rgba(69,104,220,0.4)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-5px_rgba(69,104,220,0.5)] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 border border-white/10"
+                  className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-[#4568dc] to-[#b06ab3] px-8 py-5 text-lg font-black text-white shadow-[0_15px_35px_-5px_rgba(69,104,220,0.4)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-5px_rgba(69,104,220,0.5)] border border-white/10 cursor-pointer"
                 >
                   <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                   <span className="relative z-10 flex items-center justify-center gap-3">
-                    Send OTP <ArrowRight size={20} />
+                    {HAS_BACKEND ? 'Send OTP' : 'Continue to Instant PDF Delivery'} <ArrowRight size={20} />
                   </span>
                 </button>
+
+                {HAS_BACKEND && (
+                  <div className="text-center">
+                    <a
+                      href={buildClientReportDeskWhatsAppUrl({ phone })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 hover:text-emerald-800 hover:underline"
+                    >
+                      <MessageCircle size={14} />
+                      Need PDF faster? Request directly on WhatsApp
+                    </a>
+                  </div>
+                )}
               </form>
+            )}
+
+            {/* ── Instant Report Desk Handoff Card (when OTP SMS unset) ─ */}
+            {step === 1 && instantRequestReady && (
+              <div className="space-y-6" data-testid="instant-report-handoff">
+                <div className="text-center">
+                  <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-300/30 mb-4">
+                    <CheckCircle2 className="text-white" size={30} />
+                  </div>
+                  <h2 className="text-2xl font-extrabold text-slate-900 mb-2">
+                    Your Report Request Is Ready
+                  </h2>
+                  <p className="text-sm font-medium text-slate-600 leading-relaxed">
+                    Tap below to send your verified request for <strong className="text-slate-900">+91 {phone}</strong> to our 24/7 NABL Report Desk. Signed PDF reports are dispatched directly on WhatsApp within 5–10 minutes.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <p className="font-bold uppercase tracking-wider text-slate-400">Mobile</p>
+                    <p className="font-extrabold text-slate-900 font-mono mt-0.5">+91 {phone}</p>
+                  </div>
+                  <div>
+                    <p className="font-bold uppercase tracking-wider text-slate-400">Lab / Booking ID</p>
+                    <p className="font-extrabold text-slate-900 mt-0.5 break-all">{labIdInput.trim() || 'Will verify via mobile'}</p>
+                  </div>
+                  <div>
+                    <p className="font-bold uppercase tracking-wider text-slate-400">Test / Scan</p>
+                    <p className="font-extrabold text-slate-900 mt-0.5 break-words">{testNameInput.trim() || 'Latest report'}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <a
+                    href={whatsappDeskUrl || buildClientReportDeskWhatsAppUrl({ phone, labId: labIdInput, testName: testNameInput })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="whatsapp-report-desk-link"
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-6 py-4 text-sm sm:text-base font-black text-white shadow-lg shadow-emerald-600/20 transition"
+                  >
+                    <MessageCircle size={18} />
+                    Get PDF Report on WhatsApp
+                    <ExternalLink size={14} />
+                  </a>
+                  <a
+                    href="tel:08879327184"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 hover:bg-slate-800 px-6 py-4 text-sm font-extrabold text-white transition"
+                  >
+                    <Phone size={16} />
+                    Call {REPORT_DESK_HELPLINE}
+                  </a>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInstantRequestReady(false);
+                    setError('');
+                  }}
+                  className="w-full text-sm font-bold text-slate-500 hover:text-[#4568dc] transition-colors cursor-pointer"
+                >
+                  ← Edit mobile number or booking details
+                </button>
+              </div>
             )}
 
             {/* ── STEP 2: OTP Verification ────────────────────────────── */}
@@ -403,69 +596,117 @@ export default function ReportPortalPage() {
                 </div>
 
                 {/* Reports list */}
-                <div className="space-y-4">
-                  {reports.map((report) => (
-                    <div
-                      key={report.id}
-                      className="group relative rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-100 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                        {/* Left icon */}
-                        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
-                          report.status === 'Ready'
-                            ? 'bg-emerald-50 text-emerald-600'
-                            : 'bg-amber-50 text-amber-600'
-                        }`}>
-                          {report.status === 'Ready' ? <FileText size={22} /> : <Clock size={22} />}
-                        </div>
+                {reports.length === 0 ? (
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6 text-center space-y-4">
+                    <p className="text-sm font-semibold text-slate-700">
+                      No online report entries were linked to <strong>+91 {phone}</strong> yet. If your sample was collected under a different family number or offline desk receipt, our 24/7 Report Desk can dispatch your signed PDF right away.
+                    </p>
+                    <div className="flex flex-col sm:flex-row justify-center gap-3">
+                      <a
+                        href={whatsappDeskUrl || buildClientReportDeskWhatsAppUrl({ phone })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-3 text-xs font-extrabold text-white transition"
+                      >
+                        <MessageCircle size={15} />
+                        Request PDF on WhatsApp
+                      </a>
+                      <a
+                        href="tel:08879327184"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-5 py-3 text-xs font-extrabold text-white transition"
+                      >
+                        <Phone size={14} />
+                        Call {REPORT_DESK_HELPLINE}
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {reports.map((report) => (
+                      <div
+                        key={report.id}
+                        className="group relative rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-100 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                          {/* Left icon */}
+                          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
+                            report.status === 'Ready'
+                              ? 'bg-emerald-50 text-emerald-600'
+                              : 'bg-amber-50 text-amber-600'
+                          }`}>
+                            {report.status === 'Ready' ? <FileText size={22} /> : <Clock size={22} />}
+                          </div>
 
-                        {/* Content */}
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-base font-extrabold text-slate-900 truncate">{report.testName}</h3>
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
-                            <span className="text-xs font-bold text-slate-500">{formatDate(report.date)}</span>
-                            <span className="h-3 w-px bg-slate-200" />
-                            <span className="text-xs font-bold text-slate-400">{report.labId}</span>
+                          {/* Content */}
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-base font-extrabold text-slate-900 truncate">{report.testName}</h3>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
+                              <span className="text-xs font-bold text-slate-500">{formatDate(report.date)}</span>
+                              <span className="h-3 w-px bg-slate-200" />
+                              <span className="text-xs font-bold text-slate-400 font-mono">{report.id}</span>
+                            </div>
+                          </div>
+
+                          {/* Right: Status + Action */}
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold ${
+                              report.status === 'Ready'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
+                                : 'bg-amber-50 text-amber-700 border border-amber-200/60'
+                            }`}>
+                              {report.status === 'Ready' ? <CheckCircle2 size={12} /> : <Clock size={12} />}
+                              {report.status}
+                            </span>
+
+                            {report.status === 'Ready' ? (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={downloadingId === report.id}
+                                  onClick={() => handleDownloadReport(report)}
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-br from-[#4568dc] to-[#b06ab3] px-3 py-2 text-xs font-extrabold text-white shadow-md hover:shadow-lg transition-all cursor-pointer disabled:opacity-60"
+                                  title="Download report"
+                                >
+                                  {downloadingId === report.id ? (
+                                    <Loader2 size={14} className="animate-spin" />
+                                  ) : (
+                                    <Download size={14} />
+                                  )}
+                                  Download
+                                </button>
+                                <a
+                                  href={report.whatsappUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white transition"
+                                >
+                                  <MessageCircle size={13} />
+                                  WhatsApp PDF
+                                </a>
+                              </>
+                            ) : (
+                              <a
+                                href={report.whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-extrabold text-white transition"
+                              >
+                                <MessageCircle size={13} />
+                                Check Status on WhatsApp
+                              </a>
+                            )}
                           </div>
                         </div>
-
-                        {/* Right: Status + Action */}
-                        <div className="flex items-center gap-3 shrink-0">
-                          {/* Status badge */}
-                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold ${
-                            report.status === 'Ready'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
-                              : 'bg-amber-50 text-amber-700 border border-amber-200/60'
-                          }`}>
-                            {report.status === 'Ready' ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-                            {report.status}
-                          </span>
-
-                          {/* Download button */}
-                          {report.status === 'Ready' ? (
-                            <button
-                              onClick={() => setToast('📄 Report delivery coming soon. We\'re setting up secure downloads.')}
-                              className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#4568dc] to-[#b06ab3] text-white shadow-md hover:shadow-lg hover:scale-110 transition-all duration-300"
-                              title="Download report"
-                            >
-                              <Download size={16} />
-                            </button>
-                          ) : (
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-                              <Download size={16} />
-                            </div>
-                          )}
-                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
 
                 {/* Back button */}
                 <button
                   type="button"
-                  onClick={() => { setStep(1); setPhone(''); setOtp(''); setReports([]); setError(''); }}
-                  className="w-full text-sm font-bold text-slate-500 hover:text-[#4568dc] transition-colors"
+                  onClick={() => { setStep(1); setPhone(''); setOtp(''); setReports([]); setInstantRequestReady(false); setError(''); }}
+                  className="w-full text-sm font-bold text-slate-500 hover:text-[#4568dc] transition-colors cursor-pointer"
                 >
                   ← Check another number
                 </button>

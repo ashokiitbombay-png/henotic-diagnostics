@@ -35,7 +35,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
     ],
     metaTitle: 'Digital Mammography & 2D Breast Scan | Female Suite | Henotic',
     metaDescription:
-      'Book AERB low-dose Digital Mammography (FFDM) from ₹2,499 inside our 100% female-led private wing in Mumbai, Navi Mumbai, Thane, Pune & Raigad. Same-day BI-RADS.',
+      'Book AERB low-dose Digital Mammography (FFDM) at ₹2,500 inside our 100% female-led private wing in Mumbai, Navi Mumbai, Thane, Pune & Raigad. Same-day BI-RADS.',
     h1: 'Digital Mammography & Low-Dose Breast X-Ray Suite',
     heroSubtitle:
       'Consolidating Mammography & Full-Field Digital Mammography (FFDM) inside a private 100% female-led wing with soft curved paddles, AERB low-dose governance, and same-day ACR BI-RADS reports.',
@@ -43,7 +43,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
     intro:
       'Mammography remains the global cornerstone imaging tool for detecting early breast changes 2–3 years before a lump can be felt by hand. At Henotic Diagnostics, every FFDM scan is performed privately by trained female technologists using automated exposure control and read by Dr. Prathibha Patil (MD, DNB — 30+ yrs).',
     quickAnswer:
-      'Book AERB low-dose Digital Mammography (FFDM) at Henotic Diagnostics starting from ₹2,499 in a 100% female-led private suite serving Mumbai, Navi Mumbai, Thane, Pune, and Raigad. Smart curved paddles reduce compression discomfort while solid-state digital detectors deliver ~35% lower radiation, density grading (A–D), and same-day ACR BI-RADS PDF reports.',
+      'Book AERB low-dose Digital Mammography (FFDM) at Henotic Diagnostics at ₹2,500 in a 100% female-led private suite serving Mumbai, Navi Mumbai, Thane, Pune, and Raigad. Smart curved paddles reduce compression discomfort while solid-state digital detectors deliver ~35% lower radiation, density grading (A–D), and same-day ACR BI-RADS PDF reports.',
     primaryImage: {
       url: BREAST_IMAGES.heroMammography,
       alt: 'Sunlit private Digital Mammography suite staffed by female technologists',
@@ -51,7 +51,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,499',
+    startingPriceLabel: 'From ₹2,500',
     defaultPillarId: 'dbt-mammography',
     featuredPackageCodes: ['BRS-PKG-02', 'BRS-PKG-03', 'BRS-PKG-01', 'BRS-PKG-04'],
     highlightedServiceSlugs: ['mammography', 'digital-mammography'],
@@ -227,7 +227,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
     ],
     metaTitle: 'Sonomammography (Breast Ultrasound) | Zero Radiation | Henotic',
     metaDescription:
-      '100% radiation-free, zero-compression Sonomammography & Color Doppler from ₹1,699. Safe under 40, pregnancy & breastfeeding. Female MD report in 30–60 mins.',
+      '100% radiation-free, zero-compression Sonomammography & Color Doppler at ₹3,500. Safe under 40, pregnancy & breastfeeding. Female MD report in 30–60 mins.',
     h1: 'Sonomammography — Radiation-Free Breast Ultrasound & Doppler',
     heroSubtitle:
       'High-frequency 12–18 MHz sound-wave imaging with warm gel and zero squeeze — gold standard under age 40, during pregnancy or breastfeeding, and for dense breasts.',
@@ -235,7 +235,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
     intro:
       'Sonomammography uses high-frequency ultrasound waves with zero X-ray radiation and zero compression paddles. Inside a tranquil private suite, our female MD Radiologist evaluates lumps, focal pain, simple fluid cysts versus solid fibroadenomas, axillary lymph nodes, and Color Doppler vascularity with real-time reassurance.',
     quickAnswer:
-      'Sonomammography at Henotic Diagnostics starts from ₹1,699 and is 100% radiation-free with zero compression. Performed by a female MD Radiologist using warm gel and high-frequency 12–18 MHz Color Doppler ultrasound, it safely evaluates breast lumps, cysts, pain, implants, and dense tissue — ideal under age 40, in pregnancy, and during lactation. Reports arrive in 30–60 minutes.',
+      'Sonomammography at Henotic Diagnostics is ₹3,500 (MRP ₹5,000) and is 100% radiation-free with zero compression. Performed by a female MD Radiologist using warm gel and high-frequency 12–18 MHz Color Doppler ultrasound, it safely evaluates breast lumps, cysts, pain, implants, and dense tissue — ideal under age 40, in pregnancy, and during lactation. Reports arrive in 30–60 minutes.',
     primaryImage: {
       url: BREAST_IMAGES.sonomammographyRoom,
       alt: 'Private serene radiation-free Sonomammography ultrasound suite',
@@ -243,7 +243,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,699',
+    startingPriceLabel: 'From ₹3,500',
     defaultPillarId: 'sono-3d-imaging',
     featuredPackageCodes: ['BRS-PKG-01', 'BRS-PKG-03', 'BRS-PKG-04', 'BRS-PKG-02'],
     highlightedServiceSlugs: ['sonomammography'],
@@ -323,7 +323,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
     ],
     metaTitle: 'Breast Cancer Screening & Dual 3D Packages | Henotic',
     metaDescription:
-      'Risk-stratified Breast Cancer Screening & annual Breast Screening packages from ₹1,699. 3D DBT + Sonomammography, BI-RADS & BRCA genomics link. Female-led suites.',
+      'Risk-stratified Breast Cancer Screening & annual Breast Screening packages from ₹2,500. 3D DBT + Sonomammography, BI-RADS & BRCA genomics link. Female-led suites.',
     h1: 'Breast Cancer Screening & Annual Preventive Breast Checkup',
     heroSubtitle:
       'Consolidating Breast Cancer Screening & Breast Screening inside ACR/NCCN risk-stratified dual-modality pathways for asymptomatic, dense-breast, and high-risk women.',
@@ -331,7 +331,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
     intro:
       'Breast cancer is the most common cancer among Indian women — yet Stage 0/I detection transforms outcomes dramatically, with 5-year survival exceeding 95–99%. Our preventive wing turns a postponed task into a calm, empowering 20–35 minute annual ritual pairing age-matched imaging with ACR density grading and hereditary counseling links.',
     quickAnswer:
-      'Breast Cancer Screening at Henotic Diagnostics follows ACR/NCCN risk-stratified protocols from ₹1,699 (under-40 Sonomammography) and ₹4,999 (age 40+ Dual 3D DBT + Sonomammography). Conducted inside 100% female-led private suites with AERB low-dose compliance, it catches Stage 0/I changes years before palpable lumps appear and links seamlessly to BRCA1/2 NGS counseling for high-risk families.',
+      'Breast Cancer Screening at Henotic Diagnostics follows ACR/NCCN risk-stratified protocols starting at ₹2,500 (Digital Mammography Only), ₹3,500 (Bilateral Sonomammography), and ₹4,999 (Dual 3D DBT + Sonomammography). Conducted inside 100% female-led private suites with AERB low-dose compliance, it catches Stage 0/I changes years before palpable lumps appear and links seamlessly to BRCA1/2 NGS counseling.',
     primaryImage: {
       url: BREAST_IMAGES.screeningConsult,
       alt: 'Compassionate female physician discussing annual Breast Cancer Screening',
@@ -339,7 +339,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,699',
+    startingPriceLabel: 'From ₹2,500',
     defaultPillarId: 'screening-diagnostics',
     featuredPackageCodes: ['BRS-PKG-03', 'BRS-PKG-02', 'BRS-PKG-01', 'BRS-PKG-04'],
     highlightedServiceSlugs: ['breast-cancer-screening', 'breast-screening'],
@@ -435,7 +435,7 @@ export const STATIC_BREAST_PAGES: BreastPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,500',
+    startingPriceLabel: 'From ₹3,500',
     defaultPillarId: 'screening-diagnostics',
     featuredPackageCodes: ['BRS-PKG-04', 'BRS-PKG-03', 'BRS-PKG-01', 'BRS-PKG-02'],
     highlightedServiceSlugs: ['breast-diagnostics'],

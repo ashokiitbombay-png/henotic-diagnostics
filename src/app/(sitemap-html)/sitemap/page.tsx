@@ -317,6 +317,7 @@ export default function HTMLSitemap() {
               { name: 'Home', href: '/' },
               { name: 'About Us', href: '/about-us' },
               { name: 'Contact', href: '/contact' },
+              { name: 'Pay Online (UPI / ICICI Bank)', href: '/pay-online' },
               { name: 'Services Directory', href: '/services' },
               { name: 'Genetic Testing & WES Hub', href: '/services/genetic-testing' },
               { name: 'WES vs CES vs WGS Guide', href: '/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs' },

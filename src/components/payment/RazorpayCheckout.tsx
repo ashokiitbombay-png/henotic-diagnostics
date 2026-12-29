@@ -1,14 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Shield, Loader2, CheckCircle, AlertCircle, CreditCard } from 'lucide-react';
-import { PAYMENT_CONFIG } from '@/config/payment';
-
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
-}
+import { Shield, Loader2, CheckCircle, AlertCircle, CreditCard, QrCode } from 'lucide-react';
+import { PAYMENT_CONFIG, isRazorpayConfigured } from '@/config/payment';
+import OnlinePaymentGateway from './OnlinePaymentGateway';
 
 interface RazorpayCheckoutProps {
   amount: number;
@@ -29,6 +24,8 @@ export default function RazorpayCheckout({
   onSuccess,
   onError,
 }: RazorpayCheckoutProps) {
+  const razorpayReady = isRazorpayConfigured(PAYMENT_CONFIG.razorpayKeyId);
+  const [showDirectGateway, setShowDirectGateway] = useState(!razorpayReady);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
@@ -44,10 +41,8 @@ export default function RazorpayCheckout({
   };
 
   const handlePayment = async () => {
-    // If Razorpay key not configured, show pay-at-center message
-    if (!PAYMENT_CONFIG.razorpayKeyId) {
-      setStatus('success');
-      setMessage('Online payment coming soon. Please pay at the center during your visit.');
+    if (!razorpayReady) {
+      setShowDirectGateway(true);
       return;
     }
 
@@ -57,7 +52,6 @@ export default function RazorpayCheckout({
       const scriptLoaded = await loadRazorpayScript();
       if (!scriptLoaded) throw new Error('Failed to load payment gateway');
 
-      // Create order
       const serviceSlug = serviceName.toLowerCase().replace(/\s+/g, '-');
       const orderRes = await fetch('/api/payment/create-order', {
         method: 'POST',
@@ -74,13 +68,11 @@ export default function RazorpayCheckout({
       const orderData = await orderRes.json();
 
       if (orderData.mock) {
-        setStatus('success');
-        setMessage('Payment gateway in test mode. Booking confirmed!');
-        onSuccess?.(`mock_${Date.now()}`);
+        setShowDirectGateway(true);
+        setStatus('idle');
         return;
       }
 
-      // Open Razorpay checkout
       const options = {
         key: PAYMENT_CONFIG.razorpayKeyId,
         amount: orderData.amount,
@@ -95,8 +87,11 @@ export default function RazorpayCheckout({
           ...(patientEmail ? { email: patientEmail } : {}),
         },
         theme: PAYMENT_CONFIG.theme,
-        handler: async function (response: any) {
-          // Verify payment
+        handler: async function (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) {
           const verifyRes = await fetch('/api/payment/verify', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -132,18 +127,45 @@ export default function RazorpayCheckout({
       };
 
       const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', function (response: any) {
+      rzp.on('payment.failed', function (response: { error?: { description?: string } }) {
+        const desc = response.error?.description || 'Payment failed';
         setStatus('error');
-        setMessage(response.error.description || 'Payment failed');
-        onError?.(response.error.description);
+        setMessage(desc);
+        onError?.(desc);
       });
       rzp.open();
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Something went wrong';
       setStatus('error');
-      setMessage(err.message || 'Something went wrong');
-      onError?.(err.message);
+      setMessage(msg);
+      onError?.(msg);
     }
   };
+
+  if (showDirectGateway) {
+    return (
+      <div className="space-y-3">
+        <OnlinePaymentGateway
+          compact
+          defaultAmount={amount}
+          defaultServiceName={serviceName}
+          defaultPatientName={patientName}
+          defaultPatientPhone={patientPhone}
+          defaultPatientEmail={patientEmail}
+          onPaymentSuccess={(receipt) => onSuccess?.(receipt.paymentId)}
+        />
+        {razorpayReady && (
+          <button
+            type="button"
+            onClick={() => setShowDirectGateway(false)}
+            className="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+          >
+            ← Back to Razorpay Card / NetBanking Checkout
+          </button>
+        )}
+      </div>
+    );
+  }
 
   if (status === 'success') {
     return (
@@ -161,31 +183,55 @@ export default function RazorpayCheckout({
           <AlertCircle className="text-red-600 shrink-0" size={20} />
           <p className="text-sm font-semibold text-red-800">{message}</p>
         </div>
-        <button
-          onClick={() => { setStatus('idle'); setMessage(''); }}
-          className="text-sm font-bold text-blue-600 hover:text-blue-800"
-        >
-          Try again
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setStatus('idle');
+              setMessage('');
+            }}
+            className="text-sm font-bold text-blue-600 hover:text-blue-800 cursor-pointer"
+          >
+            Try again
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowDirectGateway(true)}
+            className="text-sm font-bold text-emerald-700 hover:text-emerald-900 cursor-pointer"
+          >
+            Pay via UPI / GPay / PhonePe / ICICI Bank
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <button
-      onClick={handlePayment}
-      disabled={status === 'loading'}
-      className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm hover:from-emerald-700 hover:to-teal-700 transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-60 disabled:cursor-not-allowed"
-    >
-      {status === 'loading' ? (
-        <Loader2 size={18} className="animate-spin" />
-      ) : (
-        <>
-          <CreditCard size={18} />
-          Pay ₹{amount.toLocaleString('en-IN')}
-          <Shield size={14} className="ml-1 opacity-70" />
-        </>
-      )}
-    </button>
+    <div className="space-y-2.5">
+      <button
+        type="button"
+        onClick={handlePayment}
+        disabled={status === 'loading'}
+        className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm hover:from-emerald-700 hover:to-teal-700 transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+      >
+        {status === 'loading' ? (
+          <Loader2 size={18} className="animate-spin" />
+        ) : (
+          <>
+            <CreditCard size={18} />
+            Pay ₹{amount.toLocaleString('en-IN')}
+            <Shield size={14} className="ml-1 opacity-70" />
+          </>
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={() => setShowDirectGateway(true)}
+        className="w-full flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-xs transition cursor-pointer"
+      >
+        <QrCode size={14} />
+        Pay via UPI QR / GPay / PhonePe / Paytm / ICICI Bank (0% Fee)
+      </button>
+    </div>
   );
 }

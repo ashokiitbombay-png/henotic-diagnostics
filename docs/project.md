@@ -25,7 +25,7 @@
 | **Iconography** | FontAwesome 6 Pro & Lucide React | `1.17.0` |
 | **Headless CMS** | WordPress + WPGraphQL | `@apollo/client ^4.2.1` |
 | **Cache & Rate Limiting** | Upstash Redis | `@upstash/redis ^1.34.0`, `@upstash/ratelimit ^2.0.8` |
-| **Storage & CDN** | Google Cloud Storage (GCS) | `storage.googleapis.com` |
+| **Storage & CDN** | Cloud CDN | `cdn.henoticdiagnostics.com` |
 | **Sitemap Streamer** | Custom Node.js Script | `scripts/generate-sitemaps.ts` (`tsx`) |
 | **Automated Testing** | Playwright & Vitest | `@playwright/test ^1.62.1`, `vitest ^3.2.0` |
 | **Deployment** | GCP Compute Engine VM (Nginx + PM2) | Production Deployment |

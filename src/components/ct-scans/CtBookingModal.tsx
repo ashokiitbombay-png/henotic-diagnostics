@@ -1,6 +1,8 @@
 'use client';
 
 import type { FormEvent } from 'react';
+import Link from 'next/link';
+import { buildPayOnlineUrl } from '@/config/payment';
 import {
   AlertCircle,
   CalendarDays,
@@ -177,6 +179,17 @@ export default function CtBookingModal({
                 <span>{copied ? 'Copied!' : 'Copy Enquiry'}</span>
               </button>
             </div>
+            <Link
+              href={buildPayOnlineUrl({
+                amount: submitted.price,
+                service: submitted.scan,
+                name: form.name,
+                phone: form.phone,
+              })}
+              className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-bold text-white transition"
+            >
+              Pay Online Now (UPI / ICICI Bank)
+            </Link>
             <button
               type="button"
               onClick={onResetSubmitted}

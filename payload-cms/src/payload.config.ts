@@ -46,6 +46,9 @@ import {
   PetCtPages,
   InterventionalCardiologyProcedures,
   InterventionalCardiologyPages,
+  SpecialtySiloCategories,
+  SpecialtySiloServices,
+  SpecialtySiloGuides,
 } from './collections/siloCollections';
 import {
   HealthCheckupTrust,
@@ -122,6 +125,9 @@ export default buildConfig({
     PetCtPages,
     InterventionalCardiologyProcedures,
     InterventionalCardiologyPages,
+    SpecialtySiloCategories,
+    SpecialtySiloServices,
+    SpecialtySiloGuides,
     Regions,
     Locations,
     PrescriptionUploads,

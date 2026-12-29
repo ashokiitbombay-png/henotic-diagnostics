@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRedisBackend, isRedisConfigured, pingRedis } from '@/lib/cache/redis';
 import { timingSafeCompare } from '@/lib/webhook/security';
 import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
+import { isRazorpayConfigured } from '@/config/payment';
 
 export const dynamic = 'force-dynamic';
 
@@ -119,8 +120,10 @@ export async function GET(request?: NextRequest) {
       redisBackend: getRedisBackend(),
       redisPingOk: await pingRedis(),
       mongoConfigured: Boolean(process.env.MONGODB_URI),
-      razorpayConfigured: Boolean(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
-      webhookSecretConfigured: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET),
+      razorpayConfigured:
+        isRazorpayConfigured(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) &&
+        isRazorpayConfigured(process.env.RAZORPAY_KEY_SECRET),
+      webhookSecretConfigured: isRazorpayConfigured(process.env.RAZORPAY_WEBHOOK_SECRET),
     },
     { status: 200, headers: NO_STORE_HEADERS }
   );

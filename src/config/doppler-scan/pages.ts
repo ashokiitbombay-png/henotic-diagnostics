@@ -74,7 +74,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     ],
     metaTitle: 'Color Doppler Scan & Vascular Duplex (21 Tests) | Henotic',
     metaDescription:
-      'Contrast-free Color Doppler scan from ₹1,800. Carotid, Renal, PAD, Venous Reflux, Urgent DVT & Obstetric Doppler with angle-corrected waveforms & MD reports in 15–45 min.',
+      'Contrast-free Color Doppler scan from ₹3,000. Carotid, Renal, PAD, Venous Reflux, Urgent DVT & Obstetric Doppler with angle-corrected waveforms & MD reports in 15–45 min.',
     h1: 'Color Doppler & Vascular Duplex Studies (21 Scans)',
     heroSubtitle:
       'Real-time B-mode, Color Flow, and angle-corrected Spectral Pulsed-Wave (PW) Doppler — zero contrast dye, zero ionizing radiation, MD-verified waveforms in 15–45 minutes.',
@@ -82,7 +82,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     intro:
       'Color Doppler ultrasound combines crisp anatomical greyscale imaging with directional red-and-blue flow mapping and calibrated Pulsed-Wave spectral velocity curves (cm/sec). Uniting Color Doppler, Doppler Scan, Vascular Doppler, and Vascular Color Doppler, this flagship pillar evaluates arterial stenosis, deep vein clots, valve reflux, renal hypertension, and placental blood flow safely — even in patients with high creatinine.',
     quickAnswer:
-      'A Color Doppler scan at Henotic Diagnostics costs ₹1,800–₹4,800 and evaluates live blood-flow direction, velocity, clots, narrowing, and valve reflux using zero contrast dye and zero radiation. It is safe for kidney disease (CKD), diabetes, and pregnancy. Neck and limb Dopplers require no fasting (Renal Doppler needs 6–8 hours), with MD-signed reports delivered in 15–45 minutes.',
+      'A Color Doppler scan at Henotic Diagnostics costs ₹3,000–₹3,500 and evaluates live blood-flow direction, velocity, clots, narrowing, and valve reflux using zero contrast dye and zero radiation. It is safe for kidney disease (CKD), diabetes, and pregnancy. Neck and limb Dopplers require no fasting (Renal Doppler needs 6–8 hours), with MD-signed reports delivered in 15–45 minutes.',
     primaryImage: {
       url: DOPPLER_IMAGES.heroVascular,
       alt: 'MD radiologist performing triplex Color Doppler vascular study at Henotic Diagnostics',
@@ -90,7 +90,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,800',
+    startingPriceLabel: 'From ₹3,000',
     defaultCategoryId: 'core-doppler',
     featuredPackageCodes: ['DOP-PKG-CAROTID', 'DOP-PKG-DVT', 'DOP-PKG-RENAL', 'DOP-PKG-OB'],
     highlightedServiceSlugs: [
@@ -130,7 +130,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       {
         question: 'How much does a Color Doppler scan cost at Henotic Diagnostics?',
         answer:
-          'Diagnostic Color Doppler scans start from ₹1,800 (single-territory obstetric/uterine/umbilical) and ₹2,000–₹2,200 (DVT/Venous/Carotid), up to ₹2,800–₹4,800 for Renal, bilateral PAD, standing Venous Reflux, or combined Arterial+Venous studies.',
+          'Single-limb Color Doppler studies (Arterial, Venous, Lower Limb, Upper Limb, DVT & Venous Reflux) are ₹3,000, Scrotal Color Doppler is ₹3,200, and Carotid, Renal Artery, and Obstetric Color Doppler studies are ₹3,500.',
       },
       {
         question: 'Is Color Doppler painful or does it use contrast dye?',
@@ -181,7 +181,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     ],
     metaTitle: 'Carotid Doppler & Vertebral Duplex (NASCET, IMT) | Henotic',
     metaDescription:
-      'Bilateral Carotid Doppler from ₹2,200 measuring CCA/ICA/ECA plaque, IMT thickness, SRU/NASCET stenosis % & vertebral flow. Zero dye, no fasting, MD reports in 25–45 min.',
+      'Bilateral Carotid Doppler at ₹3,500 measuring CCA/ICA/ECA plaque, IMT thickness, SRU/NASCET stenosis % & vertebral flow. Zero dye, no fasting, MD reports in 25–45 min.',
     h1: 'Carotid Doppler & Vertebral Artery Duplex Scan',
     heroSubtitle:
       'High-frequency 5–12 MHz bilateral neck duplex quantifying Intima-Media Thickness (IMT), soft vs calcified plaque, SRU/NASCET stenosis grades, and vertebral antegrade flow.',
@@ -189,7 +189,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     intro:
       'The Carotid Doppler evaluates the main neck arteries supplying oxygenated blood to the brain. Consolidating Carotid Doppler and Carotid Artery Doppler, this painless zero-dye scan measures CCA, bulb, ICA, ECA, and vertebral velocities to quantify stroke risk, screen TIA/dizziness, monitor existing plaques, and clear patients before cardiac bypass surgery.',
     quickAnswer:
-      'A Carotid Doppler at Henotic Diagnostics costs ₹2,200–₹3,500 and takes 20–30 minutes with zero fasting, zero needles, and zero radiation. Using SRU and NASCET criteria, our MD Radiologists measure Intima-Media Thickness (IMT), soft versus calcified plaque, ICA/CCA velocity ratios, and bilateral vertebral artery flow direction — delivering printed waveform plates and WhatsApp PDFs within 25–45 minutes.',
+      'A Carotid Doppler at Henotic Diagnostics costs ₹3,500 (MRP ₹5,000) and takes 20–30 minutes with zero fasting, zero needles, and zero radiation. Using SRU and NASCET criteria, our MD Radiologists measure Intima-Media Thickness (IMT), soft versus calcified plaque, ICA/CCA velocity ratios, and bilateral vertebral artery flow direction — delivering printed waveform plates and WhatsApp PDFs within 25–45 minutes.',
     primaryImage: {
       url: DOPPLER_IMAGES.heroVascular,
       alt: 'Radiologist performing bilateral Carotid Doppler neck artery scan at Henotic Diagnostics',
@@ -197,7 +197,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,200',
+    startingPriceLabel: 'From ₹3,500',
     defaultCategoryId: 'arterial-organ',
     featuredPackageCodes: ['DOP-PKG-CAROTID', 'DOP-PKG-RENAL', 'DOP-PKG-DVT', 'DOP-PKG-OB'],
     highlightedServiceSlugs: ['carotid-doppler', 'carotid-artery-doppler'],
@@ -252,7 +252,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       {
         question: 'What is the cost of a Carotid Artery Doppler?',
         answer:
-          'Bilateral Carotid & Vertebral Color Doppler costs ₹2,200 (MRP ₹3,400) at Henotic Diagnostics, including NASCET ratios, plaque grading, and MD PDF in 25–45 minutes.',
+          'Bilateral Carotid & Vertebral Color Doppler costs ₹3,500 (MRP ₹5,000) at Henotic Diagnostics, including NASCET ratios, plaque grading, and MD PDF in 25–45 minutes.',
       },
       {
         question: 'When should a doctor order CT Angiography after a Carotid Doppler?',
@@ -278,7 +278,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     ],
     metaTitle: 'Renal Doppler Scan (CKD-Safe, RAR & RI) | Henotic',
     metaDescription:
-      'Contrast-free Bilateral Renal Doppler from ₹2,800. Quantifies aortic-to-renal PSV, RAR (<3.5), intrarenal RI & tardus-parvus patterns for high BP. 6–8h fast; MD PDF in 30–45m.',
+      'Contrast-free Bilateral Renal Doppler at ₹3,500. Quantifies aortic-to-renal PSV, RAR (<3.5), intrarenal RI & tardus-parvus patterns for high BP. 6–8h fast; MD PDF in 30–45m.',
     h1: 'Renal Doppler & Bilateral Kidney Artery Duplex Scan',
     heroSubtitle:
       'Contrast-free renovascular hypertension and CKD-safe kidney perfusion study quantifying renal-to-aortic ratio (RAR), segmental RI, acceleration time, and renal vein patency.',
@@ -286,7 +286,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     intro:
       'A Renal Doppler evaluates blood flow from the abdominal aorta through both main renal arteries down to intrarenal interlobar vessels — without a single drop of nephrotoxic dye. It is the preferred first-line test for uncontrolled or young-onset hypertension, rising creatinine, asymmetric kidneys, and post-transplant kidney graft monitoring.',
     quickAnswer:
-      'A Renal Doppler at Henotic Diagnostics costs ₹2,800–₹4,200 (package tariff ₹2,800) and requires a 6–8 hour fast (morning slot best to minimize bowel gas). Completely free of contrast dye and safe at any creatinine/eGFR, it measures renal-to-aortic velocity ratio (RAR <3.5 normal), intrarenal Resistive Index (RI 0.55–0.70), kidney size, and renal vein patency — with MD reports in 30–45 minutes.',
+      'A Renal Doppler at Henotic Diagnostics costs ₹3,500 (MRP ₹5,000) and requires a 6–8 hour fast (morning slot best to minimize bowel gas). Completely free of contrast dye and safe at any creatinine/eGFR, it measures renal-to-aortic velocity ratio (RAR <3.5 normal), intrarenal Resistive Index (RI 0.55–0.70), kidney size, and renal vein patency — with MD reports in 30–45 minutes.',
     primaryImage: {
       url: DOPPLER_IMAGES.arterialConsole,
       alt: 'Vascular duplex console displaying bilateral Renal Doppler waveforms at Henotic Diagnostics',
@@ -294,7 +294,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,800',
+    startingPriceLabel: 'From ₹3,500',
     defaultCategoryId: 'arterial-organ',
     featuredPackageCodes: ['DOP-PKG-RENAL', 'DOP-PKG-CAROTID', 'DOP-PKG-DVT', 'DOP-PKG-OB'],
     highlightedServiceSlugs: ['renal-doppler'],
@@ -354,7 +354,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       {
         question: 'What is the cost of a Bilateral Renal Doppler at Henotic?',
         answer:
-          'Our Bilateral Renal Artery Doppler package is ₹2,800 (MRP ₹4,200), including RAR, intrarenal RI, renal vein check, and MD-signed report in 30–45 minutes.',
+          'Our Bilateral Renal Artery Doppler package is ₹3,500 (MRP ₹5,000), including RAR, intrarenal RI, renal vein check, and MD-signed report in 30–45 minutes.',
       },
     ],
     relatedSlugs: ['color-doppler', 'carotid-doppler', 'arterial-peripheral-doppler', 'lower-limb-doppler'],
@@ -375,7 +375,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     ],
     metaTitle: 'Arterial & Peripheral Arterial Doppler (PAD) | Henotic',
     metaDescription:
-      'Contrast-free Arterial & Peripheral Arterial Doppler (PAD) from ₹2,200. Maps femoral to pedal waveforms, PSV ratios & plaque calcification for diabetic foot & claudication.',
+      'Contrast-free Arterial & Peripheral Arterial Doppler (PAD) from ₹3,000. Maps femoral to pedal waveforms, PSV ratios & plaque calcification for diabetic foot & claudication.',
     h1: 'Arterial & Peripheral Arterial Doppler (PAD Duplex)',
     heroSubtitle:
       'Segment-by-segment arterial duplex quantifying triphasic vs monophasic waveforms, PSV step-up ratios, calcified plaque, and distal collateral perfusion — zero dye.',
@@ -383,7 +383,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     intro:
       'Consolidating Arterial Doppler and Peripheral Arterial Doppler, this contrast-free duplex maps oxygenated blood flowing away from the heart across iliac, femoral, popliteal, tibial, and pedal arteries. It pinpoints critical stenosis in smokers, diabetics, and elderly patients experiencing calf pain while walking, cold extremities, or slow-healing foot ulcers.',
     quickAnswer:
-      'An Arterial & Peripheral Arterial Doppler at Henotic Diagnostics costs ₹2,200–₹4,200 and evaluates arterial blockages, calcified plaque, and collateral flow with zero contrast dye and zero radiation. Ideal for diabetic foot ulcers, intermittent claudication, and absent pedal pulses, it maps triphasic versus biphasic/monophasic spectral waveforms with no fasting needed and MD reports in 30–45 minutes.',
+      'An Arterial & Peripheral Arterial Doppler at Henotic Diagnostics costs ₹3,000–₹4,500 and evaluates arterial blockages, calcified plaque, and collateral flow with zero contrast dye and zero radiation. Ideal for diabetic foot ulcers, intermittent claudication, and absent pedal pulses, it maps triphasic versus biphasic/monophasic spectral waveforms with no fasting needed and MD reports in 30–45 minutes.',
     primaryImage: {
       url: DOPPLER_IMAGES.limbDvt,
       alt: 'MD radiologist performing Arterial and Peripheral Arterial Doppler PAD scan',
@@ -391,7 +391,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,200',
+    startingPriceLabel: 'From ₹3,000',
     defaultCategoryId: 'limb-peripheral',
     featuredPackageCodes: ['DOP-PKG-DVT', 'DOP-PKG-CAROTID', 'DOP-PKG-RENAL', 'DOP-PKG-OB'],
     highlightedServiceSlugs: ['arterial-doppler', 'peripheral-arterial-doppler'],
@@ -451,7 +451,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       {
         question: 'What is the cost of Peripheral Arterial Doppler at Henotic?',
         answer:
-          'Arterial and Peripheral Arterial Doppler scans range from ₹2,200 to ₹4,200 depending on single-limb vs bilateral mapping, saving up to 35% vs hospital tariffs.',
+          'Arterial and Peripheral Arterial Doppler scans start at ₹3,000 for single-limb mapping (up to ₹4,500 bilateral), saving up to 33% vs hospital tariffs.',
       },
     ],
     relatedSlugs: ['lower-limb-doppler', 'upper-limb-doppler', 'carotid-doppler', 'color-doppler'],
@@ -472,7 +472,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     ],
     metaTitle: 'Lower Limb Doppler (Arterial + Venous Leg Scan) | Henotic',
     metaDescription:
-      'Lower Limb Doppler (unilateral/bilateral arterial, venous or combined) from ₹2,200. Maps femoral–pedal flow, DVT clots & varicose reflux. No fasting; MD PDF in 25–45 min.',
+      'Lower Limb Doppler (unilateral/bilateral arterial, venous or combined) from ₹3,000. Maps femoral–pedal flow, DVT clots & varicose reflux. No fasting; MD PDF in 25–45 min.',
     h1: 'Lower Limb Doppler (Arterial & Venous Leg Duplex)',
     heroSubtitle:
       'Comprehensive groin-to-ankle leg vascular scan uniting arterial inflow (CFA to DPA/PTA), deep vein clot exclusion, and standing superficial varicose reflux mapping.',
@@ -480,7 +480,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     intro:
       'Lower Limb Doppler evaluates both inflow arteries and outflow veins from the groin crease down to the ankle and foot. Whether investigating unilateral leg swelling, chronic varicose heaviness, ankle skin darkening, diabetic foot ulcers, or walking calf cramps, our MD Radiologists tailor the study to arterial, venous, or combined duplex protocols.',
     quickAnswer:
-      'A Lower Limb Doppler at Henotic Diagnostics costs ₹2,200–₹4,500 and checks blood flow from groin to ankle with zero contrast dye and zero fasting. It diagnoses deep vein clots (DVT), varicose vein valve reflux (>0.5s), diabetic foot narrowing, and arterial blockages across unilateral or bilateral legs — with MD-verified color plates and WhatsApp PDFs in 25–45 minutes.',
+      'A Lower Limb Doppler at Henotic Diagnostics costs ₹3,000–₹4,500 and checks blood flow from groin to ankle with zero contrast dye and zero fasting. It diagnoses deep vein clots (DVT), varicose vein valve reflux (>0.5s), diabetic foot narrowing, and arterial blockages across unilateral or bilateral legs — with MD-verified color plates and WhatsApp PDFs in 25–45 minutes.',
     primaryImage: {
       url: DOPPLER_IMAGES.limbDvt,
       alt: 'Radiologist performing Lower Limb Color Doppler arterial and venous leg scan',
@@ -488,7 +488,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,200',
+    startingPriceLabel: 'From ₹3,000',
     defaultCategoryId: 'limb-peripheral',
     featuredPackageCodes: ['DOP-PKG-DVT', 'DOP-PKG-CAROTID', 'DOP-PKG-RENAL', 'DOP-PKG-OB'],
     highlightedServiceSlugs: ['lower-limb-doppler'],
@@ -543,7 +543,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       {
         question: 'What is the price of a Lower Limb Doppler at Henotic?',
         answer:
-          'Lower Limb Color Doppler scans range from ₹2,200 to ₹4,500 (package tariff ₹2,200 for venous/DVT; ₹3,000 standard), with MD reports in 25–45 minutes.',
+          'Lower Limb Color Doppler scans start at ₹3,000 (single-limb venous/DVT/arterial; MRP ₹4,500), with MD reports in 25–45 minutes.',
       },
       {
         question: 'Can it rule out DVT on the same day?',
@@ -574,7 +574,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     ],
     metaTitle: 'Upper Limb Doppler (Arm, AV Fistula & Clot) | Henotic',
     metaDescription:
-      'Upper Limb Doppler from ₹2,200: arm arterial & venous duplex, dialysis AV fistula vein mapping, PICC-line clot check & thoracic outlet views. No fasting; MD PDF in 25–45 min.',
+      'Upper Limb Doppler from ₹3,000: arm arterial & venous duplex, dialysis AV fistula vein mapping, PICC-line clot check & thoracic outlet views. No fasting; MD PDF in 25–45 min.',
     h1: 'Upper Limb Doppler (Arm Vascular & AV Fistula Mapping)',
     heroSubtitle:
       'High-frequency arm duplex mapping subclavian, axillary, brachial, radial & ulnar arteries plus cephalic/basilic veins for dialysis AV fistula prep, PICC clots, and TOS.',
@@ -582,7 +582,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     intro:
       'Upper Limb Doppler provides crisp visualization of arm arteries and superficial/deep veins without contrast dye or radiation. It is indispensable for arm swelling after IV/PICC lines, cold/pale fingers (Raynaud’s or embolism), thoracic outlet compression maneuvers, and pre-dialysis arteriovenous (AV) fistula vein diameter & depth mapping.',
     quickAnswer:
-      'An Upper Limb Doppler at Henotic Diagnostics costs ₹2,200–₹3,800 and requires zero fasting or contrast dye. Using a high-frequency 5–12 MHz probe, it evaluates subclavian, axillary, brachial, radial, and ulnar vessels alongside cephalic/basilic veins — ideal for arm clots, PICC lines, thoracic outlet syndrome, and pre-dialysis AV fistula mapping, with MD reports in 25–45 minutes.',
+      'An Upper Limb Doppler at Henotic Diagnostics costs ₹3,000–₹4,500 and requires zero fasting or contrast dye. Using a high-frequency 5–12 MHz probe, it evaluates subclavian, axillary, brachial, radial, and ulnar vessels alongside cephalic/basilic veins — ideal for arm clots, PICC lines, thoracic outlet syndrome, and pre-dialysis AV fistula mapping, with MD reports in 25–45 minutes.',
     primaryImage: {
       url: DOPPLER_IMAGES.limbDvt,
       alt: 'Radiologist performing Upper Limb arm arterial and venous Doppler ultrasound',
@@ -590,7 +590,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,200',
+    startingPriceLabel: 'From ₹3,000',
     defaultCategoryId: 'limb-peripheral',
     featuredPackageCodes: ['DOP-PKG-DVT', 'DOP-PKG-RENAL', 'DOP-PKG-CAROTID', 'DOP-PKG-OB'],
     highlightedServiceSlugs: ['upper-limb-doppler'],
@@ -650,7 +650,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       {
         question: 'What is the cost of Upper Limb Doppler at Henotic?',
         answer:
-          'Upper Limb Color Doppler ranges from ₹2,200 to ₹3,800 depending on unilateral vs bilateral arterial, venous, or AV fistula mapping protocols.',
+          'Upper Limb Color Doppler starts at ₹3,000 for single-limb arterial, venous, or AV fistula mapping protocols (up to ₹4,500 bilateral).',
       },
     ],
     relatedSlugs: ['arterial-peripheral-doppler', 'lower-limb-doppler', 'deep-vein-thrombosis-scan', 'renal-doppler'],
@@ -671,7 +671,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     ],
     metaTitle: 'Deep Vein Thrombosis Scan & Urgent DVT Doppler | Henotic',
     metaDescription:
-      'Urgent same-day Deep Vein Thrombosis Scan (DVT Doppler) from ₹2,000. Whole-leg compression clot exclusion, acute vs chronic grading & physician alert in 15–30 min. No fast.',
+      'Urgent same-day Deep Vein Thrombosis Scan (DVT Doppler) at ₹3,000. Whole-leg compression clot exclusion, acute vs chronic grading & physician alert in 15–30 min. No fast.',
     h1: 'Deep Vein Thrombosis Scan (Urgent DVT Doppler)',
     heroSubtitle:
       'Priority same-day whole-leg venous compression duplex ruling out acute or chronic blood clots rapidly — zero contrast dye, direct MD alert if positive, PDF in 15–30 min.',
@@ -679,7 +679,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     intro:
       'Consolidating Deep Vein Thrombosis Scan and DVT Doppler, this urgent compression duplex is the gold-standard first-line test to rule out life-threatening deep vein clots before they travel to the lungs (pulmonary embolism). Our fast-track desk prioritizes swollen, painful, or high-D-dimer patients immediately.',
     quickAnswer:
-      'A Deep Vein Thrombosis Scan (DVT Doppler) at Henotic Diagnostics costs ₹2,000–₹3,500 and is triaged urgently the same day with zero fasting and zero dye. Gentle groin-to-calf compression checks complete wall collapse of femoral, popliteal, and tibial veins — differentiating acute vs chronic clots with direct physician alert and MD-signed reports delivered in 15–30 minutes.',
+      'A Deep Vein Thrombosis Scan (DVT Doppler) at Henotic Diagnostics costs ₹3,000 (MRP ₹4,500) and is triaged urgently the same day with zero fasting and zero dye. Gentle groin-to-calf compression checks complete wall collapse of femoral, popliteal, and tibial veins — differentiating acute vs chronic clots with direct physician alert and MD-signed reports delivered in 15–30 minutes.',
     primaryImage: {
       url: DOPPLER_IMAGES.limbDvt,
       alt: 'Urgent Deep Vein Thrombosis Scan DVT compression Doppler at Henotic Diagnostics',
@@ -687,7 +687,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,000',
+    startingPriceLabel: 'From ₹3,000',
     defaultCategoryId: 'venous-dvt',
     featuredPackageCodes: ['DOP-PKG-DVT', 'DOP-PKG-CAROTID', 'DOP-PKG-RENAL', 'DOP-PKG-OB'],
     highlightedServiceSlugs: ['deep-vein-thrombosis-scan', 'dvt-doppler'],
@@ -747,7 +747,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       {
         question: 'What is the cost of a DVT Doppler at Henotic Diagnostics?',
         answer:
-          'Deep Vein Thrombosis Scan / DVT Doppler starts at ₹2,000 (lower limb venous/DVT bundle ₹2,200, MRP ₹3,200) with immediate urgent triage.',
+          'Deep Vein Thrombosis Scan / DVT Doppler is ₹3,000 (MRP ₹4,500) with immediate urgent same-day triage.',
       },
     ],
     relatedSlugs: [
@@ -773,7 +773,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     ],
     metaTitle: 'Venous Doppler & Varicose Reflux Scan (>0.5s) | Henotic',
     metaDescription:
-      'Standing Venous Doppler & Venous Insufficiency Scan from ₹2,000. Maps SFJ/SPJ reflux (>0.5s), GSV/SSV diameters & perforator heights for EVLA laser/RFA. No fasting; 25–45m.',
+      'Standing Venous Doppler & Venous Insufficiency Scan from ₹3,000. Maps SFJ/SPJ reflux (>0.5s), GSV/SSV diameters & perforator heights for EVLA laser/RFA. No fasting; 25–45m.',
     h1: 'Venous Doppler & Insufficiency Scan (Varicose Reflux)',
     heroSubtitle:
       'Upright standing Valsalva reflux cartography mapping saphenofemoral (SFJ), saphenopopliteal (SPJ), GSV/SSV diameters, and incompetent perforators before EVLA, RFA, or glue.',
@@ -781,7 +781,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     intro:
       'Consolidating Venous Doppler and Venous Insufficiency Scan, this ESVS-aligned study tests gravity-loaded vein valves while standing upright. Beyond excluding deep vein clots, it delivers a complete surgical blueprint of reflux durations (>0.5 seconds abnormal), vein diameters, and perforator heights required prior to laser, RFA, glue, or sclerotherapy.',
     quickAnswer:
-      'A Venous Doppler & Insufficiency Scan at Henotic Diagnostics costs ₹2,000–₹4,400 with zero fasting and zero contrast dye. Performed supine for clot exclusion and upright standing for gravity valve testing, it measures SFJ/SPJ reflux duration (>0.5s abnormal), GSV/SSV calibers, and exact perforator heights for varicose laser/RFA planning — MD reports in 25–45 minutes.',
+      'A Venous Doppler & Insufficiency Scan at Henotic Diagnostics costs ₹3,000–₹4,500 with zero fasting and zero contrast dye. Performed supine for clot exclusion and upright standing for gravity valve testing, it measures SFJ/SPJ reflux duration (>0.5s abnormal), GSV/SSV calibers, and exact perforator heights for varicose laser/RFA planning — MD reports in 25–45 minutes.',
     primaryImage: {
       url: DOPPLER_IMAGES.limbDvt,
       alt: 'Specialist performing standing Venous Doppler and varicose insufficiency reflux scan',
@@ -789,7 +789,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,000',
+    startingPriceLabel: 'From ₹3,000',
     defaultCategoryId: 'venous-dvt',
     featuredPackageCodes: ['DOP-PKG-DVT', 'DOP-PKG-CAROTID', 'DOP-PKG-RENAL', 'DOP-PKG-OB'],
     highlightedServiceSlugs: ['venous-doppler', 'venous-insufficiency-scan'],
@@ -849,7 +849,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       {
         question: 'What is the cost of Venous Doppler & Reflux mapping?',
         answer:
-          'Venous Doppler starts at ₹2,000; full standing Venous Insufficiency reflux mapping ranges from ₹2,600 to ₹4,400 (single vs bilateral).',
+          'Single-limb Venous Doppler and standing Venous Insufficiency reflux mapping start at ₹3,000 (up to ₹4,500 bilateral).',
       },
     ],
     relatedSlugs: [
@@ -875,7 +875,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     ],
     metaTitle: 'Pregnancy & Obstetric Doppler (UtA, UA & MCA) | Henotic',
     metaDescription:
-      'PCPNDT-compliant Pregnancy & Obstetric Doppler from ₹1,800: Uterine Artery PI, Umbilical Artery, MCA-PSV anemia & CPR ratio. Zero radiation; Form F & photo ID required.',
+      'PCPNDT-compliant Pregnancy & Obstetric Doppler at ₹3,500: Uterine Artery PI, Umbilical Artery, MCA-PSV anemia & CPR ratio. Zero radiation; Form F & photo ID required.',
     h1: 'Pregnancy & Obstetric Doppler (UtA, UA, MCA & CPR)',
     heroSubtitle:
       'ISUOG-aligned maternal-fetal velocimetry monitoring preeclampsia risk (UtA-PI), placental oxygenation (UA), brain-sparing CPR, and fetal anemia (MCA-PSV) — ALARA & PCPNDT safe.',
@@ -883,7 +883,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
     intro:
       'Consolidating Pregnancy Doppler, Obstetric Doppler, Uterine Artery Doppler, Uterine Doppler, Umbilical Artery Doppler, and Middle Cerebral Artery (MCA) Doppler, this specialist pillar tracks how effectively oxygen and nutrients reach your baby. All exams follow strict ALARA fetal safety limits and statutory PCPNDT Form F governance — zero fetal sex determination.',
     quickAnswer:
-      'A Pregnancy & Obstetric Doppler at Henotic Diagnostics costs ₹1,800–₹3,800 (complete UtA/UA/MCA/CPR bundle ₹2,400). Following ISUOG standards under ALARA limits, it measures bilateral Uterine Artery PI (preeclampsia risk), Umbilical Artery forward flow, Middle Cerebral Artery (MCA) PSV for fetal anemia, and Cerebroplacental Ratio (CPR) — original photo ID and OB/GYN slip required for PCPNDT Form F; MD reports in 25–45 minutes.',
+      'A Pregnancy & Obstetric Doppler at Henotic Diagnostics costs ₹3,500 (MRP ₹5,000, complete UtA/UA/MCA/CPR study). Following ISUOG standards under ALARA limits, it measures bilateral Uterine Artery PI (preeclampsia risk), Umbilical Artery forward flow, Middle Cerebral Artery (MCA) PSV for fetal anemia, and Cerebroplacental Ratio (CPR) — original photo ID and OB/GYN slip required for PCPNDT Form F; MD reports in 25–45 minutes.',
     primaryImage: {
       url: DOPPLER_IMAGES.obstetricDoppler,
       alt: 'Female MD radiologist performing Pregnancy and Obstetric Color Doppler study',
@@ -891,7 +891,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,800',
+    startingPriceLabel: 'From ₹3,500',
     defaultCategoryId: 'obstetric-doppler',
     featuredPackageCodes: ['DOP-PKG-OB', 'DOP-PKG-DVT', 'DOP-PKG-CAROTID', 'DOP-PKG-RENAL'],
     highlightedServiceSlugs: [
@@ -958,7 +958,7 @@ export const STATIC_DOPPLER_PAGES: DopplerPageContent[] = [
       {
         question: 'How much does an Obstetric Multi-Vessel Doppler cost?',
         answer:
-          'Single-vessel Uterine or Umbilical Doppler starts at ₹1,800; the complete Obstetric Multi-Vessel Doppler bundle (UtA + UA + MCA-PSV + CPR) is ₹2,400 (MRP ₹3,600) with MD reports in 25–45 minutes.',
+          'Our complete Obstetric Multi-Vessel Doppler study (UtA + UA + MCA-PSV + CPR) is ₹3,500 (MRP ₹5,000) with MD reports in 25–45 minutes.',
       },
     ],
     relatedSlugs: ['color-doppler', 'deep-vein-thrombosis-scan', 'carotid-doppler', 'renal-doppler'],

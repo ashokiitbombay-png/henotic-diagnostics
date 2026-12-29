@@ -136,6 +136,20 @@ describe('Unified single-hop 301/308 redirects (next.config.ts + proxy LRU)', ()
       expect(resolved!.pathname, `runtime path ${src}`).toBe(expected);
       expect(resolved!.query, `runtime query ${src}`).toEqual({});
     }
+    // Verify legacy 5- & 6-segment mumbai-suburban URLs resolve via lookupRouteAction to each locality's exact canonical region
+    const mumbaiSuburbanCases: Array<[string, string]> = [
+      ['/services/mri-services/mri-spine/mumbai-suburban/andheri-west', '/services/mri-services/mri-spine/western-suburbs-mumbai/andheri-west'],
+      ['/services/ct-scans/ct-brain/mumbai-suburban/bandra', '/services/ct-scans/ct-brain/western-suburbs-mumbai/bandra'],
+      ['/services/mri-services/mri-spine/mumbai-suburban/mumbra', '/services/mri-services/mri-spine/thane/mumbra'],
+      ['/services/cardiology/interventional-cardiology/coronary-angioplasty/mumbai-suburban/andheri-west', '/services/cardiology/interventional-cardiology/coronary-angioplasty/western-suburbs-mumbai/andheri-west'],
+    ];
+    for (const [src, expected] of mumbaiSuburbanCases) {
+      expect(matchOnce(src), `next.config.ts must not override ${src}`).toBeNull();
+      expect(lookupRouteAction(src), `lookupRouteAction ${src}`).toEqual({
+        action: '301',
+        destination: expected,
+      });
+    }
   }, 15000);
 
   it('serves pre-stream 301 and 308 redirects from SLUG_REDIRECTS_FILE via lookupRouteAction and proxy()', () => {

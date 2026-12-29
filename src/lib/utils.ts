@@ -98,41 +98,57 @@ export function formatSlug(slug: string): string {
     .join(" ");
 }
 
+/**
+ * Normalizes a diagnostic image asset URL to canonical Cloud CDN format
+ * (decode-then-encode to prevent double-encoded %2520 sequences) and rewrites
+ * any legacy GCS bucket URL to https://cdn.henoticdiagnostics.com/.
+ */
+export function normalizeCdnAssetUrl(rawUrl: string): string {
+  let decoded = rawUrl.replace(/&amp;/g, '&');
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch { /* already decoded */ }
+  // Handle legacy GCS URLs that may still exist in cached content
+  if (decoded.includes("storage.googleapis.com/wp-media-henoticbucket/")) {
+    const parts = decoded.split("storage.googleapis.com/wp-media-henoticbucket/");
+    const encodedPath = parts[1].split('/').map(seg => {
+      try {
+        return encodeURIComponent(decodeURIComponent(seg));
+      } catch {
+        return encodeURIComponent(seg);
+      }
+    }).join('/');
+    return "https://cdn.henoticdiagnostics.com/" + encodedPath;
+  }
+  // Handle CDN URLs — normalize encoding
+  if (decoded.includes("cdn.henoticdiagnostics.com/")) {
+    const parts = decoded.split("cdn.henoticdiagnostics.com/");
+    const encodedPath = parts[1].split('/').map(seg => {
+      try {
+        return encodeURIComponent(decodeURIComponent(seg));
+      } catch {
+        return encodeURIComponent(seg);
+      }
+    }).join('/');
+    return "https://cdn.henoticdiagnostics.com/" + encodedPath;
+  }
+  return decoded;
+}
+
+/**
+ * Rewrites any literal legacy GCS bucket URL prefix inside arbitrary HTML/text
+ * strings to https://cdn.henoticdiagnostics.com/.
+ */
+export function rewriteLegacyBucketUrls(text: string): string {
+  if (!text) return "";
+  return text.replace(
+    /https?:\/\/storage\.googleapis\.com\/wp-media-henoticbucket\//gi,
+    "https://cdn.henoticdiagnostics.com/",
+  );
+}
+
 export function optimizeWordPressHTML(htmlContent: string): string {
   if (!htmlContent) return "";
-
-  // Helper: normalise an image URL (decode-then-encode to prevent %2520)
-  function normalizeCdnUrl(rawUrl: string): string {
-    let decoded = rawUrl.replace(/&amp;/g, '&');
-    try {
-      decoded = decodeURIComponent(decoded);
-    } catch { /* already decoded */ }
-    // Handle legacy GCS URLs that may still exist in cached content
-    if (decoded.includes("storage.googleapis.com/wp-media-henoticbucket/")) {
-      const parts = decoded.split("storage.googleapis.com/wp-media-henoticbucket/");
-      const encodedPath = parts[1].split('/').map(seg => {
-        try {
-          return encodeURIComponent(decodeURIComponent(seg));
-        } catch {
-          return encodeURIComponent(seg);
-        }
-      }).join('/');
-      return "https://cdn.henoticdiagnostics.com/" + encodedPath;
-    }
-    // Handle CDN URLs — normalize encoding
-    if (decoded.includes("cdn.henoticdiagnostics.com/")) {
-      const parts = decoded.split("cdn.henoticdiagnostics.com/");
-      const encodedPath = parts[1].split('/').map(seg => {
-        try {
-          return encodeURIComponent(decodeURIComponent(seg));
-        } catch {
-          return encodeURIComponent(seg);
-        }
-      }).join('/');
-      return "https://cdn.henoticdiagnostics.com/" + encodedPath;
-    }
-    return decoded;
-  }
 
   // Regular expression to match img tags and process them
   return htmlContent.replace(/<img([^>]+)>/gi, (match) => {
@@ -140,7 +156,7 @@ export function optimizeWordPressHTML(htmlContent: string): string {
     const srcMatch = match.match(/src=["']([^"']+)["']/i);
     if (!srcMatch) return match;
 
-    const finalSrc = normalizeCdnUrl(srcMatch[1]);
+    const finalSrc = normalizeCdnAssetUrl(srcMatch[1]);
     let updatedTag = match.replace(/src=["']([^"']+)["']/i, `src="${finalSrc}"`);
 
     // 2. Strip srcset for CDN images — CDN doesn't support dynamic resizing,
@@ -155,7 +171,7 @@ export function optimizeWordPressHTML(htmlContent: string): string {
         const fixed = srcsetVal.split(',').map(entry => {
           const parts = entry.trim().split(/\s+/);
           if (parts.length >= 1) {
-            parts[0] = normalizeCdnUrl(parts[0]);
+            parts[0] = normalizeCdnAssetUrl(parts[0]);
           }
           return parts.join(' ');
         }).join(', ');

@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     url: CANONICAL,
     title: "Women's Health & Fertility Services | Follicular Study, HSG & SSG",
     description:
-      'Explore 6 female-led fertility pillars, 4 curated cycle & wellness packages (₹2,499–₹3,999), Follicular Study vs HSG vs SSG guide, and 9 regional Maharashtra macro-hubs.',
+      'Explore 6 female-led fertility pillars, 4 curated cycle & wellness packages (₹2,499–₹9,500), Follicular Study vs HSG vs SSG guide, and 9 regional Maharashtra macro-hubs.',
     images: buildOpenGraphSerpImages(
       getSerpGalleryForSilo('womens-fertility').images,
       [

@@ -212,13 +212,13 @@ export function localizePregnancyPageData(
       ? rawTitle
       : `Pregnancy Scan in ${placeShort} | Henotic`.slice(0, 65);
 
-  const metaDescription = `Book PCPNDT-compliant Pregnancy Sonography in ${placeLabel} from ₹1,400. NT Scan, Level 2 Anomaly, Growth, Fetal Doppler, Echo & BPP. ${slotWindow}.`;
+  const metaDescription = `Book PCPNDT-compliant Pregnancy Sonography in ${placeLabel} from ₹2,000. NT Scan, Level 2 Anomaly, Growth, Fetal Doppler, Echo & BPP. ${slotWindow}.`;
 
   const h1 = `Pregnancy Sonography & Fetal Medicine in ${placeLabel}`;
   const heroSubtitle = `PCPNDT-compliant in-center obstetric imaging (30 prenatal scans) serving ${placeLabel} — nearest suite: ${nearestHub}${distanceNote}. ${slotWindow}.`;
   const eyebrow = `${regionName} · ${pincode ? `PIN ${pincode} · ` : ''}30 PCPNDT-Compliant Prenatal Scans`;
 
-  const quickAnswer = `Book radiation-free Pregnancy Sonography & Fetal Medicine scans in ${placeLabel} at Henotic Diagnostics from ₹1,400. All 30 prenatal scans — Early Viability, Dating, FMF NT Scan, Level 2 Anomaly, Growth, Cervical Length, Fetal Doppler, Fetal Echo, BPP 8/8 & Twins — are performed strictly in-center near ${nearestHub}${distanceNote} under PCPNDT Form F with MD Radiologist reports in 20–45 minutes.`;
+  const quickAnswer = `Book radiation-free Pregnancy Sonography & Fetal Medicine scans in ${placeLabel} at Henotic Diagnostics from ₹2,000. All 30 prenatal scans — Early Viability, Dating, FMF NT Scan, Level 2 Anomaly, Growth, Cervical Length, Fetal Doppler, Fetal Echo, BPP 8/8 & Twins — are performed strictly in-center near ${nearestHub}${distanceNote} under PCPNDT Form F with MD Radiologist reports in 20–45 minutes.`;
 
   const intro = `Expectant mothers in ${placeLabel} receive calm, ALARA-safe obstetric ultrasound and fetal medicine care coordinated via ${nearestHub}${distanceNote}.${corridorNote}${
     neighborhoods ? ` Nearby catchments served include ${neighborhoods}.` : ''

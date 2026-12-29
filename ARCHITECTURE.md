@@ -11,7 +11,7 @@ Welcome to the architectural overview of the **Henotic Diagnostics** web platfor
 - **Styling**: Tailwind CSS v3, PostCSS, FontAwesome 6 Pro, Inter & Outfit Google Fonts
 - **Data & Content Management**: Headless WordPress GraphQL (`WPGraphQL`) via `@apollo/client`
 - **Caching & Rate Limiting**: Upstash Redis (`@upstash/redis`, `@upstash/ratelimit`)
-- **Static Assets & CDN**: Google Cloud Storage (GCS) CDN (`storage.googleapis.com`)
+- **Static Assets & CDN**: Cloud CDN (`cdn.henoticdiagnostics.com`)
 - **Email & Notifications**: Nodemailer (SMTP transport for automated booking receipts and OTP verification)
 - **Testing**: Playwright (`@playwright/test`) for PSEO automated regression crawling, Vitest for unit testing
 - **Deployment Platform**: Google Cloud Platform Compute Engine VM (Debian 13, Nginx Reverse Proxy & PM2 Cluster)

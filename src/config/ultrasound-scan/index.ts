@@ -208,13 +208,13 @@ export function localizeUltrasoundPageData(
       ? rawTitle
       : `Ultrasound in ${placeShort} | Henotic`.slice(0, 65);
 
-  const metaDescription = `Book same-day Ultrasound Scan & Sonography in ${placeLabel} from ₹1,200. Abdomen, Pelvis, KUB, Thyroid (TI-RADS), Breast (BI-RADS) & Guided FNAC. ${slotWindow}.`;
+  const metaDescription = `Book same-day Ultrasound Scan & Sonography in ${placeLabel} from ₹2,000. Abdomen, Pelvis, KUB, Thyroid (TI-RADS), Breast (BI-RADS) & Guided FNAC. ${slotWindow}.`;
 
   const h1 = `Ultrasound Scan & Sonography in ${placeLabel}`;
   const heroSubtitle = `PCPNDT-compliant in-center Ultrasound (34 scans) serving ${placeLabel} — nearest hub: ${nearestHub}${distanceNote}. ${slotWindow}.`;
   const eyebrow = `${regionName} · ${pincode ? `PIN ${pincode} · ` : ''}34 Diagnostic & Guided USG Scans`;
 
-  const quickAnswer = `Book a radiation-free Ultrasound Scan & Sonography in ${placeLabel} at Henotic Diagnostics from ₹1,200. All 34 scans — Whole Abdomen, Pelvis, KUB, Thyroid (TI-RADS), Breast (BI-RADS), MSK, Doppler, TVS/TRUS & Guided FNAC — are performed in-center near ${nearestHub}${distanceNote} with MD Radiologist reports in 20–45 minutes.`;
+  const quickAnswer = `Book a radiation-free Ultrasound Scan & Sonography in ${placeLabel} at Henotic Diagnostics from ₹2,000. All 34 scans — Whole Abdomen, Pelvis, KUB, Thyroid (TI-RADS), Breast (BI-RADS), MSK, Doppler, TVS/TRUS & Guided FNAC — are performed in-center near ${nearestHub}${distanceNote} with MD Radiologist reports in 20–45 minutes.`;
 
   const intro = `Patients in ${placeLabel} receive direct access to calibrated multi-frequency (2–18 MHz) Ultrasound, Color Doppler, and interventional FNAC/biopsy imaging coordinated via ${nearestHub}${distanceNote}.${corridorNote}${
     neighborhoods ? ` Nearby catchments served include ${neighborhoods}.` : ''

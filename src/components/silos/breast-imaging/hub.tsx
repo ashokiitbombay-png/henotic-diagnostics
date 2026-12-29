@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     url: CANONICAL,
     title: 'Breast Imaging, 3D Mammography & Sonomammography | Henotic',
     description:
-      'Explore 5 female-led Breast Imaging pillars, 4 screening packages (₹1,699–₹5,499), 2D vs 3D DBT vs Sono guide, and 9 regional Maharashtra macro-hubs.',
+      'Explore 5 female-led Breast Imaging pillars, 4 screening packages (₹2,500–₹5,499), 2D vs 3D DBT vs Sono guide, and 9 regional Maharashtra macro-hubs.',
     images: buildOpenGraphSerpImages(
       getSerpGalleryForSilo('breast-imaging').images,
       [
@@ -138,10 +138,11 @@ export default function BreastImagingHubPage() {
           <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
             Henotic Diagnostics&apos; <strong>Sector 15, Kharghar</strong> women&apos;s sanctuary and
             verified regional partner network offer <strong>100% female-led in-center</strong>{' '}
-            Digital Mammography (FFDM), 1 mm sliced <strong>3D DBT Tomosynthesis</strong>,
-            radiation-free <strong>Sonomammography</strong> from <strong>₹1,699</strong>, annual
-            Breast Cancer Screening, and priority Triple-Assessment diagnostics — governed by AERB
-            low-dose ALARA safety and ACR BI-RADS 0–6 reporting.
+            Digital Mammography (FFDM) from <strong>₹2,500</strong>, 1 mm sliced{' '}
+            <strong>3D DBT Tomosynthesis (₹3,500+)</strong>, radiation-free{' '}
+            <strong>Sonomammography (₹3,500)</strong>, annual Breast Cancer Screening, and priority
+            Triple-Assessment diagnostics — governed by AERB low-dose ALARA safety and ACR BI-RADS
+            0–6 reporting.
           </p>
         </section>
 
@@ -174,7 +175,7 @@ export default function BreastImagingHubPage() {
                     loading="lazy"
                   />
                   <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-[#1b0e18] text-white text-xs font-black">
-                    {pillar.startingPriceLabel ?? 'From ₹1,699'}
+                    {pillar.startingPriceLabel ?? 'From ₹2,500'}
                   </span>
                 </div>
                 <div className="p-5 sm:p-6 flex-1 flex flex-col">

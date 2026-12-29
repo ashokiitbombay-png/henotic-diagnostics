@@ -35,7 +35,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     ],
     metaTitle: 'Pregnancy Sonography & Fetal Medicine (30 Scans) | Henotic',
     metaDescription:
-      'Book PCPNDT-compliant Pregnancy Sonography & Obstetric Ultrasound (30 prenatal scans) from ₹1,400. FMF NT, Level 2 Anomaly, Growth, Doppler, Echo & MD reports in 20–45 min.',
+      'Book PCPNDT-compliant Pregnancy Sonography & Obstetric Ultrasound (30 prenatal scans) from ₹2,000. FMF NT, Level 2 Anomaly, Growth, Doppler, Echo & MD reports in 20–45 min.',
     h1: 'Pregnancy Sonography & Fetal Medicine (30 Prenatal Scans)',
     heroSubtitle:
       'Safe, ALARA-compliant obstetric ultrasound across all three trimesters — early viability, dating, NT scan, Level 2 anomaly, growth, Doppler, fetal echo, BPP, and twins.',
@@ -43,7 +43,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'Pregnancy Sonography (also called Obstetric Ultrasound or Antenatal Scan) uses gentle, radiation-free sound waves under strict ALARA safety limits to track your baby from 5 to 40 weeks. Every scan at Henotic Diagnostics is performed by senior MD Radiologists under statutory PCPNDT Form F governance with female radiologists available on request.',
     quickAnswer:
-      'Pregnancy Sonography at Henotic Diagnostics is a safe, radiation-free obstetric ultrasound starting from ₹1,400 covering 30 prenatal scans across all three trimesters — Dating, Viability, FMF NT Scan, Level 2 Anomaly, Growth, Cervical Length, Fetal Doppler, Fetal Echo, BPP 8/8, and Twin Surveillance. Bring original photo ID and OB/GYN prescription for PCPNDT Form F; MD reports arrive in 20–45 minutes.',
+      'Pregnancy Sonography at Henotic Diagnostics is a safe, radiation-free obstetric ultrasound starting from ₹2,000 covering 30 prenatal scans across all three trimesters — Dating, Viability, FMF NT Scan (₹3,000), Level 2 Anomaly (₹4,000), Growth, Cervical Length, Fetal Doppler (₹3,500), Fetal Echo, BPP 8/8, and Twin Surveillance. Bring photo ID and OB/GYN slip; reports arrive in 20–45 minutes.',
     primaryImage: {
       url: PREGNANCY_IMAGES.heroSuite,
       alt: 'Compassionate MD Radiologist performing Pregnancy Sonography in sunlit fetal medicine suite',
@@ -51,7 +51,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,400',
+    startingPriceLabel: 'From ₹2,000',
     defaultCategoryId: 'all',
     featuredPackageCodes: ['PREG-PKG-L2', 'PREG-PKG-NT', 'PREG-PKG-GDB', 'PREG-PKG-ECHO'],
     highlightedServiceSlugs: [
@@ -111,9 +111,9 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       'heartbeat scan 6 weeks',
       'edd scan',
     ],
-    metaTitle: 'Early Pregnancy, Dating & Viability Scan (₹1,400) | Henotic',
+    metaTitle: 'Early Pregnancy, Dating & Viability Scan (₹2,000) | Henotic',
     metaDescription:
-      'Gentle Early Pregnancy, Dating (CRL EDD) & Viability Heartbeat Scan from ₹1,400. Confirms intrauterine gestation, ectopic rule-out & twin count with 20–30 min MD reports.',
+      'Gentle Early Pregnancy, Dating (CRL EDD) & Viability Heartbeat Scan at ₹2,000. Confirms intrauterine gestation, ectopic rule-out & twin count with 20–30 min MD reports.',
     h1: 'Early Pregnancy & Dating Scan (Viability & Heartbeat)',
     heroSubtitle:
       'Reassuring 5–13+6 week ultrasound confirming intrauterine location, steady fetal heartbeat (FHR), locked Crown-Rump Length (CRL) EDD, and singleton vs twin gestation.',
@@ -121,7 +121,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'Whether your doctor ordered an Early Pregnancy Scan, Pregnancy Dating Scan, Dating Scan, or Viability Scan, this foundational appointment confirms a healthy intrauterine pregnancy, checks early cardiac activity, rules out ectopic implantation, and locks your official Expected Date of Delivery (EDD) with ±3–5 day CRL precision.',
     quickAnswer:
-      'An Early Pregnancy & Dating Scan (including Viability & Heartbeat Scan) at Henotic Diagnostics costs ₹1,400–₹2,200 between 5 and 13+6 weeks. Performed gently via transabdominal or sterile-sheathed TVS probe, it confirms intrauterine implantation, fetal heart rate (bpm), singleton vs twin count, and accurate CRL due date (±3–5 days). MD-signed reports arrive in 20–30 minutes.',
+      'An Early Pregnancy & Dating Scan (including Viability & Heartbeat Scan) at Henotic Diagnostics costs ₹2,000 between 5 and 13+6 weeks. Performed gently via transabdominal or sterile-sheathed TVS probe, it confirms intrauterine implantation, fetal heart rate (bpm), singleton vs twin count, and accurate CRL due date (±3–5 days). MD-signed reports arrive in 20–30 minutes.',
     primaryImage: {
       url: PREGNANCY_IMAGES.earlyNtConsole,
       alt: 'High-resolution obstetric console for Early Pregnancy, Dating, and Viability Scan',
@@ -129,7 +129,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,400',
+    startingPriceLabel: 'From ₹2,000',
     defaultCategoryId: 'early-dating-nt',
     featuredPackageCodes: ['PREG-PKG-NT', 'PREG-PKG-L2', 'PREG-PKG-GDB', 'PREG-PKG-ECHO'],
     highlightedServiceSlugs: [
@@ -194,7 +194,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       {
         question: 'How much does an Early Pregnancy, Dating, or Viability Scan cost?',
         answer:
-          'Early Pregnancy, Dating, and Viability Scans range from ₹1,400 to ₹2,200 at Henotic Diagnostics, with MD-signed reports delivered in 20–30 minutes.',
+          'Early Pregnancy, Dating, and Viability Scans are priced transparently at ₹2,000 at Henotic Diagnostics, with MD-signed reports delivered in 20–30 minutes.',
       },
     ],
     relatedSlugs: [
@@ -218,7 +218,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     ],
     metaTitle: 'NT Scan & Nasal Bone (11–13+6w, FMF UK) | Henotic',
     metaDescription:
-      'FMF UK-aligned NT Scan (Nuchal Translucency + Nasal Bone + CRL + Uterine Doppler) from ₹2,200. Strictly 11w 0d–13w 6d with Dual Marker coordination & 30–45 min MD reports.',
+      'FMF UK-aligned NT Scan (Nuchal Translucency + Nasal Bone + CRL + Uterine Doppler) at ₹3,000. Strictly 11w 0d–13w 6d with Dual Marker coordination & 30–45 min MD reports.',
     h1: 'NT Scan & Nasal Bone Screening (11w 0d – 13w 6d)',
     heroSubtitle:
       'Sub-millimeter FMF UK-standardized Nuchal Translucency (NT), nasal bone, early anatomy check, ductus venosus, and preeclampsia uterine artery PI screening.',
@@ -226,7 +226,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'The NT Scan (Nuchal Translucency & Nasal Bone Scan) is the cornerstone first-trimester prenatal screening study. Obtained strictly in a neutral mid-sagittal profile when Crown-Rump Length measures 45–84 mm, our FMF UK-aligned calipers integrate seamlessly with Dual Marker (PAPP-A + free β-hCG) blood testing.',
     quickAnswer:
-      'An NT Scan at Henotic Diagnostics costs ₹2,200–₹3,200 (package tariff ₹2,200 with Uterine Doppler) and must be performed strictly between 11w 0d and 13w 6d (CRL 45–84 mm). Following FMF UK standards, it measures Nuchal Translucency (mm), nasal bone, early anatomy, ductus venosus, and uterine artery PI — zero fasting needed, with PCPNDT compliance and MD reports in 30–45 minutes.',
+      'An NT Scan at Henotic Diagnostics costs ₹3,000 (with Uterine Doppler) and must be performed strictly between 11w 0d and 13w 6d (CRL 45–84 mm). Following FMF UK standards, it measures Nuchal Translucency (mm), nasal bone, early anatomy, ductus venosus, and uterine artery PI — zero fasting needed, with PCPNDT compliance and MD reports in 30–45 minutes.',
     primaryImage: {
       url: PREGNANCY_IMAGES.earlyNtConsole,
       alt: 'FMF UK aligned NT Scan and nasal bone ultrasound screening suite at Henotic Diagnostics',
@@ -234,7 +234,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,200',
+    startingPriceLabel: 'From ₹3,000',
     defaultCategoryId: 'early-dating-nt',
     featuredPackageCodes: ['PREG-PKG-NT', 'PREG-PKG-L2', 'PREG-PKG-GDB', 'PREG-PKG-ECHO'],
     highlightedServiceSlugs: ['nt-scan', 'first-trimester-scan'],
@@ -294,7 +294,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       {
         question: 'How much does an NT Scan cost at Henotic Diagnostics?',
         answer:
-          'Our NT Scan + Uterine Artery Doppler package starts at ₹2,200 (MRP ₹3,200), with MD Radiologist-signed plates and WhatsApp PDF delivered in 30–45 minutes.',
+          'Our NT Scan + Uterine Artery Doppler package is ₹3,000 (MRP ₹4,200), with MD Radiologist-signed plates and WhatsApp PDF delivered in 30–45 minutes.',
       },
     ],
     relatedSlugs: [
@@ -316,9 +316,9 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       'tiffa scan',
       '20 week scan',
     ],
-    metaTitle: 'Anomaly Scan, Target (TIFFA) & Level 2 Scan (₹2,800) | Henotic',
+    metaTitle: 'Anomaly Scan, Target (TIFFA) & Level 2 Scan (₹4,000) | Henotic',
     metaDescription:
-      'Detailed 18–22w Anomaly & Level 2 Scan (Target / TIFFA) from ₹2,800. 25+ ISUOG organ planes covering brain, spine, heart outflows, kidneys & limbs. MD reports in 30–45 min.',
+      'Detailed 18–22w Anomaly & Level 2 Scan (Target / TIFFA) at ₹4,000. 25+ ISUOG organ planes covering brain, spine, heart outflows, kidneys & limbs. MD reports in 30–45 min.',
     h1: 'Anomaly & Level 2 Scan (Target / TIFFA, 18–22 Weeks)',
     heroSubtitle:
       'Comprehensive head-to-toe mid-trimester fetal morphology survey inspecting 25+ ISUOG/AIUM organ planes, cardiac outflow tracts, soft markers, and uterine Doppler.',
@@ -326,7 +326,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'In India, Anomaly Scan, Target Scan (TIFFA), Targeted Anomaly Scan, and Level 2 Scan all describe the crucial 18–22 week structural morphology audit. Performed unhurriedly over 30–45 minutes by senior MD Radiologists, this exam surveys the fetal brain, face, spine, heart, diaphragm, kidneys, bladder, limbs, cord, and placenta.',
     quickAnswer:
-      'An Anomaly & Level 2 Scan (Target / TIFFA Scan) at Henotic Diagnostics costs ₹2,800–₹4,200 (package tariff ₹2,800) and is ideally performed between 18 and 22 weeks (sweet spot 19–21w). Following ISUOG/AIUM Level 2 checklists, it audits 25+ organ and cardiac Color Doppler planes with zero radiation, zero fasting, and PCPNDT-compliant MD reports in 30–45 minutes.',
+      'An Anomaly & Level 2 Scan (Target / TIFFA Scan) at Henotic Diagnostics costs ₹4,000 (MRP ₹5,500) and is ideally performed between 18 and 22 weeks (sweet spot 19–21w). Following ISUOG/AIUM Level 2 checklists, it audits 25+ organ and cardiac Color Doppler planes with zero radiation, zero fasting, and PCPNDT-compliant MD reports in 30–45 minutes.',
     primaryImage: {
       url: PREGNANCY_IMAGES.anomalyConsult,
       alt: 'Fetal medicine specialist reviewing Level 2 Anomaly and Target Scan findings with expectant couple',
@@ -334,7 +334,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,800',
+    startingPriceLabel: 'From ₹4,000',
     defaultCategoryId: 'anomaly-level2',
     featuredPackageCodes: ['PREG-PKG-L2', 'PREG-PKG-NT', 'PREG-PKG-ECHO', 'PREG-PKG-GDB'],
     highlightedServiceSlugs: [
@@ -423,7 +423,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     ],
     metaTitle: 'Fetal Growth, Wellbeing & Weight Estimation Scan | Henotic',
     metaDescription:
-      'Third-trimester Fetal Growth & Wellbeing Scan + Hadlock Weight Estimation from ₹1,500. Tracks EFW centiles, AFI fluid, presentation & movements. MD reports in 20–45 min.',
+      'Third-trimester Fetal Growth & Wellbeing Scan + Hadlock Weight Estimation at ₹2,000. Tracks EFW centiles, AFI fluid, presentation & movements. MD reports in 20–45 min.',
     h1: 'Fetal Growth & Wellbeing Scan (Weight & AFI Check)',
     heroSubtitle:
       'Calibrated Hadlock BPD/HC/AC/FL weight centiles, four-quadrant amniotic fluid index (AFI), presentation check, and rapid reassurance for reduced movements.',
@@ -431,7 +431,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'Consolidating Growth Scan, Fetal Growth Scan, Fetal Wellbeing Scan, and Fetal Weight Estimation, this third-trimester pillar verifies steady intrauterine weight velocity, healthy amniotic fluid balance, placental maturation, and head-down vs breech presentation ahead of safe delivery.',
     quickAnswer:
-      'A Fetal Growth & Wellbeing Scan at Henotic Diagnostics starts from ₹1,500 (Weight Estimation) and ₹1,800–₹2,800 (full Growth Scan / Wellbeing check). Using validated Hadlock-4 biometry (BPD, HC, AC, FL), it tracks estimated fetal weight (EFW) centiles, AFI fluid volume, placental site, presentation, and active movements — zero fasting needed, with MD reports in 20–45 minutes.',
+      'A Fetal Growth & Wellbeing Scan at Henotic Diagnostics costs ₹2,000 (including Weight Estimation & Wellbeing check). Using validated Hadlock-4 biometry (BPD, HC, AC, FL), it tracks estimated fetal weight (EFW) centiles, AFI fluid volume, placental site, presentation, and active movements — zero fasting needed, with MD reports in 20–45 minutes.',
     primaryImage: {
       url: PREGNANCY_IMAGES.growthWellbeing,
       alt: 'Third-trimester Fetal Growth, Wellbeing, and Weight Estimation ultrasound suite',
@@ -439,7 +439,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,500',
+    startingPriceLabel: 'From ₹2,000',
     defaultCategoryId: 'growth-cervical',
     featuredPackageCodes: ['PREG-PKG-GDB', 'PREG-PKG-L2', 'PREG-PKG-ECHO', 'PREG-PKG-NT'],
     highlightedServiceSlugs: [
@@ -494,7 +494,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       {
         question: 'Can I combine Growth Scan with Fetal Doppler and BPP?',
         answer:
-          'Yes — our bundled third-trimester Growth + Fetal Doppler + BPP package (₹3,400, MRP ₹5,000) covers all three in one visit.',
+          'Yes — our bundled third-trimester Growth + Fetal Doppler + BPP package (₹4,000, MRP ₹5,800) covers all three in one visit.',
       },
       {
         question: 'Should I eat before a Fetal Growth or Wellbeing Scan?',
@@ -528,7 +528,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     ],
     metaTitle: 'Cervical Length Scan (TVS, Preterm Screening) | Henotic',
     metaDescription:
-      'Transvaginal (TVS) Cervical Length Scan from ₹1,500. Accurate closed canal length, funneling check & cerclage follow-up with female radiologist option.',
+      'Transvaginal (TVS) Cervical Length Scan at ₹2,000. Accurate closed canal length, funneling check & cerclage follow-up with female radiologist option.',
     h1: 'Cervical Length Scan (TVS Preterm Birth Screening)',
     heroSubtitle:
       'Millimeter-accurate FMF UK / SMFM transvaginal endocervical canal measurement, internal os funneling check, and sterile private suite dignity.',
@@ -536,7 +536,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'A dedicated transvaginal Cervical Length Scan is the global gold standard for identifying short cervix and early internal os funneling (T, Y, V, or U shapes) — empowering obstetricians to start protective progesterone or cervical cerclage early when needed.',
     quickAnswer:
-      'A Cervical Length Scan at Henotic Diagnostics costs ₹1,500–₹2,200 and is typically performed between 16 and 24 weeks using a gentle, sterile-sheathed transvaginal (TVS) probe with a completely empty bladder. It measures closed endocervical length (mm), internal os funneling, and placental edge clearance — private female chaperone suites with 20–30 minute MD reports.',
+      'A Cervical Length Scan at Henotic Diagnostics costs ₹2,000 and is typically performed between 16 and 24 weeks using a gentle, sterile-sheathed transvaginal (TVS) probe with a completely empty bladder. It measures closed endocervical length (mm), internal os funneling, and placental edge clearance — private female chaperone suites with 20–30 minute MD reports.',
     primaryImage: {
       url: PREGNANCY_IMAGES.earlyNtConsole,
       alt: 'High-precision transvaginal Cervical Length Scan suite at Henotic Diagnostics',
@@ -544,7 +544,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,500',
+    startingPriceLabel: 'From ₹2,000',
     defaultCategoryId: 'growth-cervical',
     featuredPackageCodes: ['PREG-PKG-L2', 'PREG-PKG-NT', 'PREG-PKG-GDB', 'PREG-PKG-ECHO'],
     highlightedServiceSlugs: ['cervical-length-scan'],
@@ -604,7 +604,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       {
         question: 'What does a Cervical Length Scan cost?',
         answer:
-          'Standalone TVS Cervical Length Scan ranges from ₹1,500 to ₹2,200 at Henotic Diagnostics.',
+          'Standalone TVS Cervical Length Scan is priced transparently at ₹2,000 at Henotic Diagnostics.',
       },
     ],
     relatedSlugs: [
@@ -628,7 +628,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     ],
     metaTitle: 'Fetal Doppler Study (UA, MCA, CPR & UtA PI) | Henotic',
     metaDescription:
-      'Fetal Doppler Study from ₹2,200: Umbilical Artery, MCA/PSV, CPR Ratio, Uterine Artery & Ductus Venosus. ALARA-safe MD reports in 25–45 min.',
+      'Fetal Doppler Study at ₹3,500: Umbilical Artery, MCA/PSV, CPR Ratio, Uterine Artery & Ductus Venosus. ALARA-safe MD reports in 25–45 min.',
     h1: 'Fetal Doppler Study (Placental Blood Flow & CPR)',
     heroSubtitle:
       'Multi-vessel Color & Spectral Doppler evaluating Umbilical Artery, MCA, Cerebroplacental Ratio (CPR), Uterine Arteries, and Ductus Venosus under ALARA fetal limits.',
@@ -636,7 +636,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'While a Growth Scan measures how large the baby is, a Fetal Doppler Study reveals how effectively the placenta delivers oxygen and nutrients. Uniting Fetal Doppler and comprehensive multi-vessel Doppler profiling, this study guides safe high-risk management for FGR, preeclampsia, GDM, Rh-anemia, and twins.',
     quickAnswer:
-      'A Fetal Doppler Study at Henotic Diagnostics costs ₹2,200–₹3,800 (Growth + Doppler + BPP bundle ₹3,400). Using ALARA-safe Color and Spectral Doppler, it measures Umbilical Artery PI/RI, Middle Cerebral Artery PI & PSV (for fetal anemia), Cerebroplacental Ratio (CPR), Uterine Artery PI, and Ductus Venosus waveforms — zero fasting needed, with MD reports in 25–45 minutes.',
+      'A Fetal Doppler Study at Henotic Diagnostics costs ₹3,500 (Growth + Doppler + BPP bundle ₹4,000). Using ALARA-safe Color and Spectral Doppler, it measures Umbilical Artery PI/RI, Middle Cerebral Artery PI & PSV (for fetal anemia), Cerebroplacental Ratio (CPR), Uterine Artery PI, and Ductus Venosus waveforms — zero fasting needed, with MD reports in 25–45 minutes.',
     primaryImage: {
       url: PREGNANCY_IMAGES.dopplerEcho,
       alt: 'Color and Spectral Fetal Doppler Study console measuring placental blood flow',
@@ -644,7 +644,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,200',
+    startingPriceLabel: 'From ₹3,500',
     defaultCategoryId: 'doppler-echo-bpp',
     featuredPackageCodes: ['PREG-PKG-GDB', 'PREG-PKG-ECHO', 'PREG-PKG-L2', 'PREG-PKG-NT'],
     highlightedServiceSlugs: ['fetal-doppler', 'fetal-doppler-study'],
@@ -699,7 +699,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       {
         question: 'What is the cost of Fetal Doppler vs Growth + Doppler + BPP?',
         answer:
-          'Standalone Fetal Doppler ranges ₹2,200–₹3,800; the combined third-trimester Growth + Fetal Doppler + BPP package is ₹3,400 (MRP ₹5,000).',
+          'Standalone Fetal Doppler is ₹3,500; the combined third-trimester Growth + Fetal Doppler + BPP package is ₹4,000 (MRP ₹5,800).',
       },
       {
         question: 'How fast is the Fetal Doppler Study report ready?',
@@ -728,7 +728,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     ],
     metaTitle: 'Fetal Echocardiography (Fetal Echo, 22–28w) | Henotic',
     metaDescription:
-      'Dedicated Fetal Echocardiography (Fetal Echo) from ₹3,500 at 22–28w. High-frame-rate 4CH, LVOT/RVOT, 3VV, arches & M-mode rhythm audit for diabetes, IVF & CHD screening.',
+      'Dedicated Fetal Echocardiography (Fetal Echo) at ₹4,500 at 22–28w. High-frame-rate 4CH, LVOT/RVOT, 3VV, arches & M-mode rhythm audit for diabetes, IVF & CHD screening.',
     h1: 'Fetal Echocardiography (Fetal Echo Heart Audit)',
     heroSubtitle:
       'Specialized ISUOG/AHA/ASE fetal cardiology ultrasound evaluating four chambers, valves, crossing great arteries, aortic/ductal arches, veins, and heart rhythm.',
@@ -736,7 +736,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'While a Level 2 Anomaly Scan screens basic cardiac views, Fetal Echocardiography (formerly also searched as Fetal Echo) performs a dedicated deep-dive audit of the developing fetal heart chambers, valves, septum, great vessels, arches, and electrical rhythm using high-frame-rate Color, Pulsed-Wave, and M-mode Doppler.',
     quickAnswer:
-      'Fetal Echocardiography (Fetal Echo) at Henotic Diagnostics costs ₹3,500–₹5,500 (package tariff ₹3,500) and is ideally performed between 22 and 26 weeks (acceptable up to 28w). Using ISUOG/AHA/ASE Color, PW, and M-mode Doppler, it audits all four chambers, valves, LVOT/RVOT, 3VV, aortic/ductal arches, and heart rhythm — zero fasting, with MD-signed reports in 30–45 minutes.',
+      'Fetal Echocardiography (Fetal Echo) at Henotic Diagnostics costs ₹4,500 (MRP ₹6,000) and is ideally performed between 22 and 26 weeks (acceptable up to 28w). Using ISUOG/AHA/ASE Color, PW, and M-mode Doppler, it audits all four chambers, valves, LVOT/RVOT, 3VV, aortic/ductal arches, and heart rhythm — zero fasting, with MD-signed reports in 30–45 minutes.',
     primaryImage: {
       url: PREGNANCY_IMAGES.dopplerEcho,
       alt: 'High-frame-rate Color Doppler Fetal Echocardiography heart audit at Henotic Diagnostics',
@@ -744,7 +744,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹3,500',
+    startingPriceLabel: 'From ₹4,500',
     defaultCategoryId: 'doppler-echo-bpp',
     featuredPackageCodes: ['PREG-PKG-ECHO', 'PREG-PKG-L2', 'PREG-PKG-GDB', 'PREG-PKG-NT'],
     highlightedServiceSlugs: ['fetal-echocardiography'],
@@ -799,7 +799,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       {
         question: 'What is the cost of Fetal Echocardiography (Fetal Echo)?',
         answer:
-          'Our dedicated Fetal Echo specialist review package starts at ₹3,500 (MRP ₹5,200), with MD-signed reports ready in 30–45 minutes.',
+          'Our dedicated Fetal Echo specialist review package is ₹4,500 (MRP ₹6,000), with MD-signed reports ready in 30–45 minutes.',
       },
       {
         question: 'What if the scan detects a subtle cardiac variant?',
@@ -828,7 +828,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     ],
     metaTitle: 'Biophysical Profile & BPP Scan (8/8 Score) | Henotic',
     metaDescription:
-      'Timed 30-min Biophysical Profile & BPP Scan (Manning 8/8) from ₹1,800. Scores breathing, movement, tone & amniotic fluid SDP with immediate MD reports in 20–30 min.',
+      'Timed 30-min Biophysical Profile & BPP Scan (Manning 8/8) at ₹2,000. Scores breathing, movement, tone & amniotic fluid SDP with immediate MD reports in 20–30 min.',
     h1: 'Biophysical Profile & BPP Scan (Manning 8/8 Score)',
     heroSubtitle:
       'Objective real-time third-trimester oxygenation check scoring fetal breathing, gross movements, muscular tone, and amniotic fluid pocket (SDP ≥2 cm) out of 8.',
@@ -836,7 +836,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'Acting like an in-utero Apgar assessment, our Biophysical Profile (BPP Scan / Fetal BPP) translates central-nervous-system activity and placental reserve into a clear 0–8 Manning ultrasound score (or 10/10 when paired with your obstetrician’s NST strip).',
     quickAnswer:
-      'A Biophysical Profile & BPP Scan (Fetal BPP) at Henotic Diagnostics costs ₹1,800–₹2,800 (Growth + Doppler + BPP bundle ₹3,400) for pregnancies 28–40+ weeks. Over a patient 25–35 minute window, our MD Radiologist scores breathing, body movement, tone, and amniotic fluid SDP ≥2 cm out of 8/8 — eat a light meal beforehand, with immediate reports in 20–30 minutes.',
+      'A Biophysical Profile & BPP Scan (Fetal BPP) at Henotic Diagnostics costs ₹2,000 (Growth + Doppler + BPP bundle ₹4,000) for pregnancies 28–40+ weeks. Over a patient 25–35 minute window, our MD Radiologist scores breathing, body movement, tone, and amniotic fluid SDP ≥2 cm out of 8/8 — eat a light meal beforehand, with immediate reports in 20–30 minutes.',
     primaryImage: {
       url: PREGNANCY_IMAGES.growthWellbeing,
       alt: 'Real-time third-trimester Biophysical Profile and BPP Scan scoring suite',
@@ -844,7 +844,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,800',
+    startingPriceLabel: 'From ₹2,000',
     defaultCategoryId: 'doppler-echo-bpp',
     featuredPackageCodes: ['PREG-PKG-GDB', 'PREG-PKG-L2', 'PREG-PKG-ECHO', 'PREG-PKG-NT'],
     highlightedServiceSlugs: ['biophysical-profile', 'fetal-bpp', 'bpp-scan'],
@@ -899,7 +899,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       {
         question: 'Can I combine BPP with a Growth Scan and Fetal Doppler?',
         answer:
-          'Yes. Our bundled Growth + Fetal Doppler + BPP package (₹3,400, MRP ₹5,000) performs all three smoothly in one visit.',
+          'Yes. Our bundled Growth + Fetal Doppler + BPP package (₹4,000, MRP ₹5,800) performs all three smoothly in one visit.',
       },
       {
         question: 'How quickly will I get my BPP score?',
@@ -928,7 +928,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     ],
     metaTitle: 'High-Risk, Twin, Multiple & Fetal Medicine Scan | Henotic',
     metaDescription:
-      'Specialist High-Risk & Twin Pregnancy Scan from ₹2,800: DCDA/MCDA chorionicity, TTTS Doppler, weight discordance % & Fetal Medicine second opinions. 40–60 min MD slots.',
+      'Specialist High-Risk & Twin Pregnancy Scan from ₹3,500: DCDA/MCDA chorionicity, TTTS Doppler, weight discordance % & Fetal Medicine second opinions. 40–60 min MD slots.',
     h1: 'High-Risk & Twin Pregnancy Scan (Fetal Medicine)',
     heroSubtitle:
       'Extended consultant-led maternal-fetal surveillance uniting DCDA/MCDA twin labeling, TTTS Doppler, GDM/PIH care, and second-opinion Fetal Medicine reviews.',
@@ -936,7 +936,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
     intro:
       'Complex and multiple pregnancies demand unhurried expertise. Consolidating High Risk Pregnancy Scan, Twin Pregnancy Scan, Multiple Pregnancy Scan, and Fetal Medicine Scan, our senior MD specialists deliver individualized Twin A/B charting, TTTS screening, extended neuro/cardiac views, and direct OB/GYN & genetics coordination.',
     quickAnswer:
-      'A High-Risk & Twin Pregnancy Scan (including Multiple Pregnancy & Fetal Medicine second opinions) at Henotic Diagnostics costs ₹2,800–₹6,500 across extended 35–60 minute MD-led slots. It covers DCDA/MCDA chorionicity, Twin A/B growth discordance %, TTTS Doppler, GDM/hypertension surveillance, and second-opinion reviews — zero fasting, PCPNDT compliant, with detailed reports in 35–60 minutes.',
+      'A High-Risk & Twin Pregnancy Scan (including Multiple Pregnancy & Fetal Medicine second opinions) at Henotic Diagnostics costs ₹3,500–₹6,500 across extended 35–60 minute MD-led slots. It covers DCDA/MCDA chorionicity, Twin A/B growth discordance %, TTTS Doppler, GDM/hypertension surveillance, and second-opinion reviews — zero fasting, PCPNDT compliant, with detailed reports in 35–60 minutes.',
     primaryImage: {
       url: PREGNANCY_IMAGES.highRiskTwins,
       alt: 'Two senior fetal medicine specialists reviewing High-Risk and Twin Pregnancy scans',
@@ -944,7 +944,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,800',
+    startingPriceLabel: 'From ₹3,500',
     defaultCategoryId: 'high-risk-twins',
     featuredPackageCodes: ['PREG-PKG-ECHO', 'PREG-PKG-GDB', 'PREG-PKG-L2', 'PREG-PKG-NT'],
     highlightedServiceSlugs: [
@@ -1009,7 +1009,7 @@ export const STATIC_PREGNANCY_PAGES: PregnancyPageContent[] = [
       {
         question: 'What is the cost range for High-Risk, Twin & Fetal Medicine Scans?',
         answer:
-          'High-Risk Pregnancy Scans range ₹2,800–₹5,500, Twin/Multiple Scans ₹3,000–₹6,000, and specialist Fetal Medicine Scans ₹3,500–₹6,500.',
+          'High-Risk Pregnancy Scans range ₹3,500–₹6,000, Twin/Multiple Scans ₹3,500–₹6,500, and specialist Fetal Medicine Scans ₹3,500–₹6,500.',
       },
     ],
     relatedSlugs: [

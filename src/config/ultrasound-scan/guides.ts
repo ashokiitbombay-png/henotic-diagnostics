@@ -13,7 +13,7 @@ export const STATIC_ULTRASOUND_GUIDES: UltrasoundGuideContent[] = [
       'Clinical comparison guide explaining why doctors choose radiation-free Ultrasound/Sonography first, when Color Doppler adds hemodynamic clarity, and when CT or 3T MRI is needed.',
     eyebrow: 'Clinical Imaging Comparison · India 2026',
     quickAnswer:
-      'Ultrasound and Sonography (USG) are identical names for radiation-free acoustic imaging (₹1,200–₹2,600) ideal first-line for abdomen, pelvis, KUB stones, thyroid, breast, and MSK tears. Color Doppler adds real-time blood-flow velocity mapping (₹1,800–₹3,800) for DVT, varicocele, and carotids. CT and 3T MRI (₹3,500–₹12,000+) provide deep cross-sectional detail when bone or bowel gas limits ultrasound.',
+      'Ultrasound and Sonography (USG) are identical names for radiation-free acoustic imaging (₹2,000–₹2,500) ideal first-line for abdomen, pelvis, KUB stones, thyroid, breast, and MSK tears. Color Doppler adds real-time blood-flow velocity mapping (₹3,000–₹3,500) for DVT, varicocele, and carotids. CT and 3T MRI (₹3,500–₹12,000+) provide deep cross-sectional detail when bone or bowel gas limits ultrasound.',
     heroImage: SONO_CDN_IMAGES.labImagingWing,
     heroImageAlt:
       'Comparing Ultrasound, Sonography, Color Doppler, CT Scan, and 3T MRI at Henotic Diagnostics',
@@ -98,8 +98,8 @@ export const STATIC_ULTRASOUND_GUIDES: UltrasoundGuideContent[] = [
       },
       {
         dimension: 'Indicative Cost in India (Henotic)',
-        ultrasound: '₹1,200 – ₹2,600 (Whole Abdomen ₹1,800)',
-        doppler: '₹1,800 – ₹3,800 (Scrotal / Vascular Doppler)',
+        ultrasound: '₹2,000 – ₹2,500 (Whole Abdomen ₹2,200)',
+        doppler: '₹3,000 – ₹3,500 (Scrotal Doppler ₹3,200)',
         ctMri: 'CT: ₹3,500 – ₹8,500 · 3T MRI: ₹5,500 – ₹14,000+',
       },
     ],
@@ -110,7 +110,7 @@ export const STATIC_ULTRASOUND_GUIDES: UltrasoundGuideContent[] = [
         badge: 'First-Line · Zero Radiation',
         recommended: 'Whole Abdomen Ultrasound',
         href: '/services/ultrasound-sonography/whole-abdomen-ultrasound',
-        ctaLabel: 'Explore Whole Abdomen USG (₹1,800)',
+        ctaLabel: 'Explore Whole Abdomen USG (₹2,200)',
         reason:
           'Fast, accurate, radiation-free assessment of liver grading, gallstones, pancreas, kidneys, bladder PVR, and pelvic organs.',
       },
@@ -120,7 +120,7 @@ export const STATIC_ULTRASOUND_GUIDES: UltrasoundGuideContent[] = [
         badge: 'ACR TI-RADS / BI-RADS',
         recommended: 'Thyroid & Breast High-Freq USG',
         href: '/services/ultrasound-sonography/thyroid-neck-parotid-ultrasound',
-        ctaLabel: 'Explore Thyroid & Neck USG (₹1,500+)',
+        ctaLabel: 'Explore Thyroid & Neck USG (₹2,500)',
         reason:
           '12–18 MHz linear transducers resolve millimeter cysts and microcalcifications far better than CT for superficial glands.',
       },

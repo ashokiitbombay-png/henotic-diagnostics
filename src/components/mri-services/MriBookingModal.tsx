@@ -1,6 +1,8 @@
 'use client';
 
 import type { FormEvent } from 'react';
+import Link from 'next/link';
+import { buildPayOnlineUrl } from '@/config/payment';
 import {
   AlertCircle,
   CalendarDays,
@@ -288,6 +290,20 @@ export default function MriBookingModal({
               <span>Continue to WhatsApp</span>
             </button>
           </div>
+          <p className="text-center text-[11px] font-semibold text-slate-600">
+            Prefer advance payment?{' '}
+            <Link
+              href={buildPayOnlineUrl({
+                amount: modalMatchedPrice,
+                service: form.scan,
+                name: form.name,
+                phone: form.phone,
+              })}
+              className="font-bold text-indigo-700 hover:underline"
+            >
+              Pay Online via UPI / ICICI Bank →
+            </Link>
+          </p>
         </form>
         <datalist id="mri-location-suggestions">
           {SERVICE_AREAS.map((area) => (

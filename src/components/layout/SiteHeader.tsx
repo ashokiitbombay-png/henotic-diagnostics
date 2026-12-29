@@ -187,6 +187,9 @@ export default function SiteHeader() {
               <Link href={routesConfig.contact} className="py-4 border-b border-gray-100" onClick={() => setIsOpen(false)}>
                 Contact
               </Link>
+              <Link href={routesConfig.payOnline} className="py-4 border-b border-gray-100 text-indigo-700 font-bold" onClick={() => setIsOpen(false)}>
+                Pay Online (UPI / Bank)
+              </Link>
               <div className="py-4 border-b border-gray-100 flex items-center justify-between">
                 <span>Theme</span>
                 <ThemeToggle />

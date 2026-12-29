@@ -261,7 +261,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Before 12 weeks drink 2–3 glasses of water 45 min prior (unless TVS is requested). After 16 weeks no fasting or full bladder is needed. Carry original valid photo ID, OB/GYN prescription, and prior scan reports.",
     duration: "15–30 min",
     tat: "20–45 min",
-    priceRange: "₹1,500 – ₹4,500",
+    priceRange: "₹2,000 – ₹4,500",
     popular: true,
     imageUrl: PREGNANCY_IMAGES.heroSuite,
     serviceFaqs: [
@@ -313,7 +313,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting required. Light hydration is ideal in early pregnancy; after 16 weeks eat normally and wear a comfortable two-piece outfit.",
     duration: "15–25 min",
     tat: "20–45 min",
-    priceRange: "₹1,500 – ₹3,800",
+    priceRange: "₹2,000 – ₹4,000",
     imageUrl: PREGNANCY_IMAGES.heroSuite,
     serviceFaqs: [
       {
@@ -364,7 +364,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Drink 2–3 glasses of water 45 minutes prior for abdominal scans; if TVS is needed for early clarity (<8 weeks), you will empty your bladder right before scanning. Carry valid photo ID & OB/GYN prescription.",
     duration: "15–25 min",
     tat: "20–45 min",
-    priceRange: "₹1,500 – ₹3,000",
+    priceRange: "₹2,000 – ₹3,000",
     imageUrl: PREGNANCY_IMAGES.earlyNtConsole,
     serviceFaqs: [
       {
@@ -415,7 +415,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting or full bladder needed after 16 weeks. Bring your first-trimester NT/dating report and valid government photo ID.",
     duration: "25–40 min",
     tat: "30–45 min",
-    priceRange: "₹2,200 – ₹3,600",
+    priceRange: "₹2,000 – ₹4,000",
     imageUrl: PREGNANCY_IMAGES.anomalyConsult,
     serviceFaqs: [
       {
@@ -517,7 +517,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Drink 2–3 glasses of water before 12 weeks; no prep needed after 16 weeks. Bring valid government photo ID, doctor's prescription, and previous scan folder.",
     duration: "15–30 min",
     tat: "20–45 min",
-    priceRange: "₹1,500 – ₹3,500",
+    priceRange: "₹2,000 – ₹4,000",
     imageUrl: PREGNANCY_IMAGES.heroSuite,
     serviceFaqs: [
       {
@@ -570,7 +570,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Come with a lightly full bladder (2 glasses of water) for an initial abdominal look; if TVS gives sharper detail, you can empty your bladder right beforehand. Carry photo ID & prescription.",
     duration: "15–20 min",
     tat: "20–30 min",
-    priceRange: "₹1,400 – ₹2,200",
+    priceRange: "₹2,000",
     popular: true,
     imageUrl: PREGNANCY_IMAGES.earlyNtConsole,
     serviceFaqs: [
@@ -622,7 +622,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Drink 2–3 glasses of plain water 45 min before your scan for clear transabdominal CRL views. No fasting required. Bring valid photo ID and OB/GYN slip.",
     duration: "15 min",
     tat: "20–30 min",
-    priceRange: "₹1,400 – ₹2,000",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.earlyNtConsole,
     serviceFaqs: [
       {
@@ -673,7 +673,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Drink 2–3 glasses of plain water 45 minutes prior (do not overfill to discomfort). No fasting needed. Bring government photo ID and referral prescription.",
     duration: "15 min",
     tat: "20–30 min",
-    priceRange: "₹1,400 – ₹2,000",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.heroSuite,
     serviceFaqs: [
       {
@@ -724,7 +724,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting required. Come lightly hydrated; if TVS gives sharper embryonic resolution, we will ask you to empty your bladder just before entering the suite.",
     duration: "15 min",
     tat: "20–30 min",
-    priceRange: "₹1,400 – ₹2,200",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.earlyNtConsole,
     serviceFaqs: [
       {
@@ -775,7 +775,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting required. Lightly hydrate; avoid heavy cream on your lower abdomen. Bring your dating scan report, valid photo ID, and OB/GYN prescription (for PCPNDT Form F). Dual Marker blood draw can be coordinated on the same visit.",
     duration: "20–30 min",
     tat: "30–45 min",
-    priceRange: "₹2,200 – ₹3,200",
+    priceRange: "₹3,000",
     popular: true,
     imageUrl: PREGNANCY_IMAGES.earlyNtConsole,
     serviceFaqs: [
@@ -829,7 +829,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting or full bladder needed. Eat a normal light meal beforehand (helps comfortable baby movement). Carry original valid photo ID, signed OB/GYN prescription, and NT/dating scan reports.",
     duration: "30–45 min",
     tat: "30–45 min",
-    priceRange: "₹2,800 – ₹4,200",
+    priceRange: "₹4,000",
     popular: true,
     imageUrl: PREGNANCY_IMAGES.anomalyConsult,
     serviceFaqs: [
@@ -881,7 +881,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting or full bladder needed. Wear a comfortable two-piece outfit. Bring original photo ID, OB/GYN prescription, and all earlier scan/blood screening reports.",
     duration: "30–45 min",
     tat: "30–45 min",
-    priceRange: "₹2,800 – ₹4,200",
+    priceRange: "₹4,000",
     imageUrl: PREGNANCY_IMAGES.anomalyConsult,
     serviceFaqs: [
       {
@@ -932,7 +932,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Eat normally before arriving; no fasting or full bladder needed. Carry original photo ID, OB/GYN prescription, NT/Dual Marker, and prior imaging reports.",
     duration: "35–50 min",
     tat: "30–45 min",
-    priceRange: "₹3,000 – ₹4,500",
+    priceRange: "₹4,000",
     imageUrl: PREGNANCY_IMAGES.highRiskTwins,
     serviceFaqs: [
       {
@@ -983,7 +983,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting or full bladder needed. Note: fetal sex is strictly NOT checked or disclosed under PCPNDT Act. Carry original government photo ID, signed prescription, and prior reports.",
     duration: "30–45 min",
     tat: "30–45 min",
-    priceRange: "₹2,800 – ₹4,200",
+    priceRange: "₹4,000",
     popular: true,
     imageUrl: PREGNANCY_IMAGES.anomalyConsult,
     serviceFaqs: [
@@ -1037,7 +1037,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting or full bladder needed. Bring your dating, NT, Level 2, and prior growth scan reports so accurate velocity charts can be generated.",
     duration: "15–25 min",
     tat: "20–45 min",
-    priceRange: "₹1,800 – ₹2,800",
+    priceRange: "₹2,000",
     popular: true,
     imageUrl: PREGNANCY_IMAGES.growthWellbeing,
     serviceFaqs: [
@@ -1089,7 +1089,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting or full bladder needed. Carry your full pregnancy scan file, original photo ID, and signed OB/GYN prescription.",
     duration: "20–25 min",
     tat: "20–45 min",
-    priceRange: "₹1,800 – ₹2,800",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.growthWellbeing,
     serviceFaqs: [
       {
@@ -1140,7 +1140,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Have a light meal or cool water beforehand to encourage normal baby activity. For noticeably reduced movements, call 08879327184 for immediate priority triage.",
     duration: "15–25 min",
     tat: "20–30 min",
-    priceRange: "₹1,600 – ₹2,500",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.heroSuite,
     serviceFaqs: [
       {
@@ -1191,7 +1191,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting or full bladder needed. Bring your earliest dating report so the exact gestational age centile is calculated accurately.",
     duration: "15 min",
     tat: "20–30 min",
-    priceRange: "₹1,500 – ₹2,200",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.growthWellbeing,
     serviceFaqs: [
       {
@@ -1242,7 +1242,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Empty your urinary bladder completely right before entering the suite for comfort and accurate measurement. Female radiologist & chaperone available. Bring photo ID & prescription.",
     duration: "10–15 min",
     tat: "20–30 min",
-    priceRange: "₹1,500 – ₹2,200",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.earlyNtConsole,
     serviceFaqs: [
       {
@@ -1295,7 +1295,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting or full bladder needed. Avoid caffeine/nicotine 2 hours prior. Bring previous growth/Doppler reports, valid photo ID, and OB/GYN prescription.",
     duration: "20–30 min",
     tat: "25–45 min",
-    priceRange: "₹2,200 – ₹3,500",
+    priceRange: "₹3,500",
     popular: true,
     imageUrl: PREGNANCY_IMAGES.dopplerEcho,
     serviceFaqs: [
@@ -1347,7 +1347,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting required. Bring all previous Doppler trend reports so interval PI/RI shifts can be compared directly.",
     duration: "25–35 min",
     tat: "30–45 min",
-    priceRange: "₹2,400 – ₹3,800",
+    priceRange: "₹3,500",
     imageUrl: PREGNANCY_IMAGES.dopplerEcho,
     serviceFaqs: [
       {
@@ -1398,7 +1398,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting needed. Have a normal meal beforehand. Carry your Level 2 Anomaly Scan, NT report, valid photo ID, and specialist referral slip.",
     duration: "30–45 min",
     tat: "30–45 min",
-    priceRange: "₹3,500 – ₹5,500",
+    priceRange: "₹4,500",
     popular: true,
     imageUrl: PREGNANCY_IMAGES.dopplerEcho,
     serviceFaqs: [
@@ -1450,7 +1450,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Eat a normal meal 1–2 hours prior to avoid sleepy fasting fetal states. Allow up to 30–40 minutes for quiet observation. Bring photo ID & prescription.",
     duration: "25–35 min",
     tat: "20–30 min",
-    priceRange: "₹1,800 – ₹2,800",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.growthWellbeing,
     serviceFaqs: [
       {
@@ -1501,7 +1501,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting required. Stay hydrated, have a light meal before arrival, and carry your OB/GYN referral and any recent NST strip.",
     duration: "25–35 min",
     tat: "20–30 min",
-    priceRange: "₹1,800 – ₹2,800",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.growthWellbeing,
     serviceFaqs: [
       {
@@ -1552,7 +1552,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Eat normally before the scan; no full bladder required. Bring your antenatal card, photo ID, and doctor's prescription.",
     duration: "25–35 min",
     tat: "20–30 min",
-    priceRange: "₹1,800 – ₹2,800",
+    priceRange: "₹2,000",
     imageUrl: PREGNANCY_IMAGES.heroSuite,
     serviceFaqs: [
       {
@@ -1605,7 +1605,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Bring your complete medical file (sugar/BP logs, prior scan reports, medications), valid government photo ID, and OB/GYN prescription.",
     duration: "30–45 min",
     tat: "30–45 min",
-    priceRange: "₹2,800 – ₹5,500",
+    priceRange: "₹3,500 – ₹6,000",
     popular: true,
     imageUrl: PREGNANCY_IMAGES.highRiskTwins,
     serviceFaqs: [
@@ -1657,7 +1657,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "No fasting needed; allow 40–60 minutes for thorough individual evaluation of each baby. Carry valid photo ID, prescription, and all earlier scan records.",
     duration: "40–60 min",
     tat: "35–50 min",
-    priceRange: "₹3,200 – ₹6,000",
+    priceRange: "₹3,500 – ₹6,500",
     imageUrl: PREGNANCY_IMAGES.highRiskTwins,
     serviceFaqs: [
       {
@@ -1708,7 +1708,7 @@ export const ALL_PREGNANCY_SERVICES: PregnancyServiceItem[] = [
       "Eat a light meal before arrival and wear comfortable two-piece clothing. Bring prior twin labeling sheets, valid government photo ID, and OB/GYN prescription.",
     duration: "40–60 min",
     tat: "35–50 min",
-    priceRange: "₹3,000 – ₹5,800",
+    priceRange: "₹3,500 – ₹6,000",
     imageUrl: PREGNANCY_IMAGES.highRiskTwins,
     serviceFaqs: [
       {
@@ -1834,13 +1834,13 @@ export const FEATURED_OBSTETRIC_PACKAGES: PregnancyFeaturedPackage[] = [
     title: 'NT Scan + Uterine Doppler',
     subtitle:
       'FMF UK-aligned Nuchal Translucency, nasal bone, CRL dating, early anatomy & preeclampsia uterine artery PI check.',
-    price: '2,200',
-    offerPrice: 2200,
-    mrp: '3,200',
-    mrpPrice: 3200,
-    savings: '1,000',
-    savingsPercent: 31,
-    discountBadge: '31% OFF',
+    price: '3,000',
+    offerPrice: 3000,
+    mrp: '4,200',
+    mrpPrice: 4200,
+    savings: '1,200',
+    savingsPercent: 29,
+    discountBadge: '29% OFF',
     tat: 'Report in 30–45 min',
     tags: ['FMF UK', 'NASAL BONE', 'CRL'],
     imageUrl: PREGNANCY_IMAGES.earlyNtConsole,
@@ -1860,13 +1860,13 @@ export const FEATURED_OBSTETRIC_PACKAGES: PregnancyFeaturedPackage[] = [
     title: 'Level 2 Targeted Anomaly Scan',
     subtitle:
       'Complete ISUOG/AIUM head-to-toe fetal anatomy survey covering brain, face, spine, heart outflows, kidneys, limbs & cervix.',
-    price: '2,800',
-    offerPrice: 2800,
-    mrp: '4,200',
-    mrpPrice: 4200,
-    savings: '1,400',
-    savingsPercent: 33,
-    discountBadge: '33% OFF',
+    price: '4,000',
+    offerPrice: 4000,
+    mrp: '5,500',
+    mrpPrice: 5500,
+    savings: '1,500',
+    savingsPercent: 27,
+    discountBadge: '27% OFF',
     tat: 'Report in 30–45 min',
     popular: true,
     tags: ['TIFFA', 'LEVEL 2', 'DOPPLER'],
@@ -1887,13 +1887,13 @@ export const FEATURED_OBSTETRIC_PACKAGES: PregnancyFeaturedPackage[] = [
     title: 'Growth + Fetal Doppler + BPP',
     subtitle:
       'Complete third-trimester wellbeing triad combining Hadlock EFW weight centile, umbilical/MCA Doppler & Manning 8/8 BPP.',
-    price: '3,400',
-    offerPrice: 3400,
-    mrp: '5,000',
-    mrpPrice: 5000,
-    savings: '1,600',
-    savingsPercent: 32,
-    discountBadge: '32% OFF',
+    price: '4,000',
+    offerPrice: 4000,
+    mrp: '5,800',
+    mrpPrice: 5800,
+    savings: '1,800',
+    savingsPercent: 31,
+    discountBadge: '31% OFF',
     tat: 'Report in 30–45 min',
     tags: ['EFW CENTILE', 'DOPPLER', 'BPP 8/8'],
     imageUrl: PREGNANCY_IMAGES.growthWellbeing,
@@ -1913,13 +1913,13 @@ export const FEATURED_OBSTETRIC_PACKAGES: PregnancyFeaturedPackage[] = [
     title: 'Fetal Echo / Specialist Review',
     subtitle:
       'Dedicated high-resolution fetal heart chamber, valve, arch & rhythm echocardiography with Color/PW/M-mode Doppler.',
-    price: '3,500',
-    offerPrice: 3500,
-    mrp: '5,200',
-    mrpPrice: 5200,
-    savings: '1,700',
-    savingsPercent: 33,
-    discountBadge: '33% OFF',
+    price: '4,500',
+    offerPrice: 4500,
+    mrp: '6,000',
+    mrpPrice: 6000,
+    savings: '1,500',
+    savingsPercent: 25,
+    discountBadge: '25% OFF',
     tat: 'Report in 30–45 min',
     tags: ['FETAL ECHO', '4CH / 3VV', 'RHYTHM'],
     imageUrl: PREGNANCY_IMAGES.dopplerEcho,
@@ -2083,12 +2083,12 @@ export const TRIMESTER_COMPARISON_ROWS: TrimesterComparisonRow[] = [
   },
   {
     parameter: "Indicative Tariff Range",
-    early: "₹1,400+",
-    nt: "₹2,200+",
-    level2: "₹2,800+",
-    growthDoppler: "₹1,800+",
-    echoBpp: "₹1,800–₹3,500+",
-    twins: "₹3,000+",
+    early: "₹2,000",
+    nt: "₹3,000",
+    level2: "₹4,000",
+    growthDoppler: "₹2,000–₹3,500",
+    echoBpp: "₹2,000–₹4,500",
+    twins: "₹3,500+",
   },
 ];
 

@@ -174,7 +174,7 @@ export default async function PregnancyLocalityOgImage({
             paddingTop: '20px',
           }}
         >
-          <span>From ₹1,400 · NT ₹2,200 · Level 2 Anomaly ₹2,800 · Strictly Zero Sex Determination</span>
+          <span>From ₹2,000 · NT ₹3,000 · Level 2 Anomaly ₹4,000 · Strictly Zero Sex Determination</span>
           <span>Call 088793 27184</span>
         </div>
       </div>

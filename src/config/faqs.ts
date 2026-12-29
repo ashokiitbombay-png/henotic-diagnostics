@@ -113,7 +113,7 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
     faqs: [
       {
         question: 'How much does an {service} cost at Henotic Diagnostics {location}?',
-        answer: 'An {service} at Henotic Diagnostics {location} starts from ₹1,800 for single-part, abdominal, pelvic, and transvaginal scans (vs market rate of ₹2,200-2,500) and ₹2,500 for thyroid or breast ultrasound — saving up to 29%. All ultrasounds are performed by experienced sonologists using high-resolution equipment. Contact us for exact pricing based on your prescription.'
+        answer: 'At Henotic Diagnostics {location}, KUB & Pelvic Ultrasound start from ₹2,000, Whole Abdomen & Pelvis Ultrasound is ₹2,200, Small Parts, Thyroid, Breast & Scrotal Ultrasound are ₹2,500, and Scrotal Color Doppler is ₹3,200. All ultrasounds are performed by experienced sonologists using high-resolution equipment. Contact us for exact pricing based on your prescription.'
       },
       {
         question: 'What preparation is needed for an {service}?',
@@ -207,7 +207,7 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
     faqs: [
       {
         question: 'How much does a {service} cost at Henotic Diagnostics {location}?',
-        answer: 'At Henotic Diagnostics {location}, Pregnancy Sonography and Fetal Growth Scans start at ₹2,500 (market avg ₹3,500), NT Scan is ₹3,200, Fetal Doppler is ₹3,500, and Anomaly (Level 2) Scans and Fetal Echocardiography are ₹4,500 (market avg ₹5,500). Our fetal medicine specialist ensures thorough evaluation at every stage.'
+        answer: 'At Henotic Diagnostics {location}, Routine Obstetric / Pregnancy Sonography & Fetal Growth Scans start at ₹2,000 (market avg ₹2,800), NT Scan is ₹3,000, Fetal Doppler is ₹3,500, Anomaly (Level 2) Scan is ₹4,000, and Fetal Echocardiography is ₹4,500. Our fetal medicine specialist ensures thorough evaluation at every stage.'
       },
       {
         question: 'When should I get each pregnancy scan done?',
@@ -342,7 +342,7 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
     faqs: [
       {
         question: 'How much does a {service} cost at Henotic Diagnostics {location}?',
-        answer: 'At Henotic Diagnostics {location}, Carotid Artery Doppler is priced at ₹1,500 (market avg ₹2,800), Arterial, Venous, Upper Limb, and DVT Color Doppler studies start at ₹2,800 (market avg ₹4,000), and single-part Color Doppler, Renal Artery Doppler, and Lower Limb Doppler are ₹3,000 — saving up to 46% with zero hidden fees.'
+        answer: 'At Henotic Diagnostics {location}, Single-limb Color Doppler (Arterial, Venous, Lower Limb, Upper Limb & DVT) is ₹3,000 (market avg ₹4,500), Scrotal Color Doppler is ₹3,200, and Carotid, Renal Artery, and Obstetric Color Doppler studies are ₹3,500 (market avg ₹5,000) — saving up to 33% with zero hidden fees.'
       },
       {
         question: 'What preparation is needed before a {service}?',
@@ -365,7 +365,7 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
     faqs: [
       {
         question: 'How much does {service} cost at Henotic Diagnostics {location}?',
-        answer: 'At Henotic Diagnostics {location}, 3D Mammography (Tomosynthesis) and Bilateral Sonomammography (Breast Ultrasound) are priced at ₹2,500 (market avg ₹3,500-4,500), and Digital Mammography is ₹3,000 (market avg ₹4,500) — saving 29-44%. All scans are interpreted by MD radiologists specialized in women\'s imaging.'
+        answer: 'At Henotic Diagnostics {location}, Digital Mammography (Only) is ₹2,500 (market avg ₹4,000), and Bilateral Sonomammography & 3D Mammography (Tomosynthesis) are ₹3,500 (market avg ₹5,000) — saving 30-38%. All scans are interpreted by MD radiologists specialized in women\'s imaging.'
       },
       {
         question: 'Are female radiographers available for {service}?',
@@ -388,7 +388,7 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
     faqs: [
       {
         question: 'How much does a {service} cost at Henotic Diagnostics {location}?',
-        answer: 'At Henotic Diagnostics {location}, Follicular Study / Ovulation Monitoring starts at ₹600 per visit (market avg ₹1,200), Pelvic Fertility Ultrasound is ₹1,800 (market avg ₹2,500), SSG (Sonosalpingography) is ₹3,000 (market avg ₹4,500), and HSG (Hysterosalpingography) is ₹3,500 (market avg ₹5,000) — saving 28-50%.'
+        answer: 'At Henotic Diagnostics {location}, Follicular Study / Ovulation Monitoring starts at ₹600 per visit (market avg ₹1,200), Pelvic Fertility Ultrasound is ₹1,800 (market avg ₹2,500), HSG (Hysterosalpingography) is ₹5,500 (market avg ₹7,500), and SSG (Sonosalpingography) is ₹9,500 (market avg ₹12,500) — saving 24-50%.'
       },
       {
         question: 'When in my menstrual cycle should I schedule a {service}?',
@@ -411,7 +411,7 @@ export const SERVICE_FAQ_TEMPLATES: ServiceFAQTemplate[] = [
     faqs: [
       {
         question: 'How much does a {service} cost at Henotic Diagnostics {location}?',
-        answer: 'At Henotic Diagnostics {location}, Ultrasound-Guided FNAC is priced at ₹2,500 (market avg ₹4,000, saving 38%), and Image-Guided Core Needle Tissue Biopsy is ₹5,500 (market avg ₹8,500, saving 35%). Charges cover procedural ultrasound/CT guidance and specialist intervention with transparent lab histopathology options.'
+        answer: 'At Henotic Diagnostics {location}, Ultrasound-Guided FNAC is priced at ₹6,500 (market avg ₹9,000, saving 28%), and Image-Guided Core Needle Tissue Biopsy is ₹5,500 (market avg ₹8,500, saving 35%). Charges cover procedural ultrasound/CT guidance and specialist intervention with transparent lab histopathology options.'
       },
       {
         question: 'Is a {service} painful or performed under anesthesia?',

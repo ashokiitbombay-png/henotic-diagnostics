@@ -103,8 +103,8 @@ export const STATIC_FERTILITY_GUIDES: FertilityGuideContent[] = [
       {
         dimension: 'Indicative Starting Price',
         follicularStudy: '₹700–₹950/visit or ₹2,499 Full Cycle Pack',
-        hsgTest: '₹2,800 – ₹4,200 (Digital Fluoroscopy)',
-        ssgTest: '₹2,500 – ₹3,800 (Saline Patency Pack ₹3,199)',
+        hsgTest: '₹5,500 (Digital Fluoroscopy)',
+        ssgTest: '₹9,500 (Saline Sonosalpingography)',
       },
     ],
     decisionCards: [

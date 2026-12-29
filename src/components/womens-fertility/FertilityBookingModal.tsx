@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { buildPayOnlineUrl, parseLeadingInrAmount } from '@/config/payment';
 import {
   Calendar,
   CheckCircle2,
@@ -106,6 +108,10 @@ export default function FertilityBookingModal({
   if (!open) return null;
 
   const matchedService = ALL_FERTILITY_SERVICES.find((s) => s.name === serviceName);
+  const matchedPkg = FERTILITY_CARE_PACKAGES.find(
+    (p) => p.bookingName === serviceName || p.title === serviceName,
+  );
+  const matchedAmount = matchedPkg?.offerPrice ?? parseLeadingInrAmount(matchedService?.priceHint);
   const methodMeta = matchedService ? METHOD_BADGE[matchedService.scanMethod] : null;
 
   const handleClose = () => {
@@ -441,9 +447,22 @@ export default function FertilityBookingModal({
           )}
 
           {submitted && (
-            <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-800 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>Request logged &amp; WhatsApp confirmation opened. Our female coordinator will confirm your suite slot promptly.</span>
+            <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2.5 text-xs font-semibold text-emerald-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <span className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Request logged &amp; WhatsApp confirmation opened. Our female coordinator will confirm your suite slot promptly.</span>
+              </span>
+              <Link
+                href={buildPayOnlineUrl({
+                  amount: matchedAmount,
+                  service: serviceName,
+                  name: patientName,
+                  phone,
+                })}
+                className="shrink-0 inline-flex items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 text-[11px] font-black text-white transition whitespace-nowrap"
+              >
+                Pay Online (UPI / Bank) →
+              </Link>
             </div>
           )}
 

@@ -1,17 +1,61 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
+import {
+  REPORT_SESSION_COOKIE,
+  REPORT_SESSION_TTL_SECONDS,
+  buildReportDeskWhatsAppUrl,
+  createReportSessionCookieValue,
+  findReportsForPatientPhone,
+} from '@/lib/reports/report-session';
 
 /**
  * OTP Verification for Patient Report Access
- * 
+ *
  * Security Controls:
  * - Rate limited: 5 attempts per phone per 15 minutes
  * - Rate limited: 20 attempts per IP per 15 minutes
  * - Phone format validation (10-digit Indian mobile)
+ * - Issues short-lived HMAC-signed HttpOnly report session cookie on success
  * - Safe fallback to instant WhatsApp support for live patients
  */
 
 const PHONE_REGEX = /^[6-9]\d{9}$/;
+
+function buildVerifiedResponse(
+  cleanPhone: string,
+  extra: Record<string, unknown>,
+) {
+  const reports = findReportsForPatientPhone(cleanPhone);
+  const whatsappDeskUrl = buildReportDeskWhatsAppUrl({ phone: cleanPhone });
+  const response = NextResponse.json(
+    {
+      verified: true,
+      ...extra,
+      phone: cleanPhone,
+      reports,
+      whatsappDeskUrl,
+    },
+    {
+      status: 200,
+      headers: {
+        'Cache-Control': 'private, no-store',
+      },
+    },
+  );
+
+  const cookieValue = createReportSessionCookieValue(cleanPhone);
+  if (cookieValue) {
+    response.cookies.set(REPORT_SESSION_COOKIE, cookieValue, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: REPORT_SESSION_TTL_SECONDS,
+      path: '/',
+    });
+  }
+
+  return response;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -67,8 +111,7 @@ export async function POST(request: NextRequest) {
     const otpProvider = process.env.OTP_PROVIDER;
     if (!isProd && (process.env.NODE_ENV === 'development' || otpProvider === 'mock' || otpProvider === 'demo')) {
       if (cleanOtp === '123456' || cleanOtp === '999999') {
-        return NextResponse.json({
-          verified: true,
+        return buildVerifiedResponse(cleanPhone, {
           mock: true,
           message: 'OTP verified successfully (development mode).',
         });
@@ -93,7 +136,7 @@ export async function POST(request: NextRequest) {
         });
         const twilioData = await res.json();
         if (twilioData.status === 'approved') {
-          return NextResponse.json({ verified: true, message: 'OTP verified successfully' });
+          return buildVerifiedResponse(cleanPhone, { message: 'OTP verified successfully' });
         } else {
           return NextResponse.json({ verified: false, message: 'Invalid or expired OTP code' }, { status: 400 });
         }
@@ -111,7 +154,7 @@ export async function POST(request: NextRequest) {
         });
         const msg91Data = await res.json();
         if (msg91Data.type === 'success') {
-          return NextResponse.json({ verified: true, message: 'OTP verified successfully' });
+          return buildVerifiedResponse(cleanPhone, { message: 'OTP verified successfully' });
         } else {
           return NextResponse.json({ verified: false, message: msg91Data.message || 'Invalid OTP' }, { status: 400 });
         }

@@ -84,6 +84,32 @@ describe('P2 API Integration Tests & AEO Helpers', () => {
     expect(deepJson.status).toBe('ok');
     expect(deepJson.dataDirWritable).toBe(true);
     expect(deepJson.failsafeCacheKeys).toBeGreaterThan(0);
+
+    // Placeholder Razorpay keys must report false (never false-positive true)
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID = '<YOUR_RAZORPAY_KEY_ID>';
+    process.env.RAZORPAY_KEY_SECRET = 'YOUR_RAZORPAY_SECRET';
+    process.env.RAZORPAY_WEBHOOK_SECRET = 'placeholder';
+    const phRes = await getHealth(
+      new NextRequest('http://localhost:3000/api/health?deep=1', {
+        headers: { 'x-admin-token': 'secret-ops-token' },
+      })
+    );
+    const phJson = await phRes.json();
+    expect(phJson.razorpayConfigured).toBe(false);
+    expect(phJson.webhookSecretConfigured).toBe(false);
+
+    // Real non-placeholder keys must report true
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID = 'rzp_live_abc123456789';
+    process.env.RAZORPAY_KEY_SECRET = 'live_secret_value_xyz';
+    process.env.RAZORPAY_WEBHOOK_SECRET = 'whsec_live_value_xyz';
+    const realRes = await getHealth(
+      new NextRequest('http://localhost:3000/api/health?deep=1', {
+        headers: { 'x-admin-token': 'secret-ops-token' },
+      })
+    );
+    const realJson = await realRes.json();
+    expect(realJson.razorpayConfigured).toBe(true);
+    expect(realJson.webhookSecretConfigured).toBe(true);
   });
 
   it('GET /api/admin/leads enforces auth and exports JSON + CSV across leads, payments & inquiries', async () => {

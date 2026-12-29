@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { sanitizeRetiredPartnerText } from '@/lib/compliance/retired-partner-guard';
+import { rewriteLegacyBucketUrls } from '@/lib/utils';
 
 // In-memory baseline fallback database for serverless edge contexts
 const fallbackDatabase: Record<string, { title: string; content: string }> = {
@@ -84,7 +85,7 @@ export function getFailsafeData(key: string): { title: string; content: string }
   if (!entry) return null;
   return {
     title: sanitizeRetiredPartnerText(entry.title),
-    content: sanitizeRetiredPartnerText(entry.content),
+    content: rewriteLegacyBucketUrls(sanitizeRetiredPartnerText(entry.content)),
   };
 }
 

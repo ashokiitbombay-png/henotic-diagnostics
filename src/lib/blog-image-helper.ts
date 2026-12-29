@@ -1,3 +1,5 @@
+import { normalizeCdnAssetUrl } from "@/lib/utils";
+
 /**
  * 🏥 Intelligent Medical Blog Image Resolver
  * Resolves high-resolution diagnostic images for WordPress blog posts.
@@ -24,15 +26,15 @@ export function extractFirstImageUrl(html: string | undefined): string | null {
 
   // Try <img src="...">
   const imgSrcMatch = html.match(/<img[^>]+src=["']([^"']+)["']/i);
-  if (imgSrcMatch?.[1]) return imgSrcMatch[1];
+  if (imgSrcMatch?.[1]) return normalizeCdnAssetUrl(imgSrcMatch[1]);
 
   // Try <img srcset="...">
   const srcsetMatch = html.match(/<img[^>]+srcset=["']([^\s"']+)/i);
-  if (srcsetMatch?.[1]) return srcsetMatch[1];
+  if (srcsetMatch?.[1]) return normalizeCdnAssetUrl(srcsetMatch[1]);
 
   // Try background-image: url("...")
   const bgMatch = html.match(/background-image:\s*url\(["']?([^"')]+)["']?\)/i);
-  if (bgMatch?.[1]) return bgMatch[1];
+  if (bgMatch?.[1]) return normalizeCdnAssetUrl(bgMatch[1]);
 
   return null;
 }
@@ -55,7 +57,7 @@ export interface PostImageInput {
 export function getBlogImageUrl(post: PostImageInput): string {
   // 1. Featured Image from WordPress
   if (post.featuredImage?.node?.sourceUrl) {
-    return post.featuredImage.node.sourceUrl;
+    return normalizeCdnAssetUrl(post.featuredImage.node.sourceUrl);
   }
 
   // 2. First inline image from post HTML content

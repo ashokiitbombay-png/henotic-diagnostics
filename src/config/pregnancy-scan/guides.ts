@@ -13,7 +13,7 @@ export const STATIC_PREGNANCY_GUIDES: PregnancyGuideContent[] = [
       'Trimester-by-trimester prenatal ultrasound guide explaining the exact gestational window, clinical goal, Doppler protocol, PCPNDT rules, and India tariff for each pregnancy scan.',
     eyebrow: 'Prenatal Ultrasound Comparison · India 2026',
     quickAnswer:
-      'The NT Scan (11w 0d–13w 6d, ₹2,200+) screens chromosomal risk (Nuchal Translucency, nasal bone & CRL dating). The Level 2 Anomaly Scan (18–22w, ₹2,800+) performs a head-to-toe organ morphology survey of the brain, spine, heart, kidneys, and limbs. Growth + Fetal Doppler + BPP (28–40w, ₹3,400+ bundle) tracks fetal weight centiles, placental blood flow, amniotic fluid, and Manning 8/8 wellbeing ahead of delivery.',
+      'The NT Scan (11w 0d–13w 6d, ₹3,000) screens chromosomal risk (Nuchal Translucency, nasal bone & CRL dating). The Level 2 Anomaly Scan (18–22w, ₹4,000) performs a head-to-toe organ morphology survey of the brain, spine, heart, kidneys, and limbs. Growth + Fetal Doppler + BPP (28–40w, ₹4,000 bundle) tracks fetal weight centiles, placental blood flow, amniotic fluid, and Manning 8/8 wellbeing ahead of delivery.',
     heroImage: PREGNANCY_IMAGES.anomalyConsult,
     heroImageAlt:
       'Comparing NT Scan, Level 2 Anomaly Scan, and Third-Trimester Growth Doppler BPP at Henotic Diagnostics',
@@ -98,9 +98,9 @@ export const STATIC_PREGNANCY_GUIDES: PregnancyGuideContent[] = [
       },
       {
         dimension: 'Indicative Cost at Henotic',
-        ntDating: '₹1,400–₹2,200 (NT + Uterine Doppler ₹2,200)',
-        level2Anomaly: '₹2,800 – ₹4,200 (Package tariff ₹2,800)',
-        growthDopplerBpp: '₹1,800+ (Growth + Doppler + BPP Triad ₹3,400)',
+        ntDating: '₹2,000–₹3,000 (NT + Uterine Doppler ₹3,000)',
+        level2Anomaly: '₹4,000 (Target / TIFFA Level 2)',
+        growthDopplerBpp: '₹2,000+ (Growth + Doppler + BPP Triad ₹4,000)',
       },
     ],
     decisionCards: [
@@ -110,7 +110,7 @@ export const STATIC_PREGNANCY_GUIDES: PregnancyGuideContent[] = [
         badge: 'Lock EDD & Screen NT',
         recommended: 'NT Scan (FMF UK Protocol)',
         href: '/services/pregnancy-fetal-medicine/nt-scan',
-        ctaLabel: 'Explore NT Scan (₹2,200)',
+        ctaLabel: 'Explore NT Scan (₹3,000)',
         reason:
           'Strictly timed between 11w 0d and 13w 6d (CRL 45–84 mm) to measure Nuchal Translucency, nasal bone, and preeclampsia uterine PI.',
       },
@@ -120,7 +120,7 @@ export const STATIC_PREGNANCY_GUIDES: PregnancyGuideContent[] = [
         badge: '25+ ISUOG Views',
         recommended: 'Anomaly & Level 2 Scan',
         href: '/services/pregnancy-fetal-medicine/anomaly-level-2-scan',
-        ctaLabel: 'Explore Level 2 Anomaly (₹2,800)',
+        ctaLabel: 'Explore Level 2 Anomaly (₹4,000)',
         reason:
           'Head-to-toe organ survey of fetal brain, face, spine, heart chambers/outflows, kidneys, limbs, placenta, and optional cervical length.',
       },
@@ -130,7 +130,7 @@ export const STATIC_PREGNANCY_GUIDES: PregnancyGuideContent[] = [
         badge: 'Diabetes / IVF / CHD',
         recommended: 'Fetal Echocardiography',
         href: '/services/pregnancy-fetal-medicine/fetal-echocardiography',
-        ctaLabel: 'Explore Fetal Echo (₹3,500)',
+        ctaLabel: 'Explore Fetal Echo (₹4,500)',
         reason:
           'Deep-dive evaluation of fetal heart valves, arches, pulmonary veins, and M-mode rhythm beyond standard Level 2 cardiac screening.',
       },
@@ -140,7 +140,7 @@ export const STATIC_PREGNANCY_GUIDES: PregnancyGuideContent[] = [
         badge: 'EFW + CPR + BPP 8/8',
         recommended: 'Growth, Doppler & BPP Triad',
         href: '/services/pregnancy-fetal-medicine/fetal-doppler-study',
-        ctaLabel: 'Explore Doppler & Growth (₹3,400)',
+        ctaLabel: 'Explore Doppler & Growth (₹4,000)',
         reason:
           'Verifies healthy baby weight velocity, amniotic fluid balance, placental blood flow, and acute oxygenation before delivery.',
       },
@@ -169,7 +169,7 @@ export const STATIC_PREGNANCY_GUIDES: PregnancyGuideContent[] = [
       {
         question: 'Can I combine Growth + Doppler + BPP in one appointment?',
         answer:
-          'Yes — our combined third-trimester Growth + Fetal Doppler + BPP package (₹3,400, MRP ₹5,000) covers all three assessments in one unhurried visit with MD-signed reporting in 30–45 minutes.',
+          'Yes — our combined third-trimester Growth + Fetal Doppler + BPP package (₹4,000, MRP ₹5,800) covers all three assessments in one unhurried visit with MD-signed reporting in 30–45 minutes.',
       },
       {
         question: 'Are all three scans safe and PCPNDT compliant?',

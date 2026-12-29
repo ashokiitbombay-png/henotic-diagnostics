@@ -22,7 +22,14 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  MessageCircle,
+  ExternalLink,
+  X,
 } from 'lucide-react';
+import {
+  DIRECT_PAYMENT_MODE_LABELS,
+  type DirectPaymentMode,
+} from '@/config/payment';
 
 type AdminTab = 'health' | 'leads' | 'payments' | 'inquiries' | 'reminders';
 
@@ -60,6 +67,14 @@ export default function AdminOperationsPage() {
   const [payments, setPayments] = useState<any[]>([]);
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [reminders, setReminders] = useState<any[]>([]);
+  const [verifyingPaymentId, setVerifyingPaymentId] = useState<string | null>(null);
+  const [notifyPatientOnVerify, setNotifyPatientOnVerify] = useState(true);
+  const [paymentActionBanner, setPaymentActionBanner] = useState<{
+    type: 'success' | 'error';
+    message: string;
+    whatsappUrl?: string;
+  } | null>(null);
+  const [paymentWhatsappLinks, setPaymentWhatsappLinks] = useState<Record<string, string>>({});
 
   useEffect(() => {
     // Scrub any legacy raw tokens stored in sessionStorage by older builds
@@ -218,8 +233,114 @@ export default function AdminOperationsPage() {
     setPayments([]);
     setInquiries([]);
     setReminders([]);
+    setPaymentActionBanner(null);
+    setPaymentWhatsappLinks({});
     setError('');
   };
+
+  const formatPaymentMode = (mode?: string) => {
+    if (!mode) return 'Razorpay';
+    const key = mode.toLowerCase() as DirectPaymentMode;
+    return DIRECT_PAYMENT_MODE_LABELS[key] || mode;
+  };
+
+  const buildClientPatientReceiptWaUrl = (row: any): string => {
+    if (row?.id && paymentWhatsappLinks[row.id]) {
+      return paymentWhatsappLinks[row.id];
+    }
+    const receiptId = row?.bookingRef || row?.orderId || row?.id || 'RECEIPT';
+    const utr = row?.utrReference || row?.paymentId || '';
+    const amount = Number(row?.amount || 0);
+    const lines = [
+      '*OFFICIAL PAYMENT RECEIPT — HENOTIC DIAGNOSTICS*',
+      '────────────────────',
+      'Status: *PAID & VERIFIED*',
+      `Receipt ID: ${receiptId}`,
+      utr ? `UTR / Payment Ref: ${utr}` : null,
+      `Amount Received: ₹${amount.toLocaleString('en-IN')}`,
+      `Payment Mode: ${formatPaymentMode(row?.paymentMethod)}`,
+      row?.serviceSlug ? `Test / Service: ${row.serviceSlug}` : null,
+      row?.patientName ? `Patient: ${row.patientName}` : null,
+      '────────────────────',
+      'Beneficiary: Henotic Healthcare',
+      '24/7 Helpline: 088793 27184',
+      'Thank you for choosing Henotic Diagnostics!',
+    ].filter(Boolean);
+    const digits = String(row?.patientPhone || '').replace(/\D/g, '');
+    const local10 = digits.length >= 10 ? digits.slice(-10) : '';
+    const encoded = encodeURIComponent(lines.join('\n'));
+    return local10
+      ? `https://api.whatsapp.com/send?phone=91${local10}&text=${encoded}`
+      : `https://api.whatsapp.com/send?text=${encoded}`;
+  };
+
+  const handleVerifyPayment = async (row: any) => {
+    if (!row?.id) return;
+    setVerifyingPaymentId(row.id);
+    setPaymentActionBanner(null);
+    setError('');
+
+    try {
+      const res = await fetch('/api/admin/payments/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          id: row.id,
+          sendPatientReceipt: notifyPatientOnVerify,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setError('Session expired. Please sign in again.');
+        return;
+      }
+      if (!res.ok || !data?.success) {
+        setPaymentActionBanner({
+          type: 'error',
+          message: data?.error || `Could not verify payment (${res.status}).`,
+        });
+        return;
+      }
+
+      if (data.payment) {
+        setPayments((prev) => prev.map((p) => (p.id === data.payment.id ? data.payment : p)));
+      }
+      if (data.patientWhatsAppReceiptUrl) {
+        setPaymentWhatsappLinks((prev) => ({
+          ...prev,
+          [row.id]: data.patientWhatsAppReceiptUrl,
+        }));
+      }
+
+      const utrLabel = data.payment?.utrReference || data.payment?.paymentId || row.id;
+      setPaymentActionBanner({
+        type: 'success',
+        message: data.alreadyVerified
+          ? `Payment ${utrLabel} was already marked Verified Paid.`
+          : `Verified UTR ${utrLabel} & marked PAID${notifyPatientOnVerify ? ' (receipt notification triggered).' : '.'}`,
+        whatsappUrl: data.patientWhatsAppReceiptUrl,
+      });
+    } catch {
+      setPaymentActionBanner({
+        type: 'error',
+        message: 'Network error while verifying payment UTR. Please try again.',
+      });
+    } finally {
+      setVerifyingPaymentId(null);
+    }
+  };
+
+  const paymentSummary = useMemo(() => {
+    let pending = 0;
+    let verified = 0;
+    for (const p of payments) {
+      if (p?.status === 'utr_submitted') pending += 1;
+      else if (p?.status === 'verified') verified += 1;
+    }
+    return { pending, verified };
+  }, [payments]);
 
   const handleCsvDownload = async (type: 'leads' | 'payments' | 'inquiries') => {
     try {
@@ -496,11 +617,204 @@ export default function AdminOperationsPage() {
                   )}
                 </div>
 
+                {activeTab === 'payments' && (
+                  <div className="px-4 sm:px-6 py-3.5 bg-slate-50/80 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold border ${
+                          paymentSummary.pending > 0
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-slate-100 text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        <AlertTriangle size={12} />
+                        Pending UTR Verification: {paymentSummary.pending}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <CheckCircle2 size={12} />
+                        Verified Paid: {paymentSummary.verified}
+                      </span>
+                    </div>
+
+                    <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={notifyPatientOnVerify}
+                        onChange={(e) => setNotifyPatientOnVerify(e.target.checked)}
+                        className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                      />
+                      Auto-notify patient (Email / WhatsApp) on verify
+                    </label>
+                  </div>
+                )}
+
+                {activeTab === 'payments' && paymentActionBanner && (
+                  <div
+                    className={`mx-4 sm:mx-6 mt-4 p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs font-bold ${
+                      paymentActionBanner.type === 'success'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : 'bg-rose-50 border-rose-200 text-rose-700'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      {paymentActionBanner.type === 'success' ? (
+                        <CheckCircle2 size={16} className="shrink-0" />
+                      ) : (
+                        <AlertTriangle size={16} className="shrink-0" />
+                      )}
+                      <span>{paymentActionBanner.message}</span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {paymentActionBanner.whatsappUrl && (
+                        <a
+                          href={paymentActionBanner.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+                        >
+                          <MessageCircle size={13} />
+                          Send WhatsApp Receipt
+                          <ExternalLink size={11} />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPaymentActionBanner(null)}
+                        className="p-1 rounded-lg hover:bg-black/5 cursor-pointer"
+                        aria-label="Dismiss notice"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="overflow-x-auto">
                   {activeRows.length === 0 ? (
                     <p className="p-8 text-center text-sm text-slate-500 font-medium">
                       {loading ? 'Loading records...' : `No ${activeTab} records found.`}
                     </p>
+                  ) : activeTab === 'payments' ? (
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-500 uppercase font-extrabold">
+                        <tr>
+                          <th className="px-4 py-3 whitespace-nowrap">Date</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Receipt / Order</th>
+                          <th className="px-4 py-3 whitespace-nowrap">UTR / Ref</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Patient</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Service</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Amount</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Mode</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Status</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {activeRows.slice(0, 100).map((row, idx) => {
+                          const isPending = row.status === 'utr_submitted';
+                          const isVerified = row.status === 'verified';
+                          const isVerifying = verifyingPaymentId === row.id;
+                          const utrValue = row.utrReference || row.paymentId || '-';
+                          const waUrl = buildClientPatientReceiptWaUrl(row);
+                          return (
+                            <tr
+                              key={row.id || idx}
+                              data-payment-utr={utrValue}
+                              className="hover:bg-slate-50/70"
+                            >
+                              <td className="px-4 py-3 text-slate-600 font-medium whitespace-nowrap">
+                                {row.createdAt
+                                  ? new Date(row.createdAt).toLocaleString('en-IN', {
+                                      dateStyle: 'short',
+                                      timeStyle: 'short',
+                                    })
+                                  : '-'}
+                              </td>
+                              <td className="px-4 py-3 font-mono text-slate-800 font-bold whitespace-nowrap">
+                                <div>{row.bookingRef || '-'}</div>
+                                <div className="text-[10px] text-slate-400 font-normal">
+                                  {row.orderId || row.id}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3 font-mono text-slate-900 font-extrabold whitespace-nowrap">
+                                {utrValue}
+                              </td>
+                              <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
+                                <div className="font-bold text-slate-900">{row.patientName || '-'}</div>
+                                <div className="text-[11px] font-mono text-slate-500">
+                                  {row.patientPhone || '-'}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3 text-slate-700 font-semibold whitespace-nowrap">
+                                {row.serviceSlug || '-'}
+                              </td>
+                              <td className="px-4 py-3 text-slate-900 font-black whitespace-nowrap">
+                                ₹{Number(row.amount || 0).toLocaleString('en-IN')}
+                              </td>
+                              <td className="px-4 py-3 text-slate-600 font-semibold whitespace-nowrap">
+                                {formatPaymentMode(row.paymentMethod)}
+                              </td>
+                              <td className="px-4 py-3 whitespace-nowrap">
+                                {isPending ? (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] font-extrabold text-amber-800">
+                                    Pending UTR
+                                  </span>
+                                ) : isVerified ? (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">
+                                    <CheckCircle2 size={12} />
+                                    Verified Paid
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-1 text-[11px] font-extrabold text-slate-600">
+                                    Mock Verified
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-4 py-3 whitespace-nowrap">
+                                {isPending ? (
+                                  <button
+                                    type="button"
+                                    data-testid="verify-utr-btn"
+                                    disabled={isVerifying}
+                                    onClick={() => handleVerifyPayment(row)}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[11px] font-extrabold shadow-sm transition cursor-pointer"
+                                  >
+                                    {isVerifying ? (
+                                      <Loader2 size={12} className="animate-spin" />
+                                    ) : (
+                                      <CheckCircle2 size={12} />
+                                    )}
+                                    Verify UTR / Mark Paid
+                                  </button>
+                                ) : isVerified ? (
+                                  <div className="flex flex-col gap-1">
+                                    {row.verifiedAt && (
+                                      <span className="text-[10px] font-semibold text-emerald-700">
+                                        {new Date(row.verifiedAt).toLocaleString('en-IN', {
+                                          dateStyle: 'short',
+                                          timeStyle: 'short',
+                                        })}
+                                      </span>
+                                    )}
+                                    <a
+                                      href={waUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 hover:text-emerald-800 hover:underline"
+                                    >
+                                      <MessageCircle size={12} />
+                                      WhatsApp Receipt
+                                    </a>
+                                  </div>
+                                ) : (
+                                  <span className="text-[11px] text-slate-400 font-medium">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   ) : (
                     <table className="w-full text-left text-xs">
                       <thead className="bg-slate-50 text-slate-500 uppercase font-extrabold">

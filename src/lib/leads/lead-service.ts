@@ -80,7 +80,15 @@ export interface PaymentRecord {
   serviceSlug?: string;
   patientName?: string;
   patientPhone?: string;
-  status: 'verified' | 'mock_verified';
+  patientEmail?: string;
+  status: 'verified' | 'mock_verified' | 'utr_submitted';
+  paymentMethod?: string;
+  utrReference?: string;
+  bookingRef?: string;
+  verifiedAt?: string;
+  verifiedBy?: string;
+  verificationNotes?: string;
+  receiptDispatchedAt?: string;
 }
 
 export interface NewsletterInquiry {
@@ -100,6 +108,7 @@ export function getLeadDataPaths() {
     leadUpdatesFile: path.join(dataDir, 'lead-updates.jsonl'),
     prescriptionsDir: path.join(dataDir, 'prescriptions'),
     paymentsFile: path.join(dataDir, 'payments.jsonl'),
+    paymentUpdatesFile: path.join(dataDir, 'payment-updates.jsonl'),
     inquiriesFile: path.join(dataDir, 'inquiries.jsonl'),
   };
 }
@@ -286,21 +295,155 @@ export function getStoredLeads(limit: number = 100): BookingLead[] {
   }
 }
 
+interface PaymentUpdateEntry {
+  id: string;
+  status: PaymentRecord['status'];
+  verifiedAt?: string;
+  verifiedBy?: string;
+  verificationNotes?: string;
+  receiptDispatchedAt?: string;
+  updatedAt: string;
+}
+
 /**
- * Retrieves all stored payments for financial audit / reconciliation.
+ * Retrieves all stored payments merged with append-only reconciliation updates
+ * (`payment-updates.jsonl`), ordered newest-first for financial audit & reconciliation.
  */
-export function getStoredPayments(limit: number = 100): PaymentRecord[] {
+export function getStoredPayments(limit: number = 200): PaymentRecord[] {
+  const { paymentsFile, paymentUpdatesFile } = getLeadDataPaths();
+  const byId = new Map<string, PaymentRecord>();
+
   try {
-    const { paymentsFile } = getLeadDataPaths();
-    if (!fs.existsSync(/*turbopackIgnore: true*/ paymentsFile)) return [];
-    const lines = fs.readFileSync(/*turbopackIgnore: true*/ paymentsFile, 'utf8').trim().split('\n').filter(Boolean);
-    return lines
-      .slice(-limit)
-      .reverse()
-      .map((line) => JSON.parse(line) as PaymentRecord);
+    if (fs.existsSync(/*turbopackIgnore: true*/ paymentsFile)) {
+      const lines = fs.readFileSync(/*turbopackIgnore: true*/ paymentsFile, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        try {
+          const parsed = JSON.parse(trimmed) as PaymentRecord;
+          if (parsed && parsed.id) {
+            byId.set(parsed.id, parsed);
+          }
+        } catch {
+          // Skip malformed payment lines safely
+        }
+      }
+    }
   } catch {
     return [];
   }
+
+  try {
+    if (fs.existsSync(/*turbopackIgnore: true*/ paymentUpdatesFile)) {
+      const lines = fs.readFileSync(/*turbopackIgnore: true*/ paymentUpdatesFile, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        try {
+          const patch = JSON.parse(trimmed) as PaymentUpdateEntry;
+          const existing = patch?.id ? byId.get(patch.id) : undefined;
+          if (!existing) continue;
+          byId.set(patch.id, {
+            ...existing,
+            ...(patch.status !== undefined ? { status: patch.status } : {}),
+            ...(patch.verifiedAt !== undefined ? { verifiedAt: patch.verifiedAt } : {}),
+            ...(patch.verifiedBy !== undefined ? { verifiedBy: patch.verifiedBy } : {}),
+            ...(patch.verificationNotes !== undefined ? { verificationNotes: patch.verificationNotes } : {}),
+            ...(patch.receiptDispatchedAt !== undefined ? { receiptDispatchedAt: patch.receiptDispatchedAt } : {}),
+          });
+        } catch {
+          // Skip malformed update lines safely
+        }
+      }
+    }
+  } catch {
+    // Non-fatal
+  }
+
+  return Array.from(byId.values()).reverse().slice(0, limit);
+}
+
+/**
+ * Finds a merged PaymentRecord by exact record `id`, `orderId`, `paymentId`, or `utrReference`.
+ */
+export function getPaymentById(idOrRef: string): PaymentRecord | null {
+  const key = (idOrRef || '').trim();
+  if (!key) return null;
+  const all = getStoredPayments(5000);
+  return (
+    all.find(
+      (p) =>
+        p.id === key ||
+        p.orderId === key ||
+        p.paymentId === key ||
+        (p.utrReference && p.utrReference === key),
+    ) ?? null
+  );
+}
+
+/**
+ * Marks a payment record as verified via append-only `payment-updates.jsonl`
+ * and syncs MongoDB if configured.
+ */
+export async function verifyPaymentRecord(
+  idOrRef: string,
+  patch: {
+    verifiedBy?: string;
+    verificationNotes?: string;
+    receiptDispatchedAt?: string;
+  } = {},
+): Promise<PaymentRecord | null> {
+  const existing = getPaymentById(idOrRef);
+  if (!existing) return null;
+
+  const now = new Date().toISOString();
+  const verifiedAt = existing.verifiedAt || now;
+  const verifiedBy = patch.verifiedBy || existing.verifiedBy || 'admin';
+  const verificationNotes =
+    patch.verificationNotes !== undefined ? patch.verificationNotes : existing.verificationNotes;
+  const receiptDispatchedAt = patch.receiptDispatchedAt ?? existing.receiptDispatchedAt;
+
+  const updateEntry: PaymentUpdateEntry = {
+    id: existing.id,
+    status: 'verified',
+    verifiedAt,
+    verifiedBy,
+    ...(verificationNotes !== undefined ? { verificationNotes } : {}),
+    ...(receiptDispatchedAt !== undefined ? { receiptDispatchedAt } : {}),
+    updatedAt: now,
+  };
+
+  const { dataDir, paymentUpdatesFile } = getLeadDataPaths();
+  ensureDataDirectory(dataDir);
+  fs.appendFileSync(/*turbopackIgnore: true*/ paymentUpdatesFile, JSON.stringify(updateEntry) + '\n', 'utf8');
+
+  const updated: PaymentRecord = {
+    ...existing,
+    status: 'verified',
+    verifiedAt,
+    verifiedBy,
+    ...(verificationNotes !== undefined ? { verificationNotes } : {}),
+    ...(receiptDispatchedAt !== undefined ? { receiptDispatchedAt } : {}),
+  };
+
+  getMongoCollection('payments')
+    .then(async (mongo) => {
+      if (mongo) {
+        const setFields: Record<string, unknown> = {
+          status: 'verified',
+          verifiedAt,
+          verifiedBy,
+        };
+        if (verificationNotes !== undefined) setFields.verificationNotes = verificationNotes;
+        if (receiptDispatchedAt !== undefined) setFields.receiptDispatchedAt = receiptDispatchedAt;
+        await mongo.collection.updateOne({ id: existing.id }, { $set: setFields });
+      }
+    })
+    .catch((err) => {
+      console.warn('[LeadService] MongoDB payment verify sync deferred:', err instanceof Error ? err.message : String(err));
+    });
+
+  return updated;
 }
 
 /**

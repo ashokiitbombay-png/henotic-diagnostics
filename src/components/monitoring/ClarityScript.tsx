@@ -7,9 +7,21 @@ import { useEffect } from 'react';
  * Project ID: xh9b7w1rv6
  * Dashboard: https://clarity.microsoft.com
  */
+const DEFAULT_CLARITY_ID = 'xh9b7w1rv6';
+
+function resolveClarityId(): string {
+  const candidate = (process.env.NEXT_PUBLIC_CLARITY_ID || '').trim();
+  if (!candidate) return DEFAULT_CLARITY_ID;
+  if (/^(?:<.*>|your[-_]|paste[-_]|change[-_]me|placeholder)/i.test(candidate)) {
+    return DEFAULT_CLARITY_ID;
+  }
+  return candidate;
+}
+
 export default function ClarityScript() {
   useEffect(() => {
     if ((window as any).clarity) return;
+    const clarityId = resolveClarityId();
 
     (function (c: any, l: Document, a: string, r: string, i: string) {
       c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
@@ -18,7 +30,7 @@ export default function ClarityScript() {
       t.src = 'https://www.clarity.ms/tag/' + i;
       const y = l.getElementsByTagName(r)[0];
       y?.parentNode?.insertBefore(t, y);
-    })(window, document, 'clarity', 'script', 'xh9b7w1rv6');
+    })(window, document, 'clarity', 'script', clarityId);
   }, []);
 
   return null;

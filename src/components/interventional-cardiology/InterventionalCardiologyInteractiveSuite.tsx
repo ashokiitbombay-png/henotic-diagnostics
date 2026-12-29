@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { buildPayOnlineUrl } from '@/config/payment';
 import {
   Activity,
   AlertCircle,
@@ -1663,9 +1664,21 @@ export default function InterventionalCardiologyInteractiveSuite({
               )}
 
               {submitDone && (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-bold text-emerald-900">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>Request saved &amp; WhatsApp confirmation opened!</span>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-bold text-emerald-900">
+                  <span className="inline-flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>Request saved &amp; WhatsApp confirmation opened!</span>
+                  </span>
+                  <Link
+                    href={buildPayOnlineUrl({
+                      service: booking.procedure,
+                      name: booking.name,
+                      phone: booking.phone,
+                    })}
+                    className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-black text-white hover:bg-indigo-700 transition whitespace-nowrap"
+                  >
+                    Pay Online (UPI / Bank) →
+                  </Link>
                 </div>
               )}
 

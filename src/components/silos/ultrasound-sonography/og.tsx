@@ -173,7 +173,7 @@ export default async function UltrasoundLocalityOgImage({
             paddingTop: '20px',
           }}
         >
-          <span>From ₹1,200 · Whole Abdomen ₹1,800 · Guided FNAC ₹3,500+</span>
+          <span>From ₹2,000 · Whole Abdomen ₹2,200 · Guided FNAC ₹6,500</span>
           <span>Call 088793 27184</span>
         </div>
       </div>

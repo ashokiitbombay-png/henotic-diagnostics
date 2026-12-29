@@ -13,7 +13,7 @@ export const STATIC_DOPPLER_GUIDES: DopplerGuideContent[] = [
       'Side-by-side vascular imaging guide comparing real-time triplex Color Doppler, 128-slice CT Angiography, and 3T MR Angiography across CKD safety, radiation, stenosis grading, and India tariffs.',
     eyebrow: 'Vascular Imaging Comparison · India 2026',
     quickAnswer:
-      'Color Duplex Doppler (₹1,800–₹4,800) is the first-line, zero-contrast, zero-radiation test for Carotid, Renal, DVT, varicose reflux, diabetic PAD, and obstetric blood flow. CT Angiography (₹7,500–₹15,000) maps calcified plaque and surgical roadmaps rapidly using iodinated contrast and low X-ray dose. MR Angiography (₹7,000–₹14,000) delivers radiation-free vessel lumen mapping ideal for intracranial aneurysms and contrast-allergic patients.',
+      'Color Duplex Doppler (₹3,000–₹5,000) is the first-line, zero-contrast, zero-radiation test for Carotid, Renal, DVT, varicose reflux, diabetic PAD, and obstetric blood flow. CT Angiography (₹7,500–₹15,000) maps calcified plaque and surgical roadmaps rapidly using iodinated contrast and low X-ray dose. MR Angiography (₹7,000–₹14,000) delivers radiation-free vessel lumen mapping ideal for intracranial aneurysms and contrast-allergic patients.',
     heroImage: DOPPLER_IMAGES.arterialConsole,
     heroImageAlt:
       'Comparing Color Duplex Doppler, CT Angiography, and MR Angiography at Henotic Diagnostics',
@@ -98,7 +98,7 @@ export const STATIC_DOPPLER_GUIDES: DopplerGuideContent[] = [
       },
       {
         dimension: 'Indicative Cost in India (Henotic)',
-        colorDoppler: '₹1,800 – ₹4,800',
+        colorDoppler: '₹3,000 – ₹5,000',
         ctAngio: '₹7,500 – ₹15,000',
         mrAngio: '₹7,000 – ₹14,000',
       },
@@ -110,7 +110,7 @@ export const STATIC_DOPPLER_GUIDES: DopplerGuideContent[] = [
         badge: 'First-Line Gold Standard',
         recommended: 'Urgent DVT & Venous Doppler',
         href: '/services/doppler-studies/deep-vein-thrombosis-scan',
-        ctaLabel: 'Explore DVT Doppler (₹2,000+)',
+        ctaLabel: 'Explore DVT Doppler (₹3,000)',
         reason:
           'Directly tests vein compressibility and standing SFJ/GSV valve reflux (>0.5s) in 15–30 minutes with zero contrast dye or radiation.',
       },
@@ -120,7 +120,7 @@ export const STATIC_DOPPLER_GUIDES: DopplerGuideContent[] = [
         badge: 'NASCET / IMT Duplex',
         recommended: 'Carotid & Vertebral Doppler',
         href: '/services/doppler-studies/carotid-doppler',
-        ctaLabel: 'Explore Carotid Doppler (₹2,200)',
+        ctaLabel: 'Explore Carotid Doppler (₹3,500)',
         reason:
           'Measures plaque stability, IMT, and ICA peak systolic velocities without dye before escalating to CTA/MRA for surgical planning.',
       },
@@ -130,7 +130,7 @@ export const STATIC_DOPPLER_GUIDES: DopplerGuideContent[] = [
         badge: 'CKD-Safe • Zero Dye',
         recommended: 'Bilateral Renal Doppler',
         href: '/services/doppler-studies/renal-doppler',
-        ctaLabel: 'Explore Renal Doppler (₹2,800)',
+        ctaLabel: 'Explore Renal Doppler (₹3,500)',
         reason:
           'Assesses renal-to-aortic ratio (RAR) and intrarenal RI safely when iodinated CT contrast is risky due to reduced kidney function.',
       },
@@ -140,7 +140,7 @@ export const STATIC_DOPPLER_GUIDES: DopplerGuideContent[] = [
         badge: 'ISUOG • PCPNDT Safe',
         recommended: 'Pregnancy / Obstetric Doppler',
         href: '/services/doppler-studies/pregnancy-obstetric-doppler',
-        ctaLabel: 'Explore Obstetric Doppler (₹2,400)',
+        ctaLabel: 'Explore Obstetric Doppler (₹3,500)',
         reason:
           'Only bedside modality able to track Uterine, Umbilical, MCA-PSV anemia, and CPR oxygenation waveforms safely throughout pregnancy.',
       },

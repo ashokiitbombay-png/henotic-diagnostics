@@ -8,7 +8,8 @@ import type { LeadStaffRole } from './lead-validation';
 export type StaffAuditAction =
   | 'view_prescription'
   | 'export_leads_csv'
-  | 'view_patient_lead';
+  | 'view_patient_lead'
+  | 'verify_payment_utr';
 
 export interface StaffAuditLogEntry {
   id: string;

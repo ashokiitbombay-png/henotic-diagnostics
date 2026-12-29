@@ -33,7 +33,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     ],
     metaTitle: 'Ultrasound Scan & Sonography (34 USG Scans) | Henotic',
     metaDescription:
-      'Book same-day Ultrasound Scan & PCPNDT-compliant Sonography (34 USG scans) from ₹1,200. High-resolution 2–18 MHz Doppler, TI-RADS/BI-RADS & MD reports in 20–45 min.',
+      'Book same-day Ultrasound Scan & PCPNDT-compliant Sonography (34 USG scans) from ₹2,000. High-resolution 2–18 MHz Doppler, TI-RADS/BI-RADS & MD reports in 20–45 min.',
     h1: 'Ultrasound Scan & Clinical Sonography (34 USG Scans)',
     heroSubtitle:
       'Radiation-free real-time diagnostic imaging across abdomen, pelvis, KUB, thyroid, breast, MSK, Doppler, and USG-guided FNAC/biopsy — MD Radiologist signed in 20–45 minutes.',
@@ -41,7 +41,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     intro:
       'An Ultrasound Scan (also called Sonography or USG) uses high-frequency sound waves (2–18 MHz) and spectral Color Doppler to visualize internal organs, soft tissues, and real-time blood flow with zero ionizing radiation. At Henotic Diagnostics, every examination is performed and reported by senior MD Radiologists on calibrated GE Voluson & Philips EPIQ class platforms.',
     quickAnswer:
-      'An Ultrasound Scan (Sonography / USG Scan) at Henotic Diagnostics is a painless, radiation-free diagnostic test starting from ₹1,200 covering 34 scans including Whole Abdomen, Pelvis, KUB, Thyroid (TI-RADS), Breast (BI-RADS), MSK, Vascular Doppler, TVS/TRUS, and Guided FNAC/Biopsy. Printed plates and MD Radiologist PDFs are delivered within 20–45 minutes under strict PCPNDT compliance.',
+      'An Ultrasound Scan (Sonography / USG Scan) at Henotic Diagnostics is a painless, radiation-free diagnostic test starting from ₹2,000 covering 34 scans including Whole Abdomen & Pelvis (₹2,200), KUB, Thyroid (TI-RADS, ₹2,500), Breast (BI-RADS, ₹2,500), Scrotum, MSK, Doppler, TVS/TRUS, and Guided FNAC/Biopsy. MD Radiologist PDFs arrive within 20–45 minutes under PCPNDT compliance.',
     primaryImage: {
       url: SONO_CDN_IMAGES.heroUltrasound,
       alt: 'High-resolution Ultrasound Scan and clinical sonography suite at Henotic Diagnostics',
@@ -49,13 +49,13 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,200',
+    startingPriceLabel: 'From ₹2,000',
     defaultCategoryId: 'all',
     featuredPackageCodes: ['USG-PKG-ABD', 'USG-PKG-NECK', 'USG-PKG-WOMENS', 'USG-PKG-GUIDED'],
     highlightedServiceIds: ['ultrasound', 'sonography', 'usg-scan'],
     whoShouldBook: [
       'Patients needing first-line radiation-free evaluation of pain, swelling, lumps, or abnormal blood tests',
-      'Preventive health checkup seekers booking Whole Abdomen & Pelvis screening from ₹1,800',
+      'Preventive health checkup seekers booking Whole Abdomen & Pelvis screening at ₹2,200',
       'Women requiring private Breast, Axilla, Pelvic, or TVS sonography with female radiologist option',
       'Patients referred for urgent KUB stone, testicular torsion, DVT clot, or hernia assessment',
       'Clinician referrals for ultrasound-guided FNAC, core needle biopsy, or diagnostic aspiration',
@@ -102,17 +102,17 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       'lower abdomen sonography',
       'fatty liver ultrasound',
     ],
-    metaTitle: 'Whole Abdomen Ultrasound & Pelvis USG (₹1,800) | Henotic',
+    metaTitle: 'Whole Abdomen Ultrasound & Pelvis USG (₹2,200) | Henotic',
     metaDescription:
       'Whole Abdomen Ultrasound covering liver, gallbladder, pancreas, spleen, kidneys, bladder PVR & pelvis. Includes upper/lower abdomen sonography with MD reports in 20–45 min.',
     h1: 'Whole Abdomen Ultrasound, Upper & Lower Abdomen Sonography',
     heroSubtitle:
-      'Complete multi-organ abdominal & pelvic USG evaluating fatty liver grading, gallstones, CBD, pancreas, spleen, kidneys, appendix, and bladder PVR from ₹1,800.',
+      'Complete multi-organ abdominal & pelvic USG evaluating fatty liver grading, gallstones, CBD, pancreas, spleen, kidneys, appendix, and bladder PVR at ₹2,200.',
     eyebrow: 'Abdomen & Pelvis · 6 Consolidated Clinical Scans',
     intro:
       'Whole Abdomen Ultrasound combines fasting upper-abdominal hepatobiliary imaging with full-bladder lower abdominal and pelvic assessment in one single visit. Whether your doctor ordered an Abdominal Ultrasound, Abdomen Pelvis USG, Upper Abdomen Sonography, or Lower Abdomen Sonography, our dual-probe protocol delivers quantitative organ metrics in 20–30 minutes.',
     quickAnswer:
-      'A Whole Abdomen Ultrasound (Whole Abdomen Sonography / Abdomen Pelvis USG) at Henotic Diagnostics costs ₹1,800–₹2,600 and evaluates the liver, gallbladder, bile ducts, pancreas, spleen, kidneys, urinary bladder with PVR, and pelvic organs. Prepare with a 6–8 hour fast plus 1 liter of water 1 hour prior for MD-signed results in 20–45 minutes.',
+      'A Whole Abdomen Ultrasound (Whole Abdomen Sonography / Abdomen Pelvis USG) at Henotic Diagnostics costs ₹2,200 and evaluates the liver, gallbladder, bile ducts, pancreas, spleen, kidneys, urinary bladder with PVR, and pelvic organs. Prepare with a 6–8 hour fast plus 1 liter of water 1 hour prior for MD-signed results in 20–45 minutes.',
     primaryImage: {
       url: SONO_CDN_IMAGES.ultrasoundSuite,
       alt: 'Whole Abdomen Ultrasound console evaluating liver, gallbladder, kidneys, and pelvis',
@@ -120,7 +120,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,400',
+    startingPriceLabel: 'From ₹2,200',
     defaultCategoryId: 'abdomen-pelvis',
     featuredPackageCodes: ['USG-PKG-ABD', 'USG-PKG-NECK', 'USG-PKG-WOMENS', 'USG-PKG-GUIDED'],
     highlightedServiceIds: [
@@ -162,7 +162,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       {
         question: 'What is the cost of Whole Abdomen Ultrasound vs Upper/Lower Abdomen Sonography?',
         answer:
-          'Whole Abdomen & Pelvis Ultrasound starts at ₹1,800 (package tariff, MRP ₹2,600), while targeted Upper Abdomen Sonography and Lower Abdomen Sonography start from ₹1,400 each.',
+          'Whole Abdomen & Pelvis Ultrasound is ₹2,200 (MRP ₹3,200), while focused Upper Abdomen Sonography and Lower Abdomen Sonography start from ₹2,000.',
       },
       {
         question: 'Why do I need both fasting and a full bladder for Whole Abdomen Ultrasound?',
@@ -212,7 +212,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     ],
     metaTitle: 'Pelvic Ultrasound, TVS & TRUS Endocavitary Scan | Henotic',
     metaDescription:
-      'High-resolution Pelvic Ultrasound, Transvaginal (TVS) & Transrectal (TRUS) scans from ₹1,400. Private suites, sterile single-use sheaths & female radiologist availability.',
+      'High-resolution Pelvic Ultrasound, Transvaginal (TVS) & Transrectal (TRUS) scans from ₹2,000. Private suites, sterile single-use sheaths & female radiologist availability.',
     h1: 'Pelvic Ultrasound, Transvaginal (TVS) & Transrectal (TRUS)',
     heroSubtitle:
       'Comprehensive transabdominal pelvic mapping plus high-resolution sterile endocavitary TVS (gynecology & fertility) and TRUS (prostate zonal) imaging.',
@@ -220,7 +220,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     intro:
       'Pelvic Ultrasound offers two complementary diagnostic windows: comfortable transabdominal scanning through a full urinary bladder, and high-resolution endocavitary probes — Transvaginal Ultrasound (TVS) for female gynecologic/fertility precision and Transrectal Ultrasound (TRUS) for prostate zonal anatomy. Every exam prioritizes patient dignity, single-use sterile probe covers, and MD Radiologist supervision.',
     quickAnswer:
-      'A Pelvic Ultrasound at Henotic Diagnostics starts from ₹1,400 (transabdominal full-bladder) and includes specialized Transvaginal Ultrasound (TVS, ₹1,800–₹2,600) and Transrectal Ultrasound (TRUS, ₹2,400–₹3,500) performed with an empty bladder and sterile-sheathed probes. Female radiologists and trained chaperones ensure complete privacy with 20–45 minute MD reports.',
+      'A Pelvic Ultrasound at Henotic Diagnostics costs ₹2,000 (transabdominal full-bladder) and includes specialized Transvaginal Ultrasound (TVS, ₹2,000–₹2,800) and Transrectal Ultrasound (TRUS, ₹2,500–₹3,500) performed with an empty bladder and sterile-sheathed probes. Female radiologists and trained chaperones ensure complete privacy with 20–45 minute MD reports.',
     primaryImage: {
       url: SONO_CDN_IMAGES.anomalyScanSuite,
       alt: 'Private Pelvic Ultrasound and Transvaginal TVS sonography room at Henotic Diagnostics',
@@ -228,7 +228,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,400',
+    startingPriceLabel: 'From ₹2,000',
     defaultCategoryId: 'abdomen-pelvis',
     featuredPackageCodes: ['USG-PKG-WOMENS', 'USG-PKG-ABD', 'USG-PKG-NECK', 'USG-PKG-GUIDED'],
     highlightedServiceIds: ['pelvic-ultrasound', 'transvaginal-ultrasound', 'transrectal-ultrasound'],
@@ -273,7 +273,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       {
         question: 'Can I book both Pelvic Ultrasound and Breast Ultrasound in one visit?',
         answer:
-          'Yes. Our Women’s Imaging package (₹2,900) pairs bilateral ACR BI-RADS Breast + Axilla Ultrasound with Pelvic or TVS assessment during the same appointment.',
+          'Yes. Our Women’s Imaging package (₹3,800) pairs bilateral ACR BI-RADS Breast + Axilla Ultrasound with Pelvic or TVS assessment during the same appointment.',
       },
       {
         question: 'How is TRUS different from a regular transabdominal Prostate Ultrasound?',
@@ -312,7 +312,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     ],
     metaTitle: 'KUB Ultrasound, Kidney & Prostate Scan (PVR) | Henotic',
     metaDescription:
-      'KUB Ultrasound, Kidney Stone Scan & Prostate Volume/PVR from ₹1,200. Radiation-free ureteric jet Color Doppler & hydronephrosis grading with 20–45 min MD reports.',
+      'KUB Ultrasound, Kidney Stone Scan & Prostate Volume/PVR at ₹2,000. Radiation-free ureteric jet Color Doppler & hydronephrosis grading with 20–45 min MD reports.',
     h1: 'KUB Ultrasound, Kidney Stone & Prostate Volume (PVR) Scan',
     heroSubtitle:
       'Complete renal-tract evaluation tracking bilateral kidney stones, hydronephrosis, ureteric jets, bladder wall thickening, BPH prostate size, and post-void residual urine.',
@@ -320,7 +320,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     intro:
       'KUB Ultrasound (Kidney, Ureter & Bladder) is the preferred radiation-free first-line investigation for flank pain, suspected renal stones, urinary tract infections, elevated creatinine, and prostate enlargement. Our urologic imaging suite combines focused Kidney Ultrasound, full-bladder KUB with Doppler twinkling artifact detection, and quantitative Prostate Volume + PVR assessment.',
     quickAnswer:
-      'A KUB Ultrasound at Henotic Diagnostics costs ₹1,500–₹2,200 (isolated Kidney Ultrasound from ₹1,200; Prostate Ultrasound from ₹1,400) and evaluates renal stones, hydronephrosis, ureters, bladder wall, prostate volume (cc), and post-void residual (PVR) urine without radiation or contrast dye. Drink 1 liter of water 1 hour prior for 20–45 minute MD reports.',
+      'A KUB Ultrasound at Henotic Diagnostics costs ₹2,000 (isolated Kidney and Prostate Ultrasound also ₹2,000) and evaluates renal stones, hydronephrosis, ureters, bladder wall, prostate volume (cc), and post-void residual (PVR) urine without radiation or contrast dye. Drink 1 liter of water 1 hour prior for 20–45 minute MD reports.',
     primaryImage: {
       url: SONO_CDN_IMAGES.labImagingWing,
       alt: 'KUB Ultrasound, kidney stone, and prostate volume Doppler scan suite',
@@ -328,7 +328,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,200',
+    startingPriceLabel: 'From ₹2,000',
     defaultCategoryId: 'kub-urology',
     featuredPackageCodes: ['USG-PKG-ABD', 'USG-PKG-NECK', 'USG-PKG-WOMENS', 'USG-PKG-GUIDED'],
     highlightedServiceIds: ['kub-ultrasound', 'kidney-ultrasound', 'prostate-ultrasound'],
@@ -383,7 +383,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       {
         question: 'How much does KUB Ultrasound cost at Henotic Diagnostics?',
         answer:
-          'Kidney Ultrasound starts from ₹1,200, Prostate Ultrasound from ₹1,400, and complete KUB Ultrasound with PVR ranges from ₹1,500 to ₹2,200.',
+          'Kidney Ultrasound, Prostate Ultrasound, and complete KUB Ultrasound with PVR are priced transparently at ₹2,000.',
       },
       {
         question: 'Is KUB Ultrasound safe for patients with high creatinine or kidney failure?',
@@ -412,7 +412,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     ],
     metaTitle: 'Scrotal, Testicular, Groin & Hernia Ultrasound | Henotic',
     metaDescription:
-      'High-frequency Scrotal, Testicular Color Doppler, Groin & dynamic Valsalva Inguinal Hernia Ultrasound from ₹1,600. Priority emergency torsion triage & 20–45 min MD reports.',
+      'High-frequency Scrotal, Testicular Color Doppler, Groin & dynamic Valsalva Inguinal Hernia Ultrasound from ₹2,500. Priority torsion triage & 20–45 min MD reports.',
     h1: 'Scrotal & Groin Ultrasound (Testicular Doppler & Hernia)',
     heroSubtitle:
       'High-frequency 7.5–18 MHz Color Doppler evaluation for scrotal pain, varicocele, hydrocele, testicular torsion triage, groin lumps, and dynamic Valsalva inguinal hernias.',
@@ -420,7 +420,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     intro:
       'Evaluating scrotal discomfort, groin lumps, or suspected hernias demands high-resolution linear probes paired with sensitive Spectral Color Doppler and dynamic straining maneuvers. We consolidate Scrotal Ultrasound, Testicular Ultrasound, Groin Ultrasound, and Inguinal Hernia Ultrasound into a single precision pillar with zero preparation required.',
     quickAnswer:
-      'Scrotal & Groin Ultrasound at Henotic Diagnostics starts from ₹1,600 (Inguinal/Groin) and ₹1,800–₹2,600 (Scrotal/Testicular Color Doppler). It evaluates varicocele reflux, hydrocele, epididymo-orchitis, acute testicular torsion, groin lymph nodes, and dynamic Valsalva inguinal hernias — zero fasting needed, with urgent priority slots and MD-signed reports in 20–45 minutes.',
+      'Scrotal & Groin Ultrasound at Henotic Diagnostics costs ₹2,500 (Scrotal / Testicular plain, Groin, and Inguinal Hernia) and ₹3,200 for Scrotal Color Doppler. It evaluates varicocele reflux, hydrocele, epididymo-orchitis, acute testicular torsion, groin lymph nodes, and dynamic Valsalva inguinal hernias — zero fasting needed, with urgent slots and MD reports in 20–45 minutes.',
     primaryImage: {
       url: SONO_CDN_IMAGES.fetalDopplerSuite,
       alt: 'High-frequency Color Doppler Scrotal, Testicular, and Inguinal Hernia Ultrasound suite',
@@ -428,7 +428,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,600',
+    startingPriceLabel: 'From ₹2,500',
     defaultCategoryId: 'kub-urology',
     featuredPackageCodes: ['USG-PKG-ABD', 'USG-PKG-NECK', 'USG-PKG-GUIDED', 'USG-PKG-WOMENS'],
     highlightedServiceIds: [
@@ -493,7 +493,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       {
         question: 'How much do Scrotal, Testicular, and Hernia Ultrasounds cost?',
         answer:
-          'Groin and Inguinal Ultrasounds range ₹1,600–₹2,400; Scrotal and Testicular Color Doppler scans range ₹1,800–₹2,600.',
+          'Scrotal, Testicular plain, Groin, and Inguinal Ultrasounds are ₹2,500; Scrotal and Testicular Color Doppler is ₹3,200.',
       },
     ],
     relatedSlugs: [
@@ -517,7 +517,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     ],
     metaTitle: 'Thyroid, Neck, Parotid & Salivary Ultrasound | Henotic',
     metaDescription:
-      'High-frequency 12–18 MHz Thyroid & Neck Ultrasound with ACR TI-RADS scoring, cervical lymph node Level I–VI mapping & Parotid/Salivary duct scans from ₹1,500.',
+      'High-frequency 12–18 MHz Thyroid & Neck Ultrasound with ACR TI-RADS scoring, cervical lymph node Level I–VI mapping & Parotid/Salivary duct scans at ₹2,500.',
     h1: 'Thyroid & Neck Ultrasound (Parotid, Salivary & TI-RADS)',
     heroSubtitle:
       'Ultra-sharp 12–18 MHz linear small-parts sonography featuring ACR TI-RADS nodule scoring, cervical lymph node Level I–VI mapping, and salivary stone/duct detection.',
@@ -525,7 +525,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     intro:
       'Evaluating thyroid nodules, swollen neck glands, jaw lumps, or meal-time cheek swelling requires ultra-high-frequency linear transducers (12–18 MHz). This pillar unites Thyroid Ultrasound, Neck Ultrasound, Neck Sonography, Parotid Ultrasound, and Salivary Gland Ultrasound with standardized ACR TI-RADS scoring and seamless referral to Guided FNAC when indicated.',
     quickAnswer:
-      'Thyroid & Neck Ultrasound at Henotic Diagnostics costs ₹1,500–₹2,500 (Package ₹1,650) using 12–18 MHz linear Color Doppler probes. It covers thyroid lobes (ACR TI-RADS TR1–TR5 scoring), Level I–VI cervical lymph nodes, parotid lobes, Stensen’s/Wharton’s ducts, and salivary stones — zero fasting required, with MD Radiologist reports in 20–45 minutes.',
+      'Thyroid & Neck Ultrasound at Henotic Diagnostics costs ₹2,500 using 12–18 MHz linear Color Doppler probes. It covers thyroid lobes (ACR TI-RADS TR1–TR5 scoring), Level I–VI cervical lymph nodes, parotid lobes, Stensen’s/Wharton’s ducts, and salivary stones — zero fasting required, with MD Radiologist reports in 20–45 minutes.',
     primaryImage: {
       url: SONO_CDN_IMAGES.medicalImagingHero,
       alt: 'High-frequency 18 MHz Thyroid, Neck, and Parotid Ultrasound workstation',
@@ -533,7 +533,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,500',
+    startingPriceLabel: 'From ₹2,500',
     defaultCategoryId: 'small-parts-neck',
     featuredPackageCodes: ['USG-PKG-NECK', 'USG-PKG-GUIDED', 'USG-PKG-ABD', 'USG-PKG-WOMENS'],
     highlightedServiceIds: [
@@ -587,7 +587,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
           'Yes. Ultrasound detects both calcified and radiolucent salivary duct stones as small as 2 mm while visualizing duct dilation and inflammation in real time.',
       },
       {
-        question: 'What is included in the Thyroid, Neck & Small Parts package (₹1,650)?',
+        question: 'What is included in the Thyroid, Neck & Small Parts package (₹2,500)?',
         answer:
           'It combines high-frequency thyroid evaluation (ACR TI-RADS + Color Doppler), cervical lymph node Level I–VI mapping, and targeted salivary/neck soft-tissue screening with MD Radiologist reporting.',
       },
@@ -623,7 +623,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     ],
     metaTitle: 'Breast & Axilla Ultrasound (ACR BI-RADS) | Henotic',
     metaDescription:
-      'Radiation-free Breast & Axilla Ultrasound with ACR BI-RADS 0–6 scoring from ₹1,500. Ideal for dense breasts & under-40 lumps. Female radiologist & private suites available.',
+      'Radiation-free Breast & Axilla Ultrasound with ACR BI-RADS 0–6 scoring at ₹2,500. Ideal for dense breasts & under-40 lumps. Female radiologist & private suites available.',
     h1: 'Breast & Axilla Ultrasound (ACR BI-RADS Scoring)',
     heroSubtitle:
       'Painless, radiation-free high-frequency 12–18 MHz bilateral breast and axillary lymph node sonography with female radiologists, chaperones, and 20–45 minute MD reports.',
@@ -631,7 +631,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     intro:
       'Breast & Axilla Ultrasound is the preferred first-line radiation-free test for women under 40, pregnant or lactating mothers, and supplemental screening in dense breast tissue. Combining Breast Ultrasound and Axilla Ultrasound under standardized ACR BI-RADS (0–6) scoring clearly distinguishes simple fluid cysts and fibroadenomas from solid lesions needing biopsy.',
     quickAnswer:
-      'Breast & Axilla Ultrasound at Henotic Diagnostics starts from ₹1,500 (Axilla) and ₹1,800–₹2,800 (Bilateral Breast, or ₹2,900 combined Women’s Breast + Axilla + Pelvic/TVS package). Using 12–18 MHz linear elastography probes and ACR BI-RADS reporting, scans are radiation-free, require no fasting, and offer female radiologists with 20–45 minute MD reports.',
+      'Breast & Axilla Ultrasound at Henotic Diagnostics costs ₹2,500 (or ₹3,800 combined Women’s Breast + Axilla + Pelvic/TVS package). Using 12–18 MHz linear elastography probes and ACR BI-RADS reporting, scans are radiation-free, require no fasting, and offer female radiologists with 20–45 minute MD reports.',
     primaryImage: {
       url: SONO_CDN_IMAGES.anomalyScanSuite,
       alt: 'Private radiation-free Breast and Axilla Ultrasound imaging room at Henotic Diagnostics',
@@ -639,7 +639,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,500',
+    startingPriceLabel: 'From ₹2,500',
     defaultCategoryId: 'small-parts-neck',
     featuredPackageCodes: ['USG-PKG-WOMENS', 'USG-PKG-GUIDED', 'USG-PKG-NECK', 'USG-PKG-ABD'],
     highlightedServiceIds: ['breast-ultrasound', 'axilla-ultrasound'],
@@ -699,7 +699,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       {
         question: 'What is the cost of Breast & Axilla Ultrasound?',
         answer:
-          'Standalone Axilla Ultrasound starts from ₹1,500, Bilateral Breast Ultrasound ranges ₹1,800–₹2,800, and our combined Women’s Imaging package (Breast + Axilla + Pelvic/TVS option) is ₹2,900.',
+          'Breast Ultrasound and Axilla Ultrasound are ₹2,500 each, and our combined Women’s Imaging package (Breast + Axilla + Pelvic/TVS option) is ₹3,800.',
       },
     ],
     relatedSlugs: [
@@ -723,7 +723,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     ],
     metaTitle: 'MSK, Soft Tissue, Vascular & Small Parts USG | Henotic',
     metaDescription:
-      'Dynamic Musculoskeletal (MSK), Soft Tissue lump/lipoma, Vascular Color Doppler (DVT/PAD/carotid) & Small Parts Ultrasound from ₹1,500. Same-day MD reports.',
+      'Dynamic Musculoskeletal (MSK), Soft Tissue lump/lipoma, Vascular Color Doppler (DVT/PAD/carotid) & Small Parts Ultrasound from ₹2,500. Same-day MD reports.',
     h1: 'MSK & Vascular Ultrasound (Soft Tissue & Small Parts)',
     heroSubtitle:
       'Real-time dynamic tendon & joint imaging, subcutaneous lump characterization, DVT/arterial spectral Doppler, and 12–18 MHz superficial small-parts evaluation.',
@@ -731,7 +731,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     intro:
       'Static X-rays miss soft-tissue tears, surface cysts, and blood clots. This clinical pillar brings together Musculoskeletal Ultrasound (dynamic joint/tendon motion), Soft Tissue Ultrasound (lipoma, abscess, splinter/foreign body), Vascular Ultrasound (Color & Spectral Doppler for DVT, varicose veins, PAD & carotids), and Small Parts Ultrasound using 12–18 MHz linear probes.',
     quickAnswer:
-      'MSK & Vascular Ultrasound at Henotic Diagnostics starts from ₹1,500 (Soft Tissue / Small Parts), ₹2,000–₹3,200 (dynamic Musculoskeletal USG), and ₹2,200–₹3,800 (Vascular Color & Spectral Doppler). Zero radiation or contrast dye is required, with side-by-side limb comparison and MD Radiologist reports in 20–60 minutes.',
+      'MSK & Vascular Ultrasound at Henotic Diagnostics starts from ₹2,500 (Soft Tissue, Small Parts & MSK Ultrasound) and ₹3,000–₹3,500 (Vascular Color & Spectral Doppler). Zero radiation or contrast dye is required, with side-by-side limb comparison and MD Radiologist reports in 20–60 minutes.',
     primaryImage: {
       url: SONO_CDN_IMAGES.diagnosticTeam,
       alt: 'Radiology specialists reviewing dynamic MSK, Soft Tissue, and Vascular Doppler Ultrasound',
@@ -739,7 +739,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹1,500',
+    startingPriceLabel: 'From ₹2,500',
     defaultCategoryId: 'msk-vascular-endo',
     featuredPackageCodes: ['USG-PKG-NECK', 'USG-PKG-ABD', 'USG-PKG-GUIDED', 'USG-PKG-WOMENS'],
     highlightedServiceIds: [
@@ -804,7 +804,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       {
         question: 'What is the cost range for MSK, Soft Tissue & Vascular Ultrasound?',
         answer:
-          'Soft Tissue & Small Parts start at ₹1,500; MSK Ultrasound ranges ₹2,000–₹3,200; and Vascular Color/Spectral Doppler ranges ₹2,200–₹3,800.',
+          'Soft Tissue & Small Parts are ₹2,500; MSK Ultrasound ranges ₹2,500–₹3,500; and Vascular Color/Spectral Doppler ranges ₹3,000–₹3,500.',
       },
     ],
     relatedSlugs: [
@@ -826,9 +826,9 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       'usg guided fnac cost',
       'usg guided core biopsy',
     ],
-    metaTitle: 'Ultrasound Guided FNAC & Core Biopsy (₹3,500+) | Henotic',
+    metaTitle: 'Ultrasound Guided FNAC & Core Biopsy (₹6,500+) | Henotic',
     metaDescription:
-      'Minimally invasive Ultrasound Guided FNAC (₹3,500+), Core Needle Biopsy & Guided Procedures under live Doppler guidance. Integrated MD Radiology & MD Pathology review.',
+      'Minimally invasive Ultrasound Guided FNAC (₹6,500), Core Needle Biopsy & Guided Procedures under live Doppler guidance. Integrated MD Radiology & MD Pathology review.',
     h1: 'Ultrasound Guided FNAC & Biopsy (Interventional USG)',
     heroSubtitle:
       'Outpatient minimally invasive sampling, aspiration, and drainage under continuous real-time Doppler ultrasound guidance with MD Pathology correlation (Dr. Amulya Patil).',
@@ -836,7 +836,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
     intro:
       'When an ultrasound identifies a thyroid nodule, breast lump, lymph node, liver lesion, or fluid collection needing tissue confirmation, blind sampling risks non-diagnostic results. Our interventional wing consolidates Guided Ultrasound, Guided FNAC, Guided Core Biopsy, and Ultrasound Guided Procedures under aseptic live-needle Doppler tracking and local anesthesia.',
     quickAnswer:
-      'Ultrasound Guided FNAC & Biopsy at Henotic Diagnostics starts from ₹2,800 (guided aspiration), ₹3,500–₹5,500 (Guided FNAC cytology), and ₹6,500–₹14,500 (Guided Core Needle Biopsy for histopathology & IHC/NGS). Performed under sterile local anesthesia with continuous Doppler vessel protection, procedure notes take 45 minutes; cytology reports arrive in 24–48 hours and biopsy in 3–5 days.',
+      'Ultrasound Guided FNAC & Biopsy at Henotic Diagnostics starts from ₹2,800 (guided aspiration), ₹6,500 (Guided FNAC cytology), and ₹6,500–₹14,500 (Guided Core Needle Biopsy for histopathology & IHC/NGS). Performed under sterile local anesthesia with continuous Doppler vessel protection, procedure notes take 45 minutes; cytology reports arrive in 24–48 hours and biopsy in 3–5 days.',
     primaryImage: {
       url: SONO_CDN_IMAGES.requisitionDesk,
       alt: 'Ultrasound Guided FNAC and Core Biopsy consent and interventional radiology desk',
@@ -844,7 +844,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       width: 1200,
       height: 675,
     },
-    startingPriceLabel: 'From ₹2,800',
+    startingPriceLabel: 'From ₹6,500',
     defaultCategoryId: 'guided-procedures',
     featuredPackageCodes: ['USG-PKG-GUIDED', 'USG-PKG-NECK', 'USG-PKG-WOMENS', 'USG-PKG-ABD'],
     highlightedServiceIds: [
@@ -904,7 +904,7 @@ export const STATIC_ULTRASOUND_PAGES: UltrasoundPageContent[] = [
       {
         question: 'What is the cost of Ultrasound Guided FNAC vs Guided Core Biopsy?',
         answer:
-          'Guided aspiration starts from ₹2,800, Ultrasound-Guided FNAC ranges ₹3,500–₹5,500, and Core Needle Biopsy ranges ₹6,500–₹14,500 depending on organ site and pathology panel.',
+          'Guided aspiration starts from ₹2,800, Ultrasound-Guided FNAC is ₹6,500, and Core Needle Biopsy ranges ₹6,500–₹14,500 depending on organ site and pathology panel.',
       },
       {
         question: 'Is hospitalization required after an Ultrasound Guided Procedure?',

@@ -500,7 +500,7 @@ export default function DiagnosticCostEstimator() {
                   {/* Actions */}
                   <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     <Link
-                      href={servicePath(test.serviceSlug)}
+                      href={test.detailsHref ?? servicePath(test.serviceSlug)}
                       className="text-xs font-bold text-slate-500 hover:text-blue-600 transition flex items-center gap-1"
                     >
                       <span>Details</span>
@@ -785,6 +785,12 @@ export default function DiagnosticCostEstimator() {
                   >
                     Quick Chat Estimate on WhatsApp
                   </a>
+                  <Link
+                    href={`/pay-online?amount=${finalEstimatedPrice}&service=${encodeURIComponent(selectedTests.map((t) => t.serviceName).join(', '))}&name=${encodeURIComponent(patientName.trim())}&phone=${encodeURIComponent(patientPhone.trim())}&ref=${encodeURIComponent(bookingRef && bookingRef !== 'SENT' ? bookingRef : '')}`}
+                    className="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-xs text-center shadow-md shadow-indigo-500/20 transition cursor-pointer"
+                  >
+                    Pay Online Now ({formatINR(finalEstimatedPrice)} · UPI / Bank)
+                  </Link>
                 </>
               ) : (
                 <a

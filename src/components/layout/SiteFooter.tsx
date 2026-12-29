@@ -27,6 +27,7 @@ export default function SiteFooter() {
               <li><Link href={routesConfig.getServiceUrl("pet-ct")}>PET-CT Scan</Link></li>
               <li><Link href={routesConfig.getServiceUrl("ultrasound")}>Ultrasound / USG</Link></li>
               <li><Link href="/pricing" className="text-emerald-300 font-bold">Test Pricing &amp; Cost Estimator</Link></li>
+              <li><Link href="/pay-online" className="text-amber-300 font-bold">Pay Online (UPI / ICICI Bank)</Link></li>
             </ul>
           </div>
           <div className="bg-white/10 lg:bg-transparent border border-white/15 lg:border-0 rounded-2xl lg:rounded-none p-4 sm:p-5 lg:p-0">
@@ -216,6 +217,20 @@ export default function SiteFooter() {
                   </span>
                 </div>
               </div>
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-white/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+              <p className="font-bold text-white/95 text-center sm:text-left">
+                Company UPI: <span className="font-mono text-amber-200">ashokiitbombay@okicici</span>
+                <span className="mx-2 text-white/50">•</span>
+                ICICI Bank A/c: <span className="font-mono text-amber-200">103005001895</span>
+              </p>
+              <Link
+                href="/pay-online"
+                className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-white text-indigo-900 font-black text-xs uppercase tracking-wider shadow-md hover:bg-amber-200 transition whitespace-nowrap"
+              >
+                Pay Online Now →
+              </Link>
             </div>
           </div>
         </div>

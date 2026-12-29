@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   if (type === 'payments') {
     const payments = getStoredPayments(500);
     if (format === 'csv') {
-      const headers = ['ID', 'Date', 'OrderID', 'PaymentID', 'Amount', 'Currency', 'Service', 'PatientName', 'PatientPhone', 'Status'];
+      const headers = ['ID', 'Date', 'OrderID', 'PaymentID', 'Amount', 'Currency', 'Service', 'PatientName', 'PatientPhone', 'Status', 'PaymentMethod', 'PatientEmail', 'VerifiedAt', 'VerifiedBy'];
       const rows = payments.map((p) => [
         p.id,
         p.createdAt,
@@ -35,6 +35,10 @@ export async function GET(request: NextRequest) {
         `"${(p.patientName || '').replace(/"/g, '""')}"`,
         p.patientPhone || '',
         p.status,
+        p.paymentMethod || 'razorpay',
+        `"${(p.patientEmail || '').replace(/"/g, '""')}"`,
+        p.verifiedAt || '',
+        p.verifiedBy || '',
       ]);
       const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
       return new NextResponse(csv, {

@@ -92,7 +92,7 @@ export const STATIC_DIAGNOSTIC_GUIDES: DiagnosticGuideContent[] = [
         dimension: 'Indicative Starting Tariff',
         diagnosticCenter: '₹1,999 blood · ₹4,999 blood + USG combo',
         pathologyLab: '₹150 routine · ₹1,999 80+ parameter profile',
-        radiologyCenter: '₹450 X-Ray · ₹1,200+ USG · ₹4,500+ CT/MRI',
+        radiologyCenter: '₹450 X-Ray · ₹2,000+ USG · ₹4,500+ CT/MRI',
       },
       {
         dimension: 'Insurance & GST Billing',

@@ -286,7 +286,7 @@ if (!mounted) return null;
 |:---|:---:|:---|
 | No user-controlled URLs in server fetch | ✅ | All external fetches target env-configured endpoints (`WORDPRESS_API_URL`, `WHATSAPP_API_URL`, `CLOUDFLARE_ZONE_ID`, `NGINX_INTERNAL_URL`) |
 | Loopback Nginx bypass hardened | ✅ | `geo $henotic_is_local` restricts `X-Cache-Refresh` bypass strictly to `127.0.0.1` / `::1` |
-| Image domain allowlist | ✅ | `remotePatterns` restricts to `cdn.henoticdiagnostics.com`, `storage.googleapis.com`, `cms.henoticdiagnostics.com`, `secure.gravatar.com` |
+| Image domain allowlist | ✅ | `remotePatterns` restricts to `cdn.henoticdiagnostics.com`, `secure.gravatar.com` |
 
 ---
 

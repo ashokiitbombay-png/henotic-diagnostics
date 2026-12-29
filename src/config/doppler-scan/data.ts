@@ -222,7 +222,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "Carotid, limb, and venous scans need NO fasting. Abdominal/Renal Doppler requires a 6–8 hour fast. Obstetric Doppler requires valid photo ID & OB/GYN slip (PCPNDT).",
     duration: "20–35 min",
     tat: "25–45 min",
-    priceRange: "₹1,800 – ₹4,500",
+    priceRange: "₹3,000 – ₹4,500",
     popular: true,
     imageUrl: DOPPLER_IMAGES.heroVascular,
     serviceFaqs: [
@@ -274,7 +274,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "Confirm your target vessel during booking — limb & neck scans need no prep; renal/mesenteric abdominal Doppler requires a 6–8 hour fast. Bring prior vascular reports.",
     duration: "20–35 min",
     tat: "25–45 min",
-    priceRange: "₹1,800 – ₹4,200",
+    priceRange: "₹3,000 – ₹4,500",
     imageUrl: DOPPLER_IMAGES.arterialConsole,
     serviceFaqs: [
       {
@@ -325,7 +325,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting required for limb/carotid vascular studies. Avoid smoking, nicotine, or caffeine 2 hours before arterial exams to prevent transient vasoconstriction.",
     duration: "25–40 min",
     tat: "30–45 min",
-    priceRange: "₹2,400 – ₹4,800",
+    priceRange: "₹3,000 – ₹5,000",
     imageUrl: DOPPLER_IMAGES.specialistReview,
     serviceFaqs: [
       {
@@ -376,7 +376,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting needed for limb or neck Color Doppler. Carry prior angioplasty/stent summaries, HbA1c/lipid labs, or previous duplex reports.",
     duration: "30–45 min",
     tat: "30–45 min",
-    priceRange: "₹2,800 – ₹5,200",
+    priceRange: "₹3,000 – ₹5,000",
     popular: true,
     imageUrl: DOPPLER_IMAGES.heroVascular,
     serviceFaqs: [
@@ -430,7 +430,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting required for neck/limb arteries (6–8h fast if renal/abdominal). Avoid caffeine and smoking 2 hours before the test.",
     duration: "25–35 min",
     tat: "30–45 min",
-    priceRange: "₹2,200 – ₹3,800",
+    priceRange: "₹3,000 – ₹4,500",
     imageUrl: DOPPLER_IMAGES.arterialConsole,
     serviceFaqs: [
       {
@@ -481,7 +481,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting needed. Wear an open-collar shirt/top and remove necklaces or chains before scanning. Avoid caffeine 2 hours prior.",
     duration: "20–30 min",
     tat: "25–45 min",
-    priceRange: "₹2,200 – ₹3,400",
+    priceRange: "₹3,500",
     popular: true,
     imageUrl: DOPPLER_IMAGES.heroVascular,
     serviceFaqs: [
@@ -533,7 +533,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting needed. Remove neck jewelry and wear a loose open-neck shirt. Bring prior Carotid Doppler, CT/MR angiogram, or ECG/Echo notes.",
     duration: "25–30 min",
     tat: "25–45 min",
-    priceRange: "₹2,200 – ₹3,500",
+    priceRange: "₹3,500",
     imageUrl: DOPPLER_IMAGES.specialistReview,
     serviceFaqs: [
       {
@@ -584,7 +584,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "Fast strictly for 6–8 hours prior (morning slot recommended!) to clear bowel gas overlying the renal arteries. Take regular BP medications with a small sip of plain water.",
     duration: "30–40 min",
     tat: "30–45 min",
-    priceRange: "₹2,800 – ₹4,200",
+    priceRange: "₹3,500",
     popular: true,
     imageUrl: DOPPLER_IMAGES.arterialConsole,
     serviceFaqs: [
@@ -638,7 +638,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting required. Wear loose shorts or wide-leg trousers for easy groin-to-ankle access. Venous reflux checks may include brief standing views.",
     duration: "25–45 min",
     tat: "30–45 min",
-    priceRange: "₹2,200 – ₹4,500",
+    priceRange: "₹3,000 – ₹4,500",
     popular: true,
     imageUrl: DOPPLER_IMAGES.limbDvt,
     serviceFaqs: [
@@ -690,7 +690,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting required. Wear a sleeveless or loose-sleeved top. Bring dialysis/nephrology mapping orders if evaluating an AV fistula.",
     duration: "25–35 min",
     tat: "30–45 min",
-    priceRange: "₹2,200 – ₹3,800",
+    priceRange: "₹3,000 – ₹4,500",
     imageUrl: DOPPLER_IMAGES.arterialConsole,
     serviceFaqs: [
       {
@@ -741,7 +741,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting needed for leg arteries. Avoid smoking/nicotine & caffeine 2 hours prior. Bring diabetes/HbA1c labs and any foot wound notes.",
     duration: "30–40 min",
     tat: "30–45 min",
-    priceRange: "₹2,400 – ₹4,200",
+    priceRange: "₹3,000 – ₹4,500",
     imageUrl: DOPPLER_IMAGES.limbDvt,
     serviceFaqs: [
       {
@@ -794,7 +794,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting needed. Wear loose shorts or easily rolled trousers. Inform our desk immediately if you have sudden painful swelling or shortness of breath.",
     duration: "20–35 min",
     tat: "25–45 min",
-    priceRange: "₹2,000 – ₹3,800",
+    priceRange: "₹3,000 – ₹4,500",
     imageUrl: DOPPLER_IMAGES.limbDvt,
     serviceFaqs: [
       {
@@ -845,7 +845,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting required. Wear loose shorts if possible. Let our team know if you feel lightheaded standing for several minutes so we can pace breaks comfortably.",
     duration: "30–45 min",
     tat: "30–45 min",
-    priceRange: "₹2,600 – ₹4,400",
+    priceRange: "₹3,000 – ₹4,500",
     imageUrl: DOPPLER_IMAGES.limbDvt,
     serviceFaqs: [
       {
@@ -896,7 +896,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "URGENT PRIORITY: Call 08879327184 directly for an immediate slot. No fasting needed. Do NOT massage a suspected swollen calf before scanning.",
     duration: "15–25 min",
     tat: "Urgent: 15–30 min",
-    priceRange: "₹2,000 – ₹3,500",
+    priceRange: "₹3,000",
     popular: true,
     imageUrl: DOPPLER_IMAGES.limbDvt,
     serviceFaqs: [
@@ -948,7 +948,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting needed. Call 08879327184 for priority urgent same-day slots. Bring any D-dimer result or prior DVT scan for clot comparison.",
     duration: "15–25 min",
     tat: "Urgent: 15–30 min",
-    priceRange: "₹2,000 – ₹3,500",
+    priceRange: "₹3,000",
     imageUrl: DOPPLER_IMAGES.specialistReview,
     serviceFaqs: [
       {
@@ -1001,7 +1001,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting or full bladder needed after 16 weeks. Mandatory under PCPNDT Act: bring original valid government photo ID, signed OB/GYN prescription, and prior growth scans.",
     duration: "25–35 min",
     tat: "25–45 min",
-    priceRange: "₹2,200 – ₹3,600",
+    priceRange: "₹3,500",
     popular: true,
     imageUrl: DOPPLER_IMAGES.obstetricDoppler,
     serviceFaqs: [
@@ -1053,7 +1053,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting needed. Mandatory: carry original valid government photo ID, signed OB/GYN prescription, and all earlier Doppler trend reports.",
     duration: "25–35 min",
     tat: "25–45 min",
-    priceRange: "₹2,400 – ₹3,800",
+    priceRange: "₹3,500",
     imageUrl: DOPPLER_IMAGES.obstetricDoppler,
     serviceFaqs: [
       {
@@ -1104,7 +1104,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting required. For pregnancy scans, original government photo ID & OB/GYN prescription are mandatory under the PCPNDT Act.",
     duration: "15–20 min",
     tat: "25–40 min",
-    priceRange: "₹1,800 – ₹2,800",
+    priceRange: "₹3,500",
     imageUrl: DOPPLER_IMAGES.obstetricDoppler,
     serviceFaqs: [
       {
@@ -1155,7 +1155,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "For obstetric scans bring original photo ID & OB/GYN prescription (PCPNDT). For fertility TVS uterine Doppler, empty your bladder right before scanning.",
     duration: "15–20 min",
     tat: "25–40 min",
-    priceRange: "₹1,800 – ₹2,800",
+    priceRange: "₹3,500",
     imageUrl: DOPPLER_IMAGES.arterialConsole,
     serviceFaqs: [
       {
@@ -1206,7 +1206,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting or full bladder needed. Mandatory PCPNDT rule: bring original valid government photo ID, OB/GYN prescription, and prior growth reports.",
     duration: "15–25 min",
     tat: "20–35 min",
-    priceRange: "₹1,800 – ₹2,800",
+    priceRange: "₹3,500",
     imageUrl: DOPPLER_IMAGES.obstetricDoppler,
     serviceFaqs: [
       {
@@ -1257,7 +1257,7 @@ export const ALL_DOPPLER_SERVICES: DopplerServiceItem[] = [
       "No fasting or full bladder needed. Mandatory PCPNDT rule: bring original valid government photo ID, OB/GYN prescription, and prior blood antibody/scan reports.",
     duration: "20–30 min",
     tat: "25–45 min",
-    priceRange: "₹2,200 – ₹3,400",
+    priceRange: "₹3,500",
     imageUrl: DOPPLER_IMAGES.obstetricDoppler,
     serviceFaqs: [
       {
@@ -1325,17 +1325,17 @@ export const FEATURED_DOPPLER_PACKAGES: DopplerFeaturedPackage[] = [
   {
     id: "pkg-urgent-dvt",
     code: "DOP-PKG-DVT",
-    offerPrice: 2200,
-    mrpPrice: 3200,
-    savingsPercent: 31,
+    offerPrice: 3000,
+    mrpPrice: 4500,
+    savingsPercent: 33,
     topPillLabel: "Priority Urgent Triage",
     title: "Lower Limb Venous / DVT Doppler",
     subtitle:
       "Rapid same-day whole-leg deep vein clot exclusion & standing SFJ/GSV reflux check with direct physician alert.",
-    price: "2,200",
-    mrp: "3,200",
-    savings: "1,000",
-    discountBadge: "31% OFF",
+    price: "3,000",
+    mrp: "4,500",
+    savings: "1,500",
+    discountBadge: "33% OFF",
     tat: "Urgent: 15–30 min",
     tags: ["DVT", "NO FAST", "COMPRESSION"],
     imageUrl: DOPPLER_IMAGES.limbDvt,
@@ -1351,17 +1351,17 @@ export const FEATURED_DOPPLER_PACKAGES: DopplerFeaturedPackage[] = [
   {
     id: "pkg-carotid-duplex",
     code: "DOP-PKG-CAROTID",
-    offerPrice: 2200,
-    mrpPrice: 3400,
-    savingsPercent: 35,
+    offerPrice: 3500,
+    mrpPrice: 5000,
+    savingsPercent: 30,
     topPillLabel: "Stroke Risk Screening",
     title: "Carotid & Vertebral Color Doppler",
     subtitle:
       "Bilateral neck duplex measuring IMT, plaque vulnerability, NASCET stenosis percentages & vertebral flow direction.",
-    price: "2,200",
-    mrp: "3,400",
-    savings: "1,200",
-    discountBadge: "35% OFF",
+    price: "3,500",
+    mrp: "5,000",
+    savings: "1,500",
+    discountBadge: "30% OFF",
     tat: "Report in 25–45 min",
     popular: true,
     tags: ["NASCET", "IMT", "NO CONTRAST"],
@@ -1378,17 +1378,17 @@ export const FEATURED_DOPPLER_PACKAGES: DopplerFeaturedPackage[] = [
   {
     id: "pkg-renal-duplex",
     code: "DOP-PKG-RENAL",
-    offerPrice: 2800,
-    mrpPrice: 4200,
-    savingsPercent: 33,
+    offerPrice: 3500,
+    mrpPrice: 5000,
+    savingsPercent: 30,
     topPillLabel: "6–8h Fast • Morning Slot",
     title: "Bilateral Renal Artery Doppler",
     subtitle:
       "Contrast-free kidney artery & vein study quantifying PSV, RAR, intrarenal RI & tardus-parvus patterns for high BP.",
-    price: "2,800",
-    mrp: "4,200",
-    savings: "1,400",
-    discountBadge: "33% OFF",
+    price: "3,500",
+    mrp: "5,000",
+    savings: "1,500",
+    discountBadge: "30% OFF",
     tat: "Report in 30–45 min",
     tags: ["RAR <3.5", "CKD SAFE", "HYPERTENSION"],
     imageUrl: DOPPLER_IMAGES.arterialConsole,
@@ -1404,17 +1404,17 @@ export const FEATURED_DOPPLER_PACKAGES: DopplerFeaturedPackage[] = [
   {
     id: "pkg-ob-doppler",
     code: "DOP-PKG-OB",
-    offerPrice: 2400,
-    mrpPrice: 3600,
-    savingsPercent: 33,
+    offerPrice: 3500,
+    mrpPrice: 5000,
+    savingsPercent: 30,
     topPillLabel: "PCPNDT Compliant",
     title: "Obstetric Multi-Vessel Doppler",
     subtitle:
       "Complete ISUOG fetoplacental study profiling Uterine, Umbilical & MCA arteries plus Cerebroplacental Ratio (CPR).",
-    price: "2,400",
-    mrp: "3,600",
-    savings: "1,200",
-    discountBadge: "33% OFF",
+    price: "3,500",
+    mrp: "5,000",
+    savings: "1,500",
+    discountBadge: "30% OFF",
     tat: "Report in 25–45 min",
     tags: ["UtA / UA", "MCA-PSV", "CPR"],
     imageUrl: DOPPLER_IMAGES.obstetricDoppler,
@@ -1569,11 +1569,11 @@ export const DOPPLER_COMPARISON_ROWS: DopplerComparisonRow[] = [
   },
   {
     parameter: "Indicative Starting Tariff",
-    carotid: "₹2,200+",
-    renal: "₹2,800+",
-    pad: "₹2,200+",
-    dvt: "₹2,000+",
-    ob: "₹1,800+",
+    carotid: "₹3,500",
+    renal: "₹3,500",
+    pad: "₹3,000+",
+    dvt: "₹3,000",
+    ob: "₹3,500",
   },
 ];
 
@@ -2029,7 +2029,7 @@ export const DOPPLER_FAQS = [
   },
   {
     q: "What is the cost range and report turnaround for Doppler Studies?",
-    a: "Diagnostic Doppler scans start from ₹1,800–₹2,200 (Carotid, DVT/Venous, Umbilical/Uterine) and range up to ₹2,800–₹4,800 for Renal, bilateral PAD, standing Venous Reflux, or combined Arterial+Venous scans. Reports arrive in print + encrypted WhatsApp PDF within 15–45 minutes.",
+    a: "Single-limb Color Doppler studies (Arterial, Venous, Lower Limb, Upper Limb, DVT & Venous Reflux) are ₹3,000, Scrotal Color Doppler is ₹3,200, and Carotid, Renal Artery, and Obstetric Color Doppler studies are ₹3,500. Reports arrive in print + encrypted WhatsApp PDF within 15–45 minutes.",
   },
 ];
 

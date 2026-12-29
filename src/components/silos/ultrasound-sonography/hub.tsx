@@ -64,7 +64,7 @@ const COMPLEMENTARY_IMAGING = [
 export const metadata: Metadata = {
   title: { absolute: 'Ultrasound & Sonography Hub (34 USG Scans) | Henotic' },
   description:
-    'PCPNDT-compliant Ultrasound & Sonography hub covering 9 clinical pillars & 34 USG scans from ₹1,200: Abdomen, Pelvis, KUB, Thyroid TI-RADS, Breast BI-RADS, MSK & Guided FNAC.',
+    'PCPNDT-compliant Ultrasound & Sonography hub covering 9 clinical pillars & 34 USG scans from ₹2,000: Abdomen, Pelvis, KUB, Thyroid TI-RADS, Breast BI-RADS, MSK & Guided FNAC.',
   alternates: { canonical: CANONICAL },
   robots: buildRobotsMetadata(true),
   openGraph: {
@@ -133,11 +133,11 @@ export default function UltrasoundSonographyHubPage() {
           </span>
           <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
             Henotic Diagnostics&apos; Ultrasound &amp; Sonography division delivers radiation-free
-            in-center imaging starting from <strong>₹1,200</strong> — anchored by{' '}
-            <strong>Whole Abdomen &amp; Pelvis USG (₹1,800)</strong>,{' '}
-            <strong>Thyroid &amp; Neck ACR TI-RADS (₹1,650)</strong>,{' '}
-            <strong>Breast + Axilla BI-RADS &amp; TVS (₹2,900)</strong>, and{' '}
-            <strong>USG-Guided FNAC / Core Biopsy (₹3,500+)</strong> with same-day MD Radiologist
+            in-center imaging starting from <strong>₹2,000</strong> — anchored by{' '}
+            <strong>Whole Abdomen &amp; Pelvis USG (₹2,200)</strong>,{' '}
+            <strong>Thyroid, Neck &amp; Small Parts (₹2,500)</strong>,{' '}
+            <strong>Breast + Axilla BI-RADS &amp; TVS (₹3,800)</strong>, and{' '}
+            <strong>USG-Guided FNAC / Core Biopsy (₹6,500+)</strong> with same-day MD Radiologist
             PDFs.
           </p>
         </section>
@@ -170,7 +170,7 @@ export default function UltrasoundSonographyHubPage() {
                     loading="lazy"
                   />
                   <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-black">
-                    {pillar.startingPriceLabel ?? 'From ₹1,200'}
+                    {pillar.startingPriceLabel ?? 'From ₹2,000'}
                   </span>
                 </div>
                 <div className="p-5 sm:p-6 flex-1 flex flex-col">

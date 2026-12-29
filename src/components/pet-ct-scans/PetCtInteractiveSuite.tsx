@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { buildPayOnlineUrl } from '@/config/payment';
 import {
   Activity,
   AlertCircle,
@@ -1725,6 +1727,17 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                   <MessageCircle className="h-4 w-4" />
                   <span>Send on WhatsApp ({PET_CT_PHONE_DISPLAY})</span>
                 </a>
+                <Link
+                  href={buildPayOnlineUrl({
+                    service: submitted.scan,
+                    name: booking.name,
+                    phone: booking.phone,
+                    ref: submitted.appointmentId,
+                  })}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-sm font-black text-white hover:bg-indigo-700 transition"
+                >
+                  Pay Online Now (UPI / Bank)
+                </Link>
                 <button
                   type="button"
                   onClick={() => setBooking((prev) => ({ ...prev, open: false }))}

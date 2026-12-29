@@ -34,7 +34,7 @@ classify_val() {
     echo "MISSING"
     return
   fi
-  if [[ "$v" =~ (\[SENSITIVE\]|^<.*>$|^[Yy][Oo][Uu][Rr]_|^[Pp][Aa][Ss][Tt][Ee]_|^[Cc][Hh][Aa][Nn][Gg][Ee]_[Mm][Ee]|example\.com) ]]; then
+  if [[ "$v" =~ (\[SENSITIVE\]|^<.*>$|^[Yy][Oo][Uu][Rr][-_]|^[Pp][Aa][Ss][Tt][Ee][-_]|^[Cc][Hh][Aa][Nn][Gg][Ee][-_][Mm][Ee]|^GTM-[Xx]+$|^G-[Xx]+$|^rzp_(test|live)_[Xx]+$|placeholder|example\.com) ]]; then
     echo "PLACEHOLDER"
     return
   fi
@@ -53,7 +53,9 @@ check_var() {
     printf "  ✅ %-32s CONFIGURED\n" "$name"
   elif [[ "$state" == "PLACEHOLDER" ]]; then
     printf "  ⚠️  %-32s PLACEHOLDER\n" "$name"
-    [[ "$required" == "required" ]] && ISSUES=$((ISSUES + 1))
+    if [[ "$required" == "required" ]]; then
+      ISSUES=$((ISSUES + 1))
+    fi
   else
     if [[ "$required" == "required" ]]; then
       printf "  ❌ %-32s MISSING\n" "$name"
@@ -105,42 +107,48 @@ else
 fi
 
 echo ""
-echo "▸ Razorpay Payments"
-check_var NEXT_PUBLIC_RAZORPAY_KEY_ID required
-check_var RAZORPAY_KEY_SECRET required
-check_var WEBHOOK_SIGNING_SECRET required
+echo "▸ Razorpay Card Gateway (Optional — Direct UPI & ICICI IMPS/NEFT Live)"
+check_var NEXT_PUBLIC_RAZORPAY_KEY_ID optional
+check_var RAZORPAY_KEY_SECRET optional
+check_var RAZORPAY_WEBHOOK_SECRET optional
 
 echo ""
 echo "▸ Booking Alerts (Gmail SMTP & WhatsApp)"
 check_var SMTP_HOST optional
 check_var SMTP_USER optional
 check_var SMTP_PASS required
-check_var BOOKING_ALERT_TO optional
+check_var ADMIN_EMAIL optional
 check_var WHATSAPP_PHONE_NUMBER_ID optional
 check_var WHATSAPP_API_TOKEN required
-check_var WHATSAPP_ADMIN_PHONES optional
+check_var WHATSAPP_ADMIN_PHONE optional
 check_var WHATSAPP_ADMIN_TEMPLATE_NAME optional
+check_var WHATSAPP_TEMPLATE_LANG optional
 
 echo ""
-echo "▸ OTP Gateway (Twilio / MSG91)"
+echo "▸ OTP Gateway (Twilio / MSG91) & Reports Portal"
+check_var OTP_PROVIDER optional
 check_var TWILIO_ACCOUNT_SID optional
 check_var TWILIO_AUTH_TOKEN optional
-check_var TWILIO_VERIFY_SERVICE_SID optional
+check_var TWILIO_VERIFY_SID optional
 check_var MSG91_AUTH_KEY optional
+check_var NEXT_PUBLIC_HAS_REPORT_BACKEND optional
 
 echo ""
-echo "▸ Admin & Cron Security"
+echo "▸ Admin, Webhook & DPDP Security"
 check_var ADMIN_EXPORT_TOKEN required
 check_var ADMIN_TASK_TOKEN required
 check_var REMINDERS_API_KEY required
 check_var REVALIDATION_SECRET required
+check_var WEBHOOK_SIGNING_SECRET required
+check_var REPORT_SESSION_SECRET optional
+check_var AUDIT_IP_SALT optional
 
 echo ""
 echo "▸ Analytics & Tracking"
 check_var NEXT_PUBLIC_GTM_ID required
-check_var NEXT_PUBLIC_GA4_ID optional
 check_var NEXT_PUBLIC_CLARITY_ID optional
-check_var NEXT_PUBLIC_META_PIXEL_ID optional
+check_var NEXT_PUBLIC_GA4_ID optional
+check_var NEXT_PUBLIC_FB_PIXEL_ID optional
 
 echo ""
 echo "▸ Live HTTP Health Checks (5s timeout)"

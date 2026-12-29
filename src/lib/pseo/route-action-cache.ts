@@ -362,6 +362,31 @@ const LOCALITY_SLUG_ALIAS_MAP: Record<string, string> = {
 function resolveCanonicalServiceRedirect(normalizedPath: string): RouteAction | null {
   if (!normalizedPath.startsWith('/services/')) return null;
   const segs = normalizedPath.split('/').filter(Boolean);
+
+  // Handle 6-segment legacy Interventional Cardiology mumbai-suburban locality URLs
+  if (
+    segs.length === 6 &&
+    segs[1] === 'cardiology' &&
+    segs[2] === 'interventional-cardiology' &&
+    segs[4] === 'mumbai-suburban' &&
+    segs[5] !== 'opengraph-image'
+  ) {
+    const destLoc = LOCALITY_SLUG_ALIAS_MAP[segs[5]] ?? segs[5];
+    const canonicalMacro = getCanonicalMacroRegionForLocation(destLoc);
+    if (
+      canonicalMacro &&
+      (canonicalMacro === 'thane' ||
+        MUMBAI_SUB_MACRO_REGIONS.has(canonicalMacro) ||
+        (segs[5] === 'navi-mumbai-east' && destLoc === 'vashi'))
+    ) {
+      return {
+        action: '301',
+        destination: `/services/cardiology/interventional-cardiology/${segs[3]}/${canonicalMacro}/${destLoc}`,
+      };
+    }
+    return null;
+  }
+
   if (segs.length !== 4 && segs.length !== 5) return null;
   const last = segs[segs.length - 1];
   if (last === 'opengraph-image') return null;
@@ -407,6 +432,7 @@ function resolveCanonicalServiceRedirect(normalizedPath: string): RouteAction | 
   const isLegitAlias =
     seg4Macro === canonicalMacro ||
     (seg4 === 'mumbai' && MUMBAI_SUB_MACRO_REGIONS.has(canonicalMacro)) ||
+    (seg4 === 'mumbai-suburban' && (canonicalMacro === 'thane' || MUMBAI_SUB_MACRO_REGIONS.has(canonicalMacro))) ||
     (seg4 === 'raigad' && DUPLICATE_RAIGAD_LOCATIONS.has(destLoc)) ||
     (seg4 === 'mumbai-suburban' && seg5 === 'navi-mumbai-east' && destLoc === 'vashi') ||
     (seg4 === 'western-suburbs' && seg5 === 'mira-bhayandar' && destLoc === 'mira-road') ||

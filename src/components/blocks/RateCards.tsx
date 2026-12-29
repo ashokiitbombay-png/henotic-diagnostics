@@ -117,7 +117,7 @@ export default function RateCards({ items, title, variant = 'list', packages = D
   const defaultItems = items || [
     { name: "3T MRI Brain Scan", price: "₹3,999 onwards", time: "15-20 Mins", requirements: "No metal implants, doctor prescription mandatory." },
     { name: "128-Slice CT Chest HRCT", price: "₹2,499 onwards", time: "5 Mins", requirements: "Prior creatinine blood report needed for contrast scans." },
-    { name: "Whole Abdomen USG Sonography", price: "₹1,199 onwards", time: "10 Mins", requirements: "Requires 6-8 hours of fasting (water is allowed)." },
+    { name: "Whole Abdomen USG Sonography", price: "₹2,200 onwards", time: "10 Mins", requirements: "Requires 6-8 hours of fasting (water is allowed)." },
     { name: "HbA1c & Fasting Blood Sugar", price: "₹399 onwards", time: "Home collection", requirements: "Requires 10-12 hours overnight fasting." },
   ];
 

@@ -174,7 +174,7 @@ export default async function BreastLocalityOgImage({
             paddingTop: '20px',
           }}
         >
-          <span>From ₹1,699 · 100% Female-Led · AERB Low-Dose · Same-Day BI-RADS</span>
+          <span>From ₹2,500 · Sonomammography ₹3,500 · 100% Female-Led</span>
           <span>Call 088793 27184</span>
         </div>
       </div>

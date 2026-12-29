@@ -200,13 +200,13 @@ export function localizeDopplerPageData(
   const metaTitle =
     rawTitle.length <= 65 ? rawTitle : `Color Doppler in ${placeShort} | Henotic`.slice(0, 65);
 
-  const metaDescription = `Book contrast-free Color Doppler in ${placeLabel} from ₹1,800. Carotid, Renal, PAD, Venous Reflux, Urgent DVT & Obstetric Doppler. ${slotWindow}.`;
+  const metaDescription = `Book contrast-free Color Doppler in ${placeLabel} from ₹3,000. Carotid, Renal, PAD, Venous Reflux, Urgent DVT & Obstetric Doppler. ${slotWindow}.`;
 
   const h1 = `Color Doppler & Vascular Studies in ${placeLabel}`;
   const heroSubtitle = `Contrast-free, radiation-free triplex Color Doppler (21 scans) serving ${placeLabel} — nearest suite: ${nearestHub}${distanceNote}. ${slotWindow}.`;
   const eyebrow = `${regionName} · ${pincode ? `PIN ${pincode} · ` : ''}21 Contrast-Free Vascular & Obstetric Dopplers`;
 
-  const quickAnswer = `Book contrast-free Color Doppler & Vascular Studies in ${placeLabel} at Henotic Diagnostics from ₹1,800. All 21 scans — Carotid NASCET, Renal RAR, Peripheral Arterial PAD, Lower/Upper Limb, Standing Venous Reflux, Urgent DVT, and PCPNDT-compliant Obstetric Doppler — are performed strictly in-center near ${nearestHub}${distanceNote} with MD Radiologist waveforms in 15–45 minutes.`;
+  const quickAnswer = `Book contrast-free Color Doppler & Vascular Studies in ${placeLabel} at Henotic Diagnostics from ₹3,000. All 21 scans — Carotid NASCET, Renal RAR, Peripheral Arterial PAD, Lower/Upper Limb, Standing Venous Reflux, Urgent DVT, and PCPNDT-compliant Obstetric Doppler — are performed strictly in-center near ${nearestHub}${distanceNote} with MD Radiologist waveforms in 15–45 minutes.`;
 
   const intro = `Patients in ${placeLabel} receive painless, CKD-safe triplex Color Doppler imaging coordinated via ${nearestHub}${distanceNote}.${corridorNote}${
     neighborhoods ? ` Nearby catchments served include ${neighborhoods}.` : ''

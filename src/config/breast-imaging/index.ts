@@ -192,7 +192,7 @@ export function localizeBreastPageData(
   const heroSubtitle = `100% female-led private Breast Imaging suites serving ${placeLabel} — nearest verified center: ${nearestHub}${distanceNote}. AERB low-dose FFDM, 3D Tomosynthesis & radiation-free Sonomammography.`;
   const eyebrow = `${regionName} · ${pincode ? `PIN ${pincode} · ` : ''}Female-Led AERB & ACR BI-RADS Suite`;
 
-  const quickAnswer = `Book Digital Mammography (FFDM), 3D Tomosynthesis (DBT), and radiation-free Sonomammography near ${placeLabel} at Henotic Diagnostics starting from ₹1,699. All scans are performed strictly in-center by female technologists and interpreted by female MD Radiologists via ${nearestHub}${distanceNote}, with same-day ACR BI-RADS PDF reports.`;
+  const quickAnswer = `Book Digital Mammography (FFDM), 3D Tomosynthesis (DBT), and radiation-free Sonomammography near ${placeLabel} at Henotic Diagnostics starting from ₹2,500. All scans are performed strictly in-center by female technologists and interpreted by female MD Radiologists via ${nearestHub}${distanceNote}, with same-day ACR BI-RADS PDF reports.`;
 
   const intro = `Women across ${placeLabel} access dignified, female-led Mammography, 3D DBT, and Sonomammography coordinated via ${nearestHub}${distanceNote}.${corridorNote}${
     neighborhoods ? ` Nearby neighborhoods served include ${neighborhoods}.` : ''

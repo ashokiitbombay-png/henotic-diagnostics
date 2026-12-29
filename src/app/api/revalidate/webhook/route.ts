@@ -116,6 +116,10 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
   'interventional-cardiology-pages': 'interventional-cardiology-page',
   'interventional-cardiology-procedures': 'interventional-cardiology',
   'global:interventional-cardiology-trust': 'interventional-cardiology',
+  // Specialty Generic Authority Silos (cardiology, liver-tests, genomic-sequencing, microbiome-testing, urology-tests)
+  'specialty-silo-categories': 'page',
+  'specialty-silo-services': 'service',
+  'specialty-silo-guides': 'page',
       'genetic-services': 'wes-page',
       locations: 'genetic-silo',
       regions: 'genetic-silo',

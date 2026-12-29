@@ -6,6 +6,8 @@ import { getFAQsForService, UNIVERSAL_FAQS } from '@/config/faqs';
 import { SERVICE_PRICING } from '@/config/pricing';
 import { CITY_MICRO_NEIGHBORHOODS, LOCATION_DATABASE } from '@/config/locations';
 import { PAYLOAD_INDEXES } from '@/lib/payload/indexes';
+import { normalizeCdnAssetUrl, rewriteLegacyBucketUrls } from '@/lib/utils';
+import { getBlogImageUrl } from '@/lib/blog-image-helper';
 
 const ROOT = process.cwd();
 
@@ -63,17 +65,80 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(echo).toContain('₹6,500');
 
     const anomaly = text('anomaly-scan');
-    expect(anomaly).toContain('₹2,500');
+    expect(anomaly).toContain('₹2,000');
+    expect(anomaly).toContain('₹3,000');
+    expect(anomaly).toContain('₹4,000');
     expect(anomaly).toContain('₹4,500');
 
     const ctBrain = text('ct-brain');
     expect(ctBrain).toContain('₹3,500');
 
     const usg = text('ultrasound');
-    expect(usg).toContain('₹1,800');
+    expect(usg).toContain('₹2,000');
+    expect(usg).toContain('₹2,200');
+    expect(usg).toContain('₹2,500');
+    expect(usg).toContain('₹3,200');
+
+    const carotid = text('carotid-doppler');
+    expect(carotid).toContain('₹3,500');
+
+    const colorDoppler = text('color-doppler');
+    expect(colorDoppler).toContain('₹3,000');
+
+    const mammography = text('mammography');
+    expect(mammography).toContain('₹2,500');
+    expect(mammography).toContain('₹3,500');
 
     const pet = text('pet-ct');
     expect(pet).toContain('₹14,500');
+
+    const hsg = text('hsg-test');
+    expect(hsg).toContain('₹5,500');
+    expect(hsg).not.toContain('₹2,800');
+
+    const ssg = text('ssg-test');
+    expect(ssg).toContain('SSG (Sonosalpingography) is ₹9,500');
+    expect(ssg).not.toContain('SSG (Sonosalpingography) is ₹3,000');
+    expect(ssg).not.toContain('₹3,199');
+
+    const guidedFnac = text('guided-fnac');
+    expect(guidedFnac).toContain('₹6,500');
+    expect(guidedFnac).not.toContain('₹2,500');
+
+    const priceBySlug = new Map(SERVICE_PRICING.map((p) => [p.serviceSlug, p]));
+    // Preserved explicit tariffs
+    expect(priceBySlug.get('hsg-test')?.henoticPrice).toBe(5500);
+    expect(priceBySlug.get('ssg-test')?.henoticPrice).toBe(9500);
+    expect(priceBySlug.get('guided-fnac')?.henoticPrice).toBe(6500);
+    expect(priceBySlug.get('ultrasound-guided-fnac-biopsy')?.henoticPrice).toBe(6500);
+    // DEXA rates strictly unchanged
+    expect(priceBySlug.get('dexa-bone-scan')?.henoticPrice).toBe(4500);
+    expect(priceBySlug.get('lumbar-spine-hip-dexa-scan')?.henoticPrice).toBe(4950);
+    expect(priceBySlug.get('dexa-scan-body-fat')?.henoticPrice).toBe(6000);
+    // Phase 3 Sonography, Pregnancy, Doppler, Breast & PFT tariffs
+    expect(priceBySlug.get('whole-abdomen-ultrasound')?.henoticPrice).toBe(2200);
+    expect(priceBySlug.get('abdominal-ultrasound')?.henoticPrice).toBe(2200);
+    expect(priceBySlug.get('kub-ultrasound')?.henoticPrice).toBe(2000);
+    expect(priceBySlug.get('kub-kidney-prostate-ultrasound')?.henoticPrice).toBe(2000);
+    expect(priceBySlug.get('pelvic-ultrasound')?.henoticPrice).toBe(2000);
+    expect(priceBySlug.get('pregnancy-sonography')?.henoticPrice).toBe(2000);
+    expect(priceBySlug.get('nt-scan')?.henoticPrice).toBe(3000);
+    expect(priceBySlug.get('anomaly-scan')?.henoticPrice).toBe(4000);
+    expect(priceBySlug.get('anomaly-level-2-scan')?.henoticPrice).toBe(4000);
+    expect(priceBySlug.get('small-parts-ultrasound')?.henoticPrice).toBe(2500);
+    expect(priceBySlug.get('thyroid-ultrasound')?.henoticPrice).toBe(2500);
+    expect(priceBySlug.get('breast-ultrasound')?.henoticPrice).toBe(2500);
+    expect(priceBySlug.get('scrotal-groin-hernia-ultrasound')?.henoticPrice).toBe(2500);
+    expect(priceBySlug.get('scrotal-doppler')?.henoticPrice).toBe(3200);
+    expect(priceBySlug.get('carotid-doppler')?.henoticPrice).toBe(3500);
+    expect(priceBySlug.get('renal-doppler')?.henoticPrice).toBe(3500);
+    expect(priceBySlug.get('fetal-doppler')?.henoticPrice).toBe(3500);
+    expect(priceBySlug.get('pregnancy-obstetric-doppler')?.henoticPrice).toBe(3500);
+    expect(priceBySlug.get('mammography')?.henoticPrice).toBe(2500);
+    expect(priceBySlug.get('digital-mammography')?.henoticPrice).toBe(2500);
+    expect(priceBySlug.get('sonomammography')?.henoticPrice).toBe(3500);
+    expect(priceBySlug.get('color-doppler')?.henoticPrice).toBe(3000);
+    expect(priceBySlug.get('pft-test')?.henoticPrice).toBe(1000);
   });
 
   it('expands SERVICE_PRICING cleanly with exact mathematical savings', () => {
@@ -175,10 +240,15 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     }
   });
 
-  it('has zero hardcoded storage.googleapis.com/wp-media-henoticbucket URLs in src/config and src/components', () => {
+  it('has zero hardcoded storage.googleapis.com/wp-media-henoticbucket URLs across app code, failsafe cache, next.config, and Payload CMS', () => {
+    const payloadSrcDir = path.join(ROOT, 'payload-cms/src');
     const files = [
+      ...walkCodeFiles(path.join(ROOT, 'src/app'), ['.ts', '.tsx']),
       ...walkCodeFiles(path.join(ROOT, 'src/config'), ['.ts', '.tsx']),
       ...walkCodeFiles(path.join(ROOT, 'src/components'), ['.ts', '.tsx']),
+      path.join(ROOT, 'src/lib/wordpress/failsafe-cache.json'),
+      path.join(ROOT, 'next.config.ts'),
+      ...(fs.existsSync(payloadSrcDir) ? walkCodeFiles(payloadSrcDir, ['.ts', '.tsx']) : []),
     ];
     const offending = files
       .filter((file) =>
@@ -186,6 +256,30 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       )
       .map((file) => path.relative(ROOT, file).replace(/\\/g, '/'));
     expect(offending).toEqual([]);
+  });
+
+  it('rewrites legacy GCS bucket URLs to canonical Cloud CDN format in helpers', () => {
+    expect(
+      normalizeCdnAssetUrl(
+        'https://storage.googleapis.com/wp-media-henoticbucket/MRI%20SCAN/Hero/test image.webp',
+      ),
+    ).toBe('https://cdn.henoticdiagnostics.com/MRI%20SCAN/Hero/test%20image.webp');
+
+    expect(
+      rewriteLegacyBucketUrls(
+        '<img src="https://storage.googleapis.com/wp-media-henoticbucket/a/b.webp">',
+      ),
+    ).toBe('<img src="https://cdn.henoticdiagnostics.com/a/b.webp">');
+
+    expect(
+      getBlogImageUrl({
+        featuredImage: {
+          node: {
+            sourceUrl: 'https://storage.googleapis.com/wp-media-henoticbucket/blog/hero.webp',
+          },
+        },
+      }),
+    ).toBe('https://cdn.henoticdiagnostics.com/blog/hero.webp');
   });
 
   it('defaults inline DEXA, Allergy, Liquid Biopsy, and WES sample PDF viewers to Visual Preview ("summary")', () => {
@@ -291,7 +385,7 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
     expect(manifest.location.some((l) => l.region === 'mumbai-suburban')).toBe(false);
   });
 
-  it('keeps llms.txt and llms-full.txt synchronized on 57,205 URLs, 25 unified XML shards, all 16 5-level silos + Interventional Cardiology, pricing, and audit-links clean exit', () => {
+  it('keeps llms.txt and llms-full.txt synchronized on 57,206 URLs, 25 unified XML shards, /pay-online, all 16 5-level silos + Interventional Cardiology, pricing, and audit-links clean exit', () => {
     expect(fs.existsSync(path.join(ROOT, 'public/llms.txt'))).toBe(false);
     expect(fs.existsSync(path.join(ROOT, 'public/llms-full.txt'))).toBe(false);
     const llms = fs.readFileSync(path.join(ROOT, 'src/config/llms/llms.txt'), 'utf8');
@@ -301,7 +395,8 @@ describe('P3 Content Depth, Accessibility & Hygiene', () => {
       ['llms.txt', llms],
       ['llms-full.txt', llmsFull],
     ]) {
-      expect(body, label).toContain('57,205');
+      expect(body, label).toContain('57,206');
+      expect(body, label).toContain('/pay-online');
       expect(body, label).toContain('25 unified XML shards');
       expect(body, label).toContain('/services/cardiology/interventional-cardiology');
       expect(body, label).toContain('/api/schema/interventional-cardiology');

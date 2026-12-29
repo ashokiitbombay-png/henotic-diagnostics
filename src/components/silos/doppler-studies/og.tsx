@@ -174,7 +174,7 @@ export default async function DopplerLocalityOgImage({
             paddingTop: '20px',
           }}
         >
-          <span>From ₹1,800 · Zero Contrast Dye · Zero Radiation · MD Waveform Reports</span>
+          <span>From ₹3,000 · Carotid/Renal/Obstetric ₹3,500 · Zero Contrast Dye</span>
           <span>Call 088793 27184</span>
         </div>
       </div>

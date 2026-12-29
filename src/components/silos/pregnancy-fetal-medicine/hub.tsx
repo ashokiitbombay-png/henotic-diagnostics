@@ -67,7 +67,7 @@ const HERO_ABS = toAbsolutePregnancyImageUrl(PREGNANCY_HERO_SERP_IMAGE);
 export const metadata: Metadata = {
   title: { absolute: 'Pregnancy & Fetal Medicine Hub (30 Scans) | Henotic' },
   description:
-    'PCPNDT-compliant Pregnancy & Fetal Medicine hub covering 10 clinical pillars & 30 prenatal scans from ₹1,400: NT Scan, Level 2 Anomaly, Growth, Doppler, Fetal Echo & BPP.',
+    'PCPNDT-compliant Pregnancy & Fetal Medicine hub covering 10 clinical pillars & 30 prenatal scans from ₹2,000: NT Scan, Level 2 Anomaly, Growth, Doppler, Fetal Echo & BPP.',
   alternates: { canonical: CANONICAL },
   robots: buildRobotsMetadata(true),
   openGraph: {
@@ -137,11 +137,11 @@ export default function PregnancyFetalMedicineHubPage() {
           </span>
           <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
             Henotic Diagnostics&apos; Pregnancy &amp; Fetal Medicine division delivers calm, ALARA-safe
-            in-center obstetric imaging starting from <strong>₹1,400</strong> — anchored by{' '}
-            <strong>First Trimester FMF NT Scan (₹2,200)</strong>,{' '}
-            <strong>ISUOG Level 2 Anomaly Scan (₹2,800)</strong>,{' '}
-            <strong>Growth + Fetal Doppler + BPP Triad (₹3,400)</strong>, and{' '}
-            <strong>Fetal Echocardiography (₹3,500)</strong> with MD Radiologist PDFs in 20–45
+            in-center obstetric imaging starting from <strong>₹2,000</strong> — anchored by{' '}
+            <strong>First Trimester FMF NT Scan (₹3,000)</strong>,{' '}
+            <strong>ISUOG Level 2 Anomaly Scan (₹4,000)</strong>,{' '}
+            <strong>Growth + Fetal Doppler + BPP Triad (₹4,000)</strong>, and{' '}
+            <strong>Fetal Echocardiography (₹4,500)</strong> with MD Radiologist PDFs in 20–45
             minutes. Strictly zero fetal sex determination.
           </p>
         </section>
@@ -174,7 +174,7 @@ export default function PregnancyFetalMedicineHubPage() {
                     loading="lazy"
                   />
                   <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-black">
-                    {pillar.startingPriceLabel ?? 'From ₹1,400'}
+                    {pillar.startingPriceLabel ?? 'From ₹2,000'}
                   </span>
                 </div>
                 <div className="p-5 sm:p-6 flex-1 flex flex-col">

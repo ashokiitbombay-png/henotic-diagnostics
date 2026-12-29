@@ -930,3 +930,236 @@ export async function sendBookingAlerts(payload: BookingAlertPayload): Promise<B
     patientEmail: unwrapSettled(patientEmailRes, payload.email),
   };
 }
+
+export interface PaymentReceiptNotificationPayload {
+  receiptId: string;
+  orderId?: string;
+  utrReference?: string;
+  amount: number;
+  serviceName: string;
+  paymentMethodLabel?: string;
+  patientName?: string;
+  patientPhone?: string;
+  patientEmail?: string;
+  verifiedAt?: string;
+}
+
+export interface PaymentReceiptNotificationSummary {
+  receiptId: string;
+  patientEmail: ChannelAlertResult;
+  patientWhatsApp: ChannelAlertResult;
+  patientWhatsAppReceiptUrl: string;
+}
+
+function formatInrPlain(amount: number): string {
+  const num = Number.isFinite(amount) ? Math.round(amount) : 0;
+  return `₹${num.toLocaleString('en-IN')}`;
+}
+
+/**
+ * Builds a pre-filled WhatsApp Web / API link so staff can dispatch an official
+ * verified payment receipt directly to the patient in 1 click.
+ */
+export function buildPatientPaymentReceiptWhatsAppUrl(params: {
+  patientPhone?: string;
+  patientName?: string;
+  serviceName?: string;
+  amount: number;
+  receiptId: string;
+  utrReference?: string;
+  paymentMethodLabel?: string;
+  verifiedAt?: string;
+}): string {
+  const lines = [
+    '*OFFICIAL PAYMENT RECEIPT — HENOTIC DIAGNOSTICS*',
+    WHATSAPP_DIVIDER,
+    'Status: *PAID & VERIFIED*',
+    `Receipt ID: ${params.receiptId}`,
+    params.utrReference ? `UTR / Payment Ref: ${params.utrReference}` : null,
+    `Amount Received: ${formatInrPlain(params.amount)}`,
+    params.paymentMethodLabel ? `Payment Mode: ${params.paymentMethodLabel}` : null,
+    params.serviceName ? `Test / Service: ${params.serviceName}` : null,
+    params.patientName ? `Patient: ${params.patientName}` : null,
+    params.verifiedAt
+      ? `Verified At: ${new Date(params.verifiedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })}`
+      : null,
+    WHATSAPP_DIVIDER,
+    `Beneficiary: Henotic Healthcare`,
+    `24/7 Helpline: ${DEFAULT_HELPLINE_DISPLAY}`,
+    'Thank you for choosing Henotic Diagnostics!',
+  ].filter(Boolean);
+
+  const encodedText = encodeURIComponent(lines.join('\n'));
+  const e164 = params.patientPhone ? toWhatsAppE164(params.patientPhone) : '';
+  return e164
+    ? `https://api.whatsapp.com/send?phone=${e164}&text=${encodedText}`
+    : `https://api.whatsapp.com/send?text=${encodedText}`;
+}
+
+async function sendPatientPaymentReceiptEmail(
+  payload: PaymentReceiptNotificationPayload
+): Promise<ChannelAlertResult> {
+  if (!isValidEmail(payload.patientEmail)) {
+    return { status: 'skipped', reason: 'No valid patient email provided' };
+  }
+
+  const smtp = resolveSmtpConfig();
+  const to = payload.patientEmail.trim();
+  if (!smtp.configured || !smtp.host || !smtp.user) {
+    return {
+      status: 'simulated',
+      recipient: to,
+      provider: 'mock',
+      reason: 'SMTP credentials not configured',
+    };
+  }
+
+  const safeName = escapeHtml(payload.patientName || 'Valued Patient');
+  const safeService = escapeHtml(payload.serviceName || 'Diagnostic Service');
+  const safeReceipt = escapeHtml(payload.receiptId);
+  const safeUtr = escapeHtml(payload.utrReference || payload.receiptId);
+  const safeMode = escapeHtml(payload.paymentMethodLabel || 'Online Payment');
+  const amountText = formatInrPlain(payload.amount);
+  const verifiedText = payload.verifiedAt
+    ? new Date(payload.verifiedAt).toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+    : formatIstTimestamp();
+
+  const subject = `Payment Verified & Receipt Issued: ${amountText} [${payload.receiptId}] — Henotic Diagnostics`;
+  const html = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;background:#ffffff;">
+      <div style="background:linear-gradient(135deg,#065f46 0%,#0f766e 100%);padding:22px 24px;color:#ffffff;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#a7f3d0;">
+          Henotic Healthcare &bull; Official Payment Receipt
+        </div>
+        <h2 style="margin:6px 0 0;font-size:20px;">Payment Verified (${amountText})</h2>
+      </div>
+      <div style="padding:22px 24px;color:#0f172a;font-size:14px;line-height:1.6;">
+        <p style="margin-top:0;">Dear <strong>${safeName}</strong>,</p>
+        <p>We confirm that your payment has been verified by our accounts team and marked as <strong>PAID &amp; VERIFIED</strong>.</p>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:16px 0;">
+          <p style="margin:4px 0;"><strong>Receipt ID:</strong> ${safeReceipt}</p>
+          <p style="margin:4px 0;"><strong>UTR / Payment Ref:</strong> ${safeUtr}</p>
+          <p style="margin:4px 0;"><strong>Amount Received:</strong> ${amountText}</p>
+          <p style="margin:4px 0;"><strong>Payment Mode:</strong> ${safeMode}</p>
+          <p style="margin:4px 0;"><strong>Test / Service:</strong> ${safeService}</p>
+          <p style="margin:4px 0;"><strong>Verified At (IST):</strong> ${escapeHtml(verifiedText)}</p>
+        </div>
+        <p>For appointment coordination or GST invoice queries, call <a href="tel:08879327184" style="color:#0f766e;font-weight:700;">${DEFAULT_HELPLINE_DISPLAY}</a> or message <a href="https://wa.me/918879327184" style="color:#059669;font-weight:700;">WhatsApp</a>.</p>
+        <p style="color:#64748b;font-size:12px;margin-bottom:0;">${DEFAULT_CLINIC_ADDRESS}</p>
+      </div>
+    </div>`;
+
+  const text = [
+    `OFFICIAL PAYMENT RECEIPT — HENOTIC DIAGNOSTICS`,
+    `Dear ${payload.patientName || 'Valued Patient'},`,
+    `Your payment of ${amountText} has been verified (Status: PAID & VERIFIED).`,
+    `Receipt ID: ${payload.receiptId}`,
+    `UTR / Payment Ref: ${payload.utrReference || payload.receiptId}`,
+    `Payment Mode: ${payload.paymentMethodLabel || 'Online Payment'}`,
+    `Test / Service: ${payload.serviceName || 'Diagnostic Service'}`,
+    `Verified At (IST): ${verifiedText}`,
+    `24/7 Helpline: ${DEFAULT_HELPLINE_DISPLAY}`,
+  ].join('\n');
+
+  try {
+    const info = await sendSmtpMail(smtp, {
+      from: `"Henotic Diagnostics Billing" <${smtp.from}>`,
+      to,
+      subject,
+      text,
+      html,
+    });
+    return {
+      status: 'sent',
+      recipient: to,
+      provider: 'smtp',
+      messageId: info?.messageId,
+    };
+  } catch (err) {
+    return {
+      status: 'failed',
+      recipient: to,
+      provider: 'smtp',
+      reason: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+async function sendPatientPaymentReceiptWhatsApp(
+  payload: PaymentReceiptNotificationPayload
+): Promise<ChannelAlertResult> {
+  const recipient = payload.patientPhone ? toWhatsAppE164(payload.patientPhone) : '';
+  if (!recipient) {
+    return { status: 'skipped', reason: 'Invalid patient mobile number' };
+  }
+
+  const messageText = `Official Payment Receipt — Henotic Diagnostics: Your payment of ${formatInrPlain(payload.amount)} for ${payload.serviceName} (Ref: ${payload.receiptId}${payload.utrReference ? `, UTR: ${payload.utrReference}` : ''}) is VERIFIED & PAID. Helpline: ${DEFAULT_HELPLINE_DISPLAY}.`;
+
+  const token = resolveWhatsAppToken();
+  const { endpoint } = await resolveWhatsAppEndpointAsync(token);
+
+  if (!endpoint || !token) {
+    return sendTwilioSmsFallback(recipient, messageText);
+  }
+
+  const textRes = await postWhatsAppGraph(endpoint, token, {
+    messaging_product: 'whatsapp',
+    to: recipient,
+    type: 'text',
+    text: { preview_url: false, body: messageText },
+  });
+
+  if (textRes.ok) {
+    return {
+      status: 'sent',
+      recipient,
+      provider: 'whatsapp',
+      messageId: textRes.messageId,
+    };
+  }
+
+  const twilioFallback = await sendTwilioSmsFallback(recipient, messageText);
+  if (twilioFallback.status === 'sent') return twilioFallback;
+
+  return {
+    status: 'failed',
+    recipient,
+    provider: 'whatsapp',
+    reason: formatWhatsAppErrorHint(textRes.code, textRes.message),
+  };
+}
+
+/**
+ * Dispatches verified payment receipt confirmation to the patient via Email and
+ * WhatsApp/SMS (never throws) and returns a 1-click WhatsApp receipt dispatch link.
+ */
+export async function sendPaymentVerifiedReceipt(
+  payload: PaymentReceiptNotificationPayload
+): Promise<PaymentReceiptNotificationSummary> {
+  const patientWhatsAppReceiptUrl = buildPatientPaymentReceiptWhatsAppUrl({
+    patientPhone: payload.patientPhone,
+    patientName: payload.patientName,
+    serviceName: payload.serviceName,
+    amount: payload.amount,
+    receiptId: payload.receiptId,
+    utrReference: payload.utrReference,
+    paymentMethodLabel: payload.paymentMethodLabel,
+    verifiedAt: payload.verifiedAt,
+  });
+
+  const [emailRes, waRes] = await Promise.allSettled([
+    sendPatientPaymentReceiptEmail(payload),
+    sendPatientPaymentReceiptWhatsApp(payload),
+  ]);
+
+  return {
+    receiptId: payload.receiptId,
+    patientEmail: unwrapSettled(emailRes, payload.patientEmail),
+    patientWhatsApp: unwrapSettled(waRes, payload.patientPhone),
+    patientWhatsAppReceiptUrl,
+  };
+}

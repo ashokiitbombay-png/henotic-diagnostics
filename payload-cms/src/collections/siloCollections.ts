@@ -582,3 +582,225 @@ export const InterventionalCardiologyPages: CollectionConfig = {
   },
   fields: buildAuthorityPageFields('interventional-cardiology-procedures' as CollectionSlug),
 };
+
+export const SpecialtySiloCategories: CollectionConfig = {
+  slug: 'specialty-silo-categories',
+  labels: {
+    singular: 'Specialty Silo Category',
+    plural: 'Specialty Silo Categories (5 Hubs)',
+  },
+  admin: {
+    useAsTitle: 'h1',
+    group: 'Specialty Authority Silos',
+    defaultColumns: ['slug', 'h1', 'collectionMode', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: {
+    afterChange: [createCollectionRevalidateHook('specialty-silo-categories')],
+  },
+  fields: [
+    { name: 'slug', type: 'text', required: true, unique: true, index: true },
+    { name: 'eyebrow', type: 'text' },
+    { name: 'h1', type: 'text', required: true },
+    { name: 'metaTitle', type: 'text' },
+    { name: 'metaDescription', type: 'textarea' },
+    { name: 'quickAnswer', type: 'textarea' },
+    { name: 'heroGradientClass', type: 'text' },
+    { name: 'accentBadgeClass', type: 'text' },
+    {
+      name: 'clinicalReviewer',
+      type: 'group',
+      fields: [
+        { name: 'name', type: 'text' },
+        { name: 'credentials', type: 'text' },
+        { name: 'role', type: 'text' },
+      ],
+    },
+    textArrayField('accreditationBadges'),
+    { name: 'modalityComparisonTitle', type: 'text' },
+    textArrayField('modalityComparisonHeaders'),
+    {
+      name: 'modalityComparisonRows',
+      type: 'array',
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'col1', type: 'text', required: true },
+        { name: 'col2', type: 'text', required: true },
+        { name: 'col3', type: 'text', required: true },
+      ],
+    },
+    {
+      name: 'prepProtocolCards',
+      type: 'array',
+      fields: [
+        { name: 'title', type: 'text', required: true },
+        { name: 'detail', type: 'textarea', required: true },
+      ],
+    },
+    { name: 'reportTatSummary', type: 'text' },
+    {
+      name: 'collectionMode',
+      type: 'select',
+      options: ['home', 'center', 'both'],
+      defaultValue: 'both',
+    },
+    { name: 'guideSlug', type: 'text' },
+    { name: 'guideTitle', type: 'text' },
+    { name: 'guideCtaSummary', type: 'textarea' },
+    textArrayField('featuredSlugs'),
+    {
+      name: 'faqs',
+      type: 'array',
+      fields: [
+        { name: 'question', type: 'text', required: true },
+        { name: 'answer', type: 'textarea', required: true },
+      ],
+    },
+    { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+  ],
+};
+
+export const SpecialtySiloServices: CollectionConfig = {
+  slug: 'specialty-silo-services',
+  labels: {
+    singular: 'Specialty Silo Service',
+    plural: 'Specialty Silo Services (79 Catalog)',
+  },
+  admin: {
+    useAsTitle: 'displayName',
+    group: 'Specialty Authority Silos',
+    defaultColumns: ['displayName', 'slug', 'category', 'reportTat', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: {
+    afterChange: [createCollectionRevalidateHook('specialty-silo-services')],
+  },
+  defaultSort: 'sortOrder',
+  fields: [
+    { name: 'slug', type: 'text', required: true, unique: true, index: true },
+    {
+      name: 'category',
+      type: 'select',
+      required: true,
+      index: true,
+      options: [
+        'cardiology',
+        'liver-tests',
+        'genomic-sequencing',
+        'microbiome-testing',
+        'urology-tests',
+        'genetic-testing',
+      ],
+    },
+    { name: 'displayName', type: 'text', required: true },
+    { name: 'metaTitle', type: 'text' },
+    { name: 'metaDescription', type: 'textarea' },
+    { name: 'h1', type: 'text', required: true },
+    { name: 'tagline', type: 'text' },
+    { name: 'quickAnswer', type: 'textarea' },
+    textArrayField('clinicalIndications'),
+    textArrayField('preparationSteps'),
+    { name: 'sampleOrModality', type: 'text' },
+    { name: 'reportTat', type: 'text' },
+    { name: 'clinicalNote', type: 'textarea' },
+    {
+      name: 'snomedOrLoincCode',
+      type: 'group',
+      fields: [
+        { name: 'system', type: 'select', options: ['SNOMED-CT', 'LOINC'] },
+        { name: 'code', type: 'text' },
+        { name: 'label', type: 'text' },
+      ],
+    },
+    {
+      name: 'faqs',
+      type: 'array',
+      fields: [
+        { name: 'question', type: 'text', required: true },
+        { name: 'answer', type: 'textarea', required: true },
+      ],
+    },
+    { name: 'sortOrder', type: 'number', defaultValue: 100, admin: { position: 'sidebar' } },
+    { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+  ],
+};
+
+export const SpecialtySiloGuides: CollectionConfig = {
+  slug: 'specialty-silo-guides',
+  labels: {
+    singular: 'Specialty Silo Guide',
+    plural: 'Specialty Silo Comparison Guides (5)',
+  },
+  admin: {
+    useAsTitle: 'keyword',
+    group: 'Specialty Authority Silos',
+    defaultColumns: ['keyword', 'slug', 'categorySlug', 'isActive'],
+  },
+  access: { read: () => true },
+  hooks: {
+    afterChange: [createCollectionRevalidateHook('specialty-silo-guides')],
+  },
+  fields: [
+    { name: 'slug', type: 'text', required: true, unique: true, index: true },
+    { name: 'categorySlug', type: 'text', required: true, index: true },
+    { name: 'categoryTitle', type: 'text' },
+    { name: 'keyword', type: 'text', required: true },
+    { name: 'eyebrow', type: 'text' },
+    { name: 'metaTitle', type: 'text' },
+    { name: 'metaDescription', type: 'textarea' },
+    { name: 'h1', type: 'text', required: true },
+    { name: 'heroSubtitle', type: 'textarea' },
+    { name: 'heroImage', type: 'text' },
+    { name: 'heroImageAlt', type: 'text' },
+    { name: 'quickAnswer', type: 'textarea' },
+    textArrayField('comparisonHeaders'),
+    {
+      name: 'comparisonRows',
+      type: 'array',
+      fields: [
+        { name: 'dimension', type: 'text', required: true },
+        { name: 'col1', type: 'text', required: true },
+        { name: 'col2', type: 'text', required: true },
+        { name: 'col3', type: 'text', required: true },
+      ],
+    },
+    {
+      name: 'decisionCards',
+      type: 'array',
+      fields: [
+        { name: 'cardId', type: 'text', required: true },
+        { name: 'badge', type: 'text' },
+        { name: 'title', type: 'text', required: true },
+        { name: 'recommended', type: 'text' },
+        { name: 'reason', type: 'textarea' },
+        { name: 'href', type: 'text' },
+        { name: 'ctaLabel', type: 'text' },
+      ],
+    },
+    {
+      name: 'sections',
+      type: 'array',
+      fields: [
+        { name: 'heading', type: 'text', required: true },
+        { name: 'body', type: 'textarea', required: true },
+      ],
+    },
+    {
+      name: 'faqs',
+      type: 'array',
+      fields: [
+        { name: 'question', type: 'text', required: true },
+        { name: 'answer', type: 'textarea', required: true },
+      ],
+    },
+    {
+      name: 'relatedServiceLinks',
+      type: 'array',
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'href', type: 'text', required: true },
+      ],
+    },
+    { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+  ],
+};

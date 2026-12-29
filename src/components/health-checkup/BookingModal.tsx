@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { Calendar, CircleCheck, X } from 'lucide-react';
+import { buildPayOnlineUrl } from '@/config/payment';
 import type { HealthPackage } from '@/config/health-checkup';
 import { LAB_PHONE_DISPLAY, LAB_PHONE_TEL, LAB_WHATSAPP_NUMBER, formatINR } from '@/config/health-checkup';
 import { useModalA11y } from './useModalA11y';
@@ -192,6 +194,19 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
               >
                 💬 Open &amp; Send on WhatsApp
               </a>
+              <Link
+                href={buildPayOnlineUrl({
+                  amount: selected?.offerPrice,
+                  service: selected?.title || pageKeyword,
+                  name: formData.name,
+                  phone: formData.phone,
+                  email: formData.email,
+                  ref: appointmentRef || undefined,
+                })}
+                className="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-600/20 transition-all"
+              >
+                Pay Online Now {selected ? `(₹${formatINR(selected.offerPrice)} · UPI / Bank)` : '(UPI / Bank)'}
+              </Link>
               <button type="button" onClick={closeAndReset} className="py-2.5 px-4 rounded-xl text-xs font-semibold text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition">
                 Close Window
               </button>

@@ -7,13 +7,18 @@ import { useEffect } from 'react';
  * Set NEXT_PUBLIC_FB_PIXEL_ID in .env.local to enable.
  * Get your Pixel ID from https://business.facebook.com → Events Manager
  */
+function isValidMetaPixelId(value?: string): value is string {
+  return /^\d{8,20}$/.test((value || '').trim());
+}
+
 export default function MetaPixel() {
-  const pixelId = process.env.NEXT_PUBLIC_FB_PIXEL_ID;
+  const rawPixelId = process.env.NEXT_PUBLIC_FB_PIXEL_ID;
+  const pixelId = isValidMetaPixelId(rawPixelId) ? rawPixelId.trim() : '';
 
   useEffect(() => {
     if (!pixelId) {
       if (process.env.NODE_ENV === 'development') {
-        console.info('ℹ️ [MetaPixel] NEXT_PUBLIC_FB_PIXEL_ID not set. Tracking disabled.');
+        console.info('ℹ️ [MetaPixel] NEXT_PUBLIC_FB_PIXEL_ID not set or invalid. Tracking disabled.');
       }
       return;
     }
