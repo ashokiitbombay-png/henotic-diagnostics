@@ -62,8 +62,13 @@ test.describe('Phase 4 E2E: /pay-online, /admin UTR Verification & /reports Port
 
     const qrImg = page.locator('img[src*="henotic-paytm-upi-qr.jpg"]').first();
     await expect(qrImg).toBeVisible();
-    const naturalWidth = await qrImg.evaluate((el: HTMLImageElement) => el.naturalWidth);
-    expect(naturalWidth).toBeGreaterThan(0);
+    await expect
+      .poll(
+        async () =>
+          qrImg.evaluate((el: HTMLImageElement) => (el.complete ? el.naturalWidth : 0)),
+        { timeout: 10_000 },
+      )
+      .toBeGreaterThan(0);
 
     guards.assertClean();
   });
