@@ -32,6 +32,9 @@ export default function LiverFibroscanSerpGalleryStrip({
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4">
           {images.map((img, idx) => {
             const absUrl = toAbsoluteLiverImageUrl(img.url);
+            const localOrCdnSrc = img.url.startsWith('https://www.henoticdiagnostics.com/')
+              ? img.url.slice('https://www.henoticdiagnostics.com'.length)
+              : img.url;
             return (
               <figure
                 key={`${absUrl}-${idx}`}
@@ -42,7 +45,7 @@ export default function LiverFibroscanSerpGalleryStrip({
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
                   <Image
-                    src={absUrl}
+                    src={localOrCdnSrc}
                     overrideSrc={absUrl}
                     alt={img.alt}
                     title={img.title}

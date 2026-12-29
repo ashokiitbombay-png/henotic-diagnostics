@@ -45,7 +45,7 @@ export function generatePseoTestSample(targetCount: number = 500): PseoTestUrl[]
   // 1. Canonical Static Core & Legal Pages (zero 301-redirect legacy routes)
   const staticPaths = [
     '/', '/about-us', '/contact', '/services', '/doctors', '/conditions',
-    '/blog', '/pricing', '/locations', '/leadership', '/gallery',
+    '/blog', '/pricing', '/pay-online', '/locations', '/leadership', '/gallery',
     '/privacy', '/terms', '/cancellation-policy', '/delivery-policy',
     '/grievance-policy', '/medical-disclaimer', '/refund-policy',
   ];
@@ -55,7 +55,7 @@ export function generatePseoTestSample(targetCount: number = 500): PseoTestUrl[]
   add('/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs', 'guide');
   add('/guides/128-slice-ct-scan-vs-hrct-vs-mri-vs-ultrasound', 'guide');
 
-  // 3. All 15 Dedicated Physical Silo Hubs, Primary Pillars, L4 Macro Hubs & 5-Segment Localities
+  // 3. All 18 Dedicated Physical Silo Hubs, Primary Pillars, L4 Macro Hubs & 5-Segment Localities
   const canonicalSiloUrls: Array<[string, PseoTestUrl['category']]> = [
     ['/services/genetic-testing', 'category'],
     ['/services/genetic-testing/whole-exome-sequencing', 'service'],
@@ -132,6 +132,20 @@ export function generatePseoTestSample(targetCount: number = 500): PseoTestUrl[]
     ['/services/ct-scans/ct-scan/navi-mumbai', 'region'],
     ['/services/ct-scans/hrct-chest/navi-mumbai/kharghar', 'location'],
     ['/services/ct-scans/ct-brain/pune/ravet', 'location'],
+
+    ['/services/pet-ct-scans', 'category'],
+    ['/services/pet-ct-scans/pet-ct', 'service'],
+    ['/services/pet-ct-scans/pet-ct/navi-mumbai', 'region'],
+    ['/services/pet-ct-scans/pet-ct/navi-mumbai/kharghar', 'location'],
+
+    ['/services/cardiology/interventional-cardiology', 'category'],
+    ['/services/cardiology/interventional-cardiology/coronary-angioplasty', 'service'],
+    ['/services/cardiology/interventional-cardiology/coronary-angioplasty/navi-mumbai', 'region'],
+    ['/services/cardiology/interventional-cardiology/coronary-angioplasty/navi-mumbai/kharghar', 'location'],
+
+    ['/services/liver-health/liver-fibrosis-assessment/liver-fibroscan', 'service'],
+    ['/services/liver-health/liver-fibrosis-assessment/liver-fibroscan/navi-mumbai', 'region'],
+    ['/services/liver-health/liver-fibrosis-assessment/liver-fibroscan/navi-mumbai/kharghar', 'location'],
   ];
   canonicalSiloUrls.forEach(([u, cat]) => add(u, cat));
 

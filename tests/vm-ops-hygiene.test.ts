@@ -198,6 +198,7 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
     expect(nextImageIdx).toBeGreaterThan(-1);
     const nextImageBlock = nginxConf.slice(nextImageIdx, nextImageIdx + 900);
     expect(nextImageBlock).toContain('proxy_hide_header Cache-Control;');
+    expect(nextImageBlock).toContain('proxy_hide_header Vary;');
     expect(nextImageBlock).toContain('add_header Cache-Control "public, max-age=31536000, immutable" always;');
     expect(nextImageBlock).toContain('proxy_cache_valid 200 30d;');
 
@@ -211,6 +212,8 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
 
     const rootEcosystem = readRepoFile('ecosystem.config.cjs');
     const vmEcosystem = readRepoFile('deploy/gcp-vm/ecosystem.config.cjs');
+    expect(rootEcosystem).toContain("node_args: '--dns-result-order=ipv4first'");
+    expect(vmEcosystem).toContain("node_args: '--dns-result-order=ipv4first'");
     expect(rootEcosystem).toContain("NODE_OPTIONS: localEnv.NODE_OPTIONS || '--dns-result-order=ipv4first'");
     expect(vmEcosystem).toContain("NODE_OPTIONS: localEnv.NODE_OPTIONS || '--dns-result-order=ipv4first'");
 

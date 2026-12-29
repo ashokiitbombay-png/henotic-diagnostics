@@ -151,9 +151,16 @@ export function getPartnerBySlug(slug: string): VerifiedPartnerRecord | undefine
   return ensureLoaded().bySlug.get(slug.toLowerCase());
 }
 
+const MACRO_REGION_ALIASES: Record<string, string> = {
+  'central-suburbs-mumbai': 'central-suburbs',
+  'western-suburbs-mumbai': 'western-suburbs',
+  'eastern-suburbs-mumbai': 'eastern-suburbs',
+};
+
 /** True if any active verified partner exists in the given region slug. */
 export function hasVerifiedPartnerInRegion(regionSlug: string): boolean {
-  const r = regionSlug.toLowerCase();
+  const raw = regionSlug.toLowerCase();
+  const r = MACRO_REGION_ALIASES[raw] ?? raw;
   return listPartners().some((p) => p.isActive && (p.regionGroup === r || p.regionSlugs.includes(r)));
 }
 

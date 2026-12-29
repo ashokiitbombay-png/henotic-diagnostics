@@ -5,6 +5,7 @@ import {
   QUALITY_GATE_VERSION,
   QUALITY_RULES,
 } from '@/lib/pseo/quality-gate';
+import { hasVerifiedPartnerInRegion } from '@/lib/pseo/partner-coverage';
 import { listAllPages, type PublishedPageRecord } from '@/lib/queries/published-pages';
 
 const BASE_RECORD: PublishedPageRecord = {
@@ -127,5 +128,25 @@ describe('Single-source quality gate (src/lib/pseo/quality-gate.ts)', () => {
     expect(verdict.pass).toBe(true);
     expect(verdict.score).toBe(100);
     expect(verdict.failedRules).toEqual([]);
+  });
+
+  it('normalizes Mumbai suburb macro-hub aliases in hasVerifiedPartnerInRegion and quality gate', () => {
+    expect(hasVerifiedPartnerInRegion('central-suburbs-mumbai')).toBe(true);
+    expect(hasVerifiedPartnerInRegion('western-suburbs-mumbai')).toBe(true);
+    expect(hasVerifiedPartnerInRegion('eastern-suburbs-mumbai')).toBe(true);
+    expect(hasVerifiedPartnerInRegion('unknown-region')).toBe(false);
+
+    const allPages = listAllPages();
+    for (const suffix of [
+      '/central-suburbs-mumbai',
+      '/western-suburbs-mumbai',
+      '/eastern-suburbs-mumbai',
+    ]) {
+      const sample = allPages.find((rec) => rec.path.endsWith(suffix));
+      expect(sample).toBeDefined();
+      const verdict = evaluatePublishedPageQuality(sample!);
+      expect(verdict.pass).toBe(true);
+      expect(verdict.failedRules).toEqual([]);
+    }
   });
 });

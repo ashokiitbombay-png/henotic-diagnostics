@@ -46,6 +46,7 @@ module.exports = {
       name: 'henotic-web',
       script: '/var/www/henotic-diagnostics/current/server.js',
       cwd: '/var/www/henotic-diagnostics/current',
+      node_args: '--dns-result-order=ipv4first',
       instances: 2,
       exec_mode: 'cluster',
       autorestart: true,

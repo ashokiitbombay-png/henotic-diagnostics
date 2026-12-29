@@ -52,6 +52,7 @@ module.exports = {
       name: 'henotic-web',
       script: path.join(APP_ROOT, 'current/server.js'),
       cwd: path.join(APP_ROOT, 'current'),
+      node_args: '--dns-result-order=ipv4first',
       instances: 2,
       exec_mode: 'cluster',
       autorestart: true,

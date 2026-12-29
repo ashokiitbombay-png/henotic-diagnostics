@@ -112,7 +112,7 @@ export default function HeroBlock({ title, description, locationName, regionName
                     priority
                     fetchPriority="high"
                     quality={75}
-                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    sizes="(max-width: 1024px) 92vw, 560px"
                   />
                 </div>
 

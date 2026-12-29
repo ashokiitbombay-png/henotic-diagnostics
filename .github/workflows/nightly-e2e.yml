@@ -1,0 +1,85 @@
+name: Nightly Production E2E Regression
+
+on:
+  schedule:
+    # 02:00 AM IST daily (20:30 UTC)
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+    inputs:
+      sample_count:
+        description: 'Number of canonical pSEO URLs to audit'
+        type: string
+        default: '500'
+      site_url:
+        description: 'Target base URL'
+        type: string
+        default: 'https://www.henoticdiagnostics.com'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-prod-e2e
+  cancel-in-progress: false
+
+jobs:
+  pseo-regression:
+    name: Production PSEO Regression & Sitemap Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify Live XML Sitemap Index & Shards
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://www.henoticdiagnostics.com' }}
+        run: |
+          node -e '
+            const site = (process.env.SITE_URL || "https://www.henoticdiagnostics.com").replace(/\/+$/, "");
+            const retiredRe = /sonoview|prabha\s*ranjana|dr-prabha-ranjana/i;
+            (async () => {
+              const idxRes = await fetch(`${site}/sitemap.xml`, { signal: AbortSignal.timeout(30000) });
+              if (idxRes.status !== 200) throw new Error(`sitemap.xml returned HTTP ${idxRes.status}`);
+              const idxXml = await idxRes.text();
+              const shards = [...idxXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+              if (shards.length === 0) throw new Error("sitemap.xml contains zero shard URLs");
+              let totalUrls = 0;
+              for (const shardUrl of shards) {
+                const res = await fetch(shardUrl, { signal: AbortSignal.timeout(30000) });
+                if (res.status !== 200) throw new Error(`${shardUrl} returned HTTP ${res.status}`);
+                const xml = await res.text();
+                if (!xml.includes("<urlset") || !xml.includes("</urlset>")) {
+                  throw new Error(`${shardUrl} is not valid <urlset> XML`);
+                }
+                if (retiredRe.test(xml)) {
+                  throw new Error(`${shardUrl} contains retired partner token`);
+                }
+                totalUrls += (xml.match(/<url>/g) || []).length;
+              }
+              console.log(`PASS: ${shards.length} shards verified, ${totalUrls} total URLs, 0 retired tokens.`);
+            })().catch((err) => { console.error("FAIL:", err); process.exit(1); });
+          '
+
+      - name: Run Production PSEO Playwright Regression (PSEO_SAMPLE_COUNT=500)
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://www.henoticdiagnostics.com' }}
+          PSEO_SAMPLE_COUNT: ${{ inputs.sample_count || '500' }}
+        run: npx playwright test tests/pseo-regression.spec.ts --workers=4
+
+      - name: Upload Playwright Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-pseo-playwright-report
+          path: playwright-report/
+          retention-days: 14
