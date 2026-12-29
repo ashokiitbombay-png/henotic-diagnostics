@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 
 import {
   ArrowRight,
@@ -132,11 +133,14 @@ export default function MriDetailModals({
 
               <div className="flex-1 space-y-5 overflow-y-auto p-5">
                 <div className={`overflow-hidden rounded-2xl border p-4 ${activeDrawerCategory.archTheme.archBg} ${activeDrawerCategory.archTheme.accentBorder}`}>
-                  <img
+                  <Image
                     src={activeDrawerCategory.imageUrl}
                     alt={activeDrawerCategory.imageAlt}
                     className="mx-auto h-44 w-auto object-contain"
-                    loading="lazy"
+                    width={400}
+                    height={300}
+                    sizes="(max-width: 768px) 80vw, 320px"
+                    quality={75}
                   />
                 </div>
                 <p className="text-sm leading-relaxed text-slate-700">
@@ -244,10 +248,14 @@ export default function MriDetailModals({
             </div>
             <div className="space-y-4 p-6">
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                <img
+                <Image
                   src={selectedCert.certImage}
                   alt={`${selectedCert.name} certificate`}
                   className="mx-auto max-h-[55vh] w-auto rounded-lg object-contain"
+                  width={1200}
+                  height={900}
+                  sizes="(max-width: 768px) 92vw, 760px"
+                  quality={75}
                 />
               </div>
               <p className="text-xs font-semibold text-[#0F4C81]">{selectedCert.authority}</p>
@@ -311,10 +319,14 @@ export default function MriDetailModals({
                 </button>
               </div>
               <div className="relative bg-slate-950">
-                <img
+                <Image
                   src={selectedFacility.image}
                   alt={selectedFacility.alt}
                   className={`max-h-[60vh] w-full object-contain ${selectedFacility.objectPosition}`}
+                  width={1200}
+                  height={900}
+                  sizes="(max-width: 768px) 92vw, 760px"
+                  quality={75}
                 />
                 <button
                   type="button"
@@ -383,10 +395,14 @@ export default function MriDetailModals({
                 </button>
               </div>
               <div className="relative bg-slate-950 p-4">
-                <img
+                <Image
                   src={selectedAward.image}
                   alt={selectedAward.title}
                   className="mx-auto max-h-[55vh] w-auto rounded-lg object-contain"
+                  width={1200}
+                  height={900}
+                  sizes="(max-width: 768px) 92vw, 760px"
+                  quality={75}
                 />
                 <button
                   type="button"

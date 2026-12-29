@@ -1532,7 +1532,7 @@ export default function LiverFibroscanInteractiveSuite({
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
-            <img src={lightboxImg.src} alt={lightboxImg.alt} className="max-h-[80vh] w-auto object-contain" />
+            <Image src={lightboxImg.src} alt={lightboxImg.alt} className="max-h-[80vh] w-auto object-contain" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
             {lightboxImg.caption && <p className="px-4 py-3 text-xs font-semibold text-white">{lightboxImg.caption}</p>}
           </div>
         </div>
@@ -1551,7 +1551,7 @@ export default function LiverFibroscanInteractiveSuite({
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <img src={activeCert.certImage} alt={activeCert.name} className="max-h-[70vh] w-full rounded-xl object-contain" />
+            <Image src={activeCert.certImage} alt={activeCert.name} className="max-h-[70vh] w-full rounded-xl object-contain" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
           </div>
         </div>
       )}

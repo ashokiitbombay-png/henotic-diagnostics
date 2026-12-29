@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 
 import Link from 'next/link';
 import {
@@ -60,10 +61,14 @@ export function PregnancyProtocolDrawer({
 
         <div className="p-5 sm:p-6 space-y-5 flex-1">
           <div className="rounded-2xl overflow-hidden border border-purple-100 aspect-[16/9] bg-slate-900">
-            <img
+            <Image
               src={service.imageUrl}
               alt={`${service.name} at Henotic Diagnostics`}
               className="w-full h-full object-cover"
+              width={960}
+              height={540}
+              sizes="(max-width: 768px) 92vw, 640px"
+              quality={75}
             />
           </div>
 
@@ -218,10 +223,14 @@ export function PregnancyCertificateLightbox({
             <X className="w-5 h-5" />
           </button>
         </div>
-        <img
+        <Image
           src={certificate.certImage}
           alt={certificate.name}
           className="w-full max-h-[70vh] object-contain rounded-xl border border-slate-200"
+          width={1200}
+          height={900}
+          sizes="(max-width: 768px) 92vw, 760px"
+          quality={75}
         />
         <p className="text-xs text-slate-700">{certificate.desc}</p>
       </div>
@@ -264,10 +273,14 @@ export function PregnancyAwardLightbox({
             <X className="w-5 h-5" />
           </button>
         </div>
-        <img
+        <Image
           src={award.image}
           alt={award.title}
           className="w-full max-h-[65vh] object-contain rounded-xl border border-slate-200"
+          width={1200}
+          height={900}
+          sizes="(max-width: 768px) 92vw, 760px"
+          quality={75}
         />
         <p className="text-xs text-slate-700">{award.description}</p>
       </div>

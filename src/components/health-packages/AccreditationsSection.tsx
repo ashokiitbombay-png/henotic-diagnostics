@@ -85,10 +85,14 @@ export default function AccreditationsSection() {
             <h4 className="text-lg font-black text-gray-900 mb-1">{selectedCertModal.name}</h4>
             <p className="text-xs text-gray-500 mb-4">{selectedCertModal.authority}</p>
             <div className="rounded-2xl overflow-hidden bg-gray-50 p-2 border border-gray-200 flex items-center justify-center">
-              <img 
+              <Image 
                 src={selectedCertModal.certImage} 
                 alt={`${selectedCertModal.name} Official Accreditation`}
                 className="max-h-[500px] w-auto object-contain rounded-xl"
+                width={1200}
+                height={900}
+                sizes="(max-width: 768px) 92vw, 760px"
+                quality={75}
               />
             </div>
           </div>

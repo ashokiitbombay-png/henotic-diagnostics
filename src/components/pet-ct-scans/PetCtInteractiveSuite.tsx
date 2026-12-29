@@ -1641,7 +1641,7 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
           onClick={() => setLightboxImage(null)}
         >
           <div className="max-w-4xl overflow-hidden rounded-3xl bg-slate-900 text-white" onClick={(e) => e.stopPropagation()}>
-            <img src={lightboxImage.image} alt={lightboxImage.alt} className="max-h-[75vh] w-full object-contain" />
+            <Image src={lightboxImage.image} alt={lightboxImage.alt} className="max-h-[75vh] w-full object-contain" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
             <div className="flex items-center justify-between p-4">
               <div>
                 <p className="text-sm font-black">{lightboxImage.title}</p>
@@ -1686,10 +1686,14 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <img
-              src={certModal ? certModal.certImage : awardModal?.image}
-              alt={certModal ? certModal.name : awardModal?.title}
+            <Image
+              src={(certModal ? certModal.certImage : awardModal?.image) || ''}
+              alt={(certModal ? certModal.name : awardModal?.title) || 'Henotic Diagnostics accreditation'}
               className="mx-auto max-h-[65vh] w-auto object-contain"
+              width={1200}
+              height={900}
+              sizes="(max-width: 768px) 92vw, 760px"
+              quality={75}
             />
           </div>
         </div>

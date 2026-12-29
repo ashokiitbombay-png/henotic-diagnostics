@@ -60,7 +60,7 @@ export default function CertificatesSection({ certificates }: { certificates: Ce
             <h3 id="hc-cert-modal-title" className="text-lg font-black text-gray-900 mb-1 pr-10">{active.name}</h3>
             <p className="text-xs text-gray-500 mb-4">{active.authority}</p>
             <div className="rounded-2xl overflow-hidden bg-gray-50 p-2 border border-gray-200 flex items-center justify-center">
-              <img src={active.certImage} alt={`${active.name} official certificate issued to Henotic Diagnostics`} className="max-h-[70vh] w-auto object-contain rounded-xl" />
+              <Image src={active.certImage} alt={`${active.name} official certificate issued to Henotic Diagnostics`} className="max-h-[70vh] w-auto object-contain rounded-xl" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
             </div>
           </div>
         </div>

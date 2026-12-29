@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 
 import { useEffect } from 'react';
 import Link from 'next/link';
@@ -75,11 +76,14 @@ export function BreastProtocolDrawer({
 
         <div className="p-5 sm:p-6 space-y-5 flex-1">
           <div className="aspect-video w-full rounded-xl overflow-hidden border border-[#ead9df]">
-            <img
+            <Image
               src={service.image}
               alt={service.imageAlt}
               className="w-full h-full object-cover"
-              loading="lazy"
+              width={960}
+              height={540}
+              sizes="(max-width: 768px) 92vw, 640px"
+              quality={75}
             />
           </div>
 
@@ -207,10 +211,14 @@ export function BreastCertificateModal({
           </button>
         </div>
         <div className="p-5 space-y-3">
-          <img
+          <Image
             src={cert.certImage}
             alt={`${cert.name} accreditation certificate`}
             className="w-full max-h-[60vh] object-contain rounded-xl border border-[#ead9df] bg-slate-50"
+            width={1200}
+            height={900}
+            sizes="(max-width: 768px) 92vw, 760px"
+            quality={75}
           />
           <p className="text-xs font-bold text-[#831843]">{cert.authority}</p>
           <p className="text-xs text-[#5a4552] leading-relaxed">{cert.desc}</p>
@@ -254,10 +262,14 @@ export function BreastAwardModal({
           </button>
         </div>
         <div className="p-5 space-y-3">
-          <img
+          <Image
             src={award.image}
             alt={award.title}
             className="w-full max-h-[55vh] object-contain rounded-xl border border-[#ead9df] bg-slate-50"
+            width={1200}
+            height={900}
+            sizes="(max-width: 768px) 92vw, 760px"
+            quality={75}
           />
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             <span className="px-2.5 py-0.5 rounded-full bg-[#fdf2f8] text-[#be185d] font-bold">

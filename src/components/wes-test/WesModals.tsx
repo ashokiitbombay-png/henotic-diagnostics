@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
@@ -43,7 +44,7 @@ export function WesCertificateModal({
             <X className="w-5 h-5" />
           </button>
         </div>
-        <img src={cert.certImage} alt={cert.name} className="w-full max-h-[65vh] object-contain rounded-xl border border-slate-200 bg-slate-50" />
+        <Image src={cert.certImage} alt={cert.name} className="w-full max-h-[65vh] object-contain rounded-xl border border-slate-200 bg-slate-50" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
         <p className="text-xs sm:text-sm text-slate-600">{cert.desc}</p>
       </div>
     </div>
@@ -72,7 +73,7 @@ export function WesAwardModal({
             <X className="w-5 h-5" />
           </button>
         </div>
-        <img src={award.image} alt={award.title} className="w-full max-h-[50vh] object-contain rounded-xl bg-slate-50 p-4 border border-slate-200" />
+        <Image src={award.image} alt={award.title} className="w-full max-h-[50vh] object-contain rounded-xl bg-slate-50 p-4 border border-slate-200" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
         <p className="text-xs font-bold text-purple-700">{award.organization}</p>
         <p className="text-sm text-slate-600 leading-relaxed">{award.description}</p>
       </div>

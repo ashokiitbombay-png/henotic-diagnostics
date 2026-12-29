@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 
 import { useEffect } from 'react';
 import Link from 'next/link';
@@ -77,7 +78,7 @@ export function FertilityProtocolDrawer({
 
         <div className="p-5 sm:p-6 space-y-5 flex-1">
           <div className="aspect-video w-full rounded-xl overflow-hidden border border-[#dde4da]">
-            <img src={service.image} alt={service.imageAlt} className="w-full h-full object-cover" />
+            <Image src={service.image} alt={service.imageAlt} className="w-full h-full object-cover" width={960} height={540} sizes="(max-width: 768px) 92vw, 640px" quality={75} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -226,10 +227,14 @@ export function CertificateLightbox({
           </button>
         </div>
         <div className="p-4 sm:p-6 bg-[#faf9f5] max-h-[75vh] overflow-y-auto">
-          <img
+          <Image
             src={cert.certImage}
             alt={cert.name}
             className="w-full rounded-xl border border-[#dde4da] bg-white object-contain max-h-[55vh]"
+            width={1200}
+            height={900}
+            sizes="(max-width: 768px) 92vw, 760px"
+            quality={75}
           />
           <p className="text-xs text-[#4b5c54] mt-3 leading-relaxed">{cert.desc}</p>
         </div>
@@ -287,10 +292,14 @@ export function AwardLightbox({
           </button>
         </div>
         <div className="p-4 sm:p-6 bg-[#faf9f5] space-y-3">
-          <img
+          <Image
             src={award.image}
             alt={award.title}
             className="w-full rounded-xl border border-[#dde4da] bg-white object-contain max-h-[52vh]"
+            width={1200}
+            height={900}
+            sizes="(max-width: 768px) 92vw, 760px"
+            quality={75}
           />
           <p className="text-xs font-bold text-[#115e59]">{award.organization}</p>
           <p className="text-xs text-[#4b5c54] leading-relaxed">{award.description}</p>

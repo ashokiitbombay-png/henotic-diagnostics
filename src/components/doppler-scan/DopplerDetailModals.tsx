@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Clock, Radio, ShieldCheck, X } from 'lucide-react';
@@ -162,10 +163,14 @@ export function CertificateLightbox({
           </button>
         </div>
         <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 max-h-[60vh] flex items-center justify-center">
-          <img
+          <Image
             src={certificate.certImage}
             alt={certificate.name}
             className="max-h-[58vh] w-auto object-contain"
+            width={1200}
+            height={900}
+            sizes="(max-width: 768px) 92vw, 760px"
+            quality={75}
           />
         </div>
         <p className="text-sm text-slate-600">{certificate.desc}</p>
@@ -211,10 +216,14 @@ export function AwardLightbox({
           </button>
         </div>
         <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 max-h-[55vh] flex items-center justify-center">
-          <img
+          <Image
             src={award.image}
             alt={award.title}
             className="max-h-[52vh] w-auto object-contain"
+            width={1200}
+            height={900}
+            sizes="(max-width: 768px) 92vw, 760px"
+            quality={75}
           />
         </div>
         <p className="text-sm text-slate-600">{award.description}</p>

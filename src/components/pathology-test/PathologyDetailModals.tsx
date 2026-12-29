@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 
 import Link from 'next/link';
 import {
@@ -58,7 +59,7 @@ export function PathologyProtocolDrawer({ service, onClose, onBook }: ProtocolDr
 
         <div className="p-5 space-y-5 flex-1">
           <div className="rounded-2xl overflow-hidden aspect-[16/9] border border-rose-100 bg-slate-900">
-            <img src={service.image} alt={service.imageAlt} className="w-full h-full object-cover" />
+            <Image src={service.image} alt={service.imageAlt} className="w-full h-full object-cover" width={960} height={540} sizes="(max-width: 768px) 92vw, 640px" quality={75} />
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -207,7 +208,7 @@ export function PathologyCertLightbox({
         </div>
         <div className="p-5 space-y-3">
           <div className="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden max-h-[60vh] flex items-center justify-center">
-            <img src={cert.certImage} alt={cert.name} className="w-full h-auto max-h-[58vh] object-contain" />
+            <Image src={cert.certImage} alt={cert.name} className="w-full h-auto max-h-[58vh] object-contain" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
           </div>
           <p className="text-xs text-slate-700 leading-relaxed">{cert.desc}</p>
         </div>
@@ -257,7 +258,7 @@ export function PathologyAwardLightbox({
         </div>
         <div className="p-5 space-y-3">
           <div className="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden max-h-[56vh] flex items-center justify-center">
-            <img src={award.image} alt={award.title} className="w-full h-auto max-h-[54vh] object-contain" />
+            <Image src={award.image} alt={award.title} className="w-full h-auto max-h-[54vh] object-contain" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
           </div>
           <p className="text-xs text-slate-700 leading-relaxed">{award.description}</p>
         </div>

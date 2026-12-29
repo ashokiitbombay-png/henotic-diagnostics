@@ -27,8 +27,8 @@ const CDN = 'https://cdn.henoticdiagnostics.com';
 
 export const CT_IMAGES = {
   hero128Machine: `${CDN}/CT%20SCAN/hero/128-slice-ct-scan-machine-henotic-diagnostics-mobile-no-bg.webp`,
-  heroWideBanner: `${CDN}/Hero%20Section/ct-scan-henotic-diagnostics_cta.webp`,
-  heroBrainBanner: `${CDN}/Hero%20Section/ct-brain-henotic-diagnostics_cta.webp`,
+  heroWideBanner: `${CDN}/Hero%20Image/ct-scan-henotic-diagnostics_cta.webp`,
+  heroBrainBanner: `${CDN}/Hero%20Image/ct-brain-henotic-diagnostics_cta.webp`,
   brainEntAnatomy: `${CDN}/CT%20SCAN/content/ct-brain-head-ent-anatomy-henotic-diagnostics-mobile-no-bg.webp`,
   chestHrctAnatomy: `${CDN}/CT%20SCAN/content/ct-chest-hrct-multiregion-anatomy-henotic-diagnostics-mobile-no-bg.webp`,
   abdomenKubAnatomy: `${CDN}/CT%20SCAN/content/ct-abdomen-pelvis-kub-anatomy-henotic-diagnostics-mobile-no-bg.webp`,

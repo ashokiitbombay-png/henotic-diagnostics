@@ -138,7 +138,7 @@ export default function AwardsCoverflow({ awards }: { awards: AwardItem[] }) {
             </button>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
               <div className="relative bg-[#0d061c] p-4 rounded-2xl border border-white/20 flex items-center justify-center shadow-inner">
-                <img src={selected.image} alt={`${selected.title} certificate`} className="max-h-[350px] w-auto object-contain rounded-lg" />
+                <Image src={selected.image} alt={`${selected.title} certificate`} className="max-h-[350px] w-auto object-contain rounded-lg" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
               </div>
               <div className="flex flex-col justify-center space-y-3 text-left text-white">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-pink-300">{selected.category} • {selected.year}</span>

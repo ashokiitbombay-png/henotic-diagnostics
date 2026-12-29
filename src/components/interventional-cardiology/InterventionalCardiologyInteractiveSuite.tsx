@@ -1480,10 +1480,14 @@ export default function InterventionalCardiologyInteractiveSuite({
             >
               <X className="h-5 w-5" />
             </button>
-            <img
+            <Image
               src={lightboxImage.image}
               alt={lightboxImage.alt}
               className="max-h-[80vh] w-auto rounded-2xl object-contain"
+              width={1200}
+              height={900}
+              sizes="(max-width: 768px) 92vw, 760px"
+              quality={75}
             />
             <p className="mt-2 text-center text-sm font-bold text-white">{lightboxImage.title}</p>
           </div>
@@ -1510,10 +1514,14 @@ export default function InterventionalCardiologyInteractiveSuite({
             </button>
             <h3 className="text-lg font-black text-slate-950">{certModal.name}</h3>
             <p className="text-xs text-slate-500">{certModal.authority}</p>
-            <img
+            <Image
               src={certModal.certImage}
               alt={certModal.name}
               className="mt-4 max-h-[65vh] w-full rounded-xl object-contain"
+              width={1200}
+              height={900}
+              sizes="(max-width: 768px) 92vw, 760px"
+              quality={75}
             />
           </div>
         </div>

@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 
 import { Download, ExternalLink, FileText, X } from 'lucide-react';
 import type { DexaAwardItem, DexaCertificateItem } from '@/config/dexa-scan';
@@ -45,10 +46,14 @@ export function DexaCertificateModal({
           </button>
         </div>
         <div className="p-4 sm:p-6 bg-slate-50 max-h-[75vh] overflow-auto flex justify-center">
-          <img
+          <Image
             src={cert.certImage}
             alt={`${cert.name} Official Accreditation Certificate - Henotic Diagnostics`}
             className="max-w-full h-auto rounded-xl border border-slate-200 shadow-sm bg-white"
+            width={1200}
+            height={900}
+            sizes="(max-width: 768px) 92vw, 760px"
+            quality={75}
           />
         </div>
       </div>
@@ -98,10 +103,14 @@ export function DexaAwardModal({
         </div>
         <div className="p-5 sm:p-6 space-y-4">
           <div className="rounded-2xl bg-purple-50/70 border border-purple-100 p-4 flex justify-center">
-            <img
+            <Image
               src={award.image}
               alt={`${award.title} - Henotic Diagnostics`}
               className="max-h-72 w-auto object-contain"
+              width={1200}
+              height={900}
+              sizes="(max-width: 768px) 92vw, 760px"
+              quality={75}
             />
           </div>
           <div>

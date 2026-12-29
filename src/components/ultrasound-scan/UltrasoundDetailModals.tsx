@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 
 import React from 'react';
 import Link from 'next/link';
@@ -28,10 +29,14 @@ export function ServiceDetailModal({
     >
       <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-purple-100">
         <div className="relative h-48 sm:h-56 overflow-hidden">
-          <img
+          <Image
             src={service.imageUrl}
             alt={service.name}
             className="w-full h-full object-cover"
+            width={960}
+            height={540}
+            sizes="(max-width: 768px) 92vw, 640px"
+            quality={75}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
           <button
@@ -168,7 +173,7 @@ export function TrustLightboxModal({
           <X className="w-4 h-4" />
         </button>
         <div className="bg-slate-100 flex items-center justify-center p-4 max-h-[65vh] overflow-hidden">
-          <img src={image} alt={title} className="max-h-[58vh] w-auto object-contain rounded-xl" />
+          <Image src={image} alt={title} className="max-h-[58vh] w-auto object-contain rounded-xl" width={1200} height={900} sizes="(max-width: 768px) 92vw, 760px" quality={75} />
         </div>
         <div className="p-5 sm:p-6">
           <h3 className="text-lg font-black text-slate-900">{title}</h3>

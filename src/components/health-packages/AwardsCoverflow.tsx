@@ -201,10 +201,14 @@ export default function AwardsCoverflow() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
               <div className="relative bg-[#0d061c] p-4 rounded-2xl border border-white/20 flex items-center justify-center shadow-inner">
-                <img
+                <Image
                   src={selectedAward.image}
                   alt={selectedAward.title}
                   className="max-h-[350px] w-auto object-contain rounded-lg"
+                  width={1200}
+                  height={900}
+                  sizes="(max-width: 768px) 92vw, 760px"
+                  quality={75}
                 />
               </div>
 

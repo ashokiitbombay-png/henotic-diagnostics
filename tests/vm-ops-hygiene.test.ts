@@ -203,9 +203,16 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
 
     const faviconIdx = nginxConf.indexOf('location = /favicon.ico {');
     expect(faviconIdx).toBeGreaterThan(-1);
-    const faviconBlock = nginxConf.slice(faviconIdx, faviconIdx + 600);
+    const faviconBlock = nginxConf.slice(faviconIdx, faviconIdx + 700);
+    expect(faviconBlock).toContain('proxy_hide_header Cache-Control;');
+    expect(faviconBlock).toContain('proxy_hide_header X-Robots-Tag;');
     expect(faviconBlock).toContain('add_header Cache-Control "public, max-age=31536000, immutable" always;');
     expect(faviconBlock).toContain('add_header X-Robots-Tag "noindex, nofollow" always;');
+
+    const rootEcosystem = readRepoFile('ecosystem.config.cjs');
+    const vmEcosystem = readRepoFile('deploy/gcp-vm/ecosystem.config.cjs');
+    expect(rootEcosystem).toContain("NODE_OPTIONS: localEnv.NODE_OPTIONS || '--dns-result-order=ipv4first'");
+    expect(vmEcosystem).toContain("NODE_OPTIONS: localEnv.NODE_OPTIONS || '--dns-result-order=ipv4first'");
 
     const apiIdx = nginxConf.indexOf('location ^~ /api/ {');
     const toolsIdx = nginxConf.indexOf('location ~ ^/(booking-system|seo-image-optimizer)(/|$) {');
