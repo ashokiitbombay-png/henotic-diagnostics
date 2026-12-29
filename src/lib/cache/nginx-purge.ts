@@ -151,6 +151,18 @@ export function resolvePathsForContent(contentType: string, slug: string): strin
       return cleanSlug
         ? [`/services/liver-health/liver-fibrosis-assessment/${cleanSlug}`]
         : ['/services/liver-health/liver-fibrosis-assessment'];
+    case 'specialty-silo-category':
+      return cleanSlug
+        ? [`/services/${cleanSlug}`, '/sitemap']
+        : ['/services', '/sitemap'];
+    case 'specialty-silo-service':
+      return cleanSlug
+        ? [`/services/${cleanSlug}`, '/sitemap']
+        : ['/services', '/sitemap'];
+    case 'specialty-silo-guide':
+      return cleanSlug
+        ? [`/guides/${cleanSlug}`, '/guides', '/sitemap']
+        : ['/guides', '/sitemap'];
     case 'nipt-tests':
       return ['/services/prenatal-testing', '/services/prenatal-testing/nipt-test'];
     case 'nipt-page':

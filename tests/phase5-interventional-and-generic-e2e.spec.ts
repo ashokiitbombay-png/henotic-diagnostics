@@ -233,6 +233,14 @@ test.describe('Phase 5 — Phase 4 Upgraded Generic Silos & 5 Comparison Guides 
       const html = await page.content();
       expect(html).not.toContain(LEGACY_GCS_BUCKET);
       expect(collectJsonLdTypesFromHtml(html).has('ImageGallery')).toBe(true);
+
+      if (url === '/services/cardiology') {
+        const searchBox = page.getByRole('searchbox');
+        await expect(searchBox).toBeVisible();
+        await searchBox.fill('Holter');
+        await expect(page.getByText(/Holter Monitoring/i).first()).toBeVisible();
+        await expect(page.getByText('₹6,500').first()).toBeVisible();
+      }
     });
   }
 
@@ -278,6 +286,7 @@ test.describe('Phase 5 — Phase 4 Upgraded Generic Silos & 5 Comparison Guides 
 
     const html = await page.content();
     expect(html).toContain('410210');
+    expect(html).toContain('2D Echocardiography');
     expect(html).not.toContain(LEGACY_GCS_BUCKET);
     expect(collectJsonLdTypesFromHtml(html).has('ImageGallery')).toBe(true);
   });

@@ -1289,6 +1289,85 @@ export interface PayloadLiverFibroscanTrust {
   testimonials?: Array<{ name: string; service?: string; quote: string; image?: PayloadMediaUpload | string | null; imageUrl?: string; rating?: number }>;
 }
 
+// ── Specialty Generic Authority Silo Content ─────────────────────────────
+export interface PayloadSpecialtySiloCategory {
+  id: string;
+  slug: string;
+  eyebrow?: string;
+  h1: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  quickAnswer?: string;
+  heroGradientClass?: string;
+  accentBadgeClass?: string;
+  clinicalReviewer?: { name?: string; credentials?: string; role?: string };
+  accreditationBadges?: PayloadTextRow[];
+  modalityComparisonTitle?: string;
+  modalityComparisonHeaders?: PayloadTextRow[];
+  modalityComparisonRows?: Array<{ label: string; col1: string; col2: string; col3: string }>;
+  prepProtocolCards?: Array<{ title: string; detail: string }>;
+  reportTatSummary?: string;
+  collectionMode?: 'home' | 'center' | 'both';
+  guideSlug?: string;
+  guideTitle?: string;
+  guideCtaSummary?: string;
+  featuredSlugs?: PayloadTextRow[];
+  faqs?: Array<{ question: string; answer: string }>;
+  isActive?: boolean;
+}
+
+export interface PayloadSpecialtySiloService {
+  id: string;
+  slug: string;
+  category: string;
+  displayName: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1: string;
+  tagline?: string;
+  quickAnswer?: string;
+  clinicalIndications?: PayloadTextRow[];
+  preparationSteps?: PayloadTextRow[];
+  sampleOrModality?: string;
+  reportTat?: string;
+  clinicalNote?: string;
+  snomedOrLoincCode?: { system?: 'SNOMED-CT' | 'LOINC'; code?: string; label?: string };
+  faqs?: Array<{ question: string; answer: string }>;
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export interface PayloadSpecialtySiloGuide {
+  id: string;
+  slug: string;
+  categorySlug: string;
+  categoryTitle?: string;
+  keyword: string;
+  eyebrow?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  h1: string;
+  heroSubtitle?: string;
+  heroImage?: string;
+  heroImageAlt?: string;
+  quickAnswer?: string;
+  comparisonHeaders?: PayloadTextRow[];
+  comparisonRows?: Array<{ dimension: string; col1: string; col2: string; col3: string }>;
+  decisionCards?: Array<{
+    cardId: string;
+    badge?: string;
+    title: string;
+    recommended?: string;
+    reason?: string;
+    href?: string;
+    ctaLabel?: string;
+  }>;
+  sections?: Array<{ heading: string; body: string }>;
+  faqs?: Array<{ question: string; answer: string }>;
+  relatedServiceLinks?: Array<{ label: string; href: string }>;
+  isActive?: boolean;
+}
+
 /** Payload global slug → document type mapping */
 export interface PayloadGlobalMap {
   'health-checkup-trust': PayloadHealthCheckupTrust;
@@ -1370,6 +1449,9 @@ export interface PayloadCollectionMap {
   'interventional-cardiology-pages': PayloadInterventionalPage;
   'liver-fibroscan-panels': PayloadLiverFibroscanPanel;
   'liver-fibroscan-pages': PayloadLiverFibroscanPage;
+  'specialty-silo-categories': PayloadSpecialtySiloCategory;
+  'specialty-silo-services': PayloadSpecialtySiloService;
+  'specialty-silo-guides': PayloadSpecialtySiloGuide;
   'booking-leads': Record<string, unknown>;
   'prescription-uploads': PayloadMediaUpload;
 }

@@ -438,6 +438,74 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'pulmonary-balloon-valvuloplasty', serviceName: 'Pulmonary Balloon Valvuloplasty (BPV)', henoticPrice: 290000, marketPrice: 350000, savings: 17, currency: 'INR', category: 'Interventional Cardiology' },
   { serviceSlug: 'intra-aortic-balloon-pump', serviceName: 'Intra-Aortic Balloon Pump (IABP)', henoticPrice: 135000, marketPrice: 165000, savings: 18, currency: 'INR', category: 'Interventional Cardiology' },
   { serviceSlug: 'impella-device-insertion', serviceName: 'Impella Device Insertion (pLVAD)', henoticPrice: 495000, marketPrice: 580000, savings: 15, currency: 'INR', category: 'Interventional Cardiology' },
+
+  // ────────────────────────────────────
+  // SPECIALTY SILO PARITY — CARDIOLOGY (14)
+  // ────────────────────────────────────
+  { serviceSlug: 'color-echo', serviceName: 'Color Doppler Echocardiography', henoticPrice: 3200, marketPrice: 4800, savings: 33, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: 'dobutamine-stress-echo', serviceName: 'Dobutamine Stress Echocardiography', henoticPrice: 4500, marketPrice: 6800, savings: 34, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: 'stress-test', serviceName: 'Cardiac Stress Test (TMT)', henoticPrice: 2800, marketPrice: 4500, savings: 38, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: '24-hour-holter', serviceName: '24-Hour Holter Monitoring', henoticPrice: 6500, marketPrice: 8500, savings: 24, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: '48-hour-holter', serviceName: '48-Hour Extended Holter Monitoring', henoticPrice: 8500, marketPrice: 11500, savings: 26, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: '72-hour-holter', serviceName: '72-Hour Extended Holter Monitoring', henoticPrice: 10500, marketPrice: 14000, savings: 25, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: 'ambulatory-ecg', serviceName: 'Ambulatory ECG Telemetry', henoticPrice: 6500, marketPrice: 8500, savings: 24, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: 'ambulatory-bp-monitoring', serviceName: 'Ambulatory BP Monitoring (ABPM)', henoticPrice: 2500, marketPrice: 3800, savings: 34, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: 'bp-monitoring', serviceName: 'BP Monitoring Study', henoticPrice: 2200, marketPrice: 3200, savings: 31, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: '24-hour-bp-monitoring', serviceName: '24-Hour Ambulatory BP Monitoring', henoticPrice: 2500, marketPrice: 3800, savings: 34, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: 'heart-screening', serviceName: 'Preventive Heart Screening Panel', henoticPrice: 2499, marketPrice: 4500, savings: 44, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: 'cardiac-screening', serviceName: 'Comprehensive Cardiac Screening', henoticPrice: 2999, marketPrice: 5200, savings: 42, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: 'cardiac-risk-assessment', serviceName: 'Cardiac Risk Assessment Profile', henoticPrice: 3499, marketPrice: 5800, savings: 40, currency: 'INR', category: 'Cardiology' },
+  { serviceSlug: 'cardiac-evaluation', serviceName: 'Complete Cardiac Evaluation', henoticPrice: 4999, marketPrice: 7800, savings: 36, currency: 'INR', category: 'Cardiology' },
+
+  // ────────────────────────────────────
+  // SPECIALTY SILO PARITY — UROLOGY & URODYNAMICS (5)
+  // ────────────────────────────────────
+  { serviceSlug: 'video-urodynamic-study', serviceName: 'Video Urodynamic Study (VUDS)', henoticPrice: 9500, marketPrice: 13500, savings: 30, currency: 'INR', category: 'Urology & Urodynamics' },
+  { serviceSlug: 'pressure-flow-study', serviceName: 'Urodynamic Pressure-Flow Study', henoticPrice: 5500, marketPrice: 8000, savings: 31, currency: 'INR', category: 'Urology & Urodynamics' },
+  { serviceSlug: 'urethral-pressure-profile', serviceName: 'Urethral Pressure Profile (UPP)', henoticPrice: 4500, marketPrice: 6500, savings: 31, currency: 'INR', category: 'Urology & Urodynamics' },
+  { serviceSlug: 'leak-point-pressure-test', serviceName: 'Leak Point Pressure Test (VLPP/ALPP)', henoticPrice: 4500, marketPrice: 6500, savings: 31, currency: 'INR', category: 'Urology & Urodynamics' },
+  { serviceSlug: 'pelvic-floor-electromyography', serviceName: 'Pelvic Floor EMG Study', henoticPrice: 4000, marketPrice: 6000, savings: 33, currency: 'INR', category: 'Urology & Urodynamics' },
+
+  // ────────────────────────────────────
+  // SPECIALTY SILO PARITY — GENOMIC SEQUENCING (11)
+  // ────────────────────────────────────
+  { serviceSlug: 'next-generation-sequencing', serviceName: 'Next-Generation Sequencing (NGS)', henoticPrice: 14500, marketPrice: 20000, savings: 28, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'rna-sequencing', serviceName: 'Clinical RNA Sequencing', henoticPrice: 22000, marketPrice: 30000, savings: 27, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'transcriptome-sequencing', serviceName: 'Transcriptome Sequencing', henoticPrice: 24000, marketPrice: 32000, savings: 25, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'exome-plus-sequencing', serviceName: 'Exome Plus Sequencing (WES + mtDNA)', henoticPrice: 22500, marketPrice: 30000, savings: 25, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'mitochondrial-genome-sequencing', serviceName: 'Mitochondrial Genome Sequencing (mtDNA)', henoticPrice: 16500, marketPrice: 23000, savings: 28, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'long-read-genome-sequencing', serviceName: 'Long-Read Genome Sequencing', henoticPrice: 58000, marketPrice: 75000, savings: 23, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'copy-number-variation-analysis', serviceName: 'Copy Number Variation (CNV) Analysis', henoticPrice: 13500, marketPrice: 19000, savings: 29, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'whole-transcriptome-sequencing', serviceName: 'Whole Transcriptome Sequencing (WTS)', henoticPrice: 28000, marketPrice: 38000, savings: 26, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'cell-free-dna-sequencing', serviceName: 'Cell-Free DNA (cfDNA) Sequencing', henoticPrice: 18500, marketPrice: 25000, savings: 26, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'somatic-tumor-sequencing', serviceName: 'Somatic Tumor Sequencing Panel', henoticPrice: 29500, marketPrice: 40000, savings: 26, currency: 'INR', category: 'Genomic Sequencing' },
+  { serviceSlug: 'germline-sequencing', serviceName: 'Hereditary Germline Sequencing', henoticPrice: 16500, marketPrice: 23000, savings: 28, currency: 'INR', category: 'Genomic Sequencing' },
+
+  // ────────────────────────────────────
+  // SPECIALTY SILO PARITY — GUT MICROBIOME (3)
+  // ────────────────────────────────────
+  { serviceSlug: '16s-rrna-sequencing', serviceName: '16S rRNA Gut Microbiome Sequencing', henoticPrice: 6500, marketPrice: 9500, savings: 32, currency: 'INR', category: 'Gut Microbiome' },
+  { serviceSlug: 'gut-dysbiosis-test', serviceName: 'Gut Dysbiosis Analysis', henoticPrice: 6500, marketPrice: 9500, savings: 32, currency: 'INR', category: 'Gut Microbiome' },
+  { serviceSlug: 'gut-flora-analysis', serviceName: 'Gut Flora Profile & Analysis', henoticPrice: 6500, marketPrice: 9500, savings: 32, currency: 'INR', category: 'Gut Microbiome' },
+
+  // ────────────────────────────────────
+  // SPECIALTY SILO PARITY — GENERAL GENETIC TESTING (15)
+  // ────────────────────────────────────
+  { serviceSlug: 'prenatal-test', serviceName: 'Prenatal Diagnostic Test', henoticPrice: 9500, marketPrice: 13500, savings: 30, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'prenatal-genetic-testing', serviceName: 'Prenatal Genetic Testing Panel', henoticPrice: 11500, marketPrice: 16000, savings: 28, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'chromosomal-analysis', serviceName: 'Chromosomal Analysis (Karyotyping)', henoticPrice: 4500, marketPrice: 6500, savings: 31, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'genetic-test', serviceName: 'Clinical Genetic Test', henoticPrice: 6500, marketPrice: 9500, savings: 32, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'genetic-screening', serviceName: 'Preventive Genetic Screening', henoticPrice: 7500, marketPrice: 10500, savings: 29, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'genetic-counselling', serviceName: 'Genetic Counselling Consultation', henoticPrice: 1500, marketPrice: 2500, savings: 40, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'dna-test', serviceName: 'Clinical DNA Test', henoticPrice: 6500, marketPrice: 9500, savings: 32, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'dna-analysis', serviceName: 'Diagnostic DNA Analysis', henoticPrice: 7500, marketPrice: 10500, savings: 29, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'paternity-test', serviceName: 'DNA Paternity Test', henoticPrice: 12500, marketPrice: 17500, savings: 29, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'relationship-dna-test', serviceName: 'Relationship DNA Test', henoticPrice: 13500, marketPrice: 19000, savings: 29, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'molecular-diagnostics', serviceName: 'Molecular Diagnostics Assay', henoticPrice: 4500, marketPrice: 6500, savings: 31, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'cytogenetics', serviceName: 'Clinical Cytogenetics Study', henoticPrice: 4800, marketPrice: 7000, savings: 31, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'fertility-genetic-test', serviceName: 'Fertility Genetic Test Panel', henoticPrice: 8500, marketPrice: 12000, savings: 29, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'reproductive-genetics', serviceName: 'Reproductive Genetics Panel', henoticPrice: 9500, marketPrice: 13500, savings: 30, currency: 'INR', category: 'Genetic Testing' },
+  { serviceSlug: 'fetal-genetic-testing', serviceName: 'Fetal Genetic Testing Panel', henoticPrice: 12500, marketPrice: 17500, savings: 29, currency: 'INR', category: 'Genetic Testing' },
 ];
 
 // ────────────────────────────────────

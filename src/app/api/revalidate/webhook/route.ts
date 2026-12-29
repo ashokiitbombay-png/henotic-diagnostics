@@ -122,9 +122,9 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
   'liver-fibroscan-panels': 'liver-fibroscan',
   'global:liver-fibroscan-trust': 'liver-fibroscan',
   // Specialty Generic Authority Silos (cardiology, genomic-sequencing, microbiome-testing, urology-tests)
-  'specialty-silo-categories': 'page',
-  'specialty-silo-services': 'service',
-  'specialty-silo-guides': 'page',
+  'specialty-silo-categories': 'specialty-silo-category',
+  'specialty-silo-services': 'specialty-silo-service',
+  'specialty-silo-guides': 'specialty-silo-guide',
       'genetic-services': 'wes-page',
       locations: 'genetic-silo',
       regions: 'genetic-silo',
@@ -508,6 +508,20 @@ export async function POST(request: NextRequest) {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.liverFibroscan, 'max');
       revalidateTag(CACHE_TAGS.liverFibroscanSilo, 'max');
+    } else if (contentType === 'specialty-silo-category') {
+      await wpCachePurgeByPrefix('payload:specialty-silo-categories');
+      revalidateTag(CACHE_TAGS.specialtySiloCategories, 'max');
+      revalidateTag(CACHE_TAGS.specialtySiloSilo, 'max');
+    } else if (contentType === 'specialty-silo-service') {
+      await wpCachePurgeByPrefix('payload:specialty-silo-services');
+      revalidateTag(CACHE_TAGS.specialtySiloService(slug), 'max');
+      revalidateTag(CACHE_TAGS.specialtySiloServices, 'max');
+      revalidateTag(CACHE_TAGS.specialtySiloSilo, 'max');
+      revalidateTag(CACHE_TAGS.service(slug), 'max');
+    } else if (contentType === 'specialty-silo-guide') {
+      await wpCachePurgeByPrefix('payload:specialty-silo-guides');
+      revalidateTag(CACHE_TAGS.specialtySiloGuides, 'max');
+      revalidateTag(CACHE_TAGS.specialtySiloSilo, 'max');
     } else if (contentType === 'post') {
       await wpCacheInvalidate('post', slug);
       await wpCachePurgeByPrefix('posts');

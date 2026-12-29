@@ -365,6 +365,43 @@ export async function flushAndProcess(type: string): Promise<{
       return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
     }
 
+    if (type === 'specialty-silo-category') {
+      await wpCachePurgeByPrefix('payload:specialty-silo-categories');
+      revalidateTag(CACHE_TAGS.specialtySiloCategories, 'max');
+      revalidateTag(CACHE_TAGS.specialtySiloSilo, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(
+        slugs.flatMap((slug) => resolvePathsForContent('specialty-silo-category', slug))
+      );
+      console.log(`✅ [Queue] Tag-invalidated specialty-silo-category (${slugs.length} slug(s))`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
+    if (type === 'specialty-silo-service') {
+      await wpCachePurgeByPrefix('payload:specialty-silo-services');
+      for (const slug of slugs) {
+        revalidateTag(CACHE_TAGS.specialtySiloService(slug), 'max');
+        revalidateTag(CACHE_TAGS.service(slug), 'max');
+      }
+      revalidateTag(CACHE_TAGS.specialtySiloServices, 'max');
+      revalidateTag(CACHE_TAGS.specialtySiloSilo, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(
+        slugs.flatMap((slug) => resolvePathsForContent('specialty-silo-service', slug))
+      );
+      console.log(`✅ [Queue] Tag-invalidated specialty-silo-service (${slugs.length} slug(s))`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
+    if (type === 'specialty-silo-guide') {
+      await wpCachePurgeByPrefix('payload:specialty-silo-guides');
+      revalidateTag(CACHE_TAGS.specialtySiloGuides, 'max');
+      revalidateTag(CACHE_TAGS.specialtySiloSilo, 'max');
+      const edgePurge = await purgeNginxAndEdgeCache(
+        slugs.flatMap((slug) => resolvePathsForContent('specialty-silo-guide', slug))
+      );
+      console.log(`✅ [Queue] Tag-invalidated specialty-silo-guide (${slugs.length} slug(s))`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
     if (type === 'governance-partners') {
       await wpCachePurgeByPrefix('payload:partners');
       await wpCachePurgeByPrefix('payload:partner-services');

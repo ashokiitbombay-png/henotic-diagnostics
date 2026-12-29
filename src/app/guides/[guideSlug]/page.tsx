@@ -124,8 +124,8 @@ import {
 } from '@/config/liver-fibroscan';
 import {
   STATIC_GENERIC_SILO_GUIDES,
-  getGenericSiloGuideBySlug,
 } from '@/config/generic-silos';
+import { getSpecialtyGuideData } from '@/lib/payload/generic-silos';
 import SerpImageGalleryStrip from '@/components/seo/SerpImageGalleryStrip';
 import LiverFibroscanSerpGalleryStrip from '@/components/liver-fibroscan/LiverFibroscanSerpGalleryStrip';
 import {
@@ -201,7 +201,7 @@ export async function generateMetadata({
   const petCtGuide = getPetCtGuideBySlug(guideSlug);
   const interventionalGuide = getInterventionalGuideBySlug(guideSlug);
   const liverGuide = getLiverGuideBySlug(guideSlug);
-  const genericSiloGuide = getGenericSiloGuideBySlug(guideSlug);
+  const genericSiloGuide = await getSpecialtyGuideData(guideSlug);
   const guide =
     getStaticGeneticGuide(guideSlug) ??
     getStaticAllergyGuide(guideSlug) ??
@@ -520,7 +520,7 @@ export default async function ComparisonGuidePage({
       </div>
     );
   }
-  const genericSiloGuide = getGenericSiloGuideBySlug(guideSlug);
+  const genericSiloGuide = await getSpecialtyGuideData(guideSlug);
   if (genericSiloGuide) {
     const guideUrl = `${BASE_URL}/guides/${genericSiloGuide.slug}`;
     const gallery = getSerpGalleryForCategory(genericSiloGuide.categorySlug, {

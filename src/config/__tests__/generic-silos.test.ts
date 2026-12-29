@@ -15,6 +15,8 @@ import {
   isSerpGalleryCategorySlug,
 } from '@/config/seo/serp-galleries';
 import { getFAQsForService } from '@/config/faqs';
+import { getPricingForService } from '@/config/pricing';
+import { mapServiceSlugToCategory } from '@/config/certified-partners';
 import { buildSitemapShardXml } from '@/lib/pseo/sitemaps';
 
 const ROOT = process.cwd();
@@ -154,6 +156,9 @@ describe('Phase 4 — Generic Authority Silos (4 Categories + 68 Unique Services
       'src/components/silos/generic/service.tsx',
       'src/components/silos/generic/region.tsx',
       'src/components/silos/generic/location.tsx',
+      'src/components/silos/generic/SpecialtyInteractiveSuite.tsx',
+      'src/components/silos/generic/SpecialtyServiceInteractiveBar.tsx',
+      'src/lib/payload/generic-silos.ts',
       'src/config/generic-silos/categories.ts',
       'src/config/generic-silos/guides.ts',
       'src/config/generic-silos/services-part1.ts',
@@ -169,7 +174,32 @@ describe('Phase 4 — Generic Authority Silos (4 Categories + 68 Unique Services
 
     const l2Src = fs.readFileSync(path.join(ROOT, 'src/components/silos/generic/category-hub.tsx'), 'utf8');
     const l3Src = fs.readFileSync(path.join(ROOT, 'src/components/silos/generic/service.tsx'), 'utf8');
+    const suiteSrc = fs.readFileSync(path.join(ROOT, 'src/components/silos/generic/SpecialtyInteractiveSuite.tsx'), 'utf8');
+    const barSrc = fs.readFileSync(path.join(ROOT, 'src/components/silos/generic/SpecialtyServiceInteractiveBar.tsx'), 'utf8');
     expect(l2Src).not.toContain('PartnerCenters');
     expect(l3Src).not.toContain('PartnerCenters');
+    expect(suiteSrc).not.toContain('PartnerCenters');
+    expect(barSrc).not.toContain('PartnerCenters');
+  });
+
+  it('maintains 100% transparent pricing and non-default partner category parity across all 68 specialty services', () => {
+    expect(GENERIC_SILO_SERVICES).toHaveLength(68);
+    for (const svc of GENERIC_SILO_SERVICES) {
+      const pricing = getPricingForService(svc.slug);
+      expect(pricing, `missing pricing for ${svc.slug}`).toBeDefined();
+      if (!pricing) continue;
+      expect(pricing.henoticPrice, `${svc.slug} henoticPrice`).toBeGreaterThan(0);
+      expect(pricing.marketPrice, `${svc.slug} marketPrice`).toBeGreaterThanOrEqual(pricing.henoticPrice);
+      const expectedSavings = Math.round(
+        ((pricing.marketPrice - pricing.henoticPrice) / pricing.marketPrice) * 100,
+      );
+      expect(pricing.savings, `${svc.slug} savings math`).toBe(expectedSavings);
+
+      const partnerCat = mapServiceSlugToCategory(svc.slug);
+      expect(partnerCat, `${svc.slug} partner category`).not.toBe('default');
+      if (svc.category === 'urology-tests') expect(partnerCat, svc.slug).toBe('urology');
+      else if (svc.category === 'cardiology') expect(partnerCat, svc.slug).toBe('2d-echo');
+      else expect(partnerCat, svc.slug).toBe('blood-test');
+    }
   });
 });

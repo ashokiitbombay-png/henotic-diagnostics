@@ -1,8 +1,8 @@
 /**
- * Seed / sync Payload CMS with the 5 Phase-4 upgraded generic authority silos:
- *   - 5 category hubs        -> collection `specialty-silo-categories` (matched by `slug`)
- *   - 79 clinical services   -> collection `specialty-silo-services` (matched by `slug`)
- *   - 5 comparison guides    -> collection `specialty-silo-guides` (matched by `slug`)
+ * Seed / sync Payload CMS with the 4 upgraded specialty authority silos:
+ *   - 4 category hubs        -> collection `specialty-silo-categories` (matched by `slug`)
+ *   - 68 clinical services   -> collection `specialty-silo-services` (matched by `slug`)
+ *   - 4 comparison guides    -> collection `specialty-silo-guides` (matched by `slug`)
  *
  * SAFE BY DEFAULT: runs as a dry run. Pass `--apply` to write to Payload.
  *

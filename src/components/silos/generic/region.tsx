@@ -93,9 +93,10 @@ export default async function GenericRegionPage({
   region: string;
 }) {
   const resolvedCategory = category || resolveService(service)?.category || 'diagnostic-services';
+  const profile = getGenericSiloService(service);
   const isMumbaiUmbrella = region === 'mumbai';
   const effectiveRegion = isMumbaiUmbrella ? 'south-mumbai' : region;
-  const serviceName = formatSlug(service);
+  const serviceName = profile?.displayName ?? formatSlug(service);
   const regionName = isMumbaiUmbrella ? 'Mumbai' : getRegionDisplayName(region);
 
   const rawEntries: Array<{ subRegion: string; loc: string }> = isMumbaiUmbrella
@@ -222,6 +223,24 @@ export default async function GenericRegionPage({
               {regionName} Clinical Summary &amp; Service Specifications
             </span>
           </div>
+          {profile && (
+            <div className="mb-6 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 space-y-2">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                <span className="rounded-full bg-white border border-indigo-200 px-2.5 py-0.5 text-indigo-900">
+                  {profile.sampleOrModality}
+                </span>
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-emerald-800">
+                  TAT: {profile.reportTat}
+                </span>
+                <span className="rounded-full bg-white border border-slate-200 px-2.5 py-0.5 font-mono text-slate-700">
+                  {profile.snomedOrLoincCode.system}: {profile.snomedOrLoincCode.code}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {profile.quickAnswer}
+              </p>
+            </div>
+          )}
           <LocalClinicalBrief
             mode="region"
             serviceSlug={service}

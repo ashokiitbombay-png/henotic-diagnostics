@@ -18,10 +18,12 @@ import { formatSlug } from '@/lib/utils';
 import { isHealthCheckupService } from '@/config/health-packages';
 import { getHeroImageForService } from '@/config/services';
 import {
-  getGenericSiloCategory,
   getGenericSiloService,
   getGenericSiloServicesForCategory,
 } from '@/config/generic-silos';
+import { getSpecialtyCategoryData, getSpecialtyServiceData } from '@/lib/payload/generic-silos';
+import { getPricingForService } from '@/config/pricing';
+import SpecialtyServiceInteractiveBar from './SpecialtyServiceInteractiveBar';
 import {
   buildOpenGraphSerpImages,
   getSerpGalleryForCategory,
@@ -81,9 +83,10 @@ export function buildGenericServiceMetadata(service: string): Metadata {
 }
 
 export default async function GenericServicePage({ service }: { service: string }) {
-  const profile = getGenericSiloService(service);
+  const profile = await getSpecialtyServiceData(service);
   const resolvedCategory = profile?.category || resolveService(service)?.category;
   const canonical = absoluteUrl(servicePath(service));
+  const pricing = getPricingForService(service);
 
   let wpContent: unknown = null;
   let wpTitle: string = formatSlug(service);
@@ -101,7 +104,7 @@ export default async function GenericServicePage({ service }: { service: string 
   const displayTitle = profile?.displayName ?? wpTitle;
   const catConfig =
     resolvedCategory && resolvedCategory !== 'genetic-testing'
-      ? getGenericSiloCategory(resolvedCategory)
+      ? await getSpecialtyCategoryData(resolvedCategory)
       : undefined;
 
   const guideHref = catConfig
@@ -158,6 +161,17 @@ export default async function GenericServicePage({ service }: { service: string 
           <strong className="text-slate-800">Clinical Distinction:</strong> {profile.clinicalNote}
         </p>
       </div>
+
+      <SpecialtyServiceInteractiveBar
+        serviceSlug={profile.slug}
+        serviceName={profile.displayName}
+        categoryLabel={catConfig?.h1 ?? 'Specialty Diagnostics'}
+        henoticPrice={pricing?.henoticPrice}
+        marketPrice={pricing?.marketPrice}
+        savingsPct={pricing?.savings}
+        reportTat={profile.reportTat}
+        preparationSteps={profile.preparationSteps}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-3">

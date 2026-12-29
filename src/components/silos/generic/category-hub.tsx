@@ -1,6 +1,7 @@
 /**
- * Generic category hub (L2) for non-silo categories (Cardiology, Liver, Genomic Sequencing,
- * Microbiome, Urology) and the "more genetic tests" extension of the Genetic Testing silo.
+ * Generic category hub (L2) for the 4 specialty authority categories (Cardiology,
+ * Genomic Sequencing, Microbiome Testing, Urology Tests) and the "more genetic tests"
+ * extension of the Genetic Testing silo.
  *
  * Strictly zero Partner Center Rate Cards on L2 (reserved strictly for L4/L5).
  */
@@ -12,6 +13,10 @@ import type { GenericCategoryDef } from '@/config/taxonomy/generic-categories';
 import { getHeroImageForService } from '@/config/services';
 import { getPricingForService } from '@/config/pricing';
 import { getGenericSiloCategory, getGenericSiloService } from '@/config/generic-silos';
+import { getSpecialtyCategoryData } from '@/lib/payload/generic-silos';
+import SpecialtyInteractiveSuite, {
+  type SpecialtySuiteServiceItem,
+} from './SpecialtyInteractiveSuite';
 import {
   buildOpenGraphSerpImages,
   getSerpGalleryForCategory,
@@ -139,8 +144,8 @@ export function GenericServicesGrid({
   );
 }
 
-export default function GenericCategoryHub({ def }: { def: GenericCategoryDef }) {
-  const catConfig = getGenericSiloCategory(def.slug);
+export default async function GenericCategoryHub({ def }: { def: GenericCategoryDef }) {
+  const catConfig = await getSpecialtyCategoryData(def.slug);
   const canonical = absoluteUrl(categoryPath(def.slug));
   const gallery = isSerpGalleryCategorySlug(def.slug) ? getSerpGalleryForCategory(def.slug) : null;
   const heroImage = gallery?.images[0].url ?? heroFor(def);
@@ -359,10 +364,34 @@ export default function GenericCategoryHub({ def }: { def: GenericCategoryDef })
         </section>
       )}
 
-      <GenericServicesGrid
-        def={def}
-        heading={catConfig ? `All ${def.title} (${def.services.length} Tests)` : undefined}
-      />
+      {catConfig ? (
+        <SpecialtyInteractiveSuite
+          categorySlug={def.slug}
+          categoryTitle={def.title}
+          collectionMode={catConfig.collectionMode}
+          services={def.services.map((slug): SpecialtySuiteServiceItem => {
+            const profile = getGenericSiloService(slug);
+            const pricing = getPricingForService(slug);
+            return {
+              slug,
+              displayName: profile?.displayName ?? formatServiceName(slug),
+              tagline: profile?.tagline ?? 'View test details, preparation checklist & pricing',
+              sampleOrModality: profile?.sampleOrModality ?? 'Accredited Clinical Protocol',
+              reportTat: profile?.reportTat ?? catConfig.reportTatSummary,
+              snomedCode: profile?.snomedOrLoincCode.code ?? 'N/A',
+              snomedSystem: profile?.snomedOrLoincCode.system ?? 'SNOMED-CT',
+              henoticPrice: pricing?.henoticPrice ?? 0,
+              marketPrice: pricing?.marketPrice ?? 0,
+              savingsPct: pricing?.savings ?? 0,
+              href: servicePath(slug),
+            };
+          })}
+          prepProtocolCards={catConfig.prepProtocolCards}
+          clinicalReviewer={catConfig.clinicalReviewer}
+        />
+      ) : (
+        <GenericServicesGrid def={def} />
+      )}
 
       {catConfig && (
         <section className="max-w-7xl mx-auto px-4 md:px-8 pb-12 space-y-10">

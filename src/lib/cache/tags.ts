@@ -153,4 +153,11 @@ export const CACHE_TAGS = {
   liverFibroscanPage: (slug: string) => `payload:liver-fibroscan-page:${slug}`,
   liverFibroscanTrust: 'payload:liver-fibroscan-trust',
   liverFibroscanSilo: 'payload:liver-fibroscan-silo',
+
+  // ── Specialty Generic Authority Silo Tags ───────────────────────────
+  specialtySiloCategories: 'payload:specialty-silo-categories',
+  specialtySiloServices: 'payload:specialty-silo-services',
+  specialtySiloService: (slug: string) => `payload:specialty-silo-service:${slug}`,
+  specialtySiloGuides: 'payload:specialty-silo-guides',
+  specialtySiloSilo: 'payload:specialty-silo-silo',
 } as const;

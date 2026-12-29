@@ -848,11 +848,26 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
   ) {
     return 'neuro';
   }
-  if (s.includes('uroflowmetry') || s.includes('urodynamic') || s.includes('cystometry')) {
+  if (
+    s.includes('uroflowmetry') ||
+    s.includes('urodynamic') ||
+    s.includes('cystometry') ||
+    s.includes('pressure-flow-study') ||
+    s.includes('post-void-residual') ||
+    s.includes('urethral-pressure') ||
+    s.includes('leak-point-pressure') ||
+    s.includes('pelvic-floor-electromyography')
+  ) {
     return 'urology';
   }
-  // Check NIPT/NIPS blood screening before ultrasound (`pregnancy`) so twin/IVF/pregnancy NIPT stays pathology
-  if (s.includes('nipt') || s.includes('nips') || s.includes('nippt') || s.includes('nip-t')) {
+  // Check NIPT/NIPS & fetal genetic blood screening before ultrasound (`fetal`/`pregnancy`)
+  if (
+    s.includes('nipt') ||
+    s.includes('nips') ||
+    s.includes('nippt') ||
+    s.includes('nip-t') ||
+    s.includes('fetal-genetic')
+  ) {
     return 'blood-test';
   }
   // Check intravascular ultrasound (IVUS) before generic `ultra` so coronary cath-lab IVUS stays Cardiology
@@ -957,7 +972,17 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
     s.includes('genome') ||
     s.includes('transcriptome') ||
     s.includes('sequencing') ||
+    s.includes('gene-panel') ||
+    s.includes('copy-number-variation') ||
     s.includes('microbiome') ||
+    s.includes('gut-health') ||
+    s.includes('gut-dysbiosis') ||
+    s.includes('gut-flora') ||
+    s.includes('dna-test') ||
+    s.includes('dna-analysis') ||
+    s.includes('paternity') ||
+    s.includes('molecular-diagnostics') ||
+    s.includes('cytogenetics') ||
     s.includes('diabetes') ||
     s.includes('cancer-screening') ||
     s.includes('screening') ||

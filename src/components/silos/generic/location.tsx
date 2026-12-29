@@ -82,10 +82,11 @@ export default function GenericLocationPage({
   region: string;
   location: string;
 }) {
-  const formattedService = formatSlug(service);
+  const profile = getGenericSiloService(service);
+  const formattedService = profile?.displayName ?? formatSlug(service);
   const formattedLocation = formatSlug(location);
   const formattedRegion = getRegionDisplayName(region);
-  const resolvedCategory = category || resolveService(service)?.category || 'diagnostic-services';
+  const resolvedCategory = category || profile?.category || resolveService(service)?.category || 'diagnostic-services';
   const logistics = buildLocalLogistics({
     serviceSlug: service,
     serviceName: formattedService,
