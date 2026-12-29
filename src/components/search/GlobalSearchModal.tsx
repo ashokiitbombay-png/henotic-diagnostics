@@ -286,6 +286,7 @@ export default function GlobalSearchModal() {
           <input
             ref={inputRef}
             type="text"
+            aria-label="Search scans, blood tests, doctors, pricing"
             placeholder="Search scans, blood tests, doctors, pricing..."
             value={query}
             onChange={(e) => {
@@ -293,7 +294,7 @@ export default function GlobalSearchModal() {
               setSelectedIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            className="w-full text-sm sm:text-base font-bold text-slate-900 placeholder-slate-400 bg-transparent outline-none"
+            className="w-full text-sm sm:text-base font-bold text-slate-900 placeholder-slate-500 bg-transparent outline-none"
           />
 
           {query && (
@@ -303,14 +304,15 @@ export default function GlobalSearchModal() {
                 setQuery('');
                 inputRef.current?.focus();
               }}
-              className="p-1 rounded-full text-slate-400 hover:text-slate-600 mr-2 cursor-pointer"
+              aria-label="Clear search"
+              className="p-1 rounded-full text-slate-600 hover:text-slate-900 mr-2 cursor-pointer"
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
             </button>
           )}
 
           <div className="flex items-center gap-1.5 shrink-0 pl-2 border-l border-slate-200">
-            <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded shadow-xs">
+            <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-slate-600 bg-white border border-slate-200 px-1.5 py-0.5 rounded shadow-xs">
               ESC
             </span>
             <button

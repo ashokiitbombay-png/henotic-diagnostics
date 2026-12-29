@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { NiptInfrastructureItem } from '@/config/nipt-test';
@@ -87,13 +88,13 @@ export default function NiptInfrastructureSlider({ items }: NiptInfrastructureSl
             <div key={idx} style={{ width: `${100 / perView}%` }} className="shrink-0 px-2 sm:px-3">
               <figure className="group relative rounded-2xl overflow-hidden bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col h-full">
                 <div className="relative h-52 w-full overflow-hidden bg-slate-100">
-                  <img
+                  <Image
                     src={item.image}
                     alt={`${item.title} - Henotic Diagnostics`}
                     width={420}
                     height={260}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                    quality={75}
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
                   <span className="absolute top-3 left-3 text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-slate-950/80 text-white backdrop-blur-sm">

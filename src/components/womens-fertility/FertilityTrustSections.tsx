@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Award,
@@ -120,7 +121,7 @@ function FullWidthCarousel<T>({
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <div className="flex items-center gap-1.5 px-1" aria-label={`${label} pagination`}>
+            <div role="group" className="flex items-center gap-1.5 px-1" aria-label={`${label} pagination`}>
               {Array.from({ length: totalStops }).map((_, i) => (
                 <button
                   key={i}
@@ -211,7 +212,7 @@ export default function FertilityTrustSections({
           renderItem={(stage) => (
             <div className="w-full rounded-2xl bg-white border border-[#dde4da] overflow-hidden shadow-sm flex flex-col">
               <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#dde4da]">
-                <img src={stage.image} alt={stage.title} className="w-full h-full object-cover" loading="lazy" />
+                <Image src={stage.image} alt={stage.title} width={640} height={400} sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px" quality={75} className="w-full h-full object-cover" />
               </div>
               <div className="p-4 space-y-1.5 flex-1">
                 <div className="flex items-center justify-between font-mono text-[10px] font-bold">
@@ -243,7 +244,7 @@ export default function FertilityTrustSections({
               className="rounded-2xl bg-white border border-[#dde4da] p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row gap-5"
             >
               <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border border-[#dde4da] shrink-0 bg-[#f0fdfa]">
-                <img src={doc.image} alt={doc.name} className="w-full h-full object-cover" loading="lazy" />
+                <Image src={doc.image} alt={doc.name} width={220} height={220} sizes="(max-width: 640px) 180px, 220px" quality={75} className="w-full h-full object-cover" />
               </div>
               <div className="space-y-2">
                 <span className="inline-block font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#115e59]">
@@ -297,7 +298,7 @@ export default function FertilityTrustSections({
                 className="w-full text-left rounded-2xl bg-white border border-[#dde4da] hover:border-[#115e59] p-5 shadow-sm transition cursor-pointer flex flex-col justify-between gap-3"
               >
                 <div className="flex items-center gap-3">
-                  <img src={cert.logo} alt={cert.name} className="w-12 h-12 object-contain shrink-0" loading="lazy" />
+                  <Image src={cert.logo} alt={cert.name} width={48} height={48} sizes="80px" quality={75} className="w-12 h-12 object-contain shrink-0" />
                   <div>
                     <h3 className="text-sm font-black text-[#13221c]">{cert.name}</h3>
                     <p className="text-[10px] font-mono text-[#115e59]">{cert.authority}</p>
@@ -330,7 +331,7 @@ export default function FertilityTrustSections({
                 className="w-full text-left rounded-2xl bg-white border border-[#dde4da] hover:border-[#c2410c] overflow-hidden shadow-sm transition cursor-pointer flex flex-col"
               >
                 <div className="aspect-[16/10] w-full bg-[#faf9f5] border-b border-[#dde4da] overflow-hidden">
-                  <img src={award.image} alt={award.title} className="w-full h-full object-cover" loading="lazy" />
+                  <Image src={award.image} alt={award.title} width={260} height={180} sizes="(max-width: 640px) 220px, 260px" quality={75} className="w-full h-full object-cover" />
                 </div>
                 <div className="p-4 space-y-1">
                   <span className="font-mono text-[10px] font-bold text-[#c2410c]">
@@ -359,7 +360,7 @@ export default function FertilityTrustSections({
             label="Scientific standards ecosystem"
             renderItem={(partner) => (
               <div className="w-full rounded-2xl bg-white border border-[#dde4da] p-4 flex items-center gap-3 shadow-sm">
-                <img src={partner.logoUrl} alt={partner.name} className="w-11 h-11 object-contain shrink-0" loading="lazy" />
+                <Image src={partner.logoUrl} alt={partner.name} width={44} height={44} sizes="80px" quality={75} className="w-11 h-11 object-contain shrink-0" />
                 <div>
                   <div className="text-xs font-black text-[#13221c]">{partner.name}</div>
                   <div className="text-[10px] font-mono text-[#115e59]">{partner.category}</div>
@@ -402,7 +403,7 @@ export default function FertilityTrustSections({
                 <p className="text-xs text-[#4b5c54] leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
               </div>
               <div className="flex items-center gap-3 pt-2 border-t border-[#f2f5f0]">
-                <img src={item.image} alt={item.name} className="w-10 h-10 rounded-full object-cover border border-[#dde4da]" loading="lazy" />
+                <Image src={item.image} alt={item.name} width={40} height={40} sizes="40px" quality={75} className="w-10 h-10 rounded-full object-cover border border-[#dde4da]" />
                 <div>
                   <div className="text-xs font-black text-[#13221c]">{item.name}</div>
                   <div className="text-[10px] font-mono text-[#115e59]">{item.service}</div>

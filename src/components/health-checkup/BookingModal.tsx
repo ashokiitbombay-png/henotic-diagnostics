@@ -195,6 +195,7 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
                 💬 Open &amp; Send on WhatsApp
               </a>
               <Link
+                prefetch={false}
                 href={buildPayOnlineUrl({
                   amount: selected?.offerPrice,
                   service: selected?.title || pageKeyword,

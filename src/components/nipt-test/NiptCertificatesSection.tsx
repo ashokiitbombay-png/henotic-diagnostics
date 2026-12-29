@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Maximize2 } from 'lucide-react';
 import type { NiptCertificateItem } from '@/config/nipt-test';
 
@@ -33,18 +34,18 @@ export default function NiptCertificatesSection({ certificates, onSelectCert }: 
           >
             <div>
               <div className="h-20 flex items-center justify-center mb-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <img
+                <Image
                   src={cert.logo}
                   alt={`${cert.name} - Henotic Diagnostics`}
                   width={120}
                   height={64}
-                  loading="lazy"
-                  decoding="async"
+                  sizes="80px"
+                  quality={75}
                   className="max-h-14 w-auto object-contain"
                 />
               </div>
               <h3 className="font-black text-base text-slate-950 text-center">{cert.name}</h3>
-              <p className="text-[11px] font-semibold text-slate-400 text-center mt-0.5">{cert.authority}</p>
+              <p className="text-[11px] font-semibold text-slate-600 text-center mt-0.5">{cert.authority}</p>
               <p className="text-xs text-slate-600 mt-3 text-center leading-relaxed">{cert.desc}</p>
             </div>
 

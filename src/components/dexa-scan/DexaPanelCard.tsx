@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Activity, Calendar, CheckCircle2, ChevronRight, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 import type { DexaPanel } from '@/config/dexa-scan';
 import { formatDexaINR } from '@/config/dexa-scan';
@@ -73,13 +74,14 @@ export default function DexaPanelCard({
         />
 
         <div className="relative z-10 w-full flex justify-center items-end -mt-10 group-hover:-translate-y-2 transition-transform duration-300 ease-out">
-          <img
+          <Image
             src={panel.imageUrl}
             alt={panel.imageAlt}
             width={panel.imageWidth}
             height={panel.imageHeight}
             loading="eager"
-            decoding="async"
+            sizes="(max-width: 640px) 220px, 260px"
+            quality={75}
             className="h-[228px] max-h-[228px] w-auto object-contain object-bottom drop-shadow-[0_18px_20px_rgba(0,0,0,0.22)] select-none pointer-events-none"
           />
         </div>
@@ -162,7 +164,7 @@ export default function DexaPanelCard({
                 <span className="text-2xl sm:text-3xl font-black text-slate-950">
                   ₹{formatDexaINR(panel.offerPrice)}
                 </span>
-                <span className="text-xs line-through text-slate-400 font-semibold">
+                <span className="text-xs line-through text-slate-600 font-semibold">
                   <span className="sr-only">Original price </span>MRP ₹{formatDexaINR(panel.mrp)}
                 </span>
               </div>

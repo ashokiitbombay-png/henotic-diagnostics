@@ -357,6 +357,7 @@ if [[ -f "$NGINX_SITE_FILE" ]] && sudo -n true 2>/dev/null; then
     -e 's/max_size=(10g|2g)/max_size=1g/g' \
     -e 's/proxy_cache_valid[[:space:]]+200[[:space:]]+10m;/proxy_cache_valid 200 1h;/g' \
     -e 's/proxy_cache_valid[[:space:]]+301[[:space:]]+302[[:space:]]+1h;/proxy_cache_valid 301 302 308 1h;/g' \
+    -e '/location = \/favicon\.ico \{/,/\}/ s|add_header Cache-Control "public, max-age=86400" always;|add_header Cache-Control "public, max-age=31536000, immutable" always;|' \
     "$NGINX_SITE_FILE"
   if ! sudo -n grep -q 'add_header X-Robots-Tag "noindex, nofollow" always;' "$NGINX_SITE_FILE"; then
     sudo -n sed -i -E \
@@ -372,6 +373,7 @@ if [[ -f "$NGINX_SITE_FILE" ]] && sudo -n true 2>/dev/null; then
     sudo -n mv "${NGINX_SITE_FILE}.bak" "$NGINX_SITE_FILE" || true
   fi
   for nginx_marker in \
+    'location ^~ /_next/image' \
     'location = /api/leads/stream' \
     'location ^~ /admin' \
     'av[-_]?scan' \

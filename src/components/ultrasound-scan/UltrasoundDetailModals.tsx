@@ -118,6 +118,7 @@ export function ServiceDetailModal({
               Book {service.name}
             </button>
             <Link
+              prefetch={false}
               href={service.href}
               onClick={onClose}
               className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition"

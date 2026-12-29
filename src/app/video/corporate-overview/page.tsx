@@ -65,6 +65,7 @@ export default function CorporateOverviewPage() {
       {/* Navigation */}
       <div className="max-w-6xl mx-auto px-4 md:px-8 pt-8">
         <Link
+          prefetch={false}
           href="/"
           className="inline-flex items-center gap-2 text-blue-400 hover:text-white font-bold text-sm transition-colors"
         >
@@ -120,6 +121,7 @@ export default function CorporateOverviewPage() {
 
         <div className="mt-12 flex flex-col sm:flex-row gap-4">
           <Link
+            prefetch={false}
             href="/contact#booking"
             className="inline-flex items-center justify-center gap-2 bg-white text-slate-900 font-extrabold py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-lg"
           >

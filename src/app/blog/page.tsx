@@ -137,6 +137,7 @@ export default async function BlogPage() {
             </span>
           </div>
           <Link
+            prefetch={false}
             href="/doctors"
             className="text-blue-700 font-extrabold hover:underline flex items-center gap-1 shrink-0"
           >

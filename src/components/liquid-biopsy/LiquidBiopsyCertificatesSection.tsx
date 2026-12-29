@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import React, { useCallback, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, ShieldCheck } from 'lucide-react';
 import {
@@ -175,11 +176,14 @@ export default function LiquidBiopsyCertificatesSection({
                 <article className="h-full rounded-3xl border border-white/90 bg-white shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between">
                   {/* Top certificate document preview */}
                   <div className="h-48 sm:h-52 w-full bg-gradient-to-b from-slate-50 to-white border-b border-slate-100 p-3 flex items-center justify-center">
-                    <img
+                    <Image
                       src={cert.certImage}
                       alt={`${cert.name} official certificate`}
+                      width={480}
+                      height={340}
                       loading="eager"
-                      decoding="async"
+                      sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                      quality={75}
                       className="max-h-full max-w-full w-auto object-contain rounded-lg shadow-xs"
                     />
                   </div>
@@ -189,11 +193,14 @@ export default function LiquidBiopsyCertificatesSection({
                     <div className="space-y-3">
                       <div className="flex items-start gap-3">
                         <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
-                          <img
+                          <Image
                             src={cert.logo}
                             alt={`${cert.name} badge`}
+                            width={80}
+                            height={40}
                             loading="eager"
-                            decoding="async"
+                            sizes="80px"
+                            quality={75}
                             className="max-h-full max-w-full object-contain"
                           />
                         </div>
@@ -229,6 +236,7 @@ export default function LiquidBiopsyCertificatesSection({
         {/* Pagination Dots */}
         {totalItems > 1 && (
           <div
+            role="group"
             className="flex items-center justify-center gap-2 mt-6"
             aria-label="Certificate slider pagination"
           >

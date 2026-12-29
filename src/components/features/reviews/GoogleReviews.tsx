@@ -77,6 +77,8 @@ export default function GoogleReviews() {
               alt="Henotic Diagnostics Main Building Facility"
               className="relative z-10 w-full h-60 sm:h-72 object-cover rounded-3xl border-4 border-white shadow-xl"
               loading="lazy"
+              sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 600px"
+              quality={75}
             />
 
             {/* Google Verified Float Badge */}
@@ -88,6 +90,8 @@ export default function GoogleReviews() {
                 alt="Google Rating"
                 className="w-10 h-10 object-contain"
                 loading="lazy"
+                sizes="40px"
+                quality={75}
               />
               <div>
                 <div className="flex items-center gap-1 text-amber-500">
@@ -112,6 +116,8 @@ export default function GoogleReviews() {
                 alt="Google"
                 className="w-9 h-9 object-contain"
                 loading="lazy"
+                sizes="36px"
+                quality={75}
               />
               <h3 className="text-2xl font-black text-slate-800">
                 Henotic Diagnostics Review Score
@@ -239,6 +245,7 @@ export default function GoogleReviews() {
                       src={rev.videoThumbnail}
                       alt={`${rev.name} review`}
                       fill
+                      quality={75}
                       sizes="(max-width: 768px) 100vw, 400px"
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
@@ -262,7 +269,7 @@ export default function GoogleReviews() {
                       <Star key={i} size={14} className="fill-amber-400 text-amber-400" />
                     ))}
                   </div>
-                  <span className="text-[11px] text-slate-400 font-semibold">{rev.date}</span>
+                  <span className="text-[11px] text-slate-600 font-semibold">{rev.date}</span>
                 </div>
 
                 {/* Testimonial Quote */}
@@ -279,7 +286,7 @@ export default function GoogleReviews() {
                 <button
                   type="button"
                   onClick={() => handleOpenBooking(rev.service)}
-                  className="text-xs font-bold text-slate-400 hover:text-blue-600 transition-colors"
+                  className="text-xs font-bold text-slate-600 hover:text-blue-600 transition-colors"
                 >
                   Book Scan →
                 </button>

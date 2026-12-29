@@ -601,6 +601,7 @@ export default function SimpleSubHeaderSearchBar() {
             <input
               ref={searchInputRef}
               type="text"
+              aria-label="Search MRI, CT Scan, blood test, doctors, locations"
               placeholder="Search MRI, CT Scan, blood test, doctors, locations..."
               value={searchQuery}
               onFocus={() => {
@@ -624,15 +625,16 @@ export default function SimpleSubHeaderSearchBar() {
                   setSearchQuery("");
                   searchInputRef.current?.focus();
                 }}
-                className="w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center p-0.5 mr-1.5 transition-colors cursor-pointer shrink-0"
+                aria-label="Clear search"
+                className="w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center p-0.5 mr-1.5 transition-colors cursor-pointer shrink-0"
                 title="Clear search"
               >
-                <X size={12} />
+                <X size={12} aria-hidden="true" />
               </button>
             )}
 
             {/* Keyboard Shortcut Hint (Desktop) */}
-            <span className="hidden md:inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-slate-400 bg-slate-100/90 border border-slate-200/70 px-1.5 py-0.5 rounded-md shrink-0 shadow-xs mr-1 select-none">
+            <span className="hidden md:inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-slate-600 bg-slate-100/90 border border-slate-200/70 px-1.5 py-0.5 rounded-md shrink-0 shadow-xs mr-1 select-none">
               ⌘K
             </span>
 

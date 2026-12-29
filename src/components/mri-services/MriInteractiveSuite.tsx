@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   buildWhatsAppBookingMessage,
@@ -599,7 +600,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                   <span>23% OFF Indicative Plain Tariff</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B88A44]/35 bg-[#FFFBF2] px-3 py-1.5 text-[11px] font-bold text-[#6B3309]">
-                  <CheckCircle2 className="h-3 w-3 text-[#B88A44]" />
+                  <CheckCircle2 className="h-3 w-3 text-[#8A6118]" />
                   <span>Strictly In-Center · 0 mSv</span>
                 </span>
               </div>
@@ -701,9 +702,14 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                   <span className="text-[11px] font-bold text-emerald-300">4.9★ Google Verified</span>
                 </div>
                 <div className="relative my-4 flex items-center justify-center rounded-2xl border border-white/10 bg-white/5 p-3">
-                  <img
+                  <Image
                     src={MRI_IMAGES.hero3tMachine}
                     alt="3.0 Tesla wide-bore MRI scanner machine at Henotic Diagnostics"
+                    width={480}
+                    height={224}
+                    loading="eager"
+                    sizes="(max-width: 640px) 90vw, 420px"
+                    quality={75}
                     className="h-48 w-auto object-contain sm:h-56"
                   />
                 </div>
@@ -745,6 +751,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
               <input
                 id="quick-scan-input"
                 type="text"
+                aria-label="Search MRI scan name"
                 list="mri-scan-suggestions"
                 value={quickScan}
                 onChange={(e) => setQuickScan(e.target.value)}
@@ -754,6 +761,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
               <input
                 id="quick-location-select"
                 type="text"
+                aria-label="Preferred area or city"
                 list="mri-location-suggestions-inline"
                 value={quickLocation}
                 onChange={(e) => setQuickLocation(e.target.value)}
@@ -762,6 +770,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
               />
               <select
                 id="quick-time-select"
+                aria-label="Preferred MRI time slot"
                 value={quickTime}
                 onChange={(e) => setQuickTime(e.target.value)}
                 className="h-11 rounded-xl border border-white/20 bg-white px-3 text-sm font-medium text-slate-900 outline-none sm:col-span-2"
@@ -954,11 +963,14 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                         {regionScans.length} Scans
                       </span>
                     </div>
-                    <img
+                    <Image
                       src={cat.imageUrl}
                       alt={cat.imageAlt}
+                      width={240}
+                      height={160}
+                      sizes="(max-width: 640px) 220px, 260px"
+                      quality={75}
                       className="mx-auto my-3 h-40 w-auto object-contain"
-                      loading="lazy"
                     />
                     <h3 className="font-display text-xl font-extrabold text-[#061428]">
                       {cat.title}
@@ -974,7 +986,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                       </p>
                       <p className="font-display text-2xl font-extrabold tabular-nums">
                         ₹{cat.offerPrice}{' '}
-                        <span className="text-xs font-medium text-slate-400 line-through">
+                        <span className="text-xs font-medium text-slate-600 line-through">
                           ₹{cat.mrp}
                         </span>
                       </p>
@@ -1048,9 +1060,10 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
           <div className="mt-6 overflow-hidden rounded-2xl border border-[#0F4C81]/20 bg-[#061428] p-4 text-white">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
               <div className="relative md:col-span-6">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" />
                 <input
                   type="search"
+                  aria-label="Search MRI scans"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search Brain, Spine, Knee, MRCP, Contrast, Prostate, Cardiac..."
@@ -1058,6 +1071,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                 />
               </div>
               <select
+                aria-label="Sort MRI scans"
                 value={scanSort}
                 onChange={(e) => setScanSort(e.target.value as 'default' | 'price-asc' | 'price-desc')}
                 className="h-11 rounded-xl border border-white/20 bg-white px-3 text-sm font-semibold text-slate-900 md:col-span-3"
@@ -1142,7 +1156,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {idx > 0 && (
-                          <span className="font-mono text-[10px] font-bold text-slate-400">
+                          <span className="font-mono text-[10px] font-bold text-slate-600">
                             #{String(idx).padStart(2, '0')}
                           </span>
                         )}
@@ -1378,6 +1392,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
           <form onSubmit={handleCostQuoteSubmit} className="mx-auto mt-6 grid max-w-4xl grid-cols-1 gap-3 sm:grid-cols-12">
             <input
               type="text"
+              aria-label="Enter prescribed MRI scan name"
               list="mri-scan-suggestions"
               value={costQuoteScan}
               onChange={(e) => setCostQuoteScan(e.target.value)}
@@ -1385,6 +1400,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
               className="h-12 rounded-xl bg-white px-4 text-sm font-semibold text-slate-900 sm:col-span-6"
             />
             <select
+              aria-label="Preferred time slot for MRI cost quote"
               value={costQuoteTime}
               onChange={(e) => setCostQuoteTime(e.target.value)}
               className="h-12 rounded-xl bg-white px-3 text-sm font-semibold text-slate-900 sm:col-span-3"
@@ -1455,7 +1471,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
 
             <div className="space-y-2.5 rounded-2xl border border-amber-200 bg-[#FFFBF2] p-5">
               <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#6B3309]">
-                <AlertCircle className="h-4 w-4 text-[#B88A44]" />
+                <AlertCircle className="h-4 w-4 text-[#8A6118]" />
                 Mandatory Disclosure Check ({checkedSafetyIds.length}/5)
               </p>
               {SAFETY_DISCLOSURE_ITEMS.map((item) => {
@@ -1607,11 +1623,14 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                   className="group absolute w-[260px] overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-xl transition-all duration-500 sm:w-[340px]"
                 >
                   <div className="relative h-44 bg-slate-100 sm:h-52">
-                    <img
+                    <Image
                       src={item.image}
                       alt={item.alt}
+                      width={640}
+                      height={400}
+                      sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                      quality={75}
                       className={`h-full w-full object-cover ${item.objectPosition}`}
-                      loading="lazy"
                     />
                     {offset === 0 && (
                       <span className="absolute right-2.5 top-2.5 rounded-full bg-[#061428]/80 p-1.5 text-white">
@@ -1680,11 +1699,14 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                 key={leader.name}
                 className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-[#F8FBFF] to-white p-5 sm:flex-row"
               >
-                <img
+                <Image
                   src={leader.image}
                   alt={leader.name}
+                  width={112}
+                  height={112}
+                  sizes="112px"
+                  quality={75}
                   className="h-28 w-28 shrink-0 rounded-2xl border border-slate-200 object-cover object-top"
-                  loading="lazy"
                 />
                 <div className="space-y-1.5">
                   <h3 className="font-display text-lg font-extrabold text-[#061428]">
@@ -1715,7 +1737,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                 onClick={() => setSelectedCert(cert)}
                 className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-center transition hover:border-[#0F4C81]/50 hover:shadow-md"
               >
-                <img src={cert.logo} alt={cert.name} className="h-14 w-auto object-contain" loading="lazy" />
+                <Image src={cert.logo} alt={cert.name} width={112} height={56} sizes="80px" quality={75} className="h-14 w-auto object-contain" />
                 <p className="font-display text-sm font-extrabold text-[#061428]">{cert.name}</p>
                 <p className="text-[11px] text-slate-500">Tap to inspect certificate</p>
               </button>
@@ -1726,7 +1748,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
           <div id="awards" className="scroll-mt-24 pt-2">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 font-display text-lg font-extrabold text-[#061428]">
-                <Award className="h-5 w-5 text-[#B88A44]" />
+                <Award className="h-5 w-5 text-[#8A6118]" />
                 <span>National Recognitions &amp; Awards</span>
               </h3>
               <button
@@ -1772,16 +1794,19 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                     }}
                     className="absolute w-[210px] overflow-hidden rounded-2xl border border-[#D4AF6A]/40 bg-white p-3 text-center shadow-lg transition-all duration-500 sm:w-[250px]"
                   >
-                    <img
+                    <Image
                       src={award.image}
                       alt={award.title}
+                      width={200}
+                      height={128}
+                      sizes="(max-width: 640px) 220px, 260px"
+                      quality={75}
                       className="mx-auto h-32 w-auto object-contain"
-                      loading="lazy"
                     />
                     <p className="mt-2 truncate font-display text-xs font-extrabold text-[#061428]">
                       {award.title}
                     </p>
-                    <p className="text-[10px] font-bold text-[#B88A44]">{award.year}</p>
+                    <p className="text-[10px] font-bold text-[#8A6118]">{award.year}</p>
                   </button>
                 );
               })}
@@ -1791,8 +1816,8 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
           {/* Google 4.9★ Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4">
             <div className="flex items-center gap-3">
-              <img src={trust.googleGBadge} alt="Google" className="h-7 w-7 object-contain" loading="lazy" />
-              <img src={trust.googleWordmarkLogo} alt="Google Reviews" className="h-5 w-auto object-contain" loading="lazy" />
+              <Image src={trust.googleGBadge} alt="Google" width={28} height={28} sizes="28px" quality={75} className="h-7 w-7 object-contain" />
+              <Image src={trust.googleWordmarkLogo} alt="Google Reviews" width={64} height={20} sizes="64px" quality={75} className="h-5 w-auto object-contain" />
               <span className="font-display text-base font-black text-[#061428]">
                 {trust.googleRating.rating}★ ({trust.googleRating.reviewCount.toLocaleString('en-IN')}+ reviews)
               </span>
@@ -1935,6 +1960,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
               />
               <input
                 type="search"
+                aria-label="Search MRI FAQ questions"
                 value={faqQuery}
                 onChange={(e) => setFaqQuery(e.target.value)}
                 placeholder="Search FAQ questions..."
@@ -1979,7 +2005,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                       className="flex w-full items-center justify-between gap-3 p-4 text-left"
                     >
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#B88A44]">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#8A6118]">
                           {topic}
                         </span>
                         <p className="mt-0.5 font-display text-sm font-extrabold text-[#061428] sm:text-base">

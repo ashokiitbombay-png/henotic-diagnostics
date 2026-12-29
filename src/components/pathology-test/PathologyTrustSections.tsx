@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import {
   Award,
@@ -88,9 +89,13 @@ export default function PathologyTrustSections({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-rose-100 aspect-[16/10] bg-slate-900 relative">
-              <img
+              <Image
                 src={stages[stageIdx].image}
                 alt={stages[stageIdx].title}
+                width={640}
+                height={400}
+                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                quality={75}
                 className="w-full h-full object-cover"
               />
               <span className="absolute top-3 left-3 rounded-full bg-[#881337]/90 text-amber-200 text-[11px] font-black px-3 py-1 backdrop-blur-sm">
@@ -156,9 +161,13 @@ export default function PathologyTrustSections({
                 className="rounded-3xl bg-white/95 border border-rose-200/70 p-5 shadow-sm flex flex-col gap-4"
               >
                 <div className="flex items-center gap-3.5">
-                  <img
+                  <Image
                     src={doc.image}
                     alt={doc.name}
+                    width={64}
+                    height={64}
+                    sizes="64px"
+                    quality={75}
                     className="w-16 h-16 rounded-2xl object-cover border border-rose-200 shrink-0"
                   />
                   <div>
@@ -235,7 +244,7 @@ export default function PathologyTrustSections({
                 }`}
               >
                 <div className="h-12 flex items-center gap-3">
-                  <img src={cert.logo} alt={cert.name} className="h-10 w-auto object-contain" />
+                  <Image src={cert.logo} alt={cert.name} width={80} height={40} sizes="80px" quality={75} className="h-10 w-auto object-contain" />
                   <h3 className="text-sm font-black text-slate-950">{cert.name}</h3>
                 </div>
                 <p className="text-[11px] text-slate-600 leading-relaxed flex-1">{cert.desc}</p>
@@ -303,7 +312,7 @@ export default function PathologyTrustSections({
                     : 'border-slate-200 bg-slate-50/70'
                 }`}
               >
-                <img src={p.logoUrl} alt={p.name} className="h-10 w-auto object-contain" />
+                <Image src={p.logoUrl} alt={p.name} width={100} height={40} sizes="80px" quality={75} className="h-10 w-auto object-contain" />
                 <span className="text-xs font-black text-slate-900">{p.name}</span>
                 <span className="text-[10px] font-bold text-teal-800">{p.category}</span>
               </div>
@@ -371,7 +380,7 @@ export default function PathologyTrustSections({
                 }`}
               >
                 <div className="aspect-[4/3] rounded-xl overflow-hidden bg-slate-50 border border-slate-100">
-                  <img src={award.image} alt={award.title} className="w-full h-full object-cover" />
+                  <Image src={award.image} alt={award.title} width={240} height={160} sizes="(max-width: 640px) 220px, 260px" quality={75} className="w-full h-full object-cover" />
                 </div>
                 <span className="text-[10px] font-black uppercase text-amber-700">
                   {award.badgeLabel} · {award.year}
@@ -401,7 +410,7 @@ export default function PathologyTrustSections({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-white text-slate-900 px-4 py-2 text-xs font-black shrink-0"
             >
-              <img src={trust.googleGBadge} alt="Google" className="w-4 h-4 object-contain" />
+              <Image src={trust.googleGBadge} alt="Google" width={16} height={16} sizes="16px" quality={75} className="w-4 h-4 object-contain" />
               View Google Reviews <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -418,9 +427,13 @@ export default function PathologyTrustSections({
                 </div>
                 <p className="text-xs text-rose-50 leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
                 <footer className="flex items-center gap-2.5 pt-2 border-t border-white/15">
-                  <img
+                  <Image
                     src={t.image}
                     alt={t.name}
+                    width={32}
+                    height={32}
+                    sizes="32px"
+                    quality={75}
                     className="w-8 h-8 rounded-full object-cover border border-white/30"
                   />
                   <div>

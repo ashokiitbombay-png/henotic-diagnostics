@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useRef, useState } from 'react';
 import {
   ChevronLeft,
@@ -180,11 +181,13 @@ export default function LiquidBiopsyInfrastructureSlider({
             >
               <figure className="group rounded-3xl overflow-hidden bg-white border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 h-full flex flex-col">
                 <div className="relative h-56 sm:h-60 w-full bg-slate-100 overflow-hidden">
-                  <img
+                  <Image
                     src={item.image}
                     alt={`${item.title} — ${item.subtitle}`}
-                    loading="lazy"
-                    decoding="async"
+                    width={640}
+                    height={400}
+                    sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                    quality={75}
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>

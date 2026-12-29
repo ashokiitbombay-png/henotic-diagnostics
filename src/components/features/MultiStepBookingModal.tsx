@@ -392,6 +392,7 @@ export default function MultiStepBookingModal() {
                 <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
+                  aria-label="Search test name"
                   value={serviceSearch}
                   onChange={(e) => setServiceSearch(e.target.value)}
                   placeholder="Search test name (e.g. Brain MRI, CT Chest, CBC, Vitamin D)..."
@@ -493,12 +494,13 @@ export default function MultiStepBookingModal() {
               {/* Input Fields */}
               <div className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label htmlFor="ms-booking-name" className="block text-xs font-bold text-slate-700 mb-1">
                     Patient Full Name <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
+                      id="ms-booking-name"
                       type="text"
                       value={patientName}
                       onChange={(e) => setPatientName(e.target.value)}
@@ -509,7 +511,7 @@ export default function MultiStepBookingModal() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label htmlFor="ms-booking-phone" className="block text-xs font-bold text-slate-700 mb-1">
                     Mobile Number (10 Digits) <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -517,6 +519,7 @@ export default function MultiStepBookingModal() {
                       +91
                     </span>
                     <input
+                      id="ms-booking-phone"
                       type="tel"
                       value={patientPhone}
                       onChange={(e) => setPatientPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
@@ -527,10 +530,11 @@ export default function MultiStepBookingModal() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Email Address <span className="text-slate-400 font-normal">(optional — for confirmation copy)</span>
+                  <label htmlFor="ms-booking-email" className="block text-xs font-bold text-slate-700 mb-1">
+                    Email Address <span className="text-slate-600 font-normal">(optional — for confirmation copy)</span>
                   </label>
                   <input
+                    id="ms-booking-email"
                     type="email"
                     value={patientEmail}
                     onChange={(e) => setPatientEmail(e.target.value)}
@@ -689,6 +693,7 @@ export default function MultiStepBookingModal() {
                     <input
                       ref={fileInputRef}
                       type="file"
+                      aria-label="Upload prescription file"
                       accept="image/*,application/pdf"
                       onChange={handleFileChange}
                       className="hidden"

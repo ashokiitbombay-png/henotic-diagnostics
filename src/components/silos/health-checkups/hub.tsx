@@ -4,6 +4,7 @@
  * src/components/silos/registry.ts. Route params are mapped to `healthCheckupSlug` / `locationSlug`.
  */
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, HeartPulse, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
@@ -184,16 +185,19 @@ export default function HealthCheckupsCategoryHubPage() {
               const isPrimary = pillar.slug === PRIMARY_HEALTH_CHECKUP_SLUG;
               return (
                 <Link
+                  prefetch={false}
                   key={pillar.slug}
                   href={`${HEALTH_CHECKUP_SILO_BASE_PATH}/${pillar.slug}`}
                   className="group rounded-[2rem] bg-white/95 border border-purple-100 hover:border-purple-300 shadow-sm hover:shadow-xl transition overflow-hidden flex flex-col"
                 >
                   <div className="relative h-44 w-full overflow-hidden bg-slate-900">
-                    <img
+                    <Image
                       src={pillar.primaryImage.url}
                       alt={pillar.primaryImage.alt}
                       width={640}
                       height={360}
+                      sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                      quality={75}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
                     <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-[11px] font-black text-purple-900 shadow">
@@ -235,6 +239,7 @@ export default function HealthCheckupsCategoryHubPage() {
               Signature Preventive Health Checkup Tariffs
             </h2>
             <Link
+              prefetch={false}
               href={`${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}#packages`}
               className="text-xs font-black text-purple-700 hover:text-purple-900 underline underline-offset-2"
             >
@@ -284,6 +289,7 @@ export default function HealthCheckupsCategoryHubPage() {
               <p className="text-sm text-purple-100 leading-relaxed">{guide.heroSubtitle}</p>
             </div>
             <Link
+              prefetch={false}
               href={`/guides/${guide.slug}`}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-white text-purple-950 px-6 py-3.5 text-sm font-black hover:bg-purple-50 transition shadow-lg"
             >
@@ -310,6 +316,7 @@ export default function HealthCheckupsCategoryHubPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {HEALTH_CHECKUP_MACRO_REGIONS.map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.slug}
                 href={`${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${hub.slug}`}
                 className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-purple-50 hover:border-purple-300 p-4 transition"
@@ -337,6 +344,7 @@ export default function HealthCheckupsCategoryHubPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {RELATED_DIAGNOSTIC_LINKS.map((item) => (
               <Link
+                prefetch={false}
                 key={item.href}
                 href={item.href}
                 className="rounded-xl border border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/50 p-3.5 transition"

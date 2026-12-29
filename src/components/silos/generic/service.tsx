@@ -217,6 +217,7 @@ export default async function GenericServicePage({ service }: { service: string 
             <h3 className="text-lg sm:text-xl font-black">{guideTitle}</h3>
           </div>
           <Link
+            prefetch={false}
             href={guideHref}
             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs sm:text-sm font-black text-slate-950 hover:bg-blue-50 transition"
           >
@@ -233,6 +234,7 @@ export default async function GenericServicePage({ service }: { service: string 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
           {macroHubs.map((hubSlug) => (
             <Link
+              prefetch={false}
               key={hubSlug}
               href={serviceLocationPath(service, hubSlug)}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 transition text-center"
@@ -251,6 +253,7 @@ export default async function GenericServicePage({ service }: { service: string 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
             {siblingServices.map((sib) => (
               <Link
+                prefetch={false}
                 key={sib.slug}
                 href={servicePath(sib.slug)}
                 className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800 hover:border-blue-300 hover:text-blue-700 transition"

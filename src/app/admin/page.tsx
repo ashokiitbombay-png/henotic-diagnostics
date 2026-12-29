@@ -394,6 +394,7 @@ export default function AdminOperationsPage() {
           {authenticated && (
             <div className="flex flex-wrap items-center gap-3">
               <Link
+                prefetch={false}
                 href="/admin/leads-dashboard"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs shadow-sm transition"
               >
@@ -518,6 +519,7 @@ export default function AdminOperationsPage() {
 
             <div className="pt-2 text-center border-t border-slate-100">
               <Link
+                prefetch={false}
                 href="/admin/leads-dashboard"
                 className="text-xs font-bold text-purple-700 hover:text-purple-900"
               >
@@ -598,6 +600,7 @@ export default function AdminOperationsPage() {
                     <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
+                      aria-label={`Filter ${activeTab}`}
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder={`Filter ${activeTab}...`}

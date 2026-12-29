@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { buildPayOnlineUrl } from '@/config/payment';
@@ -146,6 +147,7 @@ function renderMatrixCell(val: string) {
   if (val === 'included') {
     return (
       <span
+        role="img"
         className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"
         aria-label="Included"
       >
@@ -156,7 +158,8 @@ function renderMatrixCell(val: string) {
   if (val === 'excluded') {
     return (
       <span
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-slate-400"
+        role="img"
+        className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-slate-600"
         aria-label="Not required"
       >
         <Minus className="h-3.5 w-3.5" />
@@ -472,12 +475,13 @@ export default function InterventionalCardiologyInteractiveSuite({
 
                   <div className="mt-4 flex items-center gap-4">
                     <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-white/70 p-1.5 shadow-inner sm:h-28 sm:w-28">
-                      <img
+                      <Image
                         src={suite.imageUrl}
                         alt={suite.imageAlt}
                         width={112}
                         height={112}
-                        loading="lazy"
+                        sizes="112px"
+                        quality={75}
                         className="h-full w-full object-contain"
                       />
                     </div>
@@ -641,6 +645,7 @@ export default function InterventionalCardiologyInteractiveSuite({
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
+              aria-label="Search interventional cardiology procedures"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search angioplasty, stent, CTO, IVL, FFR, IVUS, TAVR, ASD..."
@@ -765,6 +770,7 @@ export default function InterventionalCardiologyInteractiveSuite({
                         type="button"
                         onClick={() => setSelectedQuoteProcedure(pairName)}
                         title={`Compare with ${pairName}`}
+                        aria-label={`Compare with ${pairName}`}
                         className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:border-purple-300 hover:text-purple-700"
                       >
                         <ArrowLeftRight className="h-3.5 w-3.5" />
@@ -1154,9 +1160,13 @@ export default function InterventionalCardiologyInteractiveSuite({
         {currentFacility && (
           <div className="relative overflow-hidden rounded-3xl bg-slate-900">
             <div className="relative aspect-[16/9] max-h-[460px] w-full">
-              <img
+              <Image
                 src={currentFacility.image}
                 alt={currentFacility.alt}
+                width={900}
+                height={520}
+                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 58vw, 680px"
+                quality={75}
                 className={`h-full w-full object-cover ${currentFacility.objectPosition}`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
@@ -1198,10 +1208,13 @@ export default function InterventionalCardiologyInteractiveSuite({
                   : 'border-transparent opacity-65 hover:opacity-100'
               }`}
             >
-              <img
+              <Image
                 src={f.image}
                 alt={f.zone}
-                loading="lazy"
+                width={160}
+                height={120}
+                sizes="160px"
+                quality={75}
                 className="aspect-[4/3] w-full object-cover"
               />
             </button>
@@ -1219,10 +1232,13 @@ export default function InterventionalCardiologyInteractiveSuite({
             >
               <div className={`h-1.5 ${doc.accentBarClass}`} />
               <div className="flex flex-col gap-4 p-5 sm:flex-row">
-                <img
+                <Image
                   src={doc.image}
                   alt={doc.name}
-                  loading="lazy"
+                  width={112}
+                  height={112}
+                  sizes="112px"
+                  quality={75}
                   className="h-28 w-28 shrink-0 rounded-2xl object-cover object-top shadow-sm"
                 />
                 <div className="space-y-1.5">
@@ -1261,7 +1277,7 @@ export default function InterventionalCardiologyInteractiveSuite({
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <img src={cert.logo} alt={cert.name} loading="lazy" className="h-9 w-auto object-contain" />
+                  <Image src={cert.logo} alt={cert.name} width={88} height={40} sizes="80px" quality={75} className="h-9 w-auto object-contain" />
                   <span
                     className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${cert.badgeToneClass}`}
                   >
@@ -1284,10 +1300,13 @@ export default function InterventionalCardiologyInteractiveSuite({
               key={aw.id}
               className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-xs"
             >
-              <img
+              <Image
                 src={aw.image}
                 alt={aw.title}
-                loading="lazy"
+                width={64}
+                height={64}
+                sizes="64px"
+                quality={75}
                 className="mx-auto h-16 w-16 rounded-xl object-contain"
               />
               <Award className="mx-auto mt-2 h-3.5 w-3.5 text-amber-500" />
@@ -1317,7 +1336,7 @@ export default function InterventionalCardiologyInteractiveSuite({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-black text-slate-900 shadow-xs hover:border-purple-300"
           >
-            <img src={trust.googleGBadge} alt="Google" className="h-4 w-4 object-contain" />
+            <Image src={trust.googleGBadge} alt="Google" width={16} height={16} sizes="16px" quality={75} className="h-4 w-4 object-contain" />
             <span>
               {trust.googleRating.rating}★ ({trust.googleRating.reviewCount.toLocaleString('en-IN')}+ Reviews)
             </span>
@@ -1332,10 +1351,13 @@ export default function InterventionalCardiologyInteractiveSuite({
               <div className={`h-1 ${t.accentBarClass}`} />
               <div className="space-y-3 p-4">
                 <div className="flex items-center gap-3">
-                  <img
+                  <Image
                     src={t.image}
                     alt={t.name}
-                    loading="lazy"
+                    width={44}
+                    height={44}
+                    sizes="44px"
+                    quality={75}
                     className="h-11 w-11 rounded-full object-cover"
                   />
                   <div className="min-w-0">
@@ -1530,10 +1552,11 @@ export default function InterventionalCardiologyInteractiveSuite({
             <form onSubmit={handleBookingSubmit} className="space-y-3.5 p-5 sm:p-6">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                  <label htmlFor="ic-booking-name" className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
                     Patient Name *
                   </label>
                   <input
+                    id="ic-booking-name"
                     type="text"
                     required
                     value={booking.name}
@@ -1543,10 +1566,11 @@ export default function InterventionalCardiologyInteractiveSuite({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                  <label htmlFor="ic-booking-phone" className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
                     Mobile Number *
                   </label>
                   <input
+                    id="ic-booking-phone"
                     type="tel"
                     required
                     value={booking.phone}
@@ -1558,10 +1582,11 @@ export default function InterventionalCardiologyInteractiveSuite({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                <label htmlFor="ic-booking-procedure" className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
                   Procedure
                 </label>
                 <select
+                  id="ic-booking-procedure"
                   value={booking.procedure}
                   onChange={(e) => setBooking((p) => ({ ...p, procedure: e.target.value }))}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
@@ -1576,10 +1601,11 @@ export default function InterventionalCardiologyInteractiveSuite({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                  <label htmlFor="ic-booking-city" className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
                     Area / City
                   </label>
                   <input
+                    id="ic-booking-city"
                     type="text"
                     list="ic-areas"
                     value={booking.city}
@@ -1593,10 +1619,11 @@ export default function InterventionalCardiologyInteractiveSuite({
                   </datalist>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                  <label htmlFor="ic-booking-date" className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
                     Preferred Date
                   </label>
                   <input
+                    id="ic-booking-date"
                     type="date"
                     value={booking.date}
                     onChange={(e) => setBooking((p) => ({ ...p, date: e.target.value }))}
@@ -1670,6 +1697,7 @@ export default function InterventionalCardiologyInteractiveSuite({
                     <span>Request saved &amp; WhatsApp confirmation opened!</span>
                   </span>
                   <Link
+                    prefetch={false}
                     href={buildPayOnlineUrl({
                       service: booking.procedure,
                       name: booking.name,

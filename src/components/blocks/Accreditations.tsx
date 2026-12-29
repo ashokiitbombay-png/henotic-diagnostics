@@ -177,6 +177,8 @@ export default function Accreditations() {
                         height={112} 
                         src={item.img} 
                         alt={item.title} 
+                        sizes="112px"
+                        quality={75}
                         className="relative z-10 w-full h-full object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-110" 
                       />
                     </button>
@@ -198,6 +200,7 @@ export default function Accreditations() {
                         src={item.certificateUrl} 
                         alt={`${item.title} Certificate`}
                         fill
+                        quality={75}
                         className="object-contain p-3 transition-transform duration-500 group-hover/cert:scale-[1.03]"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       />
@@ -212,7 +215,7 @@ export default function Accreditations() {
                     {/* Tag Stamp */}
                     <div className="mt-auto pt-6 border-t border-slate-100 w-full">
                       <span className="text-blue-700 font-extrabold text-xs uppercase tracking-widest flex items-center justify-center gap-2">
-                        {item.tag} <CheckCircle size={16} className="text-[#E55D87]" />
+                        {item.tag} <CheckCircle size={16} className="text-[#be185d]" />
                       </span>
                     </div>
                   </article>

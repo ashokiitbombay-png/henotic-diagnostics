@@ -97,9 +97,9 @@ export default async function DoctorPage({ params }: { params: Promise<{ slug: s
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-3">
           <nav className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Link href="/" className="hover:text-blue-600 transition">Home</Link>
+            <Link prefetch={false} href="/" className="hover:text-blue-600 transition">Home</Link>
             <ChevronRight size={13} className="text-slate-400" />
-            <Link href="/doctors" className="hover:text-blue-600 transition">Medical Faculty</Link>
+            <Link prefetch={false} href="/doctors" className="hover:text-blue-600 transition">Medical Faculty</Link>
             <ChevronRight size={13} className="text-slate-400" />
             <span className="text-slate-900 font-bold">{doc.name}</span>
           </nav>
@@ -215,6 +215,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ slug: s
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {doc.linkedServices.map(s => (
                   <Link
+                    prefetch={false}
                     key={s}
                     href={serviceLocationPath(s, 'navi-mumbai', 'kharghar')}
                     className="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-blue-50/80 rounded-2xl border border-slate-200/80 hover:border-blue-300 transition-all group cursor-pointer"

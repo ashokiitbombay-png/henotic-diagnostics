@@ -44,6 +44,7 @@ export default function RelatedPregnancyLinks({
             </h2>
           </div>
           <Link
+            prefetch={false}
             href={PREGNANCY_SILO_BASE_PATH}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-purple-800 hover:text-rose-700"
           >
@@ -55,6 +56,7 @@ export default function RelatedPregnancyLinks({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {relatedPages.map((p) => (
             <Link
+              prefetch={false}
               key={p.slug}
               href={`${PREGNANCY_SILO_BASE_PATH}/${p.slug}`}
               className="group rounded-2xl border border-purple-100 bg-gradient-to-br from-purple-50/50 to-rose-50/40 hover:border-purple-400 p-4 transition flex flex-col gap-1.5"
@@ -73,6 +75,7 @@ export default function RelatedPregnancyLinks({
 
         {guide && (
           <Link
+            prefetch={false}
             href={`/guides/${guide.slug}`}
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-purple-900 via-fuchsia-900 to-rose-900 text-white p-5 hover:opacity-95 transition"
           >
@@ -100,6 +103,7 @@ export default function RelatedPregnancyLinks({
             <div className="flex flex-wrap gap-2">
               {siblings.map((sib) => (
                 <Link
+                  prefetch={false}
                   key={sib.slug}
                   href={sib.href}
                   className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 px-3 py-1.5 text-xs font-semibold text-slate-800 transition"
@@ -123,6 +127,7 @@ export default function RelatedPregnancyLinks({
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
               {PREGNANCY_MACRO_REGIONS.map((hub) => (
                 <Link
+                  prefetch={false}
                   key={hub.slug}
                   href={`${PREGNANCY_SILO_BASE_PATH}/${isSiloLocationEnabled('pregnancy-fetal-medicine', currentSlug) ? currentSlug : PRIMARY_PREGNANCY_SLUG}/${hub.slug}`}
                   className="rounded-xl bg-white hover:bg-purple-50 border border-purple-100 hover:border-purple-300 px-3 py-2 text-xs font-bold text-slate-800 text-center transition"

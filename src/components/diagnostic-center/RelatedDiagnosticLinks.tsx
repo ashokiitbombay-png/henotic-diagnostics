@@ -47,6 +47,7 @@ export default function RelatedDiagnosticLinks({
             </h2>
           </div>
           <Link
+            prefetch={false}
             href={DIAGNOSTIC_SILO_BASE_PATH}
             className="text-xs font-extrabold text-emerald-800 hover:text-amber-700 inline-flex items-center gap-1"
           >
@@ -57,6 +58,7 @@ export default function RelatedDiagnosticLinks({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {pillars.map((p) => (
             <Link
+              prefetch={false}
               key={p.slug}
               href={p.href}
               className="rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50 hover:bg-emerald-50/70 px-4 py-3 flex items-center justify-between gap-2 transition"
@@ -69,6 +71,7 @@ export default function RelatedDiagnosticLinks({
 
         {guide && (
           <Link
+            prefetch={false}
             href={`/guides/${guide.slug}`}
             className="rounded-2xl bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-950 text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-lg transition"
           >
@@ -94,6 +97,7 @@ export default function RelatedDiagnosticLinks({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {CROSS_ECOSYSTEM_SERVICES.map((hub) => (
             <Link
+              prefetch={false}
               key={hub.code}
               href={hub.href}
               className="rounded-xl border border-slate-200 hover:border-teal-400 bg-slate-50 hover:bg-teal-50/50 p-3.5 transition flex flex-col gap-1"
@@ -143,6 +147,7 @@ export default function RelatedDiagnosticLinks({
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {DIAGNOSTIC_MACRO_REGIONS.map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.slug}
                 href={`${DIAGNOSTIC_SILO_BASE_PATH}/${isSiloLocationEnabled('diagnostic-services', currentSlug) ? currentSlug : PRIMARY_DIAGNOSTIC_SLUG}/${hub.slug}`}
                 className="rounded-xl border border-slate-200 hover:border-amber-400 bg-slate-50 hover:bg-amber-50/70 px-3 py-2.5 text-center transition"

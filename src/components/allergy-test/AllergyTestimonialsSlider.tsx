@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Pause, Play } from 'lucide-react';
 import type { AllergyGoogleRating, AllergyTestimonialItem } from '@/config/allergy-test';
@@ -23,13 +24,13 @@ function CompactAvatarImage({ src, name }: { src: string; name: string }) {
 
   return (
     <div className="relative w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-purple-600 via-pink-500 to-amber-400 shrink-0 shadow-sm">
-      <img
+      <Image
         src={src}
         alt={`${name} - Verified Patient at Henotic Diagnostics`}
         width={44}
         height={44}
-        loading="lazy"
-        decoding="async"
+        sizes="44px"
+        quality={75}
         onError={() => setImgError(true)}
         className="w-full h-full rounded-full object-cover object-center ring-1 ring-white bg-white"
       />
@@ -76,14 +77,16 @@ export default function AllergyTestimonialsSlider({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 mb-2">
-            <img
+            <Image
               src={googleWordmarkLogo}
               alt="Google Verified Reviews"
               width={56}
               height={18}
+              sizes="64px"
+              quality={75}
               className="h-4 w-auto object-contain"
             />
-            <span className="text-amber-500 text-xs" aria-hidden="true">★★★★★</span>
+            <span className="text-amber-700 text-xs" aria-hidden="true">★★★★★</span>
             <span className="text-xs font-black text-slate-900">
               {googleRating.rating} / 5 ({googleRating.reviewCount.toLocaleString('en-IN')}+ Reviews)
             </span>
@@ -155,11 +158,13 @@ export default function AllergyTestimonialsSlider({
                         <p className="text-[11px] font-bold text-purple-800 truncate">{t.service}</p>
                       </div>
                     </div>
-                    <img
+                    <Image
                       src={googleGBadge}
                       alt="Google Review"
                       width={18}
                       height={18}
+                      sizes="18px"
+                      quality={75}
                       className="w-4 h-4 object-contain shrink-0"
                     />
                   </div>
@@ -169,7 +174,7 @@ export default function AllergyTestimonialsSlider({
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-200/70 text-[11px] font-bold text-slate-500">
-                  <span className="text-amber-500" aria-label={`${t.rating} out of 5 stars`}>
+                  <span role="img" className="text-amber-700" aria-label={`${t.rating} out of 5 stars`}>
                     ★★★★★
                   </span>
                   <span>Verified Visit</span>

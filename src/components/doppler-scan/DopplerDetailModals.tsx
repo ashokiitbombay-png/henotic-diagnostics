@@ -113,6 +113,7 @@ export function DopplerProtocolDrawer({
             Book {service.name}
           </button>
           <Link
+            prefetch={false}
             href={service.href}
             onClick={onClose}
             className="py-3 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-sm font-black inline-flex items-center justify-center gap-1.5"

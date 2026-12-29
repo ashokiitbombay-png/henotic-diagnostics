@@ -86,7 +86,7 @@ export default function PayOnlinePage() {
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-3">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Link href="/" className="hover:text-indigo-600 transition">
+            <Link prefetch={false} href="/" className="hover:text-indigo-600 transition">
               Home
             </Link>
             <ChevronRight size={13} className="text-slate-400" />
@@ -140,11 +140,11 @@ export default function PayOnlinePage() {
           </div>
           <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
             Itemized GST receipts valid for Mediclaim &amp; Section 80D. Protected by our{' '}
-            <Link href="/refund-policy" className="text-indigo-600 font-bold hover:underline">
+            <Link prefetch={false} href="/refund-policy" className="text-indigo-600 font-bold hover:underline">
               Refund Policy
             </Link>{' '}
             and{' '}
-            <Link href="/cancellation-policy" className="text-indigo-600 font-bold hover:underline">
+            <Link prefetch={false} href="/cancellation-policy" className="text-indigo-600 font-bold hover:underline">
               Cancellation Policy
             </Link>
             .

@@ -46,7 +46,7 @@ export default function ContactUs() {
         {/* Section 1: Introduction & Front Office (Deep 3D Image) */}
         <section className="bg-white rounded-[3rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden lg:flex lg:items-stretch border border-slate-100 relative">
           <div className="lg:w-1/2 p-10 lg:p-16 flex flex-col justify-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-[#E55D87] text-sm font-extrabold uppercase tracking-widest mb-6 w-max border border-pink-100">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-[#be185d] text-sm font-extrabold uppercase tracking-widest mb-6 w-max border border-pink-100">
               <ShieldCheck size={16} /> Patient-First Approach
             </div>
             <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 tracking-tight">Comprehensive Care</h2>
@@ -66,8 +66,10 @@ export default function ContactUs() {
               <Image width={600} height={500} src="https://cdn.henoticdiagnostics.com/Front%20Office/henotic-diagnostics-name-plate.webp" 
                 alt="Henotic Diagnostics Front Office" 
                 className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-                loading="lazy"
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                priority
+                fetchPriority="high"
+                quality={75}
+                sizes="(max-width: 768px) 100vw, 50vw"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             </div>
@@ -89,7 +91,8 @@ export default function ContactUs() {
                 alt="Henotic Diagnostics Reception and Waiting Area" 
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-out"
                 loading="lazy"
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                quality={75}
+                sizes="(max-width: 768px) 100vw, 50vw"
               />
               {/* Floating Info Badge */}
               <div className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-xl transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 flex items-center justify-between">
@@ -116,7 +119,7 @@ export default function ContactUs() {
               {/* Floating Address Badge */}
               <div className="absolute top-4 left-4 right-4 bg-white/95 backdrop-blur-md p-3.5 rounded-2xl shadow-xl flex items-start justify-between gap-3">
                  <div className="flex items-start gap-3">
-                   <div className="bg-pink-100 p-2 rounded-full text-[#E55D87] shrink-0 mt-0.5"><MapPin size={18}/></div>
+                   <div className="bg-pink-100 p-2 rounded-full text-[#be185d] shrink-0 mt-0.5"><MapPin size={18}/></div>
                    <div>
                      <p className="text-slate-900 font-black text-sm">Navi Mumbai Headquarters</p>
                      <p className="text-xs font-bold text-slate-500 mt-0.5 leading-relaxed">Second Floor, Millennium Empire, Plot No 47, D Mart Rd, Sector 15, Kharghar, 410210</p>

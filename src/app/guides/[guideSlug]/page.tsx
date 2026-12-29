@@ -353,7 +353,7 @@ export default async function ComparisonGuidePage({
                   <p className="mt-1 text-xs sm:text-sm text-slate-600">{card.summary}</p>
                   <p className="mt-2 text-xs font-extrabold text-emerald-800">Recommended: {card.recommendedTest}</p>
                 </div>
-                <Link href={card.href} className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition">
+                <Link prefetch={false} href={card.href} className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition">
                   View Protocols <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -381,11 +381,11 @@ export default async function ComparisonGuidePage({
           <section className="rounded-[2rem] bg-white/95 border border-purple-100 p-6 sm:p-8 shadow-sm space-y-4">
             <h2 className="text-lg font-black text-slate-950">Explore All 10 Liver &amp; FibroScan® Pillars</h2>
             <div className="flex flex-wrap gap-2">
-              <Link href={LIVER_SILO_BASE_PATH} className="px-4 py-2 rounded-full bg-[#1e1240] text-amber-200 text-xs font-extrabold hover:bg-purple-800 transition">
+              <Link prefetch={false} href={LIVER_SILO_BASE_PATH} className="px-4 py-2 rounded-full bg-[#1e1240] text-amber-200 text-xs font-extrabold hover:bg-purple-800 transition">
                 Liver Fibrosis Assessment Hub
               </Link>
               {LIVER_CORE_PILLAR_LINKS.map((p) => (
-                <Link key={p.slug} href={`${LIVER_SILO_BASE_PATH}/${p.slug}`} className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition">
+                <Link prefetch={false} key={p.slug} href={`${LIVER_SILO_BASE_PATH}/${p.slug}`} className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition">
                   {p.keyword}
                 </Link>
               ))}
@@ -466,6 +466,7 @@ export default async function ComparisonGuidePage({
                 <p className="text-xs font-extrabold text-purple-900">{card.recommended}</p>
                 <p className="text-xs text-slate-700 leading-relaxed flex-1">{card.reason}</p>
                 <Link
+                  prefetch={false}
                   href={card.href}
                   className="inline-flex items-center justify-center gap-1.5 mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition"
                 >
@@ -500,6 +501,7 @@ export default async function ComparisonGuidePage({
             </h2>
             <div className="flex flex-wrap gap-2">
               <Link
+                prefetch={false}
                 href={INTERVENTIONAL_SILO_BASE_PATH}
                 className="px-4 py-2 rounded-full bg-[#1e1240] text-amber-200 text-xs font-extrabold hover:bg-purple-800 transition"
               >
@@ -507,6 +509,7 @@ export default async function ComparisonGuidePage({
               </Link>
               {INTERVENTIONAL_CORE_PILLAR_LINKS.map((p) => (
                 <Link
+                  prefetch={false}
                   key={p.href}
                   href={p.href}
                   className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
@@ -629,6 +632,7 @@ export default async function ComparisonGuidePage({
                 <p className="text-xs font-extrabold text-indigo-900">{card.recommended}</p>
                 <p className="text-xs text-slate-700 leading-relaxed flex-1">{card.reason}</p>
                 <Link
+                  prefetch={false}
                   href={card.href}
                   className="inline-flex items-center justify-center gap-1.5 mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-blue-800 text-white text-xs font-extrabold transition"
                 >
@@ -662,6 +666,7 @@ export default async function ComparisonGuidePage({
             </h2>
             <div className="flex flex-wrap gap-2">
               <Link
+                prefetch={false}
                 href={`/services/${genericSiloGuide.categorySlug}`}
                 className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-blue-800 transition"
               >
@@ -669,6 +674,7 @@ export default async function ComparisonGuidePage({
               </Link>
               {genericSiloGuide.relatedServiceLinks.map((lnk) => (
                 <Link
+                  prefetch={false}
                   key={lnk.href}
                   href={lnk.href}
                   className="px-4 py-2 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-extrabold text-blue-900 transition"
@@ -1129,6 +1135,7 @@ export default async function ComparisonGuidePage({
                     <p className="text-xs font-extrabold text-purple-900">{card.recommended}</p>
                     <p className="text-xs text-slate-700 leading-relaxed flex-1">{card.reason}</p>
                     <Link
+                      prefetch={false}
                       href={card.href}
                       className="inline-flex items-center justify-center gap-1.5 mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition"
                     >
@@ -1150,6 +1157,7 @@ export default async function ComparisonGuidePage({
                       ))}
                     </ul>
                     <Link
+                      prefetch={false}
                       href={card.href}
                       className="inline-flex items-center justify-center gap-1.5 mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-purple-900 text-white text-xs font-extrabold transition"
                     >
@@ -1274,6 +1282,7 @@ export default async function ComparisonGuidePage({
             {isAllergy ? (
               <>
                 <Link
+                  prefetch={false}
                   href={ALLERGY_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
                 >
@@ -1281,6 +1290,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {ALLERGY_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${ALLERGY_SILO_BASE_PATH}/${p.slug}`}
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
@@ -1292,6 +1302,7 @@ export default async function ComparisonGuidePage({
             ) : isNipt ? (
               <>
                 <Link
+                  prefetch={false}
                   href={NIPT_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
                 >
@@ -1299,6 +1310,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {NIPT_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${NIPT_SILO_BASE_PATH}/${p.slug}`}
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
@@ -1310,6 +1322,7 @@ export default async function ComparisonGuidePage({
             ) : isDexa ? (
               <>
                 <Link
+                  prefetch={false}
                   href={DEXA_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
                 >
@@ -1317,6 +1330,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {DEXA_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
@@ -1328,6 +1342,7 @@ export default async function ComparisonGuidePage({
             ) : isLiquidBiopsy ? (
               <>
                 <Link
+                  prefetch={false}
                   href={LIQUID_BIOPSY_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
                 >
@@ -1335,6 +1350,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {LIQUID_BIOPSY_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
@@ -1346,6 +1362,7 @@ export default async function ComparisonGuidePage({
             ) : isHealthCheckup ? (
               <>
                 <Link
+                  prefetch={false}
                   href={HEALTH_CHECKUP_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
                 >
@@ -1353,6 +1370,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {HEALTH_CHECKUP_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${HEALTH_CHECKUP_SILO_BASE_PATH}/${p.slug}`}
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
@@ -1364,6 +1382,7 @@ export default async function ComparisonGuidePage({
             ) : isUltrasound ? (
               <>
                 <Link
+                  prefetch={false}
                   href={ULTRASOUND_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
                 >
@@ -1371,6 +1390,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {ULTRASOUND_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
@@ -1382,6 +1402,7 @@ export default async function ComparisonGuidePage({
             ) : isPregnancy ? (
               <>
                 <Link
+                  prefetch={false}
                   href={PREGNANCY_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-rose-800 transition"
                 >
@@ -1389,6 +1410,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {PREGNANCY_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-extrabold text-rose-900 transition"
@@ -1400,6 +1422,7 @@ export default async function ComparisonGuidePage({
             ) : isDoppler ? (
               <>
                 <Link
+                  prefetch={false}
                   href={DOPPLER_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-blue-900 transition"
                 >
@@ -1407,6 +1430,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {DOPPLER_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-extrabold text-blue-900 transition"
@@ -1418,6 +1442,7 @@ export default async function ComparisonGuidePage({
             ) : isDiagnostic ? (
               <>
                 <Link
+                  prefetch={false}
                   href={DIAGNOSTIC_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-emerald-900 transition"
                 >
@@ -1425,6 +1450,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {DIAGNOSTIC_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-extrabold text-emerald-900 transition"
@@ -1436,6 +1462,7 @@ export default async function ComparisonGuidePage({
             ) : isPathology ? (
               <>
                 <Link
+                  prefetch={false}
                   href={PATHOLOGY_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-[#9f1239] transition"
                 >
@@ -1443,6 +1470,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {PATHOLOGY_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-extrabold text-[#881337] transition"
@@ -1454,6 +1482,7 @@ export default async function ComparisonGuidePage({
             ) : isBreast ? (
               <>
                 <Link
+                  prefetch={false}
                   href={BREAST_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-[#be185d] transition"
                 >
@@ -1461,6 +1490,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {BREAST_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-[#fdf2f8] hover:bg-pink-100 border border-[#fbcfe8] text-xs font-extrabold text-[#831843] transition"
@@ -1472,6 +1502,7 @@ export default async function ComparisonGuidePage({
             ) : isFertility ? (
               <>
                 <Link
+                  prefetch={false}
                   href={FERTILITY_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-[#0f241e] text-white text-xs font-extrabold hover:bg-[#115e59] transition"
                 >
@@ -1479,6 +1510,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {FERTILITY_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-[#f0fdfa] hover:bg-teal-100 border border-[#99f6e4] text-xs font-extrabold text-[#115e59] transition"
@@ -1490,6 +1522,7 @@ export default async function ComparisonGuidePage({
             ) : isMri ? (
               <>
                 <Link
+                  prefetch={false}
                   href={MRI_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-[#061428] text-[#f5e1b8] text-xs font-extrabold hover:bg-[#0f4c81] transition"
                 >
@@ -1497,6 +1530,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {MRI_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-[#f1f6fc] hover:bg-blue-100 border border-[#0f4c81]/25 text-xs font-extrabold text-[#061428] transition"
@@ -1508,6 +1542,7 @@ export default async function ComparisonGuidePage({
             ) : isCt ? (
               <>
                 <Link
+                  prefetch={false}
                   href={CT_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-[#061428] text-[#f5e1b8] text-xs font-extrabold hover:bg-[#0f4c81] transition"
                 >
@@ -1515,6 +1550,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {CT_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-[#f1f6fc] hover:bg-blue-100 border border-[#0f4c81]/25 text-xs font-extrabold text-[#061428] transition"
@@ -1526,6 +1562,7 @@ export default async function ComparisonGuidePage({
             ) : isPetCt ? (
               <>
                 <Link
+                  prefetch={false}
                   href={PET_CT_SILO_BASE_PATH}
                   className="px-4 py-2 rounded-full bg-[#1e1240] text-amber-200 text-xs font-extrabold hover:bg-purple-800 transition"
                 >
@@ -1533,6 +1570,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {PET_CT_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.href}
                     href={p.href}
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"
@@ -1544,6 +1582,7 @@ export default async function ComparisonGuidePage({
             ) : (
               <>
                 <Link
+                  prefetch={false}
                   href="/services/genetic-testing"
                   className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold hover:bg-purple-900 transition"
                 >
@@ -1551,6 +1590,7 @@ export default async function ComparisonGuidePage({
                 </Link>
                 {WES_CORE_PILLAR_LINKS.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`/services/genetic-testing/${p.slug}`}
                     className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition"

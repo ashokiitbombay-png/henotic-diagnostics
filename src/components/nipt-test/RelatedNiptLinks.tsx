@@ -57,6 +57,7 @@ export default function RelatedNiptLinks({
           </p>
         </div>
         <Link
+          prefetch={false}
           href={NIPT_SILO_BASE_PATH}
           className="inline-flex items-center gap-1.5 self-start rounded-full bg-slate-900 hover:bg-purple-900 text-white px-4 py-2 text-xs font-extrabold transition"
         >

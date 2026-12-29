@@ -389,6 +389,7 @@ export default function DiagnosticCostEstimator() {
               />
               <input
                 type="text"
+                aria-label="Search tests for cost estimate"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search 100+ tests by name (e.g. MRI Brain, CT Abdomen, CBC, Thyroid, 2D Echo)..."
@@ -500,6 +501,7 @@ export default function DiagnosticCostEstimator() {
                   {/* Actions */}
                   <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     <Link
+                      prefetch={false}
                       href={test.detailsHref ?? servicePath(test.serviceSlug)}
                       className="text-xs font-bold text-slate-500 hover:text-blue-600 transition flex items-center gap-1"
                     >
@@ -609,10 +611,11 @@ export default function DiagnosticCostEstimator() {
                       <button
                         type="button"
                         onClick={() => removeTest(t.serviceSlug)}
-                        className="text-slate-400 hover:text-rose-600 p-0.5 rounded cursor-pointer"
+                        aria-label={`Remove ${t.serviceName}`}
+                        className="text-slate-600 hover:text-rose-700 p-0.5 rounded cursor-pointer"
                         title="Remove"
                       >
-                        <X size={14} />
+                        <X size={14} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -786,6 +789,7 @@ export default function DiagnosticCostEstimator() {
                     Quick Chat Estimate on WhatsApp
                   </a>
                   <Link
+                    prefetch={false}
                     href={`/pay-online?amount=${finalEstimatedPrice}&service=${encodeURIComponent(selectedTests.map((t) => t.serviceName).join(', '))}&name=${encodeURIComponent(patientName.trim())}&phone=${encodeURIComponent(patientPhone.trim())}&ref=${encodeURIComponent(bookingRef && bookingRef !== 'SENT' ? bookingRef : '')}`}
                     className="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-xs text-center shadow-md shadow-indigo-500/20 transition cursor-pointer"
                   >

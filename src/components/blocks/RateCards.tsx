@@ -66,7 +66,7 @@ export default function RateCards({ items, title, variant = 'list', packages = D
 
         <div className="container mx-auto px-4 md:px-8 max-w-7xl relative z-10">
           <div className="text-center mb-10 sm:mb-14 md:mb-16">
-            <span className="text-[#E55D87] font-extrabold uppercase tracking-widest text-sm mb-2 block">Exclusive Offers</span>
+            <span className="text-[#be185d] font-extrabold uppercase tracking-widest text-sm mb-2 block">Exclusive Offers</span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-blue-950 mb-4 sm:mb-6 drop-shadow-sm">Premium Health Packages</h2>
             <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium">Transparent pricing, comprehensive testing, and instant digital reports.</p>
           </div>
@@ -80,6 +80,7 @@ export default function RateCards({ items, title, variant = 'list', packages = D
                     src={pkg.img} 
                     alt={pkg.title} 
                     fill
+                    quality={75}
                     className="w-full h-full object-cover transform group-hover:scale-110 group-hover:-translate-y-2 transition-transform duration-700 ease-out"
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
@@ -95,11 +96,11 @@ export default function RateCards({ items, title, variant = 'list', packages = D
                   <ul className="space-y-2.5 sm:space-y-3 mb-6 flex-1">
                     {pkg.includes.map((item, i) => (
                       <li key={i} className="flex items-start gap-3 text-slate-700 font-medium transform translate-y-2 opacity-80 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500" style={{ transitionDelay: `${i * 50}ms` }}>
-                        <CheckCircle size={18} className="text-[#E55D87] shrink-0 mt-0.5" /> {item}
+                        <CheckCircle size={18} className="text-[#be185d] shrink-0 mt-0.5" /> {item}
                       </li>
                     ))}
                   </ul>
-                  <Link href="/contact" className="w-full block mt-auto">
+                  <Link prefetch={false} href="/contact" className="w-full block mt-auto">
                     <Button className="w-full text-center py-4 rounded-2xl font-extrabold uppercase tracking-widest transition-all duration-300 shadow-sm hover:shadow-md text-sm">
                       Book Package
                     </Button>
@@ -142,7 +143,7 @@ export default function RateCards({ items, title, variant = 'list', packages = D
                 <span className="text-xs text-slate-400 font-bold block">Estimated Price</span>
                 <span className="text-lg font-black text-emerald-600">{item.price}</span>
               </div>
-              <Link href="#booking" className="p-3 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-xl transition-all duration-300">
+              <Link prefetch={false} href="#booking" className="p-3 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-xl transition-all duration-300">
                 <ArrowRight size={18} />
               </Link>
             </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -175,11 +176,14 @@ export default function UltrasoundInteractiveSuite({ data }: { data: UltrasoundP
               } shadow-sm hover:shadow-xl transition flex flex-col overflow-hidden`}
             >
               <div className="relative h-40 overflow-hidden bg-slate-100">
-                <img
+                <Image
                   src={pkg.imageUrl}
                   alt={pkg.imageAlt}
+                  width={640}
+                  height={400}
+                  sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                  quality={75}
                   className="w-full h-full object-cover"
-                  loading="lazy"
                 />
                 <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-slate-950/85 text-white text-[10px] font-black uppercase">
                   {pkg.topPillLabel}
@@ -445,6 +449,7 @@ export default function UltrasoundInteractiveSuite({ data }: { data: UltrasoundP
                       Book
                     </button>
                     <Link
+                      prefetch={false}
                       href={svc.href}
                       aria-label={`Open ${svc.name} pillar page`}
                       className="text-slate-400 hover:text-purple-700"

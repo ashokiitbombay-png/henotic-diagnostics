@@ -154,6 +154,9 @@ export default function LeadershipPage() {
                   src="https://cdn.henoticdiagnostics.com/Leadership/Ashok-Majji-Founder-CEO.webp"
                   alt="Ashok Majji, PhD — Founder & CEO"
                   fill
+                  priority
+                  fetchPriority="high"
+                  quality={75}
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
@@ -214,6 +217,7 @@ export default function LeadershipPage() {
                   alt="Williams — Co-Founder & Business Operations Head"
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"
+                  quality={75}
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -229,6 +233,7 @@ export default function LeadershipPage() {
                   alt="Krishan Majji — Co-Founder & Chief Technology & Digital Officer"
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"
+                  quality={75}
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -288,6 +293,7 @@ export default function LeadershipPage() {
                   alt="Dr. Pratibha Patil — Consultant Radiologist"
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
+                  quality={75}
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -338,6 +344,7 @@ export default function LeadershipPage() {
                   alt="Dr. Ajinky Patil — Senior Consultant Neuroradiologist"
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
+                  quality={75}
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -388,6 +395,7 @@ export default function LeadershipPage() {
                   alt="Dr. Amulya Patil — Senior Consultant Cardiologist"
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
+                  quality={75}
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -462,6 +470,7 @@ export default function LeadershipPage() {
                   alt="Miss Poonam Sharma — Global Chief Strategy & Marketing Officer"
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
+                  quality={75}
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -484,6 +493,7 @@ export default function LeadershipPage() {
                   alt="Mr. Rahul Sharma — Chief of Staff & Head of Operations"
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
+                  quality={75}
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -506,6 +516,7 @@ export default function LeadershipPage() {
                   alt="Miss Pragati Patil — Head Human Resources"
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
+                  quality={75}
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -542,6 +553,7 @@ export default function LeadershipPage() {
           </p>
           <div className="pt-2">
             <Link
+              prefetch={false}
               href="/contact"
               className="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl bg-white text-indigo-900 hover:bg-indigo-50 font-black text-base shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group"
             >

@@ -654,6 +654,7 @@ export default function PatientBookingForm({
               <input
                 ref={fileInputRef}
                 type="file"
+                aria-label="Upload prescription file"
                 accept={ALLOWED_ACCEPT}
                 onChange={(e) => validateAndAttachFile(e.target.files?.[0] || null)}
                 className="hidden"

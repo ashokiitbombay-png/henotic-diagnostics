@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Maximize2, X } from 'lucide-react';
 import { CERTIFICATES_DATA, CertificateData } from '@/config/health-packages';
 
@@ -29,11 +30,14 @@ export default function AccreditationsSection() {
             >
               <div>
                 <div className="h-16 flex items-center justify-center mb-4 p-2 bg-gray-50 rounded-xl">
-                  <img 
+                  <Image 
                     src={cert.logo} 
                     alt={`${cert.name} Accreditation Seal`} 
+                    width={96}
+                    height={48}
+                    sizes="80px"
+                    quality={75}
                     className="max-h-12 w-auto object-contain"
-                    loading="lazy"
                   />
                 </div>
                 <h4 className="font-bold text-sm text-gray-900 text-center">{cert.name}</h4>

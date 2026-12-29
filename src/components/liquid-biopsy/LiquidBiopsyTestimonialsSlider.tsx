@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, Star } from 'lucide-react';
 import type { LiquidBiopsyTestimonialItem, LiquidBiopsyTrustContent } from '@/config/liquid-biopsy';
@@ -40,8 +41,8 @@ export default function LiquidBiopsyTestimonialsSlider({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-900">
-            <img src={googleGBadge} alt="Google" width={16} height={16} className="w-4 h-4 object-contain" />
-            <img src={googleWordmarkLogo} alt="Google Reviews" width={54} height={18} className="h-4 w-auto object-contain" />
+            <Image src={googleGBadge} alt="Google" width={16} height={16} sizes="16px" quality={75} className="w-4 h-4 object-contain" />
+            <Image src={googleWordmarkLogo} alt="Google Reviews" width={54} height={18} sizes="64px" quality={75} className="h-4 w-auto object-contain" />
             <span className="text-amber-500" aria-hidden="true">★★★★★</span>
             <span>{googleRating.rating} ({googleRating.reviewCount.toLocaleString('en-IN')}+ Reviews)</span>
           </div>
@@ -89,13 +90,13 @@ export default function LiquidBiopsyTestimonialsSlider({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
-                      <img
+                      <Image
                         src={t.image}
                         alt={t.name}
                         width={48}
                         height={48}
-                        loading="lazy"
-                        decoding="async"
+                        sizes="48px"
+                        quality={75}
                         className="w-12 h-12 rounded-full object-cover border border-purple-200 bg-white shrink-0"
                       />
                       <div className="min-w-0">

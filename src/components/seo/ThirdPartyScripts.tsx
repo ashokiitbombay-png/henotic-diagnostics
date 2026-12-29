@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import Script from "next/script";
+import { scheduleAfterInteractionOrDelay } from "@/lib/analytics/defer-third-party";
 
 const DEFAULT_GTM_ID = "GTM-WKF28JPK";
+const CLARITY_PROJECT_ID = "y5fb4rz2a2";
+const ADSENSE_CLIENT_ID = "ca-pub-2224247495448831";
 
 function resolveGtmId(): string {
   const candidate = (process.env.NEXT_PUBLIC_GTM_ID || "").trim();
@@ -13,61 +17,55 @@ function resolveGtmId(): string {
 }
 
 export default function ThirdPartyScripts() {
+  const [loadCoreScripts, setLoadCoreScripts] = useState(false);
+  const [loadAds, setLoadAds] = useState(false);
+  const gtmId = resolveGtmId();
+
   useEffect(() => {
-    let scriptsLoaded = false;
-    const gtmId = resolveGtmId();
+    (window as unknown as { dataLayer?: unknown[] }).dataLayer =
+      (window as unknown as { dataLayer?: unknown[] }).dataLayer || [];
 
-    const loadScripts = () => {
-      if (scriptsLoaded) return;
-      scriptsLoaded = true;
-
-      // Remove event listeners
-      window.removeEventListener("scroll", loadScripts);
-      window.removeEventListener("mousemove", loadScripts);
-      window.removeEventListener("touchstart", loadScripts);
-      window.removeEventListener("keydown", loadScripts);
-      window.removeEventListener("click", loadScripts);
-
-      console.log("⚡ [PSEO Performance] Loading Google Tag Manager & Google AdSense...");
-
-      // 1. Google Tag Manager (GTM) script injection
-      const gtmScript = document.createElement("script");
-      gtmScript.innerHTML = `
-        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-        })(window,document,'script','dataLayer','${gtmId}');
-      `;
-      document.head.appendChild(gtmScript);
-
-      // 2. Google AdSense script injection
-      const adsenseScript = document.createElement("script");
-      adsenseScript.async = true;
-      adsenseScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2224247495448831";
-      adsenseScript.crossOrigin = "anonymous";
-      document.head.appendChild(adsenseScript);
-    };
-
-    // Attach event listeners
-    window.addEventListener("scroll", loadScripts, { passive: true });
-    window.addEventListener("mousemove", loadScripts, { passive: true });
-    window.addEventListener("touchstart", loadScripts, { passive: true });
-    window.addEventListener("keydown", loadScripts, { passive: true });
-    window.addEventListener("click", loadScripts, { passive: true });
-
-    // Idle fallback: Load scripts after 8 seconds if no interaction occurs
-    const timeoutId = setTimeout(loadScripts, 8000);
-
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener("scroll", loadScripts);
-      window.removeEventListener("mousemove", loadScripts);
-      window.removeEventListener("touchstart", loadScripts);
-      window.removeEventListener("keydown", loadScripts);
-      window.removeEventListener("click", loadScripts);
-    };
+    return scheduleAfterInteractionOrDelay(() => {
+      setLoadCoreScripts(true);
+    }, 3600);
   }, []);
 
-  return null;
+  useEffect(() => {
+    if (!loadCoreScripts) return;
+    const timer = setTimeout(() => {
+      setLoadAds(true);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [loadCoreScripts]);
+
+  return (
+    <>
+      {loadCoreScripts && (
+        <>
+          <Script
+            id="gtm-loader"
+            strategy="lazyOnload"
+            dangerouslySetInnerHTML={{
+              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`,
+            }}
+          />
+          <Script
+            id="microsoft-clarity"
+            strategy="lazyOnload"
+            dangerouslySetInnerHTML={{
+              __html: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${CLARITY_PROJECT_ID}");`,
+            }}
+          />
+        </>
+      )}
+      {loadAds && (
+        <Script
+          id="google-adsense"
+          strategy="lazyOnload"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
+          crossOrigin="anonymous"
+        />
+      )}
+    </>
+  );
 }

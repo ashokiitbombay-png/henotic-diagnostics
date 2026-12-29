@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Baby, Calendar, CheckCircle2, Clock, Home, Microscope, Phone, ShieldCheck, Sparkles } from 'lucide-react';
 import type { NiptLocationContext, NiptPageContent, NiptPanel, NiptTrustContent } from '@/config/nipt-test';
 import {
@@ -156,9 +157,9 @@ export default function NiptHeroCard({
 
           <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold text-slate-600">
             <div className="inline-flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/70">
-              <img src={GOOGLE_G_BADGE} alt="Google Reviews Verified" width={16} height={16} className="w-4 h-4 object-contain" />
+              <Image src={GOOGLE_G_BADGE} alt="Google Reviews Verified" width={16} height={16} sizes="16px" quality={75} className="w-4 h-4 object-contain" />
               <span className="font-extrabold text-slate-900">{trust.googleRating.rating} / 5</span>
-              <span className="text-amber-500" aria-hidden="true">★★★★★</span>
+              <span className="text-amber-700" aria-hidden="true">★★★★★</span>
               <span>({trust.googleRating.reviewCount.toLocaleString('en-IN')}+ Reviews)</span>
             </div>
             <div className="inline-flex items-center gap-1.5 text-emerald-800 bg-emerald-50/80 px-3 py-1.5 rounded-xl border border-emerald-200/70">
@@ -201,15 +202,15 @@ export default function NiptHeroCard({
 
                 {/* 3D Breakout Cutout Hero Image */}
                 <div className="relative z-10 w-full flex justify-center items-end -mt-6 transform-gpu transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/hero:-translate-y-3 group-hover/hero:scale-[1.05]">
-                  <img
+                  <Image
                     src={page.primaryImage.url}
                     alt={page.primaryImage.alt}
                     title={`${page.keyword} – Safe Maternal Blood cfDNA Screening`}
                     width={page.primaryImage.width}
                     height={page.primaryImage.height}
                     loading="eager"
-                    fetchPriority="high"
-                    decoding="sync"
+                    sizes="(max-width: 768px) 92vw, 480px"
+                    quality={75}
                     className="h-[234px] sm:h-[278px] lg:h-[304px] w-auto object-contain object-bottom drop-shadow-[0_20px_24px_rgba(88,28,135,0.26)] group-hover/hero:drop-shadow-[0_28px_32px_rgba(88,28,135,0.34)] select-none pointer-events-none"
                   />
                 </div>

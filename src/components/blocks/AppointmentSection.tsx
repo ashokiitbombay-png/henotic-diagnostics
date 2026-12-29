@@ -21,7 +21,8 @@ export default function AppointmentSection({ locationName, ctaText }: Appointmen
         </p>
       </div>
       <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0 relative z-10">
-        <Link 
+        <Link
+          prefetch={false} 
           href="#booking" 
           className="flex items-center justify-center gap-2 bg-white text-blue-600 hover:bg-blue-50 font-black py-4 px-6 rounded-2xl shadow-md transition-all text-sm uppercase tracking-wider text-center"
         >

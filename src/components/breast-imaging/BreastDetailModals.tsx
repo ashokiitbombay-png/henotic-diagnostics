@@ -158,6 +158,7 @@ export function BreastProtocolDrawer({
               <span>Book Private Slot</span>
             </button>
             <Link
+              prefetch={false}
               href={service.href}
               onClick={onClose}
               className="min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#fdf2f8] border border-[#ead9df] text-[#1d111a] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition"

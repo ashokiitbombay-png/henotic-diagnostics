@@ -116,6 +116,7 @@ export function DiagnosticProtocolDrawer({
             Book {service.name}
           </button>
           <Link
+            prefetch={false}
             href={service.href}
             onClick={onClose}
             className="py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 text-sm font-black inline-flex items-center justify-center gap-1.5"

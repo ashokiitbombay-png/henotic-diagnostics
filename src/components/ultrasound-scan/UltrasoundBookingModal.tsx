@@ -167,6 +167,7 @@ export default function UltrasoundBookingModal({
                   Confirm on WhatsApp
                 </a>
                 <Link
+                  prefetch={false}
                   href={buildPayOnlineUrl({
                     amount: parseLeadingInrAmount(preselectedPrice),
                     service: preselectedService,

@@ -88,6 +88,7 @@ export default function LocalClinicalBrief({
             Need full diagnostic indications, reference parameters, or condition checklists?
           </p>
           <Link
+            prefetch={false}
             href={servicePath(logistics.canonicalService)}
             className="text-xs sm:text-sm font-extrabold text-blue-700 hover:text-blue-900 underline underline-offset-4 shrink-0"
           >

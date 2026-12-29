@@ -199,8 +199,9 @@ export default function WesBookingModal({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1">Select WES Panel</label>
+                <label htmlFor="wes-booking-panel" className="block text-xs font-extrabold text-slate-700 mb-1">Select WES Panel</label>
                 <select
+                  id="wes-booking-panel"
                   value={selectedPanelId}
                   onChange={(e) => setSelectedPanelId(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900"
@@ -215,8 +216,9 @@ export default function WesBookingModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">Patient / Proband Name *</label>
+                  <label htmlFor="wes-booking-name" className="block text-xs font-extrabold text-slate-700 mb-1">Patient / Proband Name *</label>
                   <input
+                    id="wes-booking-name"
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -226,8 +228,9 @@ export default function WesBookingModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">Mobile Number *</label>
+                  <label htmlFor="wes-booking-phone" className="block text-xs font-extrabold text-slate-700 mb-1">Mobile Number *</label>
                   <input
+                    id="wes-booking-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -240,8 +243,9 @@ export default function WesBookingModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">Clinical Indication</label>
+                  <label htmlFor="wes-booking-indication" className="block text-xs font-extrabold text-slate-700 mb-1">Clinical Indication</label>
                   <select
+                    id="wes-booking-indication"
                     value={clinicalIndication}
                     onChange={(e) => setClinicalIndication(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm"
@@ -255,8 +259,9 @@ export default function WesBookingModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">Preferred Date</label>
+                  <label htmlFor="wes-booking-date" className="block text-xs font-extrabold text-slate-700 mb-1">Preferred Date</label>
                   <input
+                    id="wes-booking-date"
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
@@ -319,8 +324,9 @@ export default function WesBookingModal({
               </label>
 
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1">Locality / PIN Code / Address</label>
+                <label htmlFor="wes-booking-address" className="block text-xs font-extrabold text-slate-700 mb-1">Locality / PIN Code / Address</label>
                 <input
+                  id="wes-booking-address"
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}

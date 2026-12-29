@@ -217,7 +217,7 @@ export default function PartnerCenters({
             <dt className="text-[10px] font-black uppercase tracking-wider text-slate-500">
               Verified PIN Code
             </dt>
-            <dd className="mt-1 font-mono font-extrabold text-[#b469bc]">
+            <dd className="mt-1 font-mono font-extrabold text-[#86368f]">
               PIN {uniquePins.join(' / ')} ({selected.length}{' '}
               {selected.length === 1 ? 'Center' : 'Centers'})
             </dd>

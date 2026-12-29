@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import {
   Award,
@@ -67,11 +68,14 @@ export default function BreastTrustSections({ trust }: BreastTrustSectionsProps)
 
           <div className="grid lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-7 aspect-video rounded-2xl overflow-hidden border border-[#ead9df] bg-[#fdf2f8]">
-              <img
+              <Image
                 src={activeStage.image}
                 alt={activeStage.title}
+                width={640}
+                height={400}
+                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                quality={75}
                 className="w-full h-full object-cover"
-                loading="lazy"
               />
             </div>
             <div className="lg:col-span-5 space-y-3">
@@ -125,11 +129,14 @@ export default function BreastTrustSections({ trust }: BreastTrustSectionsProps)
               key={doc.id}
               className="rounded-2xl border border-[#ead9df] bg-[#fdf9fa] p-5 flex flex-col sm:flex-row gap-4"
             >
-              <img
+              <Image
                 src={doc.image}
                 alt={doc.name}
+                width={112}
+                height={112}
+                sizes="112px"
+                quality={75}
                 className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover object-top border border-[#fbcfe8] shrink-0"
-                loading="lazy"
               />
               <div className="space-y-2 min-w-0">
                 <div>
@@ -187,11 +194,14 @@ export default function BreastTrustSections({ trust }: BreastTrustSectionsProps)
                 onClick={() => setSelectedCert(cert)}
                 className="w-full text-left rounded-xl border border-[#ead9df] hover:border-[#0f766e] bg-[#fdf9fa] p-3.5 flex items-center gap-3 transition cursor-pointer"
               >
-                <img
+                <Image
                   src={cert.logo}
                   alt={cert.name}
+                  width={48}
+                  height={48}
+                  sizes="80px"
+                  quality={75}
                   className="w-12 h-12 rounded-lg object-contain bg-white border border-[#ead9df] p-1 shrink-0"
-                  loading="lazy"
                 />
                 <div className="min-w-0">
                   <div className="text-xs font-black text-slate-950">{cert.name}</div>
@@ -214,11 +224,14 @@ export default function BreastTrustSections({ trust }: BreastTrustSectionsProps)
                 onClick={() => setSelectedAward(award)}
                 className="text-left rounded-xl border border-[#ead9df] hover:border-[#be185d] bg-[#fdf9fa] p-3 space-y-2 transition cursor-pointer"
               >
-                <img
+                <Image
                   src={award.image}
                   alt={award.title}
+                  width={220}
+                  height={96}
+                  sizes="(max-width: 640px) 220px, 260px"
+                  quality={75}
                   className="w-full h-24 object-contain rounded-lg bg-white border border-[#ead9df] p-1"
-                  loading="lazy"
                 />
                 <div>
                   <div className="text-[10px] font-bold text-[#be185d]">{award.year} · {award.badgeLabel}</div>
@@ -248,11 +261,14 @@ export default function BreastTrustSections({ trust }: BreastTrustSectionsProps)
             >
               <p className="text-xs text-[#5a4552] leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
               <div className="flex items-center gap-3 pt-2 border-t border-[#ead9df]">
-                <img
+                <Image
                   src={t.image}
                   alt={t.name}
+                  width={40}
+                  height={40}
+                  sizes="40px"
+                  quality={75}
                   className="w-10 h-10 rounded-full object-cover object-top border border-[#fbcfe8]"
-                  loading="lazy"
                 />
                 <div className="min-w-0">
                   <div className="text-xs font-black text-slate-950 truncate">{t.name}</div>

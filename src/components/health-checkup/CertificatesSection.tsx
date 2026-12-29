@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import { Maximize2, X } from 'lucide-react';
 import type { CertificateItem } from '@/config/health-checkup';
@@ -23,7 +24,7 @@ export default function CertificatesSection({ certificates }: { certificates: Ce
           <article key={cert.id} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
             <div>
               <div className="h-16 flex items-center justify-center mb-4 p-2 bg-gray-50 rounded-xl">
-                <img src={cert.logo} alt={`${cert.name} accreditation logo`} width={120} height={48} className="max-h-12 w-auto object-contain" loading="lazy" decoding="async" />
+                <Image src={cert.logo} alt={`${cert.name} accreditation logo`} width={120} height={48} sizes="80px" quality={75} className="max-h-12 w-auto object-contain" />
               </div>
               <h3 className="font-bold text-sm text-gray-900 text-center">{cert.name}</h3>
               <p className="text-[11px] font-medium text-gray-500 text-center mt-0.5">{cert.authority}</p>

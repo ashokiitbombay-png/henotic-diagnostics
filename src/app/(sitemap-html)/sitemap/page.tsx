@@ -379,7 +379,7 @@ export default function HTMLSitemap() {
               { name: 'Refund Policy', href: '/refund-policy' },
               { name: 'Medical Disclaimer', href: '/medical-disclaimer' },
             ].map(page => (
-              <Link key={page.href} href={page.href} className="px-4 py-3 rounded-xl bg-white border border-slate-100 shadow-sm text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 hover:shadow-md transition-all">
+              <Link prefetch={false} key={page.href} href={page.href} className="px-4 py-3 rounded-xl bg-white border border-slate-100 shadow-sm text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 hover:shadow-md transition-all">
                 {page.name}
               </Link>
             ))}
@@ -394,7 +394,7 @@ export default function HTMLSitemap() {
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {GMC_PRODUCTS.map(product => (
-              <Link key={product.slug} href={`/gmc/${product.slug}`} className="px-4 py-3 rounded-xl bg-white border border-slate-100 shadow-sm text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-600 hover:shadow-md transition-all">
+              <Link prefetch={false} key={product.slug} href={`/gmc/${product.slug}`} className="px-4 py-3 rounded-xl bg-white border border-slate-100 shadow-sm text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-600 hover:shadow-md transition-all">
                 {product.title}
               </Link>
             ))}
@@ -414,6 +414,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href="/services/genetic-testing"
                   className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
                 >
@@ -421,6 +422,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_WES_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`/services/genetic-testing/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-purple-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all"
@@ -430,6 +432,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_GENETIC_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-900 hover:bg-fuchsia-100 transition-all"
@@ -446,6 +449,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {WES_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`/services/genetic-testing/whole-exome-sequencing/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all text-center"
@@ -471,6 +475,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={ALLERGY_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition-all"
                 >
@@ -478,6 +483,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_ALLERGY_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${ALLERGY_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-emerald-100 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition-all"
@@ -487,6 +493,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_ALLERGY_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-all"
@@ -503,6 +510,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {ALLERGY_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${ALLERGY_SILO_BASE_PATH}/${PRIMARY_ALLERGY_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition-all text-center"
@@ -528,6 +536,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={NIPT_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-violet-50 border border-violet-200 text-xs font-bold text-violet-900 hover:bg-violet-100 transition-all"
                 >
@@ -535,6 +544,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_NIPT_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${NIPT_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-violet-100 text-xs font-semibold text-slate-700 hover:border-violet-300 hover:text-violet-700 transition-all"
@@ -544,6 +554,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_NIPT_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-900 hover:bg-fuchsia-100 transition-all"
@@ -560,6 +571,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {NIPT_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${NIPT_SILO_BASE_PATH}/${PRIMARY_NIPT_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-violet-300 hover:text-violet-700 transition-all text-center"
@@ -585,6 +597,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={DEXA_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-all"
                 >
@@ -592,6 +605,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_DEXA_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${DEXA_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-amber-100 text-xs font-semibold text-slate-700 hover:border-amber-300 hover:text-amber-700 transition-all"
@@ -601,6 +615,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_DEXA_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-orange-900 hover:bg-orange-100 transition-all"
@@ -617,6 +632,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {DEXA_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-amber-300 hover:text-amber-700 transition-all text-center"
@@ -642,6 +658,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={LIQUID_BIOPSY_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
                 >
@@ -649,6 +666,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_LIQUID_BIOPSY_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${LIQUID_BIOPSY_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-purple-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all"
@@ -658,6 +676,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_LIQUID_BIOPSY_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-900 hover:bg-fuchsia-100 transition-all"
@@ -674,6 +693,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {LIQUID_BIOPSY_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${LIQUID_BIOPSY_SILO_BASE_PATH}/${PRIMARY_LIQUID_BIOPSY_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all text-center"
@@ -699,6 +719,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={HEALTH_CHECKUP_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900 hover:bg-rose-100 transition-all"
                 >
@@ -706,6 +727,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_HEALTH_CHECKUP_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${HEALTH_CHECKUP_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 transition-all"
@@ -715,6 +737,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_HEALTH_CHECKUP_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-900 hover:bg-pink-100 transition-all"
@@ -731,6 +754,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {HEALTH_CHECKUP_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${HEALTH_CHECKUP_SILO_BASE_PATH}/${PRIMARY_HEALTH_CHECKUP_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 transition-all text-center"
@@ -756,6 +780,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={ULTRASOUND_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-900 hover:bg-sky-100 transition-all"
                 >
@@ -763,6 +788,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_ULTRASOUND_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${ULTRASOUND_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-sky-100 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700 transition-all"
@@ -772,6 +798,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_ULTRASOUND_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition-all"
@@ -788,6 +815,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {ULTRASOUND_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${ULTRASOUND_SILO_BASE_PATH}/${PRIMARY_ULTRASOUND_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700 transition-all text-center"
@@ -813,6 +841,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={PREGNANCY_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900 hover:bg-rose-100 transition-all"
                 >
@@ -820,6 +849,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_PREGNANCY_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${PREGNANCY_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 transition-all"
@@ -829,6 +859,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_PREGNANCY_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-bold text-pink-900 hover:bg-pink-100 transition-all"
@@ -845,6 +876,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {PREGNANCY_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${PREGNANCY_SILO_BASE_PATH}/${PRIMARY_PREGNANCY_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 transition-all text-center"
@@ -870,6 +902,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={DOPPLER_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-900 hover:bg-sky-100 transition-all"
                 >
@@ -877,6 +910,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_DOPPLER_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${DOPPLER_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-sky-100 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700 transition-all"
@@ -886,6 +920,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_DOPPLER_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900 hover:bg-rose-100 transition-all"
@@ -902,6 +937,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {DOPPLER_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${DOPPLER_SILO_BASE_PATH}/${PRIMARY_DOPPLER_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700 transition-all text-center"
@@ -927,6 +963,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={DIAGNOSTIC_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition-all"
                 >
@@ -934,6 +971,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_DIAGNOSTIC_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${DIAGNOSTIC_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-emerald-100 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition-all"
@@ -943,6 +981,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_DIAGNOSTIC_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-all"
@@ -959,6 +998,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {DIAGNOSTIC_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${DIAGNOSTIC_SILO_BASE_PATH}/${PRIMARY_DIAGNOSTIC_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition-all text-center"
@@ -984,6 +1024,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={PATHOLOGY_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-[#881337] hover:bg-rose-100 transition-all"
                 >
@@ -991,6 +1032,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_PATHOLOGY_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${PATHOLOGY_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-[#9f1239] transition-all"
@@ -1000,6 +1042,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_PATHOLOGY_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-all"
@@ -1016,6 +1059,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {PATHOLOGY_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-[#9f1239] transition-all text-center"
@@ -1041,6 +1085,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={BREAST_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-[#fdf2f8] border border-[#fbcfe8] text-xs font-bold text-[#831843] hover:bg-pink-100 transition-all"
                 >
@@ -1048,6 +1093,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_BREAST_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${BREAST_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-pink-100 text-xs font-semibold text-slate-700 hover:border-pink-300 hover:text-[#be185d] transition-all"
@@ -1057,6 +1103,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_BREAST_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-all"
@@ -1073,6 +1120,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {BREAST_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${BREAST_SILO_BASE_PATH}/${PRIMARY_BREAST_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700 hover:border-pink-300 hover:text-[#be185d] transition-all text-center"
@@ -1098,6 +1146,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={FERTILITY_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-xs font-bold text-[#115e59] hover:bg-teal-100 transition-all"
                 >
@@ -1105,6 +1154,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_FERTILITY_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${FERTILITY_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-[#dde4da] text-xs font-semibold text-slate-700 hover:border-[#115e59] hover:text-[#115e59] transition-all"
@@ -1114,6 +1164,7 @@ export default function HTMLSitemap() {
                 ))}
                 {STATIC_FERTILITY_GUIDES.map((g) => (
                   <Link
+                    prefetch={false}
                     key={g.slug}
                     href={`/guides/${g.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-[#c2410c] hover:bg-orange-100 transition-all"
@@ -1130,6 +1181,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {FERTILITY_MACRO_REGIONS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-[#faf9f5] border border-[#dde4da] text-xs font-semibold text-slate-700 hover:border-[#115e59] hover:text-[#115e59] transition-all text-center"
@@ -1155,6 +1207,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={MRI_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-[#F1F6FC] border border-[#0F4C81]/30 text-xs font-bold text-[#0F4C81] hover:bg-blue-100 transition-all"
                 >
@@ -1162,6 +1215,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_MRI_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${MRI_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0F4C81] hover:text-[#0F4C81] transition-all"
@@ -1170,6 +1224,7 @@ export default function HTMLSitemap() {
                   </Link>
                 ))}
                 <Link
+                  prefetch={false}
                   href={`/guides/${MRI_COMPARISON_GUIDE.slug}`}
                   className="px-3.5 py-2.5 rounded-xl bg-[#FFFBF2] border border-[#B88A44]/40 text-xs font-bold text-[#6B3309] hover:bg-amber-100 transition-all"
                 >
@@ -1184,6 +1239,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {MRI_MACRO_HUBS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${MRI_SILO_BASE_PATH}/${PRIMARY_MRI_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-[#F8FBFF] border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0F4C81] hover:text-[#0F4C81] transition-all text-center"
@@ -1209,6 +1265,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={CT_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-[#F1F6FC] border border-[#0F4C81]/30 text-xs font-bold text-[#0F4C81] hover:bg-blue-100 transition-all"
                 >
@@ -1216,6 +1273,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_CT_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${CT_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0F4C81] hover:text-[#0F4C81] transition-all"
@@ -1224,6 +1282,7 @@ export default function HTMLSitemap() {
                   </Link>
                 ))}
                 <Link
+                  prefetch={false}
                   href={`/guides/${CT_COMPARISON_GUIDE.slug}`}
                   className="px-3.5 py-2.5 rounded-xl bg-[#FFFBF2] border border-[#B88A44]/40 text-xs font-bold text-[#6B3309] hover:bg-amber-100 transition-all"
                 >
@@ -1238,6 +1297,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {CT_MACRO_HUBS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${CT_SILO_BASE_PATH}/${PRIMARY_CT_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-[#F8FBFF] border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#0F4C81] hover:text-[#0F4C81] transition-all text-center"
@@ -1263,6 +1323,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={PET_CT_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
                 >
@@ -1270,6 +1331,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_PET_CT_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${PET_CT_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-800 transition-all"
@@ -1278,6 +1340,7 @@ export default function HTMLSitemap() {
                   </Link>
                 ))}
                 <Link
+                  prefetch={false}
                   href={`/guides/${PET_CT_COMPARISON_GUIDE.slug}`}
                   className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-all"
                 >
@@ -1292,6 +1355,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {PET_CT_MACRO_HUBS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${PET_CT_SILO_BASE_PATH}/${PRIMARY_PET_CT_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-purple-50/40 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-800 transition-all text-center"
@@ -1317,6 +1381,7 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={INTERVENTIONAL_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
                 >
@@ -1324,6 +1389,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_INTERVENTIONAL_CARDIOLOGY_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${INTERVENTIONAL_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-purple-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all"
@@ -1332,6 +1398,7 @@ export default function HTMLSitemap() {
                   </Link>
                 ))}
                 <Link
+                  prefetch={false}
                   href={`/guides/${INTERVENTIONAL_COMPARISON_GUIDE.slug}`}
                   className="px-3.5 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs font-bold text-fuchsia-900 hover:bg-fuchsia-100 transition-all"
                 >
@@ -1346,6 +1413,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {INTERVENTIONAL_MACRO_HUBS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${INTERVENTIONAL_SILO_BASE_PATH}/${PRIMARY_INTERVENTIONAL_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-purple-50/40 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-800 transition-all text-center"
@@ -1371,12 +1439,14 @@ export default function HTMLSitemap() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 <Link
+                  prefetch={false}
                   href={LIVER_HEALTH_HUB_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition-all"
                 >
                   Liver Health Category Hub
                 </Link>
                 <Link
+                  prefetch={false}
                   href={LIVER_SILO_BASE_PATH}
                   className="px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 hover:bg-purple-100 transition-all"
                 >
@@ -1384,6 +1454,7 @@ export default function HTMLSitemap() {
                 </Link>
                 {STATIC_LIVER_FIBROSCAN_PAGES.map((p) => (
                   <Link
+                    prefetch={false}
                     key={p.slug}
                     href={`${LIVER_SILO_BASE_PATH}/${p.slug}`}
                     className="px-3.5 py-2.5 rounded-xl bg-white border border-purple-100 text-xs font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 transition-all"
@@ -1392,6 +1463,7 @@ export default function HTMLSitemap() {
                   </Link>
                 ))}
                 <Link
+                  prefetch={false}
                   href={`/guides/${LIVER_COMPARISON_GUIDE.slug}`}
                   className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-all"
                 >
@@ -1406,6 +1478,7 @@ export default function HTMLSitemap() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {LIVER_MACRO_HUBS.map((hub) => (
                   <Link
+                    prefetch={false}
                     key={hub.slug}
                     href={`${LIVER_SILO_BASE_PATH}/${PRIMARY_LIVER_SLUG}/${hub.slug}`}
                     className="px-3 py-2 rounded-lg bg-purple-50/40 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-800 transition-all text-center"
@@ -1456,6 +1529,7 @@ export default function HTMLSitemap() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
                   {slugs.map(slug => (
                     <Link
+                      prefetch={false}
                       key={slug}
                       href={
                         isWesPillarSlug(slug)

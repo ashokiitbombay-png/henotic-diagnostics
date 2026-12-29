@@ -4,6 +4,7 @@
  * src/components/silos/registry.ts. Route params are mapped to `fertilitySlug` / `locationSlug`.
  */
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, HeartHandshake, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
@@ -150,16 +151,20 @@ export default function WomensFertilityHubPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {STATIC_FERTILITY_PAGES.map((pillar) => (
               <Link
+                prefetch={false}
                 key={pillar.slug}
                 href={`${FERTILITY_SILO_BASE_PATH}/${pillar.slug}`}
                 className="group rounded-3xl bg-white border border-[#dde4da] hover:border-[#115e59] overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col"
               >
                 <div className="aspect-[16/9] w-full overflow-hidden border-b border-[#dde4da]">
-                  <img
+                  <Image
                     src={pillar.primaryImage.url}
                     alt={pillar.primaryImage.alt}
+                    width={640}
+                    height={360}
+                    sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                    quality={75}
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
-                    loading="lazy"
                   />
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between gap-3">
@@ -193,6 +198,7 @@ export default function WomensFertilityHubPage() {
         {/* Comparison Guide Banner */}
         {guide && (
           <Link
+            prefetch={false}
             href={`/guides/${guide.slug}`}
             className="block rounded-[2rem] bg-gradient-to-r from-[#0f241e] via-[#115e59] to-[#c2410c] text-white p-6 sm:p-8 shadow-md hover:shadow-xl transition"
           >
@@ -222,6 +228,7 @@ export default function WomensFertilityHubPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {FERTILITY_MACRO_REGIONS.map((r) => (
               <Link
+                prefetch={false}
                 key={r.slug}
                 href={`${FERTILITY_SILO_BASE_PATH}/${PRIMARY_FERTILITY_SLUG}/${r.slug}`}
                 className="rounded-xl border border-[#dde4da] hover:border-[#115e59] bg-[#faf9f5] hover:bg-[#f0fdfa] p-4 transition flex flex-col gap-1"
@@ -245,6 +252,7 @@ export default function WomensFertilityHubPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {CROSS_ECOSYSTEM_HUBS.map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.href}
                 href={hub.href}
                 className="rounded-xl border border-[#dde4da] hover:border-[#115e59] bg-[#faf9f5] hover:bg-[#f0fdfa] p-3.5 transition flex flex-col gap-1"

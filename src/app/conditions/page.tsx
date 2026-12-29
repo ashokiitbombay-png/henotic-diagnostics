@@ -78,6 +78,7 @@ export default function ConditionsIndexPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                   {group.conditions.map(cond => (
                     <Link
+                      prefetch={false}
                       key={cond.id}
                       href={`/conditions/${cond.id}`}
                       className="bg-white rounded-xl p-4 border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 hover:-translate-y-0.5 transition-all group flex items-center justify-between gap-2"

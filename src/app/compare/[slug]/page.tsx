@@ -112,6 +112,7 @@ export default async function ComparisonPage({
             className="flex items-center justify-center gap-2 text-sm text-blue-200/70 mb-8"
           >
             <Link
+              prefetch={false}
               href="/"
               className="hover:text-white transition-colors"
             >
@@ -119,6 +120,7 @@ export default async function ComparisonPage({
             </Link>
             <ChevronRight size={14} className="opacity-50" />
             <Link
+              prefetch={false}
               href="/compare"
               className="hover:text-white transition-colors"
             >
@@ -306,6 +308,7 @@ export default async function ComparisonPage({
               ))}
             </ul>
             <Link
+              prefetch={false}
               href={servicePath(comparison.serviceA.slug)}
               className="inline-flex items-center gap-2 mt-6 text-blue-600 font-bold text-sm hover:text-blue-800 transition-colors group"
             >
@@ -343,6 +346,7 @@ export default async function ComparisonPage({
               ))}
             </ul>
             <Link
+              prefetch={false}
               href={servicePath(comparison.serviceB.slug)}
               className="inline-flex items-center gap-2 mt-6 text-purple-600 font-bold text-sm hover:text-purple-800 transition-colors group"
             >
@@ -424,6 +428,7 @@ export default async function ComparisonPage({
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {related.map((rel) => (
                 <Link
+                  prefetch={false}
                   key={rel.slug}
                   href={`/compare/${rel.slug}`}
                   className="group bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg shadow-slate-200/30 border border-slate-100/80 hover:shadow-xl hover:border-blue-200 hover:-translate-y-0.5 transition-all"
@@ -473,6 +478,7 @@ export default async function ComparisonPage({
                 Our experienced radiologists and doctors can recommend the right diagnostic test based on your symptoms and clinical history.
               </p>
               <Link
+                prefetch={false}
                 href="/contact#booking"
                 className="inline-flex items-center gap-3 bg-white text-blue-700 font-black px-10 py-4 rounded-2xl shadow-xl shadow-black/20 hover:shadow-2xl hover:-translate-y-0.5 transition-all text-lg"
               >

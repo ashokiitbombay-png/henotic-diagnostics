@@ -44,7 +44,7 @@ export default function RelatedCheckupLinks({
           <HeartPulse className="w-6 h-6 text-pink-600" aria-hidden="true" />
           Related Health Checkups &amp; Screening
         </h2>
-        <Link href={basePath} className="text-xs font-black text-purple-700 hover:text-purple-900 underline underline-offset-2">
+        <Link prefetch={false} href={basePath} className="text-xs font-black text-purple-700 hover:text-purple-900 underline underline-offset-2">
           View Health Checkups Hub →
         </Link>
       </div>
@@ -54,6 +54,7 @@ export default function RelatedCheckupLinks({
           {related.map((p) => (
             <li key={p.slug}>
               <Link
+                prefetch={false}
                 href={`${basePath}/${p.slug}`}
                 className="group flex h-full flex-col justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md hover:border-purple-200 transition"
               >
@@ -71,6 +72,7 @@ export default function RelatedCheckupLinks({
 
       {guide && (
         <Link
+          prefetch={false}
           href={`/guides/${guide.slug}`}
           className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-purple-200 bg-purple-50/70 hover:bg-purple-50 p-4 transition"
         >
@@ -144,6 +146,7 @@ export default function RelatedCheckupLinks({
           {cluster.map((p) => (
             <li key={p.slug}>
               <Link
+                prefetch={false}
                 href={`${basePath}/${p.slug}`}
                 className="inline-block rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-purple-300 hover:text-purple-800 transition"
               >

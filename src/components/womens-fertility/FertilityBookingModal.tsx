@@ -355,6 +355,7 @@ export default function FertilityBookingModal({
             </div>
             <input
               type="date"
+              aria-label="Preferred appointment date"
               min={todayIsoDate}
               value={date}
               onChange={(e) => setDate(e.target.value)}
@@ -453,6 +454,7 @@ export default function FertilityBookingModal({
                 <span>Request logged &amp; WhatsApp confirmation opened. Our female coordinator will confirm your suite slot promptly.</span>
               </span>
               <Link
+                prefetch={false}
                 href={buildPayOnlineUrl({
                   amount: matchedAmount,
                   service: serviceName,

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Activity, Calendar, ChevronRight, CircleCheck, Clock, House, Phone, Sparkles } from 'lucide-react';
 import type { HealthPackage } from '@/config/health-checkup';
 import { LAB_PHONE_TEL, formatINR } from '@/config/health-checkup';
@@ -48,14 +49,15 @@ export default function PackageCard({ pkg, priority = false, onViewTests, onBook
         </div>
         <div className={`absolute bottom-6 w-44 h-44 rounded-full ${pkg.archTheme.glow} blur-2xl opacity-60 pointer-events-none`} aria-hidden="true" />
         <div className="relative z-10 w-full flex justify-center items-end -mt-10 group-hover:-translate-y-2 transition-transform duration-300 ease-out">
-          <img
+          <Image
             src={pkg.imageUrl}
             alt={`${pkg.title} health checkup package (${pkg.totalTests} tests) at Henotic Diagnostics`}
             width={pkg.imageWidth}
             height={pkg.imageHeight}
+            sizes="(max-width: 640px) 220px, 260px"
+            quality={75}
             className="h-[234px] max-h-[234px] w-auto max-w-full object-contain object-bottom drop-shadow-[0_18px_20px_rgba(0,0,0,0.22)] select-none pointer-events-none"
             loading={priority ? 'eager' : 'lazy'}
-            decoding="async"
           />
         </div>
         {/* Floating Price Pill (Home Page Style) */}
@@ -116,7 +118,7 @@ export default function PackageCard({ pkg, priority = false, onViewTests, onBook
               <span className="text-xs text-gray-500 font-medium block">Special Package Price</span>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold text-gray-950">₹{formatINR(pkg.offerPrice)}</span>
-                <span className="text-xs line-through text-gray-400 font-semibold">
+                <span className="text-xs line-through text-gray-600 font-semibold">
                   <span className="sr-only">Original price </span>MRP ₹{formatINR(pkg.mrp)}
                 </span>
               </div>

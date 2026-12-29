@@ -42,6 +42,7 @@ export default function GlobalError({ error, reset }: ErrorProps) {
             <RotateCcw size={16} /> Try Again
           </button>
           <Link
+            prefetch={false}
             href="/"
             className="flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold px-6 py-4 rounded-xl transition-all"
           >

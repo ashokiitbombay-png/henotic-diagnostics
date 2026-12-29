@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -134,12 +135,14 @@ export default function FooterHeadquartersCards() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 p-4 sm:p-5 h-full">
           {/* Corporate building photo */}
           <figure className="md:col-span-5 relative m-0 rounded-[22px] overflow-hidden ring-1 ring-white/40 shadow-[0_20px_40px_-14px_rgba(10,5,28,0.6)] aspect-[16/11] md:aspect-auto md:min-h-[460px] h-full">
-            <img
+            <Image
               src={siteConfig.logoUrl}
               alt="Henotic Diagnostics corporate headquarters & flagship center building at Millennium Empire Business Park, Kharghar, Navi Mumbai"
               width={941}
               height={1672}
               loading="lazy"
+              sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+              quality={75}
               className="absolute inset-0 w-full h-full object-cover object-[50%_56%]"
             />
             {/* Soft top & bottom scrims for legible overlays */}
@@ -291,18 +294,20 @@ export default function FooterHeadquartersCards() {
       <div className="lg:col-span-5 flex flex-col gap-5">
         <Glass3DCard className="p-4 sm:p-5" maxTilt={4}>
           <div className="flex items-start gap-4">
-            <img
+            <Image
               width={92}
               height={92}
               src={FACILITY_NAMEPLATE_URL}
               alt="Henotic Diagnostics flagship center nameplate"
               loading="lazy"
+              sizes="92px"
+              quality={75}
               className="w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] rounded-2xl object-cover ring-2 ring-white/40 shadow-lg shrink-0"
             />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-[26px] font-black text-white leading-none">4.9</span>
-                <span className="flex items-center gap-0.5" aria-label="Rated 4.9 out of 5">
+                <span role="img" className="flex items-center gap-0.5" aria-label="Rated 4.9 out of 5">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star key={i} className="w-4 h-4 fill-amber-300 text-amber-300" aria-hidden="true" />
                   ))}

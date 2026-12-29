@@ -46,6 +46,7 @@ export default function RelatedDopplerLinks({
             </h2>
           </div>
           <Link
+            prefetch={false}
             href={DOPPLER_SILO_BASE_PATH}
             className="text-xs font-extrabold text-blue-700 hover:text-rose-600 inline-flex items-center gap-1"
           >
@@ -56,6 +57,7 @@ export default function RelatedDopplerLinks({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {pillars.map((p) => (
             <Link
+              prefetch={false}
               key={p.slug}
               href={p.href}
               className="rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/70 px-4 py-3 flex items-center justify-between gap-2 transition"
@@ -68,6 +70,7 @@ export default function RelatedDopplerLinks({
 
         {guide && (
           <Link
+            prefetch={false}
             href={`/guides/${guide.slug}`}
             className="rounded-2xl bg-gradient-to-r from-slate-950 via-blue-950 to-rose-950 text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-lg transition"
           >
@@ -119,6 +122,7 @@ export default function RelatedDopplerLinks({
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {DOPPLER_MACRO_REGIONS.map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.slug}
                 href={`${DOPPLER_SILO_BASE_PATH}/${isSiloLocationEnabled('doppler-studies', currentSlug) ? currentSlug : PRIMARY_DOPPLER_SLUG}/${hub.slug}`}
                 className="rounded-xl border border-slate-200 hover:border-rose-400 bg-slate-50 hover:bg-rose-50/70 px-3 py-2.5 text-center transition"

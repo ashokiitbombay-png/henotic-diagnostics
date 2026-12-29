@@ -1,4 +1,5 @@
 "use client";
+import Image from 'next/image';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   Star, 
@@ -34,10 +35,13 @@ function CompactAvatarImage({ src, name }: { src: string; name: string }) {
   return (
     <div className="relative shrink-0">
       <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full p-[2px] bg-gradient-to-tr from-purple-500 via-pink-400 to-indigo-400 shadow-md">
-        <img
+        <Image
           src={src}
           alt={`${name} - Verified Patient Review`}
-          loading="lazy"
+          width={44}
+          height={44}
+          sizes="44px"
+          quality={75}
           onError={() => setImgError(true)}
           className="w-full h-full rounded-full object-cover object-center ring-1 ring-white"
         />
@@ -108,9 +112,13 @@ export default function TestimonialsSlider() {
                 rel="noopener noreferrer"
                 className="bg-white p-2.5 rounded-2xl shadow-sm border border-gray-100 hover:scale-105 transition shrink-0"
               >
-                <img
+                <Image
                   src="https://cdn.henoticdiagnostics.com/Google%20Trust%20Symbols/Google-name.webp"
                   alt="Google Reviews Rating"
+                  width={96}
+                  height={32}
+                  sizes="96px"
+                  quality={75}
                   className="h-7 sm:h-8 w-auto object-contain"
                 />
               </a>
@@ -229,9 +237,13 @@ export default function TestimonialsSlider() {
                     className="p-1.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 transition"
                     title="Verified review"
                   >
-                    <img
+                    <Image
                       src="https://cdn.henoticdiagnostics.com/Google%20Trust%20Symbols/google-g-logo.webp"
                       alt="Google G"
+                      width={16}
+                      height={16}
+                      sizes="16px"
+                      quality={75}
                       className="w-4 h-4 object-contain"
                     />
                   </a>

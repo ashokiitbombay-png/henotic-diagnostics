@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { ChevronRight, House, Phone, MessageCircle, ShieldCheck, Star, Clock, FlaskConical, Sparkles } from 'lucide-react';
 import type { HealthCheckupPageContent, HealthCheckupTrustContent } from '@/config/health-checkup';
 import {
@@ -64,7 +65,7 @@ export default function HealthCheckupHero({
                     <span className="text-gray-900">{crumb.name}</span>
                   ) : (
                     <>
-                      <Link href={crumb.url} className="inline-flex items-center gap-1 hover:text-purple-700">
+                      <Link prefetch={false} href={crumb.url} className="inline-flex items-center gap-1 hover:text-purple-700">
                         {idx === 0 && <House className="w-3.5 h-3.5" aria-hidden="true" />}
                         {crumb.name}
                       </Link>
@@ -116,7 +117,7 @@ export default function HealthCheckupHero({
                 href={`https://wa.me/${LAB_WHATSAPP_NUMBER}?text=${waText}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 py-3 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md transition-all"
+                className="inline-flex items-center justify-center gap-2 py-3 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-md transition-all"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
                 WhatsApp
@@ -156,14 +157,15 @@ export default function HealthCheckupHero({
           {/* Primary image column — the page's representative image */}
           <figure className="lg:col-span-5 relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="relative rounded-[2rem] overflow-hidden bg-gradient-to-br from-[#EDE9FE] via-[#FCE7F3] to-[#E0E7FF] border border-white shadow-[0_24px_55px_rgba(108,108,246,0.18)]">
-              <img
+              <Image
                 src={primaryImage.url}
                 alt={primaryImage.alt}
                 width={primaryImage.width}
                 height={primaryImage.height}
-                loading="eager"
+                priority
                 fetchPriority="high"
-                decoding="async"
+                sizes="(max-width: 768px) 100vw, 50vw"
+                quality={75}
                 className="block w-full h-auto object-contain"
               />
             </div>

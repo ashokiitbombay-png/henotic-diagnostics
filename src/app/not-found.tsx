@@ -12,13 +12,15 @@ export default function NotFound() {
         The diagnostic service or location you are looking for may have been updated or moved.
       </p>
       <div className="flex flex-col sm:flex-row gap-4">
-        <Link 
+        <Link
+          prefetch={false} 
           href="/"
           className="px-8 py-4 bg-gradient-to-r from-[#EC6EAD] to-[#3494E6] text-white font-black rounded-xl shadow-lg hover:shadow-xl transition-all"
         >
           Return to Homepage
         </Link>
-        <Link 
+        <Link
+          prefetch={false} 
           href="/services"
           className="px-8 py-4 bg-white text-[#3494E6] border-2 border-[#3494E6]/20 font-black rounded-xl hover:bg-slate-50 transition-all"
         >

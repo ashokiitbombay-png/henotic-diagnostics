@@ -96,7 +96,7 @@ export default function LocationsPage() {
         <div className="max-w-7xl mx-auto relative z-10">
           {/* Breadcrumbs */}
           <nav className="flex items-center gap-2 text-xs md:text-sm text-blue-200 mb-6 font-medium">
-            <Link href="/" className="hover:text-white transition">Home</Link>
+            <Link prefetch={false} href="/" className="hover:text-white transition">Home</Link>
             <ChevronRight size={14} className="text-blue-400" />
             <span className="text-white font-bold">Geographical Directory</span>
           </nav>
@@ -157,6 +157,7 @@ export default function LocationsPage() {
                 const count = counts.get(legacyRegion) ?? 0;
                 return (
                   <Link
+                    prefetch={false}
                     key={macroSlug}
                     href={`/locations/${macroSlug}`}
                     className="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-all group"

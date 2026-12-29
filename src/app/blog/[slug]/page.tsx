@@ -296,6 +296,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <div className="max-w-4xl mx-auto relative z-10">
           {/* Back Link */}
           <Link
+            prefetch={false}
             href="/blog"
             className="inline-flex items-center gap-2 text-blue-300 hover:text-white text-xs font-bold mb-6 transition-colors"
           >
@@ -335,6 +336,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   alt={authorName}
                   width={34}
                   height={34}
+                  unoptimized={!avatarUrl.includes('cdn.henoticdiagnostics.com') && !avatarUrl.includes('gravatar.com')}
+                  sizes="34px"
+                  quality={75}
                   className="rounded-full ring-2 ring-blue-400/50 object-cover"
                 />
               ) : (
@@ -346,6 +350,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 <div className="font-extrabold text-white">
                   {authorDoctorSlug ? (
                     <Link
+                      prefetch={false}
                       href={`/doctors/${authorDoctorSlug}`}
                       className="hover:text-blue-300 underline underline-offset-2 transition-colors"
                     >
@@ -400,6 +405,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 alt={post.featuredImage?.node?.altText || post.title}
                 fill
                 priority
+                fetchPriority="high"
+                quality={75}
                 sizes="(max-width: 768px) 100vw, 800px"
                 className="object-cover"
               />
@@ -495,6 +502,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <Link
+                    prefetch={false}
                     href={servicePath(relatedServiceSlug)}
                     className="px-5 py-3 rounded-xl bg-white text-blue-900 font-extrabold text-xs shadow-lg hover:bg-blue-50 transition-colors"
                   >
@@ -535,6 +543,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             {/* Back Link (bottom) */}
             <div className="mt-8">
               <Link
+                prefetch={false}
                 href="/blog"
                 className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-extrabold text-xs transition-colors"
               >
@@ -555,6 +564,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                       alt={authorName}
                       width={48}
                       height={48}
+                      unoptimized={!avatarUrl.includes('cdn.henoticdiagnostics.com') && !avatarUrl.includes('gravatar.com')}
+                      sizes="48px"
+                      quality={75}
                       className="rounded-full ring-2 ring-blue-500/20 object-cover"
                     />
                   ) : (
@@ -571,6 +583,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   {authorDesignation || "Medical consultant at Henotic Diagnostics specializing in advanced diagnostics and patient care."}
                 </p>
                 <Link
+                  prefetch={false}
                   href={`/doctors/${authorDoctorSlug}`}
                   className="inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-700 hover:underline"
                 >
@@ -629,6 +642,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   {recentPosts.map((rp) => (
                     <li key={rp.id}>
                       <Link
+                        prefetch={false}
                         href={`/blog/${rp.slug}`}
                         className="group flex gap-3 items-start"
                       >
@@ -639,6 +653,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                             alt={rp.featuredImage?.node?.altText || rp.title}
                             fill
                             sizes="56px"
+                            quality={75}
                             className="object-cover transition-transform group-hover:scale-105"
                           />
                         </div>
@@ -666,6 +681,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 Explore our full diagnostic portfolio: 3.0T MRI, Multi-Slice CT, Whole-Body PET-CT, Digital Mammography, 4D Ultrasound, and NABL automated blood tests.
               </p>
               <Link
+                prefetch={false}
                 href="/services"
                 className="inline-flex items-center gap-1.5 text-blue-600 font-extrabold text-xs hover:gap-2.5 transition-all"
               >

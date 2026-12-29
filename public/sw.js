@@ -1,7 +1,7 @@
-// Henotic Diagnostics — Service Worker v5 (Purges stale caches & bypasses localhost dev)
+// Henotic Diagnostics — Service Worker v6 (Purges stale caches, bypasses RSC/Flight & guarantees Response)
 // Direct Network-First for Navigation, Cache-first for Static Assets in production only
 
-const CACHE_NAME = 'henotic-v5';
+const CACHE_NAME = 'henotic-v6';
 const APP_SHELL = ['/contact', '/about-us'];
 
 const OFFLINE_HTML = `<!DOCTYPE html>
@@ -37,7 +37,6 @@ self.addEventListener('install', (event) => {
   if (!isLocal) {
     event.waitUntil(
       caches.open(CACHE_NAME).then((cache) => {
-        console.log('[SW v5] Pre-caching offline shell');
         return cache.addAll(APP_SHELL).catch(() => {});
       })
     );
@@ -53,7 +52,6 @@ self.addEventListener('activate', (event) => {
         cacheNames
           .filter((name) => name !== CACHE_NAME)
           .map((name) => {
-            console.log('[SW v4] Purging old stale cache:', name);
             return caches.delete(name);
           })
       )
@@ -81,11 +79,24 @@ self.addEventListener('fetch', (event) => {
   // Skip cross-origin requests — let CDN, analytics, and third-party APIs handle caching directly
   if (url.origin !== self.location.origin) return;
 
-  // Skip API routes, booking-system, & seo-image-optimizer — always network
+  // Skip API routes, image optimizer, SW scripts, booking-system, & seo-image-optimizer — always network
   if (
     url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/_next/image') ||
     url.pathname.startsWith('/booking-system') ||
-    url.pathname.startsWith('/seo-image-optimizer')
+    url.pathname.startsWith('/seo-image-optimizer') ||
+    url.pathname === '/sw.js' ||
+    url.pathname.startsWith('/workbox-')
+  ) {
+    return;
+  }
+
+  // Skip Next.js App Router RSC & prefetch Flight requests so SW never interferes or throws on aborts
+  if (
+    url.searchParams.has('_rsc') ||
+    request.headers.get('rsc') === '1' ||
+    request.headers.has('next-router-prefetch') ||
+    request.headers.has('next-router-state-tree')
   ) {
     return;
   }
@@ -118,13 +129,18 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then(
         (cached) =>
           cached ||
-          fetch(request).then((response) => {
-            if (response.ok || response.type === 'opaque') {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-            }
-            return response;
-          })
+          fetch(request)
+            .then((response) => {
+              if (response.ok || response.type === 'opaque') {
+                const clone = response.clone();
+                caches
+                  .open(CACHE_NAME)
+                  .then((cache) => cache.put(request, clone))
+                  .catch(() => {});
+              }
+              return response;
+            })
+            .catch(() => new Response('', { status: 504, statusText: 'Offline' }))
       )
     );
     return;
@@ -136,10 +152,17 @@ self.addEventListener('fetch', (event) => {
       .then((response) => {
         if (response.ok) {
           const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          caches
+            .open(CACHE_NAME)
+            .then((cache) => cache.put(request, clone))
+            .catch(() => {});
         }
         return response;
       })
-      .catch(() => caches.match(request))
+      .catch(() =>
+        caches
+          .match(request)
+          .then((cached) => cached || new Response('', { status: 504, statusText: 'Offline' }))
+      )
   );
 });

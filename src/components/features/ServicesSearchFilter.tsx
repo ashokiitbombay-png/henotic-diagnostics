@@ -70,6 +70,7 @@ export default function ServicesSearchFilter({ initialServices }: ServicesSearch
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-500" size={20} />
               <input 
                 type="text" 
+                aria-label="Search for a test, scan, or package"
                 placeholder="Search for a test, scan, or package (e.g. MRI, Blood Test, Anomaly Scan)..." 
                 value={searchTerm}
                 onChange={(e) => {
@@ -164,7 +165,8 @@ export default function ServicesSearchFilter({ initialServices }: ServicesSearch
                       </p>
                       
                       <div className="mt-auto pt-6 border-t border-slate-100">
-                        <Link 
+                        <Link
+                          prefetch={false} 
                           href={service.href ?? servicePath(service.id)}
                           className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-pink-600 hover:text-pink-700 transition-colors group/link"
                         >

@@ -22,20 +22,20 @@ export default function SiteFooter() {
           <div className="bg-white/10 lg:bg-transparent border border-white/15 lg:border-0 rounded-2xl lg:rounded-none p-4 sm:p-5 lg:p-0">
             <h4 className="sf-h mb-3 sm:mb-4 pb-2">Core Diagnostics</h4>
             <ul className="sf-list flex flex-col gap-2 sm:gap-2.5 text-[13px] sm:text-sm leading-snug font-semibold text-white/90 break-words">
-              <li><Link href={routesConfig.getServiceUrl("mri-scan")}>MRI Scan (3T)</Link></li>
-              <li><Link href={routesConfig.getServiceUrl("ct-scan")}>CT Scan (128 Slice)</Link></li>
-              <li><Link href={routesConfig.getServiceUrl("pet-ct")}>PET-CT Scan</Link></li>
-              <li><Link href={routesConfig.getServiceUrl("ultrasound")}>Ultrasound / USG</Link></li>
-              <li><Link href="/pricing" className="text-emerald-300 font-bold">Test Pricing &amp; Cost Estimator</Link></li>
-              <li><Link href="/pay-online" className="text-amber-300 font-bold">Pay Online (UPI / ICICI Bank)</Link></li>
+              <li><Link prefetch={false} href={routesConfig.getServiceUrl("mri-scan")}>MRI Scan (3T)</Link></li>
+              <li><Link prefetch={false} href={routesConfig.getServiceUrl("ct-scan")}>CT Scan (128 Slice)</Link></li>
+              <li><Link prefetch={false} href={routesConfig.getServiceUrl("pet-ct")}>PET-CT Scan</Link></li>
+              <li><Link prefetch={false} href={routesConfig.getServiceUrl("ultrasound")}>Ultrasound / USG</Link></li>
+              <li><Link prefetch={false} href="/pricing" className="text-emerald-300 font-bold">Test Pricing &amp; Cost Estimator</Link></li>
+              <li><Link prefetch={false} href="/pay-online" className="text-amber-300 font-bold">Pay Online (UPI / ICICI Bank)</Link></li>
             </ul>
           </div>
           <div className="bg-white/10 lg:bg-transparent border border-white/15 lg:border-0 rounded-2xl lg:rounded-none p-4 sm:p-5 lg:p-0">
             <h4 className="sf-h mb-3 sm:mb-4 pb-2">Pathology</h4>
             <ul className="sf-list flex flex-col gap-2 sm:gap-2.5 text-[13px] sm:text-sm leading-snug font-semibold text-white/90 break-words">
-              <li><Link href={routesConfig.getServiceUrl("blood-test")}>Blood Tests</Link></li>
-              <li><Link href={routesConfig.getServiceUrl("full-body-check-up")}>Full Body Checkups</Link></li>
-              <li><Link href={routesConfig.services}>Specialized Profiles</Link></li>
+              <li><Link prefetch={false} href={routesConfig.getServiceUrl("blood-test")}>Blood Tests</Link></li>
+              <li><Link prefetch={false} href={routesConfig.getServiceUrl("full-body-check-up")}>Full Body Checkups</Link></li>
+              <li><Link prefetch={false} href={routesConfig.services}>Specialized Profiles</Link></li>
               <li><a href={siteConfig.url} target="_blank" rel="noreferrer">Corporate Site ↗</a></li>
             </ul>
           </div>
@@ -51,9 +51,9 @@ export default function SiteFooter() {
           <div className="bg-white/10 lg:bg-transparent border border-white/15 lg:border-0 rounded-2xl lg:rounded-none p-4 sm:p-5 lg:p-0">
             <h4 className="sf-h mb-3 sm:mb-4 pb-2">Sitemap &amp; Dev</h4>
             <ul className="sf-list flex flex-col gap-2 sm:gap-2.5 text-[13px] sm:text-sm leading-snug font-semibold text-white/90 break-words">
-              <li><Link href="/locations">Geographical Directory</Link></li>
-              <li><Link href="/city">City Hubs</Link></li>
-              <li><Link href="/sitemap">HTML Sitemap</Link></li>
+              <li><Link prefetch={false} href="/locations">Geographical Directory</Link></li>
+              <li><Link prefetch={false} href="/city">City Hubs</Link></li>
+              <li><Link prefetch={false} href="/sitemap">HTML Sitemap</Link></li>
               <li><a href="/sitemap.xml">XML Sitemap</a></li>
               <li><a href="/api/products/feed">Product Feed</a></li>
               <li><a href="/robots.txt">Robots.txt</a></li>
@@ -71,13 +71,13 @@ export default function SiteFooter() {
                 Patient Care &amp; Legal Policies
               </h5>
               <div className="sf-pol flex flex-wrap justify-center lg:justify-end gap-2 sm:gap-2.5 lg:gap-x-5 lg:gap-y-2 text-xs md:text-sm font-semibold text-white/90">
-                <Link href={routesConfig.privacy} className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Privacy Policy</Link>
-                <Link href={routesConfig.terms} className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Terms of Service</Link>
-                <Link href="/cancellation-policy" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Cancellation Policy</Link>
-                <Link href="/delivery-policy" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Delivery Policy</Link>
-                <Link href="/grievance-policy" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Grievance Redressal</Link>
-                <Link href="/medical-disclaimer" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Medical Disclaimer</Link>
-                <Link href="/refund-policy" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Refund Policy</Link>
+                <Link prefetch={false} href={routesConfig.privacy} className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Privacy Policy</Link>
+                <Link prefetch={false} href={routesConfig.terms} className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Terms of Service</Link>
+                <Link prefetch={false} href="/cancellation-policy" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Cancellation Policy</Link>
+                <Link prefetch={false} href="/delivery-policy" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Delivery Policy</Link>
+                <Link prefetch={false} href="/grievance-policy" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Grievance Redressal</Link>
+                <Link prefetch={false} href="/medical-disclaimer" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Medical Disclaimer</Link>
+                <Link prefetch={false} href="/refund-policy" className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 lg:px-0 lg:py-0 lg:rounded-none lg:bg-transparent lg:border-0">Refund Policy</Link>
               </div>
             </div>
           </div>
@@ -212,7 +212,7 @@ export default function SiteFooter() {
                     <polygon points="10.5,1 16,1 10.2,19 5.6,19" fill="#4f86f7" />
                     <polygon points="4.8,10.5 8.2,10.5 5.1,19 1.8,19" fill="#0d2659" />
                   </svg>
-                  <span className="inline-flex items-center rounded-[3px] bg-[#5a6fd8] px-2 py-0.5 text-[12px] sm:text-[14px] font-extrabold tracking-tight text-white leading-snug whitespace-nowrap">
+                  <span className="inline-flex items-center rounded-[3px] bg-[#4353c4] px-2 py-0.5 text-[12px] sm:text-[14px] font-extrabold tracking-tight text-white leading-snug whitespace-nowrap">
                     Razorpay
                   </span>
                 </div>
@@ -222,10 +222,11 @@ export default function SiteFooter() {
             <div className="mt-4 pt-4 border-t border-white/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
               <p className="font-bold text-white/95 text-center sm:text-left">
                 Company UPI: <span className="font-mono text-amber-200">ashokiitbombay@okicici</span>
-                <span className="mx-2 text-white/50">•</span>
+                <span className="mx-2 text-white/85">•</span>
                 ICICI Bank A/c: <span className="font-mono text-amber-200">103005001895</span>
               </p>
               <Link
+                prefetch={false}
                 href="/pay-online"
                 className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-white text-indigo-900 font-black text-xs uppercase tracking-wider shadow-md hover:bg-amber-200 transition whitespace-nowrap"
               >

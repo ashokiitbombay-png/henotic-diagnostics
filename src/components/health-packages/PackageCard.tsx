@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { 
   Phone, 
   Calendar, 
@@ -62,12 +63,15 @@ export default function PackageCard({
 
         {/* 3D "Pop-Out" Photographic Cutout Image */}
         <div className="relative z-10 w-full flex justify-center items-end -mt-10 group-hover:-translate-y-2 transition-transform duration-300 ease-out">
-          <img
+          <Image
             src={pkg.imageUrl}
             alt={`${pkg.title} - Health Checkup Package${locationName ? ` in ${locationName}` : ''}`}
+            width={260}
+            height={234}
+            sizes="(max-width: 640px) 220px, 260px"
+            quality={75}
             className="h-[234px] max-h-[234px] w-auto object-contain object-bottom drop-shadow-[0_18px_20px_rgba(0,0,0,0.22)] select-none pointer-events-none"
             loading={idx < 3 ? "eager" : "lazy"}
-            decoding="async"
           />
         </div>
 
@@ -141,7 +145,7 @@ export default function PackageCard({
                 <span className="text-2xl sm:text-3xl font-black text-slate-950">
                   ₹{pkg.offerPrice}
                 </span>
-                <span className="text-xs line-through text-slate-400 font-semibold">
+                <span className="text-xs line-through text-slate-600 font-semibold">
                   MRP ₹{pkg.mrp}
                 </span>
               </div>

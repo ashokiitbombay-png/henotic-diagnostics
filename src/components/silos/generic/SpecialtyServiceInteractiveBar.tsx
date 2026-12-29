@@ -180,6 +180,7 @@ export default function SpecialtyServiceInteractiveBar({
             <CalendarCheck size={15} aria-hidden="true" /> Book This Test
           </button>
           <Link
+            prefetch={false}
             href="/pay-online"
             className="inline-flex items-center gap-2 rounded-xl bg-white/10 border border-white/25 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition"
           >
@@ -273,6 +274,7 @@ export default function SpecialtyServiceInteractiveBar({
                     Open WhatsApp
                   </a>
                   <Link
+                    prefetch={false}
                     href="/pay-online"
                     className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition"
                   >
@@ -284,6 +286,7 @@ export default function SpecialtyServiceInteractiveBar({
               <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
                 <input
                   type="text"
+                  aria-label="Patient Full Name"
                   required
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
@@ -292,6 +295,7 @@ export default function SpecialtyServiceInteractiveBar({
                 />
                 <input
                   type="tel"
+                  aria-label="10-Digit Mobile Number"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -300,6 +304,7 @@ export default function SpecialtyServiceInteractiveBar({
                 />
                 <input
                   type="text"
+                  aria-label="Preferred Area or PIN"
                   value={locationText}
                   onChange={(e) => setLocationText(e.target.value)}
                   placeholder="Preferred Area / PIN (e.g. Kharghar 410210)"
@@ -307,6 +312,7 @@ export default function SpecialtyServiceInteractiveBar({
                 />
                 <input
                   type="date"
+                  aria-label="Preferred Appointment Date"
                   value={preferredDate}
                   onChange={(e) => setPreferredDate(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"

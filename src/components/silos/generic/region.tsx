@@ -189,6 +189,7 @@ export default async function GenericRegionPage({
               </p>
               <div className="text-center">
                 <Link
+                  prefetch={false}
                   href="/contact#booking"
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition"
                 >

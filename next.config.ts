@@ -144,17 +144,22 @@ const nextConfig: NextConfig = {
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
   images: {
-    unoptimized: true, // Prevents CPU/RAM spikes on the GCP VM during 500k Googlebot crawls
-    minimumCacheTTL: 2678400, // 31 days persistent edge cache for optimized images
+    minimumCacheTTL: 31536000, // 1 year persistent cache for Next.js optimized images
     formats: ['image/webp'],
     qualities: [75],
     // Optimized responsive device and icon breakpoints
     deviceSizes: [640, 828, 1200, 1920],
-    imageSizes: [32, 64, 128, 256],
+    imageSizes: [32, 64, 96, 128, 256, 384],
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'cdn.henoticdiagnostics.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.henoticdiagnostics.com',
         port: '',
         pathname: '/**',
       },
@@ -740,7 +745,9 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    const isProd = process.env.NODE_ENV === 'production';
+    const immutableCacheHeader = [
+      { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+    ];
     const staticHeaders = [
       {
         source: '/(.*)',
@@ -799,6 +806,26 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400' },
         ],
       },
+      {
+        source: '/images/:path*',
+        headers: immutableCacheHeader,
+      },
+      {
+        source: '/icons/:path*',
+        headers: immutableCacheHeader,
+      },
+      {
+        source: '/fonts/:path*',
+        headers: immutableCacheHeader,
+      },
+      {
+        source: '/patterns/:path*',
+        headers: immutableCacheHeader,
+      },
+      {
+        source: '/:path((?!api/|booking-system/|seo-image-optimizer/|_next/data/).*\\.(?:svg|jpg|jpeg|png|webp|avif|ico|woff2))',
+        headers: immutableCacheHeader,
+      },
     ];
 
     // SEO Image Optimizer + No-Background Studio: scoped CSP extension so the optional,
@@ -813,15 +840,6 @@ const nextConfig: NextConfig = {
         .replace("connect-src 'self'", "connect-src 'self' blob: data: https://cdn.jsdelivr.net https://staticimgly.com https://huggingface.co https://*.hf.co https://*.huggingface.co")
         .replace("object-src 'none'", "worker-src 'self' blob:; object-src 'none'");
       toolHeaderEntry.headers.push({ key: 'Content-Security-Policy', value: toolCsp });
-    }
-
-    if (isProd) {
-      staticHeaders.push(
-        {
-          source: '/(.*)\\.woff2',
-          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-        }
-      );
     }
 
     return staticHeaders;

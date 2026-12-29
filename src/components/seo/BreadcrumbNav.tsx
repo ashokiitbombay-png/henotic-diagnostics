@@ -21,7 +21,7 @@ export default function BreadcrumbNav({ items, className = '' }: BreadcrumbNavPr
           <React.Fragment key={`${item.label}-${idx}`}>
             {idx > 0 && <ChevronRight size={14} className="opacity-60 shrink-0" aria-hidden="true" />}
             {item.href && !isLast ? (
-              <Link href={item.href} className="hover:underline underline-offset-2 transition-opacity hover:opacity-90">
+              <Link prefetch={false} href={item.href} className="hover:underline underline-offset-2 transition-opacity hover:opacity-90">
                 {item.label}
               </Link>
             ) : (

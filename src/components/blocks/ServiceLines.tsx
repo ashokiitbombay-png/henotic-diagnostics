@@ -41,14 +41,14 @@ export default function ServiceLines() {
             <h2 className="text-4xl font-extrabold text-blue-950 mb-4">Core Modalities</h2>
             <p className="text-slate-600 text-lg font-medium">Complete spectrum of diagnostic imaging and pathology under one roof.</p>
           </div>
-          <Link href="/services" className="hidden md:flex items-center font-bold text-[#E55D87] hover:text-pink-600 transition p-2 bg-pink-50 rounded-xl px-4">
+          <Link prefetch={false} href="/services" className="hidden md:flex items-center font-bold text-[#E55D87] hover:text-pink-600 transition p-2 bg-pink-50 rounded-xl px-4">
             View All Departments <ArrowRight size={20} className="ml-2" />
           </Link>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {services.map((s) => (
-            <Link key={s.id} href={s.link} className="group relative bg-slate-900 rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 h-[350px]">
+            <Link prefetch={false} key={s.id} href={s.link} className="group relative bg-slate-900 rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 h-[350px]">
               <div className="absolute inset-0">
                 <Image
                   fill
@@ -56,6 +56,7 @@ export default function ServiceLines() {
                   alt={s.title}
                   className="object-cover transition-transform duration-700 group-hover:scale-110 opacity-70 group-hover:opacity-40"
                   loading="lazy"
+                  quality={75}
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-blue-950 via-blue-900/60 to-transparent"></div>
@@ -63,7 +64,7 @@ export default function ServiceLines() {
               <div className="absolute bottom-0 left-0 p-6 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
                 <h3 className="text-xl font-extrabold text-white mb-2">{s.title}</h3>
                 <p className="text-blue-100 text-sm font-medium mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">{s.desc}</p>
-                <div className="flex items-center text-xs font-bold text-[#E55D87] uppercase tracking-widest bg-white/10 w-max px-3 py-1.5 rounded-full backdrop-blur-md border border-white/20">
+                <div className="flex items-center text-xs font-bold text-pink-200 uppercase tracking-widest bg-white/10 w-max px-3 py-1.5 rounded-full backdrop-blur-md border border-white/20">
                   Explore <ArrowRight size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
@@ -98,6 +99,7 @@ export default function ServiceLines() {
                     height={450}
                     className="w-full h-[220px] sm:h-[280px] md:h-[340px] object-cover transition-transform duration-700 group-hover:scale-105"
                     loading="lazy"
+                    quality={75}
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
                   <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4 sm:p-6">
@@ -127,7 +129,8 @@ export default function ServiceLines() {
                         height={200}
                         className="w-full h-[100px] sm:h-[120px] object-cover transition-transform duration-500 group-hover:scale-110"
                         loading="lazy"
-                        sizes="25vw"
+                        quality={75}
+                        sizes="(max-width: 640px) 220px, 260px"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-2">
                         <span className="text-white text-[10px] sm:text-xs font-bold drop-shadow-md">
@@ -173,6 +176,7 @@ export default function ServiceLines() {
                 <div className="flex flex-wrap gap-2 mb-8">
                   {MODALITIES.map((mod, i) => (
                     <Link
+                      prefetch={false}
                       key={i}
                       href={mod.href}
                       className="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 text-slate-700 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
@@ -194,6 +198,8 @@ export default function ServiceLines() {
                         alt="Google Business Profile"
                         className="w-20 h-20 rounded-2xl object-cover shadow-[0_10px_30px_-8px_rgba(0,0,0,0.3)] border-2 border-white"
                         loading="lazy"
+                        sizes="80px"
+                        quality={75}
                       />
                       <Image
                         width={32}
@@ -202,6 +208,8 @@ export default function ServiceLines() {
                         alt="Google"
                         className="absolute -top-2 -right-2 w-8 h-8 bg-white rounded-full p-1 shadow-lg border-2 border-white object-contain"
                         loading="lazy"
+                        sizes="32px"
+                        quality={75}
                       />
                     </div>
 
@@ -215,6 +223,8 @@ export default function ServiceLines() {
                           alt="Google"
                           className="w-9 h-9 object-contain drop-shadow-md"
                           loading="lazy"
+                          sizes="36px"
+                          quality={75}
                         />
                         <span className="text-slate-800 font-extrabold text-lg">Google Reviews</span>
                       </div>
@@ -244,6 +254,8 @@ export default function ServiceLines() {
                         alt="Google Maps"
                         className="w-7 h-7 object-contain drop-shadow-sm group-hover:scale-110 transition-transform"
                         loading="lazy"
+                        sizes="28px"
+                        quality={75}
                       />
                       View on Maps
                     </a>

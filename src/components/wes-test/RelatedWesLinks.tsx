@@ -47,12 +47,14 @@ export default function RelatedWesLinks({
 
         <div className="flex flex-wrap gap-2">
           <Link
+            prefetch={false}
             href="/services/genetic-testing"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-900"
           >
             Genetic Testing Hub
           </Link>
           <Link
+            prefetch={false}
             href="/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900"
           >

@@ -708,6 +708,7 @@ export default function BookingForm({ defaultService = "", defaultServiceSlug = 
                         Open WhatsApp
                       </a>
                       <Link
+                        prefetch={false}
                         href={`/pay-online?service=${encodeURIComponent(formData.test)}&name=${encodeURIComponent(formData.name.trim())}&phone=${encodeURIComponent(formData.mobile.trim())}&ref=${encodeURIComponent(submittedConfirmation.appointmentId)}`}
                         className="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold transition"
                       >
@@ -746,7 +747,7 @@ export default function BookingForm({ defaultService = "", defaultServiceSlug = 
                           title={certUrl ? `Click to view ${acc.title} Certificate` : acc.title}
                         >
                           <div className="w-full max-w-[52px] sm:max-w-none aspect-square sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] bg-white rounded-xl sm:rounded-2xl flex items-center justify-center p-1.5 sm:p-2.5 mb-1.5 sm:mb-2 shadow-[0_10px_24px_-6px_rgba(0,0,0,0.45)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_14px_28px_-6px_rgba(238,114,174,0.45)] group-active:scale-95 border border-white/60">
-                            <Image width={56} height={56} src={acc.img} alt={acc.title} className="w-full h-full object-contain" />
+                            <Image width={56} height={56} src={acc.img} alt={acc.title} sizes="80px" quality={75} className="w-full h-full object-contain" />
                           </div>
                           <span className="text-[9px] sm:text-[11px] font-black text-white/75 tracking-wider uppercase group-hover:text-white transition-colors">{acc.title}</span>
                         </button>

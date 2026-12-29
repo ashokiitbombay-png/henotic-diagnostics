@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import {
   Award,
@@ -78,9 +79,13 @@ export default function PregnancyTrustSections({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-purple-100 aspect-[16/10] bg-slate-900 relative">
-              <img
+              <Image
                 src={stages[suiteIdx].image}
                 alt={stages[suiteIdx].title}
+                width={640}
+                height={400}
+                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                quality={75}
                 className="w-full h-full object-cover"
               />
               <span className="absolute top-3 left-3 rounded-full bg-slate-950/80 text-white text-[11px] font-black px-3 py-1 backdrop-blur-sm">
@@ -144,9 +149,13 @@ export default function PregnancyTrustSections({
               key={doc.id}
               className="rounded-[2rem] bg-white/95 border border-purple-200/80 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row gap-5"
             >
-              <img
+              <Image
                 src={doc.image}
                 alt={doc.name}
+                width={112}
+                height={112}
+                sizes="112px"
+                quality={75}
                 className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover object-top border border-purple-100 shrink-0"
               />
               <div className="space-y-2">
@@ -223,9 +232,13 @@ export default function PregnancyTrustSections({
                 }`}
               >
                 <div className="aspect-[4/3] rounded-xl overflow-hidden bg-white border border-slate-200 p-2">
-                  <img
+                  <Image
                     src={cert.certImage}
                     alt={cert.name}
+                    width={360}
+                    height={240}
+                    sizes="(max-width: 640px) 220px, 260px"
+                    quality={75}
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -273,9 +286,13 @@ export default function PregnancyTrustSections({
                 className="rounded-2xl bg-white/95 border border-purple-100 hover:border-purple-400 p-3 text-left shadow-sm transition flex flex-col gap-2 cursor-pointer"
               >
                 <div className="aspect-square rounded-xl overflow-hidden bg-slate-50 border border-slate-100">
-                  <img
+                  <Image
                     src={award.image}
                     alt={award.title}
+                    width={240}
+                    height={180}
+                    sizes="(max-width: 640px) 220px, 260px"
+                    quality={75}
                     className="w-full h-full object-contain p-2"
                   />
                 </div>
@@ -325,9 +342,13 @@ export default function PregnancyTrustSections({
                   &ldquo;{t.quote}&rdquo;
                 </p>
                 <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
-                  <img
+                  <Image
                     src={t.image}
                     alt={t.name}
+                    width={40}
+                    height={40}
+                    sizes="40px"
+                    quality={75}
                     className="w-10 h-10 rounded-full object-cover border border-purple-100"
                   />
                   <div>

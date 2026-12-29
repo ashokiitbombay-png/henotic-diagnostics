@@ -68,6 +68,7 @@ export default function RelatedUltrasoundLinks({
             Explore All Ultrasound &amp; Sonography Pillars
           </h2>
           <Link
+            prefetch={false}
             href={ULTRASOUND_SILO_BASE_PATH}
             className="inline-flex items-center gap-1.5 text-xs font-extrabold text-purple-700 hover:text-purple-900"
           >
@@ -79,6 +80,7 @@ export default function RelatedUltrasoundLinks({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {relatedPillars.map((p) => (
               <Link
+                prefetch={false}
                 key={p.slug}
                 href={`${basePath}/${p.slug}`}
                 className="group rounded-2xl border border-purple-100 hover:border-purple-400 bg-gradient-to-br from-white to-purple-50/40 p-4 transition flex flex-col"
@@ -100,6 +102,7 @@ export default function RelatedUltrasoundLinks({
         <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
           {ULTRASOUND_CORE_PILLAR_LINKS.map((item) => (
             <Link
+              prefetch={false}
               key={item.href}
               href={item.href}
               className="px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 hover:border-purple-300 hover:text-purple-800 text-xs font-semibold text-slate-700 transition"
@@ -111,6 +114,7 @@ export default function RelatedUltrasoundLinks({
 
         {guide && (
           <Link
+            prefetch={false}
             href={`/guides/${guide.slug}`}
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-950 via-purple-950 to-indigo-950 text-white p-5 hover:opacity-95 transition"
           >
@@ -136,6 +140,7 @@ export default function RelatedUltrasoundLinks({
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {ULTRASOUND_MACRO_REGIONS.map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.slug}
                 href={`${ULTRASOUND_SILO_BASE_PATH}/${isSiloLocationEnabled('ultrasound-sonography', currentSlug) ? currentSlug : PRIMARY_ULTRASOUND_SLUG}/${hub.slug}`}
                 className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-purple-400 hover:bg-purple-50/70 text-xs font-bold text-slate-800 hover:text-purple-800 text-center transition"

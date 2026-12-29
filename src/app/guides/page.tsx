@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import ServiceHero from '@/components/blocks/ServiceHero';
@@ -68,15 +69,18 @@ export default function GuidesIndexPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {allGuides.map((guide) => (
             <Link
+              prefetch={false}
               key={guide.slug}
               href={`/guides/${guide.slug}`}
               className="group rounded-[2rem] bg-white border border-purple-100 hover:border-purple-300 shadow-sm hover:shadow-xl transition overflow-hidden flex flex-col"
             >
-              <img
+              <Image
                 src={guide.heroImage}
                 alt={guide.heroImageAlt}
                 width={800}
                 height={420}
+                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                quality={75}
                 className="w-full h-52 object-cover"
               />
               <div className="p-6 space-y-3 flex-1 flex flex-col">

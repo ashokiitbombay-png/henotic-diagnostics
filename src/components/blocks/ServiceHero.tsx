@@ -123,6 +123,8 @@ export default function ServiceHero({
             fill
             className="object-cover"
             priority
+            fetchPriority="high"
+            quality={75}
             sizes="100vw"
             style={{ objectPosition: '50% 30%' }}
           />
@@ -142,7 +144,7 @@ export default function ServiceHero({
                           {crumb.name}
                         </span>
                       ) : (
-                        <Link href={crumb.url} className="hover:text-slate-200 hover:underline underline-offset-4">
+                        <Link prefetch={false} href={crumb.url} className="hover:text-slate-200 hover:underline underline-offset-4">
                           {crumb.name}
                         </Link>
                       )}

@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import Image from "next/image";
 import CertificateViewer from "@/components/ui/CertificateViewer";
 import { CERTIFICATE_MAP } from "@/config/certificates";
 
@@ -84,12 +85,13 @@ export default function AccreditationLogos({
                 title={hasCert ? `Click to view ${badge.title} Certificate` : badge.title}
               >
                 <div className="accred-ring">
-                  <img
+                  <Image
                     width={64}
                     height={64}
                     src={badge.img}
                     alt={`${badge.title} Certified Henotic Diagnostics`}
-                    loading="lazy"
+                    sizes="80px"
+                    quality={75}
                     className="w-full h-full object-contain"
                   />
                 </div>

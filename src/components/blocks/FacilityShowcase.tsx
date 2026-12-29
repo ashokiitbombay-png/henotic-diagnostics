@@ -86,6 +86,7 @@ export default function FacilityShowcase() {
                   src={facility.image} 
                   alt={facility.title} 
                   fill
+                  quality={75}
                   className="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-110"
                   sizes="(max-width: 768px) 100vw, 40vw"
                 />
@@ -103,20 +104,23 @@ export default function FacilityShowcase() {
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-2 mb-8">
                   {facility.highlights.map((highlight, idx) => (
                     <li key={idx} className="flex items-start gap-2 text-sm font-bold text-slate-700">
-                      <CheckCircle2 size={16} className="text-[#E55D87] shrink-0 mt-0.5" />
+                      <CheckCircle2 size={16} className="text-[#be185d] shrink-0 mt-0.5" />
                       {highlight}
                     </li>
                   ))}
                 </ul>
 
                 <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <Link 
+                  <Link
+                    prefetch={false} 
                     href={servicePath(facility.slug)}
+                    aria-label={`Explore ${facility.title}`}
                     className="text-[#4568dc] font-extrabold text-sm flex items-center gap-1 hover:gap-2 transition-all hover:text-[#6d2870]"
                   >
                     Explore Service <ArrowRight size={16} />
                   </Link>
-                  <Link 
+                  <Link
+                    prefetch={false} 
                     href="/contact#booking"
                     className="bg-slate-50 hover:bg-[#4568dc] hover:text-white text-slate-700 font-bold px-4 py-2 rounded-xl transition-colors text-sm"
                   >

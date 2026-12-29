@@ -293,6 +293,7 @@ export default function MriBookingModal({
           <p className="text-center text-[11px] font-semibold text-slate-600">
             Prefer advance payment?{' '}
             <Link
+              prefetch={false}
               href={buildPayOnlineUrl({
                 amount: modalMatchedPrice,
                 service: form.scan,

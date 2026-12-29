@@ -147,6 +147,7 @@ export default async function LiverFibrosisAssessmentHubPage() {
               </h2>
             </div>
             <Link
+              prefetch={false}
               href={LIVER_HEALTH_HUB_PATH}
               className="text-xs font-extrabold text-purple-700 hover:underline"
             >
@@ -166,6 +167,7 @@ export default async function LiverFibrosisAssessmentHubPage() {
                 <div className="mt-3 space-y-2">
                   {pillars.map((p) => (
                     <Link
+                      prefetch={false}
                       key={p.slug}
                       href={`${LIVER_SILO_BASE_PATH}/${p.slug}`}
                       className="group flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition hover:border-purple-400 hover:bg-purple-50/60"
@@ -223,6 +225,7 @@ export default async function LiverFibrosisAssessmentHubPage() {
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             {LIVER_MACRO_HUBS.map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.slug}
                 href={`${LIVER_SILO_BASE_PATH}/${PRIMARY_LIVER_SLUG}/${hub.slug}`}
                 className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-center text-xs font-bold text-slate-800 hover:border-purple-400 hover:bg-purple-50 hover:text-purple-900"
@@ -236,6 +239,7 @@ export default async function LiverFibrosisAssessmentHubPage() {
         {/* Guide & Ecosystem */}
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Link
+            prefetch={false}
             href={`/guides/${LIVER_COMPARISON_GUIDE.slug}`}
             className="flex flex-col justify-between rounded-[2rem] border border-amber-200 bg-amber-50/70 p-6 transition hover:shadow-md"
           >
@@ -253,6 +257,7 @@ export default async function LiverFibrosisAssessmentHubPage() {
           <div className="grid grid-cols-2 gap-3">
             {LIVER_CROSS_ECOSYSTEM_HUBS.slice(0, 4).map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.href}
                 href={hub.href}
                 className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-purple-300"

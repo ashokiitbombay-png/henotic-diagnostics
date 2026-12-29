@@ -142,6 +142,7 @@ export default function GalleryPage() {
             world-class diagnostics first-hand.
           </p>
           <Link
+            prefetch={false}
             href="/contact"
             className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 px-8 py-4 text-base font-bold text-white shadow-lg shadow-blue-500/25 transition-all hover:from-blue-400 hover:to-purple-500 hover:shadow-blue-500/35 hover:-translate-y-0.5"
           >

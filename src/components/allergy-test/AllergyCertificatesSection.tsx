@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { ExternalLink, ShieldCheck } from 'lucide-react';
 import type { AllergyCertificateItem } from '@/config/allergy-test';
 
@@ -36,13 +37,13 @@ export default function AllergyCertificatesSection({
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <img
+                <Image
                   src={cert.logo}
                   alt={`${cert.name} Logo`}
                   width={56}
                   height={56}
-                  loading="lazy"
-                  decoding="async"
+                  sizes="80px"
+                  quality={75}
                   className="h-12 w-auto object-contain"
                 />
                 <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-purple-700 group-hover:underline">

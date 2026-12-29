@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   buildWhatsAppBookingMessage,
@@ -655,7 +656,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
                 {page.eyebrow}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold text-white">
-                <img src={trust.googleGBadge} alt="Google" className="h-3.5 w-3.5 object-contain" />
+                <Image src={trust.googleGBadge} alt="Google" width={14} height={14} sizes="16px" quality={75} className="h-3.5 w-3.5 object-contain" />
                 <span>{trust.googleRating.rating}/5 ({trust.googleRating.reviewCount}+ reviews)</span>
               </span>
             </div>
@@ -716,9 +717,14 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
           {/* Right 128-Slice Machine Visual Card */}
           <div className="lg:col-span-5">
             <div className="relative overflow-hidden rounded-[1.75rem] border border-[#D4AF6A]/35 bg-gradient-to-b from-white/10 to-[#061428]/70 p-4 backdrop-blur">
-              <img
+              <Image
                 src={CT_IMAGES.hero128Machine}
                 alt="128-slice low-dose open-ring MDCT scanner at Henotic Diagnostics"
+                width={480}
+                height={240}
+                loading="eager"
+                sizes="(max-width: 640px) 90vw, 420px"
+                quality={75}
                 className="mx-auto h-52 w-auto object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.45)] sm:h-60"
               />
               <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[10px]">
@@ -749,6 +755,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
         >
           <input
             type="text"
+            aria-label="Select or type CT scan"
             list="ct-scan-suggestions"
             value={quickScan}
             onChange={(e) => setQuickScan(e.target.value)}
@@ -757,12 +764,14 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
           />
           <input
             type="text"
+            aria-label="Preferred area or city"
             value={quickLocation}
             onChange={(e) => setQuickLocation(e.target.value)}
             placeholder="Area (Kharghar, Vashi, Pune...)"
             className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-[#0F4C81] sm:col-span-3"
           />
           <select
+            aria-label="Preferred CT scan time slot"
             value={quickTime}
             onChange={(e) => setQuickTime(e.target.value)}
             className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-[#0F4C81] sm:col-span-3"
@@ -820,7 +829,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
       >
         <div className="space-y-2.5">
           <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F4C81]">
-            <Sparkles className="h-4 w-4 text-[#B88A44]" />
+            <Sparkles className="h-4 w-4 text-[#8A6118]" />
             <span>Quick Clinical Answer — {page.keyword}</span>
           </p>
           <p className="text-sm font-medium leading-relaxed text-slate-800 sm:text-base">
@@ -863,13 +872,13 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
 
             <div className="rounded-2xl border border-[#B88A44]/35 bg-[#FFFBF2] p-4 sm:p-5">
               <h3 className="flex items-center gap-2 font-display text-sm font-extrabold uppercase tracking-wider text-[#6B3309]">
-                <ClipboardCheck className="h-4 w-4 text-[#B88A44]" />
+                <ClipboardCheck className="h-4 w-4 text-[#8A6118]" />
                 Preparation Highlights
               </h3>
               <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-700">
                 {page.preparation.map((item) => (
                   <li key={item} className="flex items-start gap-2">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B88A44]" />
+                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A6118]" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -915,7 +924,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
                       <span className="font-display text-2xl font-black text-[#047857] tabular-nums">
                         ₹{cat.offerPrice}
                       </span>
-                      <span className="text-xs text-slate-400 line-through tabular-nums">
+                      <span className="text-xs text-slate-600 line-through tabular-nums">
                         MRP ₹{cat.mrp}
                       </span>
                       <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800">
@@ -923,11 +932,14 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
                       </span>
                     </div>
                   </div>
-                  <img
+                  <Image
                     src={cat.imageUrl}
                     alt={cat.imageAlt}
+                    width={128}
+                    height={128}
+                    sizes="(max-width: 640px) 112px, 128px"
+                    quality={75}
                     className="h-28 w-28 shrink-0 object-contain sm:h-32 sm:w-32"
-                    loading="lazy"
                   />
                 </div>
 
@@ -1006,9 +1018,10 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-6">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" />
               <input
                 type="search"
+                aria-label="Search CT scans"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search scan (e.g. HRCT, KUB, Brain, Calcium, CTPA, Biopsy...)"
@@ -1016,6 +1029,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
               />
             </div>
             <select
+              aria-label="Sort CT scans"
               value={scanSort}
               onChange={(e) => setScanSort(e.target.value as 'default' | 'price-asc' | 'price-desc')}
               className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0F4C81] md:col-span-3"
@@ -1096,7 +1110,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
                     <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${tag.className}`}>
                       {tag.label}
                     </span>
-                    <span className="font-mono text-[10px] font-bold text-slate-400">
+                    <span className="font-mono text-[10px] font-bold text-slate-600">
                       #{String(SCAN_INDEX_MAP.get(scan.name) ?? scan.srNo).padStart(2, '0')}
                     </span>
                   </div>
@@ -1110,7 +1124,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
                     <p className="font-display text-lg font-black text-[#047857] tabular-nums">
                       ₹{formatInr(scan.price)}
                     </p>
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-[10px] text-slate-600">
                       <span className="line-through">₹{formatInr(scan.mrp)}</span> · Save {scan.discountPct}%
                     </p>
                   </div>
@@ -1274,6 +1288,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
             </p>
             <input
               type="text"
+              aria-label="Enter prescribed CT scan for cost quote"
               list="ct-scan-suggestions"
               value={costQuoteScan}
               onChange={(e) => setCostQuoteScan(e.target.value)}
@@ -1294,7 +1309,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
                   <span className="font-display text-3xl font-black text-[#F5E1B8] tabular-nums">
                     ₹{formatInr(costEstimateItem.price)}
                   </span>
-                  <span className="text-sm text-slate-400 line-through">
+                  <span className="text-sm text-slate-600 line-through">
                     MRP ₹{formatInr(costEstimateItem.mrp)}
                   </span>
                   <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
@@ -1363,7 +1378,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
 
           <div className="rounded-[2rem] border border-amber-200 bg-[#FFFBF2] p-6 shadow-sm">
             <h3 className="flex items-center gap-2 font-display text-lg font-extrabold text-[#6B3309]">
-              <AlertCircle className="h-5 w-5 text-[#B88A44]" />
+              <AlertCircle className="h-5 w-5 text-[#8A6118]" />
               5-Point Clinical Safety Pre-Screener
             </h3>
             <ul className="mt-4 space-y-2.5">
@@ -1512,9 +1527,13 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
         >
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="relative aspect-[16/10] bg-slate-950 lg:col-span-7">
-              <img
+              <Image
                 src={activeFacility.image}
                 alt={activeFacility.alt}
+                width={900}
+                height={520}
+                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 58vw, 680px"
+                quality={75}
                 className={`h-full w-full object-cover ${activeFacility.objectPosition}`}
               />
               <button
@@ -1556,7 +1575,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
                   <span className={`rounded-full border px-3 py-1 text-[11px] font-bold ${activeFacility.badgeClass}`}>
                     {activeFacility.badge}
                   </span>
-                  <span className="font-mono text-xs font-bold text-slate-400">
+                  <span className="font-mono text-xs font-bold text-slate-600">
                     {activeFacilityIndex + 1} / {trust.facilityGallery.length}
                   </span>
                 </div>
@@ -1613,7 +1632,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
               onClick={() => setSelectedCert(cert)}
               className="group flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-[#0F4C81]/50 hover:shadow-md"
             >
-              <img src={cert.logo} alt={cert.name} className="h-12 w-auto object-contain" loading="lazy" />
+              <Image src={cert.logo} alt={cert.name} width={96} height={48} sizes="80px" quality={75} className="h-12 w-auto object-contain" />
               <h3 className="mt-3 font-display text-base font-extrabold text-[#061428] group-hover:text-[#0F4C81]">
                 {cert.name}
               </h3>
@@ -1632,14 +1651,17 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
               key={leader.name}
               className="flex flex-col gap-4 rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6"
             >
-              <img
+              <Image
                 src={leader.image}
                 alt={leader.name}
+                width={112}
+                height={112}
+                sizes="112px"
+                quality={75}
                 className="h-28 w-28 shrink-0 rounded-2xl border border-[#D4AF6A]/40 object-cover object-top"
-                loading="lazy"
               />
               <div className="space-y-1.5">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#B88A44]">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#8A6118]">
                   {leader.registration}
                 </p>
                 <h3 className="font-display text-xl font-extrabold text-[#061428]">{leader.name}</h3>
@@ -1686,11 +1708,14 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
                 onClick={() => setSelectedAward(activeAward)}
                 className="block w-full overflow-hidden rounded-2xl border border-white/20 bg-white/5 p-3"
               >
-                <img
+                <Image
                   src={activeAward.image}
                   alt={activeAward.title}
+                  width={260}
+                  height={208}
+                  sizes="(max-width: 640px) 220px, 260px"
+                  quality={75}
                   className="mx-auto h-52 w-auto rounded-lg object-contain"
-                  loading="lazy"
                 />
               </button>
             </div>
@@ -1829,6 +1854,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
             </p>
             <input
               type="search"
+              aria-label="Filter CT scan locations"
               value={locationQuery}
               onChange={(e) => setLocationQuery(e.target.value)}
               placeholder="Filter area (Kharghar, Vashi, Thane, Pune...)"
@@ -1902,6 +1928,7 @@ export default function CtInteractiveSuite({ data }: { data: CtPageData }) {
           <div className="flex flex-wrap gap-2">
             <input
               type="search"
+              aria-label="Search CT scan FAQs"
               value={faqQuery}
               onChange={(e) => setFaqQuery(e.target.value)}
               placeholder="Search FAQs (cost, fasting, creatinine, pacemaker...)"

@@ -124,7 +124,7 @@ export default function LiverHealthCategoryHubPage() {
           </p>
           <p className="mt-2.5 text-sm font-medium leading-relaxed text-slate-800 sm:text-base">
             Explore our flagship{' '}
-            <Link href={LIVER_SILO_BASE_PATH} className="font-extrabold text-purple-800 underline">
+            <Link prefetch={false} href={LIVER_SILO_BASE_PATH} className="font-extrabold text-purple-800 underline">
               Liver Fibrosis Assessment &amp; FibroScan® Hub
             </Link>{' '}
             featuring {LIVER_CORE_PILLAR_LINKS.length} unique clinical pathways and{' '}
@@ -133,12 +133,14 @@ export default function LiverHealthCategoryHubPage() {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
+              prefetch={false}
               href={LIVER_SILO_BASE_PATH}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-800 px-5 py-3 text-sm font-black text-white shadow-sm hover:opacity-95"
             >
               Open Liver Fibrosis Assessment Hub <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
+              prefetch={false}
               href={`${LIVER_SILO_BASE_PATH}/${PRIMARY_LIVER_SLUG}`}
               className="inline-flex items-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-5 py-3 text-sm font-bold text-purple-900 hover:bg-purple-100"
             >
@@ -170,6 +172,7 @@ export default function LiverHealthCategoryHubPage() {
                   <div className="mt-4 flex flex-col gap-2">
                     {suitePillars.map((p) => (
                       <Link
+                        prefetch={false}
                         key={p.slug}
                         href={`${LIVER_SILO_BASE_PATH}/${p.slug}`}
                         className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-extrabold text-slate-900 transition hover:border-purple-400 hover:bg-purple-50 hover:text-purple-900"
@@ -193,6 +196,7 @@ export default function LiverHealthCategoryHubPage() {
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             {LIVER_MACRO_HUBS.map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.slug}
                 href={`${LIVER_SILO_BASE_PATH}/${PRIMARY_LIVER_SLUG}/${hub.slug}`}
                 className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-center text-xs font-bold text-slate-800 hover:border-purple-400 hover:bg-purple-50 hover:text-purple-900"
@@ -205,6 +209,7 @@ export default function LiverHealthCategoryHubPage() {
 
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Link
+            prefetch={false}
             href={`/guides/${LIVER_COMPARISON_GUIDE.slug}`}
             className="flex flex-col justify-between rounded-[2rem] border border-amber-200 bg-amber-50/70 p-6 transition hover:shadow-md"
           >
@@ -222,6 +227,7 @@ export default function LiverHealthCategoryHubPage() {
           <div className="grid grid-cols-2 gap-3">
             {LIVER_CROSS_ECOSYSTEM_HUBS.slice(0, 4).map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.href}
                 href={hub.href}
                 className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-purple-300 hover:bg-purple-50/40"

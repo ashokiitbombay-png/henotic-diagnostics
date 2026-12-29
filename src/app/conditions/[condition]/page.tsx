@@ -140,7 +140,8 @@ export default async function ConditionPage({ params }: { params: Promise<{ cond
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {cond.recommendedServices.map(slug => (
-              <Link key={slug} href={serviceLocationPath(slug, 'navi-mumbai', 'kharghar')}
+              <Link
+                prefetch={false} key={slug} href={serviceLocationPath(slug, 'navi-mumbai', 'kharghar')}
                 className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-blue-50 hover:border-blue-200 transition-all group">
                 <div className="flex items-center gap-3">
                   <Activity size={18} className="text-blue-500 shrink-0" />
@@ -181,7 +182,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ cond
         <div className="bg-gradient-to-r from-[#4568dc] to-[#b06ab3] rounded-3xl p-8 text-center mb-16">
           <h3 className="text-2xl font-black text-white mb-3">Need Expert Guidance?</h3>
           <p className="text-white/80 font-medium mb-6">Our medical team can help you choose the right tests.</p>
-          <Link href="/contact#booking" className="inline-flex items-center gap-2 bg-white text-blue-600 font-black px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all">
+          <Link prefetch={false} href="/contact#booking" className="inline-flex items-center gap-2 bg-white text-blue-600 font-black px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all">
             Book Consultation
           </Link>
         </div>

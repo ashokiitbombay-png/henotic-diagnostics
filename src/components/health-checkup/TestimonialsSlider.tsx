@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { ChevronLeft, ChevronRight, CircleCheck, ExternalLink, Pause, Play, ShieldCheck, Star } from 'lucide-react';
 import type { HealthCheckupTrustContent, TestimonialItem } from '@/config/health-checkup';
@@ -19,7 +20,7 @@ function Avatar({ src, name }: { src: string; name: string }) {
   return (
     <div className="relative shrink-0">
       <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full p-[2px] bg-gradient-to-tr from-purple-500 via-pink-400 to-indigo-400 shadow-md">
-        <img src={src} alt={`${name}, patient`} width={44} height={44} loading="lazy" decoding="async" onError={() => setError(true)} className="w-full h-full rounded-full object-cover object-center ring-1 ring-white" />
+        <Image src={src} alt={`${name}, patient`} width={44} height={44} sizes="44px" quality={75} onError={() => setError(true)} className="w-full h-full rounded-full object-cover object-center ring-1 ring-white" />
       </div>
       <span title="Verified patient" className="absolute -bottom-0.5 -right-0.5 bg-white rounded-full p-0.5 shadow-sm">
         <CircleCheck className="w-3.5 h-3.5 text-emerald-600 fill-emerald-100" aria-hidden="true" />
@@ -55,13 +56,13 @@ export default function TestimonialsSlider({ testimonials, googleRating }: Testi
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 text-center sm:text-left">
               <a href={googleRating.profileUrl} target="_blank" rel="noopener noreferrer" className="bg-white p-2.5 rounded-2xl shadow-sm border border-gray-100 hover:scale-105 transition shrink-0">
-                <img src="https://cdn.henoticdiagnostics.com/Google%20Trust%20Symbols/Google-name.webp" alt="Google reviews" width={96} height={32} className="h-7 sm:h-8 w-auto object-contain" loading="lazy" />
+                <Image src="https://cdn.henoticdiagnostics.com/Google%20Trust%20Symbols/Google-name.webp" alt="Google reviews" width={96} height={32} sizes="96px" quality={75} className="h-7 sm:h-8 w-auto object-contain" />
               </a>
               <div>
                 <h2 id="hc-reviews-title" className="text-base sm:text-lg font-black text-gray-950">Henotic Diagnostics Patient Reviews</h2>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className="text-sm font-black text-gray-900">{googleRating.rating}</span>
-                  <span className="flex items-center gap-0.5" aria-label={`${googleRating.rating} out of 5 stars`}>
+                  <span role="img" className="flex items-center gap-0.5" aria-label={`${googleRating.rating} out of 5 stars`}>
                     {[0, 1, 2, 3, 4].map((i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                     ))}
@@ -116,7 +117,7 @@ export default function TestimonialsSlider({ testimonials, googleRating }: Testi
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-100">{item.service}</span>
-                    <span className="flex items-center gap-0.5" aria-label={`${item.rating} out of 5 stars`}>
+                    <span role="img" className="flex items-center gap-0.5" aria-label={`${item.rating} out of 5 stars`}>
                       {Array.from({ length: item.rating }).map((_, i) => (
                         <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                       ))}

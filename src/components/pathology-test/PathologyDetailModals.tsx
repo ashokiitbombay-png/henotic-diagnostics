@@ -155,6 +155,7 @@ export function PathologyProtocolDrawer({ service, onClose, onBook }: ProtocolDr
             Book Home Pickup ({service.priceHint})
           </button>
           <Link
+            prefetch={false}
             href={service.href}
             onClick={onClose}
             className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 text-[#881337] text-xs font-black px-4 py-3"

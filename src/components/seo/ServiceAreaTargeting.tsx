@@ -189,11 +189,11 @@ export default function ServiceAreaTargeting({
           <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 font-medium gap-3">
             <span>
               Browse Mumbai, Navi Mumbai, Thane &amp; Pune coverage in our{' '}
-              <Link href="/locations" className="text-blue-600 font-bold hover:underline">
+              <Link prefetch={false} href="/locations" className="text-blue-600 font-bold hover:underline">
                 Location Directory
               </Link>.
             </span>
-            <Link href="#booking" className="text-blue-600 font-bold hover:text-blue-800 transition">
+            <Link prefetch={false} href="#booking" className="text-blue-600 font-bold hover:text-blue-800 transition">
               Confirm {serviceName} Slot for {locationName} →
             </Link>
           </div>

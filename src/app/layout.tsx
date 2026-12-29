@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import MedicalClinicSchema from '@/components/seo/MedicalClinicSchema';
 import { OrganizationSchema } from '@/components/seo/OrganizationSchema';
 import ThirdPartyScripts from '@/components/seo/ThirdPartyScripts';
@@ -88,14 +87,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Skip to main content
           </a>
 
-          {/* Microsoft Clarity */}
-          <Script
-            id="microsoft-clarity"
-            strategy="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "y5fb4rz2a2");`
-            }}
-          />
           <ThirdPartyScripts />
           <MedicalClinicSchema />
           <OrganizationSchema />

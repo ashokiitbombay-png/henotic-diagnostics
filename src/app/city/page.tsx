@@ -78,7 +78,7 @@ export default function CitiesListingPage() {
         <div className="max-w-7xl mx-auto relative z-10">
           {/* Breadcrumbs */}
           <nav className="flex items-center gap-2 text-sm text-blue-300 mb-8 font-medium">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+            <Link prefetch={false} href="/" className="hover:text-white transition-colors">Home</Link>
             <ChevronRight size={14} className="text-blue-500" />
             <span className="text-white font-bold">Cities</span>
           </nav>
@@ -113,6 +113,7 @@ export default function CitiesListingPage() {
 
               return (
                 <Link
+                  prefetch={false}
                   key={city.slug}
                   href={`/city/${city.slug}`}
                   className="group relative bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-2xl overflow-hidden transition-all duration-500 hover:-translate-y-2"
@@ -186,6 +187,7 @@ export default function CitiesListingPage() {
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link
+              prefetch={false}
               href="/contact#booking"
               className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-4 px-8 rounded-2xl shadow-lg transition-all text-lg"
             >

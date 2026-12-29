@@ -4,6 +4,7 @@
  * src/components/silos/registry.ts. Route params are mapped to `pathologySlug` / `locationSlug`.
  */
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, BookOpen, FlaskConical, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
@@ -161,16 +162,20 @@ export default function PathologyLabTestsHubPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {STATIC_PATHOLOGY_PAGES.map((pillar) => (
               <Link
+                prefetch={false}
                 key={pillar.slug}
                 href={`${PATHOLOGY_SILO_BASE_PATH}/${pillar.slug}`}
                 className="group rounded-[2rem] bg-white border border-rose-100 hover:border-rose-400 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all overflow-hidden flex flex-col"
               >
                 <div className="h-44 bg-gradient-to-br from-[#881337] via-slate-900 to-teal-900 relative overflow-hidden">
-                  <img
+                  <Image
                     src={pillar.primaryImage.url}
                     alt={pillar.primaryImage.alt}
+                    width={640}
+                    height={360}
+                    sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                    quality={75}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    loading="lazy"
                   />
                   <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-950 text-white text-xs font-black">
                     {pillar.startingPriceLabel ?? 'From ₹180'}
@@ -195,6 +200,7 @@ export default function PathologyLabTestsHubPage() {
 
             {guide && (
               <Link
+                prefetch={false}
                 href={`/guides/${guide.slug}`}
                 className="group rounded-[2rem] bg-gradient-to-br from-[#881337] via-[#9f1239] to-teal-900 text-white shadow-xl hover:-translate-y-1 transition-all p-6 flex flex-col justify-between md:col-span-2 lg:col-span-1"
               >
@@ -233,6 +239,7 @@ export default function PathologyLabTestsHubPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {PATHOLOGY_MACRO_REGIONS.map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.slug}
                 href={`${PATHOLOGY_SILO_BASE_PATH}/${PRIMARY_PATHOLOGY_SLUG}/${hub.slug}`}
                 className="rounded-xl border border-slate-200 hover:border-rose-400 bg-slate-50 hover:bg-rose-50/70 px-4 py-3 text-center transition"
@@ -255,6 +262,7 @@ export default function PathologyLabTestsHubPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {CROSS_SILO_HUBS.map((item) => (
               <Link
+                prefetch={false}
                 key={item.href}
                 href={item.href}
                 className="rounded-xl border border-slate-200 hover:border-rose-400 bg-slate-50 hover:bg-white p-3.5 transition"

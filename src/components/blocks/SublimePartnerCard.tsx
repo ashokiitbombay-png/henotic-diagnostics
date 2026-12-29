@@ -432,7 +432,7 @@ export function SublimePartnerCard({
           {rateCard && (
             <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-pink-200/80 bg-gradient-to-r from-pink-50/90 via-white to-indigo-50/80 px-3 py-2 shadow-2xs">
               <div className="min-w-0">
-                <p className="truncate text-[10px] font-black tracking-wider text-[#b469bc] uppercase">
+                <p className="truncate text-[10px] font-black tracking-wider text-[#86368f] uppercase">
                   {serviceName ? `${serviceName} Rate` : 'Henotic Official Tariff'}
                 </p>
                 <p className="text-[11px] font-bold text-slate-600">
@@ -460,7 +460,7 @@ export function SublimePartnerCard({
               Certified Modalities
             </span>
             {services.length > 1 && (
-              <span className="text-[10px] font-semibold text-[#b469bc]">
+              <span className="text-[10px] font-semibold text-[#86368f]">
                 Tap division for prep
               </span>
             )}
@@ -527,7 +527,7 @@ export function SublimePartnerCard({
             </span>
 
             <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-bold text-slate-700 ring-1 ring-pink-200">
-              <ShieldCheck className="h-3 w-3 text-[#b469bc]" />
+              <ShieldCheck className="h-3 w-3 text-[#86368f]" />
               Henotic Core Center
             </span>
           </div>
@@ -545,7 +545,7 @@ export function SublimePartnerCard({
               onClick={() => onExpandMap(centre)}
               className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-[10px] font-extrabold text-slate-800 shadow-sm transition hover:bg-white"
             >
-              <Maximize2 className="h-3 w-3 text-[#b469bc]" />
+              <Maximize2 className="h-3 w-3 text-[#86368f]" />
               <span>Expand</span>
             </button>
 
@@ -559,7 +559,7 @@ export function SublimePartnerCard({
               />
             ) : (
               <div className="flex h-40 w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-pink-50/70 via-purple-50/70 to-indigo-50/80 text-slate-500">
-                <MapPin className="h-5 w-5 text-[#b469bc]" />
+                <MapPin className="h-5 w-5 text-[#86368f]" />
                 <span className="font-mono text-[11px] font-bold text-slate-600">
                   HENOTIC LIVE MAP · PIN {centre.pincode}
                 </span>
@@ -605,7 +605,7 @@ export function SublimePartnerCard({
           onClick={() => onOpenPrep(activeService?.prepKey || 'blood')}
           className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-[11px] font-bold text-slate-700 shadow-xs transition hover:border-pink-300 hover:text-fuchsia-900"
         >
-          <FileText className="h-3.5 w-3.5 text-[#b469bc]" />
+          <FileText className="h-3.5 w-3.5 text-[#86368f]" />
           <span>Scan Prep &amp; Pre-Requisites</span>
         </button>
       </div>
@@ -763,7 +763,7 @@ export function PrepProtocolModal({
                 key={idx}
                 className="flex items-start gap-2.5 text-sm font-medium text-slate-700"
               >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#b469bc]" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#86368f]" />
                 <span>{item}</span>
               </li>
             ))}
@@ -771,7 +771,7 @@ export function PrepProtocolModal({
 
           <div className="mt-6 flex items-center justify-between rounded-2xl border border-pink-100 bg-pink-50/50 p-4">
             <div>
-              <p className="text-[11px] font-extrabold text-[#b469bc] uppercase">
+              <p className="text-[11px] font-extrabold text-[#86368f] uppercase">
                 Central Support &amp; Slot Desk
               </p>
               <p className="font-mono text-sm font-black text-slate-900">{HENOTIC_PHONE}</p>
@@ -870,10 +870,11 @@ export function BookingModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-extrabold text-slate-700">
+              <label htmlFor="sublime-patient-name" className="mb-1 block text-xs font-extrabold text-slate-700">
                 Patient Full Name
               </label>
               <input
+                id="sublime-patient-name"
                 type="text"
                 required
                 value={patientForm.name}
@@ -883,10 +884,11 @@ export function BookingModal({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-extrabold text-slate-700">
+              <label htmlFor="sublime-patient-phone" className="mb-1 block text-xs font-extrabold text-slate-700">
                 Mobile Number
               </label>
               <input
+                id="sublime-patient-phone"
                 type="tel"
                 required
                 value={patientForm.phone}
@@ -899,10 +901,11 @@ export function BookingModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-extrabold text-slate-700">
+              <label htmlFor="sublime-patient-date" className="mb-1 block text-xs font-extrabold text-slate-700">
                 Preferred Date
               </label>
               <input
+                id="sublime-patient-date"
                 type="date"
                 value={patientForm.date}
                 onChange={(e) => setPatientForm({ ...patientForm, date: e.target.value })}
@@ -910,10 +913,11 @@ export function BookingModal({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-extrabold text-slate-700">
+              <label htmlFor="sublime-patient-time" className="mb-1 block text-xs font-extrabold text-slate-700">
                 Preferred Time
               </label>
               <input
+                id="sublime-patient-time"
                 type="time"
                 value={patientForm.time}
                 onChange={(e) => setPatientForm({ ...patientForm, time: e.target.value })}
@@ -923,10 +927,11 @@ export function BookingModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-extrabold text-slate-700">
+            <label htmlFor="sublime-patient-age-gender" className="mb-1 block text-xs font-extrabold text-slate-700">
               Age / Gender
             </label>
             <input
+              id="sublime-patient-age-gender"
               type="text"
               value={patientForm.ageGender}
               onChange={(e) => setPatientForm({ ...patientForm, ageGender: e.target.value })}
@@ -936,10 +941,11 @@ export function BookingModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-extrabold text-slate-700">
+            <label htmlFor="sublime-patient-scan" className="mb-1 block text-xs font-extrabold text-slate-700">
               Required Test / Scan
             </label>
             <input
+              id="sublime-patient-scan"
               type="text"
               required
               value={patientForm.scanName}

@@ -133,7 +133,7 @@ export default function PricingPage() {
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-3">
           <nav className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Link href="/" className="hover:text-blue-600 transition">
+            <Link prefetch={false} href="/" className="hover:text-blue-600 transition">
               Home
             </Link>
             <ChevronRight size={13} className="text-slate-400" />

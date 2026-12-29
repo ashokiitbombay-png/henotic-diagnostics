@@ -47,6 +47,7 @@ export default function RelatedFertilityLinks({
             </h2>
           </div>
           <Link
+            prefetch={false}
             href={FERTILITY_SILO_BASE_PATH}
             className="text-xs font-extrabold text-[#115e59] hover:text-[#c2410c] inline-flex items-center gap-1"
           >
@@ -57,6 +58,7 @@ export default function RelatedFertilityLinks({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {pillars.map((p) => (
             <Link
+              prefetch={false}
               key={p.slug}
               href={p.href}
               className="rounded-xl border border-[#dde4da] hover:border-[#115e59] bg-[#faf9f5] hover:bg-[#f0fdfa] px-4 py-3 flex items-center justify-between gap-2 transition"
@@ -69,6 +71,7 @@ export default function RelatedFertilityLinks({
 
         {guide && (
           <Link
+            prefetch={false}
             href={`/guides/${guide.slug}`}
             className="rounded-2xl bg-gradient-to-r from-[#0f241e] via-[#115e59] to-[#c2410c] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-lg transition"
           >
@@ -94,6 +97,7 @@ export default function RelatedFertilityLinks({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {CROSS_ECOSYSTEM_HUBS.map((hub) => (
             <Link
+              prefetch={false}
               key={hub.href}
               href={hub.href}
               className="rounded-xl border border-[#dde4da] hover:border-[#115e59] bg-[#faf9f5] hover:bg-[#f0fdfa] p-3.5 transition flex flex-col gap-1"
@@ -115,6 +119,7 @@ export default function RelatedFertilityLinks({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {locationContext.nearestSiblings.map((sib) => (
               <Link
+                prefetch={false}
                 key={sib.slug}
                 href={sib.href}
                 className="rounded-xl border border-[#dde4da] hover:border-[#115e59] bg-[#faf9f5] hover:bg-[#f0fdfa] px-3.5 py-3 transition flex flex-col gap-0.5"
@@ -139,6 +144,7 @@ export default function RelatedFertilityLinks({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {FERTILITY_MACRO_REGIONS.map((r) => (
               <Link
+                prefetch={false}
                 key={r.slug}
                 href={`${FERTILITY_SILO_BASE_PATH}/${isSiloLocationEnabled('womens-fertility', currentSlug) ? currentSlug : PRIMARY_FERTILITY_SLUG}/${r.slug}`}
                 className="rounded-xl border border-[#dde4da] hover:border-[#115e59] bg-[#faf9f5] hover:bg-[#f0fdfa] p-4 transition flex flex-col gap-1"

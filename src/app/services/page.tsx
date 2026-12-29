@@ -302,60 +302,70 @@ export default function ServicesIndexPage() {
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
+              prefetch={false}
               href="/services/genetic-testing"
               className="px-5 py-2.5 rounded-xl bg-white text-purple-900 font-extrabold text-sm hover:bg-purple-50 transition-all"
             >
               Open Genetic Testing Hub →
             </Link>
             <Link
+              prefetch={false}
               href="/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs"
               className="px-5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white font-bold text-sm hover:bg-white/25 transition-all"
             >
               WES vs CES vs WGS Guide
             </Link>
             <Link
+              prefetch={false}
               href="/services/allergy-testing"
               className="px-5 py-2.5 rounded-xl bg-emerald-400/20 border border-emerald-200/40 text-white font-bold text-sm hover:bg-emerald-400/30 transition-all"
             >
               Allergy Testing Hub →
             </Link>
             <Link
+              prefetch={false}
               href="/services/prenatal-testing"
               className="px-5 py-2.5 rounded-xl bg-pink-400/20 border border-pink-200/40 text-white font-bold text-sm hover:bg-pink-400/30 transition-all"
             >
               NIPT &amp; Prenatal Hub →
             </Link>
             <Link
+              prefetch={false}
               href="/services/bone-health"
               className="px-5 py-2.5 rounded-xl bg-amber-400/20 border border-amber-200/40 text-white font-bold text-sm hover:bg-amber-400/30 transition-all"
             >
               Bone Health &amp; DEXA Hub →
             </Link>
             <Link
+              prefetch={false}
               href="/services/liquid-biopsy"
               className="px-5 py-2.5 rounded-xl bg-indigo-400/20 border border-indigo-200/40 text-white font-bold text-sm hover:bg-indigo-400/30 transition-all"
             >
               Liquid Biopsy Hub →
             </Link>
             <Link
+              prefetch={false}
               href="/services/ultrasound-sonography"
               className="px-5 py-2.5 rounded-xl bg-sky-400/20 border border-sky-200/40 text-white font-bold text-sm hover:bg-sky-400/30 transition-all"
             >
               Ultrasound &amp; Sonography Hub →
             </Link>
             <Link
+              prefetch={false}
               href="/services/pregnancy-fetal-medicine"
               className="px-5 py-2.5 rounded-xl bg-rose-400/20 border border-rose-200/40 text-white font-bold text-sm hover:bg-rose-400/30 transition-all"
             >
               Pregnancy &amp; Fetal Medicine Hub →
             </Link>
             <Link
+              prefetch={false}
               href="/services/doppler-studies"
               className="px-5 py-2.5 rounded-xl bg-cyan-400/20 border border-cyan-200/40 text-white font-bold text-sm hover:bg-cyan-400/30 transition-all"
             >
               Doppler Studies Hub →
             </Link>
             <Link
+              prefetch={false}
               href="/services/diagnostic-services"
               className="px-5 py-2.5 rounded-xl bg-emerald-400/25 border border-emerald-200/40 text-white font-bold text-sm hover:bg-emerald-400/35 transition-all"
             >
@@ -374,7 +384,8 @@ export default function ServicesIndexPage() {
           <h2 className="text-lg font-black text-slate-800 uppercase tracking-widest mb-6">Complete A-Z Diagnostics Directory</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 text-xs font-semibold text-slate-600">
             {mappedServices.map((service) => (
-              <Link 
+              <Link
+                prefetch={false} 
                 key={service.id}
                 href={service.href ?? servicePath(service.id)}
                 className="hover:text-blue-600 transition-colors p-2 bg-slate-50 hover:bg-blue-50 rounded-xl border border-slate-100 truncate block"
@@ -393,7 +404,7 @@ export default function ServicesIndexPage() {
           <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6">Need a Customized Health Package?</h2>
           <p className="text-lg text-slate-600 font-medium mb-10">Our medical experts can help you select the exact tests required based on your doctor's prescription or health goals.</p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/contact#booking" className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-4 px-8 rounded-2xl shadow-lg transition-all text-lg">
+            <Link prefetch={false} href="/contact#booking" className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-4 px-8 rounded-2xl shadow-lg transition-all text-lg">
               Book Appointment
             </Link>
             <a href="tel:08879327184" className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-4 px-8 rounded-2xl shadow-sm border border-slate-200 transition-all text-lg flex items-center justify-center gap-2">

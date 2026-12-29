@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
@@ -348,6 +349,7 @@ export default function PregnancyInteractiveSuite({ data }: { data: PregnancyPag
           <div className="flex flex-wrap gap-2">
             {milestoneServices.map((svc) => (
               <Link
+                prefetch={false}
                 key={svc.slug}
                 href={svc.href}
                 className="rounded-xl bg-white hover:bg-purple-900 hover:text-white border border-purple-200 px-3.5 py-2 text-xs font-bold text-slate-900 inline-flex items-center gap-1.5 transition"
@@ -382,7 +384,7 @@ export default function PregnancyInteractiveSuite({ data }: { data: PregnancyPag
               }`}
             >
               <div className="aspect-[16/10] relative overflow-hidden bg-slate-900">
-                <img src={pkg.imageUrl} alt={pkg.imageAlt} className="w-full h-full object-cover" />
+                <Image src={pkg.imageUrl} alt={pkg.imageAlt} width={640} height={400} sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px" quality={75} className="w-full h-full object-cover" />
                 <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                   <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-slate-950/80 text-rose-200 backdrop-blur-sm">
                     {pkg.topPillLabel}
@@ -510,6 +512,7 @@ export default function PregnancyInteractiveSuite({ data }: { data: PregnancyPag
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              aria-label="Search pregnancy and fetal scans"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search NT, anomaly, Doppler, twins..."
@@ -581,6 +584,7 @@ export default function PregnancyInteractiveSuite({ data }: { data: PregnancyPag
                   View Protocol
                 </button>
                 <Link
+                  prefetch={false}
                   href={svc.href}
                   className="rounded-lg bg-slate-900 hover:bg-purple-900 text-white px-3 py-2 text-[11px] font-black inline-flex items-center gap-1"
                 >
@@ -642,6 +646,7 @@ export default function PregnancyInteractiveSuite({ data }: { data: PregnancyPag
               const svc = services.find((item) => item.slug === slug);
               return svc ? (
                 <Link
+                  prefetch={false}
                   key={slug}
                   href={svc.href}
                   className="rounded-full bg-white border border-purple-300 px-3 py-1 text-xs font-bold text-purple-900 hover:bg-purple-900 hover:text-white transition"

@@ -192,4 +192,33 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
     expect(ogRoute).not.toContain('✓');
     expect(ogRoute).not.toContain('★');
   });
+
+  it('configures immutable cache parity for /_next/image, /favicon.ico, and static assets in nginx-henotic.conf', () => {
+    const nextImageIdx = nginxConf.indexOf('location ^~ /_next/image {');
+    expect(nextImageIdx).toBeGreaterThan(-1);
+    const nextImageBlock = nginxConf.slice(nextImageIdx, nextImageIdx + 900);
+    expect(nextImageBlock).toContain('proxy_hide_header Cache-Control;');
+    expect(nextImageBlock).toContain('add_header Cache-Control "public, max-age=31536000, immutable" always;');
+    expect(nextImageBlock).toContain('proxy_cache_valid 200 30d;');
+
+    const faviconIdx = nginxConf.indexOf('location = /favicon.ico {');
+    expect(faviconIdx).toBeGreaterThan(-1);
+    const faviconBlock = nginxConf.slice(faviconIdx, faviconIdx + 600);
+    expect(faviconBlock).toContain('add_header Cache-Control "public, max-age=31536000, immutable" always;');
+    expect(faviconBlock).toContain('add_header X-Robots-Tag "noindex, nofollow" always;');
+
+    const apiIdx = nginxConf.indexOf('location ^~ /api/ {');
+    const toolsIdx = nginxConf.indexOf('location ~ ^/(booking-system|seo-image-optimizer)(/|$) {');
+    const staticAssetsIdx = nginxConf.indexOf('location ~* ^(?:(?:/(?:images|icons|fonts|patterns)/.*)|(?:.*\\.(?:svg|jpg|jpeg|png|webp|avif|ico|woff2)))$ {');
+    const rootIdx = nginxConf.indexOf('# Main Next.js App Router pages');
+    expect(staticAssetsIdx).toBeGreaterThan(apiIdx);
+    expect(staticAssetsIdx).toBeGreaterThan(toolsIdx);
+    expect(staticAssetsIdx).toBeLessThan(rootIdx);
+
+    const staticBlock = nginxConf.slice(staticAssetsIdx, rootIdx);
+    expect(staticBlock).toContain('proxy_hide_header Cache-Control;');
+    expect(staticBlock).toContain('add_header Cache-Control "public, max-age=31536000, immutable" always;');
+
+    expect(deploySh).toContain("'location ^~ /_next/image'");
+  });
 });

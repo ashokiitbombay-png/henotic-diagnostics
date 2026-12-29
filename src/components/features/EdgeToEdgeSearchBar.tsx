@@ -247,6 +247,7 @@ export default function EdgeToEdgeSearchBar() {
                 <div className="mb-2">
                   <input
                     type="text"
+                    aria-label="Search cities or areas"
                     placeholder="Search 109 cities or areas..."
                     value={locationQuery}
                     onChange={(e) => setLocationQuery(e.target.value)}
@@ -318,6 +319,7 @@ export default function EdgeToEdgeSearchBar() {
               <Search className="absolute left-3.5 text-slate-400 pointer-events-none" size={18} />
               <input
                 type="text"
+                aria-label="Search scans, blood tests, doctors, and services"
                 placeholder="Search 37,000+ pages: Scans, Blood Tests, Back Pain, 3T MRI vs CT, Doctors..."
                 value={searchQuery}
                 onFocus={() => {

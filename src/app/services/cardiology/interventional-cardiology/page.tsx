@@ -154,6 +154,7 @@ export default async function InterventionalCardiologyHubPage() {
               </h2>
             </div>
             <Link
+              prefetch={false}
               href="/services/cardiology"
               className="text-xs font-extrabold text-purple-700 hover:underline"
             >
@@ -227,6 +228,7 @@ export default async function InterventionalCardiologyHubPage() {
               </p>
             </div>
             <Link
+              prefetch={false}
               href={`/guides/${INTERVENTIONAL_COMPARISON_GUIDE.slug}`}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-300/60 bg-amber-400/20 px-5 py-3 text-sm font-bold text-amber-100 transition hover:bg-amber-300 hover:text-slate-950"
             >
@@ -293,6 +295,7 @@ export default async function InterventionalCardiologyHubPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {INTERVENTIONAL_CROSS_ECOSYSTEM_HUBS.map((hub) => (
             <Link
+              prefetch={false}
               key={hub.href}
               href={hub.href}
               className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-purple-400 hover:shadow-sm"

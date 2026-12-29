@@ -73,25 +73,25 @@ const MUMBAI_CORRIDORS = [
 ];
 
 const SERVICE_DEPARTMENTS = [
-  { name: "MRI Services", href: "/services/category/mri" },
-  { name: "CT Scan Services", href: "/services/category/ct-scan" },
-  { name: "PET-CT & Nuclear", href: "/services/category/pet-ct" },
-  { name: "Ultrasound & USG", href: "/services/category/ultrasound" },
-  { name: "Pregnancy & Fetal", href: "/services/category/pregnancy" },
-  { name: "Doppler Studies", href: "/services/category/doppler" },
-  { name: "Pathology & Blood", href: "/services/category/pathology" },
-  { name: "Health Checkups", href: "/services/category/health-checkups" },
+  { name: "MRI Services", href: "/services/mri-services" },
+  { name: "CT Scan Services", href: "/services/ct-scans" },
+  { name: "PET-CT & Nuclear", href: "/services/pet-ct-scans" },
+  { name: "Ultrasound & USG", href: "/services/ultrasound-sonography" },
+  { name: "Pregnancy & Fetal", href: "/services/pregnancy-fetal-medicine" },
+  { name: "Doppler Studies", href: "/services/doppler-studies" },
+  { name: "Pathology & Blood", href: "/services/pathology-lab-tests" },
+  { name: "Health Checkups", href: "/services/health-checkups" },
   { name: "Bone Health & DEXA", href: "/services/bone-health" },
   { name: "Liquid Biopsy NGS", href: "/services/liquid-biopsy" },
-  { name: "Cardiology", href: "/services/category/cardiology" },
-  { name: "Breast Imaging", href: "/services/category/breast-imaging" },
+  { name: "Cardiology", href: "/services/cardiology" },
+  { name: "Breast Imaging", href: "/services/breast-imaging" },
   { name: "Women's & Fertility", href: "/services/womens-fertility" },
   { name: "Liver & FibroScan", href: "/services/liver-health/liver-fibrosis-assessment" },
-  { name: "Genetic & NIPT", href: "/services/category/genetics" },
-  { name: "Genomic Sequencing", href: "/services/category/genomic-sequencing" },
-  { name: "Microbiome Testing", href: "/services/category/microbiome" },
-  { name: "Urology Diagnostics", href: "/services/category/urology" },
-  { name: "Diagnostic Centers", href: "/services/category/diagnostic-services" },
+  { name: "Genetic & NIPT", href: "/services/genetic-testing" },
+  { name: "Genomic Sequencing", href: "/services/genomic-sequencing" },
+  { name: "Microbiome Testing", href: "/services/microbiome-testing" },
+  { name: "Urology Diagnostics", href: "/services/urology-tests" },
+  { name: "Diagnostic Centers", href: "/services/diagnostic-services" },
 ];
 
 const FLAGSHIP_TESTS = [
@@ -227,7 +227,7 @@ export default function SecondFooter() {
                             {hub.badge}
                           </span>
                           <ChevronRight
-                            className="w-4 h-4 text-white/60 group-hover:text-white group-hover:translate-x-0.5 transition-all"
+                            className="w-4 h-4 text-white/85 group-hover:text-white group-hover:translate-x-0.5 transition-all"
                             aria-hidden="true"
                           />
                         </div>
@@ -252,7 +252,7 @@ export default function SecondFooter() {
                         {hub.name}
                       </span>
                       <ChevronRight
-                        className="w-3.5 h-3.5 text-white/60 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0"
+                        className="w-3.5 h-3.5 text-white/85 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0"
                         aria-hidden="true"
                       />
                     </div>
@@ -270,6 +270,7 @@ export default function SecondFooter() {
                     key={corridor.href}
                     href={corridor.href}
                     prefetch={false}
+                    aria-label={`MRI Scan in ${corridor.name}`}
                     className="px-2.5 py-1 rounded-full bg-black/20 border border-white/15 hover:bg-white/20 hover:border-white/35 text-[11px] font-semibold text-white/90 hover:text-white transition-all"
                   >
                     {corridor.name}

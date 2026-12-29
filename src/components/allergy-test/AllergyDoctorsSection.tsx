@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, type MouseEvent } from 'react';
 import { Award, Calendar, CheckCircle2, MapPin, Phone, Stethoscope } from 'lucide-react';
 import type { AllergyDoctorProfile } from '@/config/allergy-test';
@@ -78,13 +79,13 @@ function SpecialistCard3D({
           >
             <div className="relative shrink-0">
               <div className="w-28 h-32 sm:w-32 sm:h-36 rounded-2xl p-1 bg-gradient-to-b from-white/40 via-white/15 to-transparent shadow-2xl">
-                <img
+                <Image
                   src={doc.image}
                   alt={`${doc.name} - ${doc.roleTitle}`}
                   width={128}
                   height={144}
-                  loading="lazy"
-                  decoding="async"
+                  sizes="128px"
+                  quality={75}
                   className="w-full h-full object-cover object-top rounded-xl bg-slate-900"
                 />
               </div>

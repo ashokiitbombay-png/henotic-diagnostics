@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Activity, Calendar, CheckCircle2, ChevronRight, Clock, Home, Phone, Sparkles } from 'lucide-react';
 import type { NiptPanel } from '@/config/nipt-test';
 import { NIPT_PHONE_HREF, formatNiptINR } from '@/config/nipt-test';
@@ -89,13 +90,14 @@ export default function NiptPanelCard({
 
         {/* 3D "Pop-Out" Photographic Cutout Image */}
         <div className="relative z-10 w-full flex justify-center items-end -mt-10 group-hover:-translate-y-2 transition-transform duration-300 ease-out">
-          <img
+          <Image
             src={panel.imageUrl}
             alt={panel.imageAlt}
             width={panel.imageWidth}
             height={panel.imageHeight}
             loading="eager"
-            decoding="async"
+            sizes="(max-width: 640px) 220px, 260px"
+            quality={75}
             className="h-[234px] max-h-[234px] w-auto object-contain object-bottom drop-shadow-[0_18px_20px_rgba(0,0,0,0.22)] select-none pointer-events-none"
           />
         </div>
@@ -186,7 +188,7 @@ export default function NiptPanelCard({
                 <span className="text-2xl sm:text-3xl font-black text-slate-950">
                   ₹{formatNiptINR(panel.offerPrice)}
                 </span>
-                <span className="text-xs line-through text-slate-400 font-semibold">
+                <span className="text-xs line-through text-slate-600 font-semibold">
                   <span className="sr-only">Original price </span>MRP ₹{formatNiptINR(panel.mrp)}
                 </span>
               </div>

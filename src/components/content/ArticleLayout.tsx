@@ -167,6 +167,7 @@ export default function ArticleLayout({
             </div>
 
             <Link
+              prefetch={false}
               href="/contact#booking"
               className="group/btn inline-flex shrink-0 items-center gap-3 rounded-2xl bg-white px-8 py-4 text-lg font-black text-blue-700 shadow-[0_15px_30px_-5px_rgba(0,0,0,0.25)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-[0_20px_40px_-5px_rgba(0,0,0,0.35)]"
             >
@@ -223,6 +224,7 @@ function DefaultSidebar({ locationName }: { locationName?: string }) {
       </ul>
 
       <Link
+        prefetch={false}
         href="/contact#booking"
         className="block w-full rounded-2xl bg-white py-4 text-center text-lg font-black text-blue-600 shadow-[0_15px_30px_-5px_rgba(0,0,0,0.2)] transition-all hover:scale-[1.02] hover:shadow-[0_20px_40px_-5px_rgba(0,0,0,0.3)]"
       >

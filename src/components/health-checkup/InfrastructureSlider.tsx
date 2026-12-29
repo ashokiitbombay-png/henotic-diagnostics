@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { InfrastructureItem } from '@/config/health-checkup';
@@ -55,14 +56,14 @@ export default function InfrastructureSlider({ items }: { items: InfrastructureI
             <li key={item.title} style={{ width: `${100 / perView}%` }} className="shrink-0 px-2 sm:px-3">
               <figure className="group relative rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all flex flex-col h-full">
                 <div className="relative h-48 w-full overflow-hidden bg-gray-100">
-                  <img
+                  <Image
                     src={item.image}
                     alt={`${item.title} — ${item.subtitle}, Henotic Diagnostics Kharghar`}
                     width={640}
                     height={384}
+                    sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                    quality={75}
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                    decoding="async"
                   />
                   <span className="absolute top-3 left-3 text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/70 text-white backdrop-blur-sm">{item.tag}</span>
                 </div>

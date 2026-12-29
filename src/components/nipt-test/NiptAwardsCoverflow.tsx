@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { NiptAwardItem } from '@/config/nipt-test';
@@ -120,13 +121,13 @@ export default function NiptAwardsCoverflow({ awards, onSelectAward, modalOpen }
                 >
                   <div className="relative overflow-hidden rounded-2xl p-2 bg-gradient-to-b from-purple-50/60 to-pink-50/40 border border-purple-100/60">
                     <div className="relative w-full h-[185px] sm:h-[250px] flex items-center justify-center">
-                      <img
+                      <Image
                         src={award.image}
                         alt={`${award.title} - Henotic Diagnostics`}
                         width={240}
                         height={250}
-                        loading="lazy"
-                        decoding="async"
+                        sizes="(max-width: 640px) 220px, 260px"
+                        quality={75}
                         className="w-full h-full object-contain filter drop-shadow-sm"
                       />
                     </div>

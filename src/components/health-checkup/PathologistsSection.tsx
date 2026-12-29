@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Stethoscope } from 'lucide-react';
 import type { DoctorProfile } from '@/config/health-checkup';
 
@@ -15,7 +16,7 @@ export default function PathologistsSection({ doctors }: { doctors: DoctorProfil
         {doctors.map((doc) => (
           <article key={doc.name} className="p-6 rounded-2xl bg-white border border-gray-100 shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-5">
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-purple-50 border-2 border-purple-100 shrink-0 shadow-sm">
-              <img src={doc.image} alt={`${doc.name}, ${doc.degrees} — reporting pathologist at Henotic Diagnostics`} width={224} height={224} className="w-full h-full object-cover object-top" loading="lazy" decoding="async" />
+              <Image src={doc.image} alt={`${doc.name}, ${doc.degrees} — reporting pathologist at Henotic Diagnostics`} width={224} height={224} sizes="(max-width: 640px) 180px, 224px" quality={75} className="w-full h-full object-cover object-top" />
             </div>
             <div className="flex-1 text-center sm:text-left">
               <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md mb-1">

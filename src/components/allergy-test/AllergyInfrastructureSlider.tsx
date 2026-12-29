@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useRef, useState } from 'react';
 import {
   Activity,
@@ -151,11 +152,13 @@ export default function AllergyInfrastructureSlider({ items }: AllergyInfrastruc
                 {/* Crystal-Clear Unobstructed Photo Frame with Subtle Frosted Glass Bezel (Zero overlaid text) */}
                 <div className="p-2.5 sm:p-3 pb-0 shrink-0">
                   <div className="relative h-64 sm:h-72 w-full rounded-[1.35rem] overflow-hidden bg-slate-100 ring-1 ring-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_10px_24px_-8px_rgba(15,23,42,0.18)]">
-                    <img
+                    <Image
                       src={item.image}
                       alt={`${item.title} - Henotic Diagnostics`}
-                      loading="lazy"
-                      decoding="async"
+                      width={640}
+                      height={400}
+                      sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                      quality={75}
                       className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                     />
                     <div

@@ -30,7 +30,8 @@ function LogoCard({ partner }: { partner: typeof allPartners[0] }) {
         title={partner.name}
         width={180}
         height={120}
-        unoptimized
+        sizes="180px"
+        quality={75}
         className="max-w-full max-h-full object-contain transition-all duration-300 group-hover:drop-shadow-lg"
       />
     </div>

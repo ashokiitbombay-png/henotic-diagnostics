@@ -159,6 +159,7 @@ export default async function PartnerProfilePage({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {matchingLocalities.map((loc) => (
                   <Link
+                    prefetch={false}
                     key={`${loc.region}-${loc.slug}`}
                     href={`/locations/${toMacroSlug(loc.region)}/${loc.slug}`}
                     className="px-4 py-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 hover:border-blue-400 hover:text-blue-700 transition-all flex items-center justify-between gap-2"

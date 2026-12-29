@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Script from "next/script";
+import { scheduleAfterInteractionOrDelay } from "@/lib/analytics/defer-third-party";
 
 /**
  * Google Customer Reviews — Badge + Opt-In Survey
  * Merchant Center ID: 5502255117
  *
  * Two separate Google scripts:
- * 1. merchantwidget.js  → Renders the store rating badge (always visible)
- * 2. platform.js        → Powers the opt-in survey popup (triggered after booking)
+ * 1. merchantwidget.js  → Renders the store rating badge (deferred until interaction/idle)
+ * 2. platform.js        → Powers the opt-in survey popup (deferred pre-load or on-demand after booking)
  *
  * Usage:
  *   Badge:  Include <GoogleCustomerReviews /> in layout (auto-renders badge)
@@ -35,6 +37,22 @@ declare global {
 }
 
 const MERCHANT_ID = 5502255117;
+const MERCHANT_IFRAME_TITLE = "Google Customer Reviews Merchant Widget";
+
+function applyMerchantIframeTitle() {
+  if (typeof document === "undefined") return;
+  const primary = document.getElementById("merchantwidgetiframe");
+  if (primary && !primary.getAttribute("title")?.trim()) {
+    primary.setAttribute("title", MERCHANT_IFRAME_TITLE);
+  }
+  document
+    .querySelectorAll('iframe[id*="merchantwidget"], iframe[src*="merchantwidget"]')
+    .forEach((el) => {
+      if (!el.getAttribute("title")?.trim()) {
+        el.setAttribute("title", MERCHANT_IFRAME_TITLE);
+      }
+    });
+}
 
 /* ─── Opt-In Survey Trigger (exported for BookingForm) ─── */
 
@@ -100,61 +118,95 @@ export function triggerGCRSurvey(options: {
 /**
  * GoogleCustomerReviews component
  *
- * Loads TWO scripts:
+ * Defers loading BOTH scripts until user interaction or post-load idle fallback:
  * 1. merchantwidget.js — renders the Google store rating badge
  * 2. platform.js       — pre-loads the opt-in survey library
  *
- * Place this in root layout for site-wide presence.
+ * Keeps the iframe accessibility title observer active immediately on mount.
  */
 export default function GoogleCustomerReviews() {
-  useEffect(() => {
-    // ━━━ SCRIPT 1: Merchant Widget Badge ━━━
-    // This renders the floating Google Customer Reviews badge
-    if (!document.getElementById("gcr-merchant-widget-js")) {
-      const widgetScript = document.createElement("script");
-      widgetScript.id = "gcr-merchant-widget-js";
-      widgetScript.src =
-        "https://www.gstatic.com/shopping/merchant/merchantwidget.js";
-      widgetScript.defer = true;
+  const [loadWidget, setLoadWidget] = useState(false);
+  const [loadPlatform, setLoadPlatform] = useState(false);
+  const widgetStartedRef = useRef(false);
+  const preloadHandlerRef = useRef<(() => void) | null>(null);
 
-      widgetScript.addEventListener("load", () => {
-        if (window.merchantwidget) {
-          window.merchantwidget.start({
-            merchant_id: MERCHANT_ID,
-            position: "BOTTOM_LEFT",
-            region: "IN",
-          });
-        }
+  const handleMerchantWidgetLoad = useCallback(() => {
+    if (!widgetStartedRef.current && window.merchantwidget) {
+      widgetStartedRef.current = true;
+      window.merchantwidget.start({
+        merchant_id: MERCHANT_ID,
+        position: "BOTTOM_LEFT",
+        region: "IN",
       });
+    }
+    applyMerchantIframeTitle();
+  }, []);
 
-      document.head.appendChild(widgetScript);
+  useEffect(() => {
+    applyMerchantIframeTitle();
+    const observer = new MutationObserver(() => {
+      applyMerchantIframeTitle();
+    });
+    if (document.body) {
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["title", "id"],
+      });
     }
 
-    // ━━━ SCRIPT 2: Platform.js (Opt-In Survey Library Pre-load) ━━━
-    // Pre-load so triggerGCRSurvey() can fire instantly after booking
-    if (!document.getElementById("gcr-optin-js")) {
-      window.renderOptIn = function () {
-        // Just pre-load the surveyoptin module — actual render
-        // happens when triggerGCRSurvey() is called from BookingForm
-        window.gapi?.load("surveyoptin", function () {
-          console.log("✅ [GCR] surveyoptin module pre-loaded");
-        });
-      };
+    const cancelWidget = scheduleAfterInteractionOrDelay(() => {
+      if (!document.getElementById("gcr-merchant-widget-js")) {
+        setLoadWidget(true);
+      }
+    }, 3800);
 
-      const platformScript = document.createElement("script");
-      platformScript.id = "gcr-optin-js";
-      platformScript.src =
-        "https://apis.google.com/js/platform.js?onload=renderOptIn";
-      platformScript.async = true;
-      platformScript.defer = true;
-      document.head.appendChild(platformScript);
-    }
+    const cancelPlatform = scheduleAfterInteractionOrDelay(() => {
+      if (document.getElementById("gcr-optin-js")) return;
+      if (!window.renderOptIn) {
+        const preloadHandler = () => {
+          window.gapi?.load("surveyoptin", () => {
+            // surveyoptin module pre-loaded for instant booking survey rendering
+          });
+        };
+        preloadHandlerRef.current = preloadHandler;
+        window.renderOptIn = preloadHandler;
+      }
+      setLoadPlatform(true);
+    }, 4000);
 
     return () => {
-      delete window.renderOptIn;
+      cancelWidget();
+      cancelPlatform();
+      observer.disconnect();
+      if (
+        preloadHandlerRef.current &&
+        window.renderOptIn === preloadHandlerRef.current
+      ) {
+        delete window.renderOptIn;
+      }
+      preloadHandlerRef.current = null;
     };
   }, []);
 
-  // No DOM element needed — merchantwidget.js injects its own badge
-  return null;
+  return (
+    <>
+      {loadWidget && (
+        <Script
+          id="gcr-merchant-widget-js"
+          src="https://www.gstatic.com/shopping/merchant/merchantwidget.js"
+          strategy="lazyOnload"
+          onLoad={handleMerchantWidgetLoad}
+        />
+      )}
+      {loadPlatform && (
+        <Script
+          id="gcr-optin-js"
+          src="https://apis.google.com/js/platform.js?onload=renderOptIn"
+          strategy="lazyOnload"
+        />
+      )}
+    </>
+  );
 }

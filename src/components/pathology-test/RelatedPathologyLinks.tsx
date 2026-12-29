@@ -47,6 +47,7 @@ export default function RelatedPathologyLinks({
             </h2>
           </div>
           <Link
+            prefetch={false}
             href={PATHOLOGY_SILO_BASE_PATH}
             className="text-xs font-extrabold text-[#9f1239] hover:text-teal-700 inline-flex items-center gap-1"
           >
@@ -57,6 +58,7 @@ export default function RelatedPathologyLinks({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {pillars.map((p) => (
             <Link
+              prefetch={false}
               key={p.slug}
               href={p.href}
               className="rounded-xl border border-slate-200 hover:border-rose-400 bg-slate-50 hover:bg-rose-50/70 px-4 py-3 flex items-center justify-between gap-2 transition"
@@ -69,6 +71,7 @@ export default function RelatedPathologyLinks({
 
         {guide && (
           <Link
+            prefetch={false}
             href={`/guides/${guide.slug}`}
             className="rounded-2xl bg-gradient-to-r from-[#881337] via-[#9f1239] to-[#0f766e] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-lg transition"
           >
@@ -94,6 +97,7 @@ export default function RelatedPathologyLinks({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {CROSS_ECOSYSTEM_HUBS.map((hub) => (
             <Link
+              prefetch={false}
               key={hub.href}
               href={hub.href}
               className="rounded-xl border border-slate-200 hover:border-teal-400 bg-slate-50 hover:bg-teal-50/50 p-3.5 transition flex flex-col gap-1"
@@ -115,6 +119,7 @@ export default function RelatedPathologyLinks({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {locationContext.nearestSiblings.map((sib) => (
               <Link
+                prefetch={false}
                 key={sib.slug}
                 href={sib.href}
                 className="rounded-xl border border-slate-200 hover:border-rose-400 bg-slate-50 hover:bg-rose-50/60 px-3.5 py-3 transition flex flex-col gap-0.5"
@@ -139,6 +144,7 @@ export default function RelatedPathologyLinks({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {PATHOLOGY_MACRO_REGIONS.map((r) => (
               <Link
+                prefetch={false}
                 key={r.slug}
                 href={`${PATHOLOGY_SILO_BASE_PATH}/${isSiloLocationEnabled('pathology-lab-tests', currentSlug) ? currentSlug : PRIMARY_PATHOLOGY_SLUG}/${r.slug}`}
                 className="rounded-xl border border-slate-200 hover:border-rose-400 bg-slate-50 hover:bg-rose-50/70 p-4 transition flex flex-col gap-1"

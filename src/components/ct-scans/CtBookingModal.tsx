@@ -180,6 +180,7 @@ export default function CtBookingModal({
               </button>
             </div>
             <Link
+              prefetch={false}
               href={buildPayOnlineUrl({
                 amount: submitted.price,
                 service: submitted.scan,

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Activity,
   Calendar,
@@ -188,11 +189,13 @@ export default function LiquidBiopsyHeroCard({
 
           <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-semibold text-slate-600">
             <div className="inline-flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/70">
-              <img
+              <Image
                 src={trust.googleGBadge}
                 alt="Google Reviews Verified"
                 width={16}
                 height={16}
+                sizes="16px"
+                quality={75}
                 className="w-4 h-4 object-contain"
               />
               <span className="font-extrabold text-slate-900">{trust.googleRating.rating} / 5</span>
@@ -233,13 +236,14 @@ export default function LiquidBiopsyHeroCard({
                 </div>
 
                 <div className="relative z-10 w-full flex justify-center items-end group-hover/hero:-translate-y-2 transition-transform duration-500 ease-out">
-                  <img
+                  <Image
                     src={page.heroImage?.url || page.primaryImage?.url || LIQUID_BIOPSY_HERO_IMAGE}
                     alt={page.heroImage?.alt || page.primaryImage?.alt || `${page.keyword} at Henotic Diagnostics`}
                     width={900}
                     height={700}
                     loading="eager"
-                    decoding="async"
+                    sizes="(max-width: 768px) 92vw, 480px"
+                    quality={75}
                     className="h-[220px] sm:h-[256px] lg:h-[272px] w-auto object-contain object-bottom drop-shadow-[0_18px_22px_rgba(0,0,0,0.22)] select-none"
                   />
                 </div>

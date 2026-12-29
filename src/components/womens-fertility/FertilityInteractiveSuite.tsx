@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -174,6 +175,7 @@ export default function FertilityInteractiveSuite({ data }: FertilityInteractive
                 if (!svc) return null;
                 return (
                   <Link
+                    prefetch={false}
                     key={svc.slug}
                     href={svc.href}
                     className="inline-flex items-center gap-1 text-xs font-bold text-[#115e59] bg-[#f0fdfa] hover:bg-[#115e59] hover:text-white border border-[#99f6e4] px-3 py-1.5 rounded-lg transition"
@@ -307,11 +309,14 @@ export default function FertilityInteractiveSuite({ data }: FertilityInteractive
               className="group rounded-2xl bg-white border border-[#dde4da] hover:border-[#115e59] overflow-hidden text-left transition hover:shadow-md flex flex-col cursor-pointer"
             >
               <div className="aspect-[16/9] w-full overflow-hidden border-b border-[#dde4da]">
-                <img
+                <Image
                   src={pillar.bannerImage}
                   alt={pillar.bannerAlt}
+                  width={640}
+                  height={400}
+                  sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                  quality={75}
                   className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
-                  loading="lazy"
                 />
               </div>
               <div className="p-5 flex-1 flex flex-col justify-between gap-3">
@@ -359,6 +364,7 @@ export default function FertilityInteractiveSuite({ data }: FertilityInteractive
             <Search className="w-4 h-4 text-[#115e59] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              aria-label="Search fertility and women's health services"
               value={directoryQuery}
               onChange={(e) => setDirectoryQuery(e.target.value)}
               placeholder="Search Follicular Study, Ovulation, AFC, PCOS, HSG Test, SSG Test..."
@@ -425,11 +431,14 @@ export default function FertilityInteractiveSuite({ data }: FertilityInteractive
                 className="group rounded-2xl bg-white border border-[#dde4da] hover:border-[#115e59] hover:shadow-md transition overflow-hidden flex flex-col"
               >
                 <div className="aspect-[16/9] w-full overflow-hidden border-b border-[#dde4da]">
-                  <img
+                  <Image
                     src={svc.image}
                     alt={svc.imageAlt}
+                    width={400}
+                    height={250}
+                    sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                    quality={75}
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
-                    loading="lazy"
                   />
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
@@ -440,7 +449,7 @@ export default function FertilityInteractiveSuite({ data }: FertilityInteractive
                         {svc.radiationFree ? 'Zero Radiation' : 'Low-Dose X-Ray'}
                       </span>
                     </div>
-                    <Link href={svc.href} className="block">
+                    <Link prefetch={false} href={svc.href} className="block">
                       <h3 className="text-base font-black text-[#13221c] group-hover:text-[#115e59]">
                         {svc.name}
                       </h3>
@@ -460,6 +469,7 @@ export default function FertilityInteractiveSuite({ data }: FertilityInteractive
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                       <Link
+                        prefetch={false}
                         href={svc.href}
                         className="min-h-[38px] px-2 rounded-lg bg-[#faf9f5] hover:bg-[#f2f5f0] border border-[#dde4da] text-[#13221c] text-[11px] font-semibold inline-flex items-center justify-center gap-1"
                       >
@@ -504,21 +514,26 @@ export default function FertilityInteractiveSuite({ data }: FertilityInteractive
             Both tests verify open fallopian tubes safely strictly between Cycle Days 7 and 10. Compare digital X-ray HSG against radiation-free warm-saline SSG side by side.
           </p>
           <div className="rounded-2xl overflow-hidden border border-[#dde4da] shadow-md">
-            <img
+            <Image
               src={FERTILITY_IMAGES.hsgSsgSuite}
               alt="Clean modern diagnostic suite for gentle HSG and SSG tubal patency tests"
+              width={640}
+              height={360}
+              sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+              quality={75}
               className="w-full aspect-[16/9] object-cover"
-              loading="lazy"
             />
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Link
+              prefetch={false}
               href="/services/womens-fertility/ssg-test"
               className="px-4 py-2.5 rounded-xl bg-[#115e59] text-white text-xs font-bold inline-flex items-center gap-1.5"
             >
               Explore SSG Test <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
             <Link
+              prefetch={false}
               href="/services/womens-fertility/hsg-test"
               className="px-4 py-2.5 rounded-xl bg-white border border-[#dde4da] text-[#13221c] text-xs font-bold inline-flex items-center gap-1.5"
             >
@@ -526,6 +541,7 @@ export default function FertilityInteractiveSuite({ data }: FertilityInteractive
             </Link>
             {guide && (
               <Link
+                prefetch={false}
                 href={`/guides/${guide.slug}`}
                 className="px-4 py-2.5 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-[#115e59] text-xs font-bold inline-flex items-center gap-1.5"
               >
@@ -661,19 +677,25 @@ export default function FertilityInteractiveSuite({ data }: FertilityInteractive
         </div>
         <div className="lg:col-span-5 space-y-4">
           <div className="rounded-2xl overflow-hidden border border-[#dde4da] shadow-md">
-            <img
+            <Image
               src={FERTILITY_IMAGES.cycleConsult}
               alt="Warm female physician advising couple in private fertility room"
+              width={640}
+              height={400}
+              sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+              quality={75}
               className="w-full aspect-[16/10] object-cover"
-              loading="lazy"
             />
           </div>
           <div className="rounded-2xl overflow-hidden border border-[#dde4da] shadow-sm">
-            <img
+            <Image
               src={FERTILITY_IMAGES.wellnessLounge}
               alt="Peaceful botanical women's health reception sanctuary"
+              width={640}
+              height={360}
+              sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+              quality={75}
               className="w-full aspect-[16/9] object-cover"
-              loading="lazy"
             />
           </div>
         </div>

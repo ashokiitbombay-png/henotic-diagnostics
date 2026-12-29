@@ -62,6 +62,7 @@ export default function BlogListClient({ posts }: BlogListClientProps) {
             />
             <input
               type="text"
+              aria-label="Search diagnostic guides, preparation, and tests"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search diagnostic guides, preparation, tests..."

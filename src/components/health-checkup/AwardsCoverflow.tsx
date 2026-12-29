@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { ChevronLeft, ChevronRight, CircleCheck, ExternalLink, X } from 'lucide-react';
 import type { AwardItem } from '@/config/health-checkup';
@@ -87,7 +88,7 @@ export default function AwardsCoverflow({ awards }: { awards: AwardItem[] }) {
                 >
                   <div className="relative overflow-hidden rounded-2xl p-2 bg-gradient-to-b from-purple-50/60 to-pink-50/40 border border-purple-100/60">
                     <div className="relative w-full h-[220px] sm:h-[260px] flex items-center justify-center">
-                      <img src={award.image} alt={`${award.title} (${award.year}) awarded to Henotic Diagnostics`} width={260} height={260} className="w-full h-full object-contain drop-shadow-sm" loading="lazy" decoding="async" />
+                      <Image src={award.image} alt={`${award.title} (${award.year}) awarded to Henotic Diagnostics`} width={260} height={260} sizes="(max-width: 640px) 220px, 260px" quality={75} className="w-full h-full object-contain drop-shadow-sm" />
                     </div>
                   </div>
                   <div className="mt-3 text-center">

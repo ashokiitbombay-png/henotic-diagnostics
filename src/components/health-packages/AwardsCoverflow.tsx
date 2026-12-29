@@ -1,4 +1,5 @@
 "use client";
+import Image from 'next/image';
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle2, ExternalLink, X } from 'lucide-react';
 import { AWARDS_DATA, AwardData, EXACT_SPECTRUM_CSS } from '@/config/health-packages';
@@ -119,11 +120,14 @@ export default function AwardsCoverflow() {
                   >
                     <div className="relative overflow-hidden rounded-2xl p-2 bg-gradient-to-b from-purple-50/60 to-pink-50/40 border border-purple-100/60">
                       <div className="relative w-full h-[220px] sm:h-[260px] flex items-center justify-center">
-                        <img
+                        <Image
                           src={award.image}
                           alt={`${award.title} Award Certificate`}
+                          width={260}
+                          height={260}
+                          sizes="(max-width: 640px) 220px, 260px"
+                          quality={75}
                           className="w-full h-full object-contain filter drop-shadow-sm"
-                          loading="lazy"
                         />
                       </div>
                     </div>

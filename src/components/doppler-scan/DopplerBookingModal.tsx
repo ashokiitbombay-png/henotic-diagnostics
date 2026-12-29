@@ -214,10 +214,11 @@ export function DopplerBookingModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label htmlFor="doppler-booking-name" className="block text-[11px] font-black uppercase text-slate-600 mb-1">
                   Patient Full Name
                 </label>
                 <input
+                  id="doppler-booking-name"
                   type="text"
                   required
                   value={name}
@@ -227,10 +228,11 @@ export function DopplerBookingModal({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label htmlFor="doppler-booking-phone" className="block text-[11px] font-black uppercase text-slate-600 mb-1">
                   10-Digit Mobile *
                 </label>
                 <input
+                  id="doppler-booking-phone"
                   type="tel"
                   required
                   value={phone}
@@ -243,10 +245,11 @@ export function DopplerBookingModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label htmlFor="doppler-booking-scan" className="block text-[11px] font-black uppercase text-slate-600 mb-1">
                   Select Doppler Scan
                 </label>
                 <select
+                  id="doppler-booking-scan"
                   value={scanName}
                   onChange={(e) => setScanName(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600"
@@ -259,10 +262,11 @@ export function DopplerBookingModal({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label htmlFor="doppler-booking-side" className="block text-[11px] font-black uppercase text-slate-600 mb-1">
                   Side / Gestational Week
                 </label>
                 <input
+                  id="doppler-booking-side"
                   type="text"
                   value={sideOrWeek}
                   onChange={(e) => setSideOrWeek(e.target.value)}

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -128,11 +129,14 @@ export default function BreastInteractiveSuite({ data }: BreastInteractiveSuiteP
               className="rounded-2xl bg-white/95 border border-[#ead9df] hover:border-[#be185d] overflow-hidden shadow-sm flex flex-col transition"
             >
               <div className="relative h-36 bg-[#fdf2f8]">
-                <img
+                <Image
                   src={pkg.imageUrl}
                   alt={pkg.imageAlt}
+                  width={640}
+                  height={400}
+                  sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                  quality={75}
                   className="w-full h-full object-cover"
-                  loading="lazy"
                 />
                 <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#831843]/95 text-white text-[10px] font-black">
                   {pkg.badge}
@@ -219,6 +223,7 @@ export default function BreastInteractiveSuite({ data }: BreastInteractiveSuiteP
               if (!svc) return null;
               return (
                 <Link
+                  prefetch={false}
                   key={slug}
                   href={svc.href}
                   className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#831843] hover:text-white border border-[#fbcfe8] text-xs font-extrabold text-[#831843] inline-flex items-center gap-1 transition"
@@ -247,6 +252,7 @@ export default function BreastInteractiveSuite({ data }: BreastInteractiveSuiteP
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
+              aria-label="Search breast imaging services"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search DBT, sono, screening..."
@@ -317,6 +323,7 @@ export default function BreastInteractiveSuite({ data }: BreastInteractiveSuiteP
                       Protocol Drawer
                     </button>
                     <Link
+                      prefetch={false}
                       href={svc.href}
                       className="min-h-[36px] px-3 rounded-lg bg-[#be185d] hover:bg-[#831843] text-white text-[11px] font-bold inline-flex items-center gap-1"
                     >
@@ -342,6 +349,7 @@ export default function BreastInteractiveSuite({ data }: BreastInteractiveSuiteP
             </h2>
           </div>
           <Link
+            prefetch={false}
             href="/guides/2d-digital-mammography-vs-3d-dbt-vs-sonomammography"
             className="text-xs font-extrabold text-[#be185d] hover:text-[#0f766e] inline-flex items-center gap-1"
           >

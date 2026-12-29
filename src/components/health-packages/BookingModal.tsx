@@ -231,10 +231,11 @@ export default function BookingModal({
               </div>
             )}
             <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+              <label htmlFor="hp-booking-package" className="block text-xs font-bold text-gray-700 uppercase mb-1">
                 Select / Switch Package
               </label>
               <select
+                id="hp-booking-package"
                 value={selectedPackage?.id}
                 onChange={(e) => {
                   const found = HEALTH_PACKAGES.find(p => p.id === e.target.value);
@@ -252,10 +253,11 @@ export default function BookingModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                <label htmlFor="hp-booking-name" className="block text-xs font-bold text-gray-700 uppercase mb-1">
                   Full Name *
                 </label>
                 <input
+                  id="hp-booking-name"
                   type="text"
                   required
                   placeholder="e.g. Rahul Sharma"
@@ -265,10 +267,11 @@ export default function BookingModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                <label htmlFor="hp-booking-phone" className="block text-xs font-bold text-gray-700 uppercase mb-1">
                   Contact Number *
                 </label>
                 <input
+                  id="hp-booking-phone"
                   type="tel"
                   required
                   placeholder="e.g. 9876543210"

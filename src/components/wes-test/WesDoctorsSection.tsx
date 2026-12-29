@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Calendar, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
 import type { WesDoctorProfile } from '@/config/wes-test';
 import CurvedMedicalLines from './CurvedMedicalLines';
@@ -46,13 +47,13 @@ export default function WesDoctorsSection({
               >
                 <CurvedMedicalLines strokeColor={doc.theme.line} />
                 <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-4">
-                  <img
+                  <Image
                     src={doc.image}
                     alt={`${doc.name} — ${doc.roleTitle}`}
                     width={96}
                     height={96}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="96px"
+                    quality={75}
                     className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover object-top ring-2 ${doc.theme.ring} shadow-lg bg-white shrink-0`}
                   />
                   <div className="min-w-0 space-y-1">

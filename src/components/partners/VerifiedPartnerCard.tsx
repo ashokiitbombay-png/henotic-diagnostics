@@ -41,7 +41,7 @@ export default function VerifiedPartnerCard({
               )}
             </div>
             <h3 className="text-base font-black text-slate-900 leading-snug">
-              <Link href={`/partners/${partner.slug}`} className="hover:text-blue-700 transition-colors">
+              <Link prefetch={false} href={`/partners/${partner.slug}`} className="hover:text-blue-700 transition-colors">
                 {partner.name}
               </Link>
             </h3>
@@ -97,6 +97,7 @@ export default function VerifiedPartnerCard({
           088793 27184
         </a>
         <Link
+          prefetch={false}
           href={`/partners/${partner.slug}`}
           className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 transition-colors"
         >

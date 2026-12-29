@@ -237,10 +237,11 @@ export function DiagnosticBookingModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label htmlFor="diag-booking-name" className="block text-[11px] font-black uppercase text-slate-600 mb-1">
                   Patient Full Name
                 </label>
                 <input
+                  id="diag-booking-name"
                   type="text"
                   required
                   value={name}
@@ -250,10 +251,11 @@ export function DiagnosticBookingModal({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label htmlFor="diag-booking-phone" className="block text-[11px] font-black uppercase text-slate-600 mb-1">
                   10-Digit Mobile *
                 </label>
                 <input
+                  id="diag-booking-phone"
                   type="tel"
                   required
                   value={phone}
@@ -265,10 +267,11 @@ export function DiagnosticBookingModal({
             </div>
 
             <div>
-              <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+              <label htmlFor="diag-booking-service" className="block text-[11px] font-black uppercase text-slate-600 mb-1">
                 Department / Package
               </label>
               <select
+                id="diag-booking-service"
                 value={serviceName}
                 onChange={(e) => setServiceName(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-emerald-600"

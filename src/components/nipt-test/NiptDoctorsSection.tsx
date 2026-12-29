@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Stethoscope } from 'lucide-react';
 import type { NiptDoctorProfile } from '@/config/nipt-test';
 
@@ -31,13 +32,13 @@ export default function NiptDoctorsSection({ doctors }: NiptDoctorsSectionProps)
             className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5"
           >
             <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden bg-purple-50 border-2 border-purple-200 shrink-0 shadow-sm">
-              <img
+              <Image
                 src={doc.image}
                 alt={`${doc.name} - ${doc.degrees}`}
                 width={128}
                 height={128}
-                loading="lazy"
-                decoding="async"
+                sizes="128px"
+                quality={75}
                 className="w-full h-full object-cover object-top"
               />
             </div>

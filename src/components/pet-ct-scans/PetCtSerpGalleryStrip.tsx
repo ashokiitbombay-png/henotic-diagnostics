@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type { PetCtSerpImage } from '@/config/pet-ct-scans';
 import { toAbsolutePetCtImageUrl } from '@/config/pet-ct-scans';
 
@@ -43,14 +44,16 @@ export default function PetCtSerpGalleryStrip({
                 className="group overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-xs transition hover:border-purple-300 hover:shadow-md"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
-                  <img
+                  <Image
                     src={absUrl}
+                    overrideSrc={absUrl}
                     alt={img.alt}
                     title={img.title}
                     width={img.width}
                     height={img.height}
                     loading="eager"
-                    decoding="async"
+                    sizes="(max-width: 768px) 92vw, (max-width: 1200px) 32vw, 400px"
+                    quality={75}
                     itemProp="contentUrl"
                     className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] ${
                       absUrl.includes('nuclear-medicine-3d-fusion-review')

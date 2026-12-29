@@ -269,7 +269,7 @@ export default function CityPartnerDirectory({
           </h2>
           <p className="text-slate-600 font-medium mt-3 max-w-3xl mx-auto text-sm md:text-base">
             Filter {cityName} flagship, B2B certified, hospital &amp; specialist partner centers by postal PIN code, locality, or modality. Unified booking helpline:{' '}
-            <a href={HENOTIC_TEL_LINK} className="font-extrabold text-[#b469bc] hover:underline">
+            <a href={HENOTIC_TEL_LINK} className="font-extrabold text-[#86368f] hover:underline">
               {HENOTIC_PHONE}
             </a>
             .
@@ -370,9 +370,10 @@ export default function CityPartnerDirectory({
           </div>
 
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#b469bc]" />
+            <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#86368f]" />
             <input
               type="text"
+              aria-label={`Search ${cityName} partners by PIN, locality, name, or modality`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${cityName} partners by PIN (${pincodeChips
@@ -419,7 +420,7 @@ export default function CityPartnerDirectory({
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-pink-300'
                     }`}
                   >
-                    <span className={`font-mono ${active ? 'text-amber-300' : 'text-[#b469bc]'}`}>
+                    <span className={`font-mono ${active ? 'text-amber-300' : 'text-[#86368f]'}`}>
                       {chip.pincode}
                     </span>
                     <span>· {chip.areaLabel}</span>
@@ -506,14 +507,14 @@ export default function CityPartnerDirectory({
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-50 px-3.5 py-2 text-xs">
             <span className="font-semibold text-slate-600">
-              Showing <strong className="text-[#b469bc]">{filteredPartners.length}</strong> of{' '}
+              Showing <strong className="text-[#86368f]">{filteredPartners.length}</strong> of{' '}
               <strong>{partners.length}</strong> certified partner centers in {cityName}
             </span>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#b469bc] ring-1 ring-pink-200 hover:bg-pink-50"
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#86368f] ring-1 ring-pink-200 hover:bg-pink-50"
               >
                 <RotateCcw className="h-3 w-3" /> Reset Filters
               </button>
@@ -578,7 +579,7 @@ export default function CityPartnerDirectory({
               <div key={group.locality}>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-pink-100 pb-2.5">
                   <div className="flex items-center gap-2">
-                    <Compass className="h-5 w-5 text-[#b469bc]" />
+                    <Compass className="h-5 w-5 text-[#86368f]" />
                     <h3 className="text-lg font-extrabold text-slate-900">{group.locality}</h3>
                     <span className="rounded-lg bg-slate-200/70 px-2 py-0.5 text-xs font-bold text-slate-700">
                       {group.centres.length} {group.centres.length === 1 ? 'Centre' : 'Centres'}
@@ -635,7 +636,7 @@ export default function CityPartnerDirectory({
                       onClick={() => setActivePrepKey(section.prepKey)}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-100"
                     >
-                      <FileText className="h-3.5 w-3.5 text-[#b469bc]" />
+                      <FileText className="h-3.5 w-3.5 text-[#86368f]" />
                       <span>Pre-Requisites</span>
                     </button>
                   </div>

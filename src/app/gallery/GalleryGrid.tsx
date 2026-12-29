@@ -50,6 +50,7 @@ export default function GalleryGrid({ images, categories }: GalleryGridProps) {
                 src={img.src}
                 alt={img.alt}
                 fill
+                quality={75}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-110"
               />

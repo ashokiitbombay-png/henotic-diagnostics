@@ -107,6 +107,7 @@ export default function DoctorsDirectoryClient() {
               <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               <input
                 type="text"
+                aria-label="Search doctor or specialty"
                 placeholder="Search doctor or specialty..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -171,7 +172,7 @@ export default function DoctorsDirectoryClient() {
                   </div>
 
                   <h2 className="text-xl font-black text-slate-900 group-hover:text-blue-600 transition-colors leading-snug">
-                    <Link href={`/doctors/${doc.id}`}>{doc.name}</Link>
+                    <Link prefetch={false} href={`/doctors/${doc.id}`}>{doc.name}</Link>
                   </h2>
 
                   <p className="text-xs text-blue-600 font-bold mt-1 leading-snug">
@@ -206,6 +207,7 @@ export default function DoctorsDirectoryClient() {
                 <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <Link
+                      prefetch={false}
                       href={`/doctors/${doc.id}`}
                       className="text-xs font-bold text-slate-600 hover:text-blue-600 transition flex items-center gap-1"
                     >

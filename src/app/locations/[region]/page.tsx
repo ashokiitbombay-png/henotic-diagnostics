@@ -125,6 +125,7 @@ export default async function LocationRegionPage({
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
             {localities.map((locSlug) => (
               <Link
+                prefetch={false}
                 key={locSlug}
                 href={`/locations/${region}/${locSlug}`}
                 className="px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-800 hover:border-blue-400 hover:text-blue-700 hover:shadow-sm transition-all flex items-center justify-between gap-2"
@@ -157,6 +158,7 @@ export default async function LocationRegionPage({
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {publishedCategories.map((cat) => (
               <Link
+                prefetch={false}
                 key={cat}
                 href={categoryPath(cat)}
                 className="px-4 py-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-blue-400 hover:text-blue-700 transition-all"

@@ -464,6 +464,7 @@ export function LeadsAnalyticsView() {
             <div className="relative">
               <input
                 type={showToken ? 'text' : 'password'}
+                aria-label="Operations Token"
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
                 autoComplete="current-password"
@@ -493,6 +494,7 @@ export function LeadsAnalyticsView() {
           </button>
 
           <Link
+            prefetch={false}
             href="/admin"
             className="block text-center text-xs font-bold text-slate-500 hover:text-purple-700"
           >
@@ -523,6 +525,7 @@ export function LeadsAnalyticsView() {
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <Link
+                prefetch={false}
                 href="/admin"
                 className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-purple-700"
               >
@@ -625,6 +628,7 @@ export function LeadsAnalyticsView() {
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <input
                 type="date"
+                aria-label="Filter start date"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
                 className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 font-semibold"
@@ -632,6 +636,7 @@ export function LeadsAnalyticsView() {
               <span className="text-slate-400 font-bold">to</span>
               <input
                 type="date"
+                aria-label="Filter end date"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
                 className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 font-semibold"
@@ -851,6 +856,7 @@ export function LeadsAnalyticsView() {
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
+                aria-label="Search leads"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, phone, ref, PIN, UTM..."
@@ -860,6 +866,7 @@ export function LeadsAnalyticsView() {
 
             <div className="flex flex-wrap gap-2">
               <select
+                aria-label="Filter leads by status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
@@ -873,6 +880,7 @@ export function LeadsAnalyticsView() {
               </select>
 
               <select
+                aria-label="Filter leads by test"
                 value={serviceFilter}
                 onChange={(e) => setServiceFilter(e.target.value)}
                 className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold max-w-[200px]"
@@ -886,6 +894,7 @@ export function LeadsAnalyticsView() {
               </select>
 
               <select
+                aria-label="Filter leads by city"
                 value={cityFilter}
                 onChange={(e) => setCityFilter(e.target.value)}
                 className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold max-w-[180px]"
@@ -1001,6 +1010,7 @@ export function LeadsAnalyticsView() {
                           <div className="flex items-center gap-1.5">
                             <input
                               type="text"
+                              aria-label={`Assign staff for lead ${lead.id}`}
                               value={draftAssignee}
                               onChange={(e) =>
                                 setAssigneeDrafts((prev) => ({
@@ -1016,6 +1026,7 @@ export function LeadsAnalyticsView() {
                               onClick={() => handleAssigneeSave(lead.id)}
                               disabled={isSaving}
                               title="Save assignee"
+                              aria-label="Save assignee"
                               className="p-1.5 rounded-lg bg-slate-900 hover:bg-purple-700 text-white transition cursor-pointer"
                             >
                               {isSaved ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}

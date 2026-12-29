@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Activity, Calendar, CheckCircle2, ChevronRight, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 import type { WesPanel } from '@/config/wes-test';
 import { formatWesINR } from '@/config/wes-test';
@@ -59,13 +60,13 @@ export default function WesPanelCard({
         />
 
         <div className="relative z-10 w-full flex justify-center items-end -mt-10 group-hover:-translate-y-2 transition-transform duration-300 ease-out">
-          <img
+          <Image
             src={panel.imageUrl}
             alt={panel.imageAlt}
             width={panel.imageWidth}
             height={panel.imageHeight}
-            loading="lazy"
-            decoding="async"
+            sizes="(max-width: 640px) 220px, 260px"
+            quality={75}
             className="h-[224px] max-h-[224px] w-auto object-contain object-bottom drop-shadow-[0_18px_20px_rgba(0,0,0,0.22)] select-none pointer-events-none"
           />
         </div>

@@ -414,7 +414,7 @@ export default function CtDetailModals({
                 </button>
               </div>
               <div className="space-y-1 p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#B88A44]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#8A6118]">
                   {selectedAward.organization}
                 </p>
                 <p className="text-sm leading-relaxed text-slate-600">{selectedAward.description}</p>

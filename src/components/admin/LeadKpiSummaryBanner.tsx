@@ -125,6 +125,7 @@ export function LeadKpiSummaryBanner({ adminToken }: LeadKpiSummaryBannerProps) 
         </div>
 
         <Link
+          prefetch={false}
           href="/admin/leads-dashboard"
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-white text-slate-950 hover:bg-purple-50 px-5 py-3 text-xs sm:text-sm font-black shadow-lg transition"
         >

@@ -166,6 +166,7 @@ export function FertilityProtocolDrawer({
             <span>Book Private Slot</span>
           </button>
           <Link
+            prefetch={false}
             href={service.href}
             onClick={onClose}
             className="min-h-[44px] px-4 rounded-xl bg-[#faf9f5] hover:bg-[#f2f5f0] border border-[#dde4da] text-[#13221c] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"

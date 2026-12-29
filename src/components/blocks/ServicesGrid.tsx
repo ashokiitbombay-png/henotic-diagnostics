@@ -23,7 +23,8 @@ export default function ServicesGrid() {
         {serviceCards.map((service, idx) => {
           const Icon = service.icon;
           return (
-            <Link 
+            <Link
+              prefetch={false} 
               key={idx} 
               href={
                 service.id === "dexa-bone-scan"

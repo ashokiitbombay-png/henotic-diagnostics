@@ -138,6 +138,7 @@ export default async function GMCProductPage({ params }: Props) {
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
+                  prefetch={false}
                   href="/contact#booking"
                   className="flex items-center justify-center gap-3 bg-white text-blue-700 font-black text-lg py-4 px-8 rounded-2xl shadow-[0_15px_30px_-5px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:scale-[1.02] transition-all duration-300"
                 >
@@ -161,6 +162,9 @@ export default async function GMCProductPage({ params }: Props) {
                   width={800}
                   height={600}
                   priority
+                  fetchPriority="high"
+                  quality={75}
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="w-full h-auto object-cover"
                 />
               </div>
@@ -328,7 +332,7 @@ export default async function GMCProductPage({ params }: Props) {
             ))}
           </div>
           <p className="mt-4 text-sm text-slate-500 font-medium">
-            Full policy: <Link href="/delivery-policy" className="text-blue-600 font-bold hover:underline">Report Delivery Policy →</Link>
+            Full policy: <Link prefetch={false} href="/delivery-policy" className="text-blue-600 font-bold hover:underline">Report Delivery Policy →</Link>
           </p>
         </div>
       </section>
@@ -359,7 +363,7 @@ export default async function GMCProductPage({ params }: Props) {
             ))}
           </div>
           <p className="mt-4 text-sm text-slate-500 font-medium">
-            Full policy: <Link href="/refund-policy" className="text-blue-600 font-bold hover:underline">Refund & Returns Policy →</Link>
+            Full policy: <Link prefetch={false} href="/refund-policy" className="text-blue-600 font-bold hover:underline">Refund & Returns Policy →</Link>
           </p>
         </div>
       </section>
@@ -404,6 +408,7 @@ export default async function GMCProductPage({ params }: Props) {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
+              prefetch={false}
               href="/contact#booking"
               className="flex items-center justify-center gap-3 bg-white text-blue-700 font-black text-lg py-4 px-10 rounded-2xl shadow-lg hover:-translate-y-1 transition-all"
             >
@@ -417,7 +422,7 @@ export default async function GMCProductPage({ params }: Props) {
             </a>
           </div>
           <p className="mt-6 text-white/50 text-sm font-bold">
-            Also view our full <Link href={servicePath(product.serviceSlug)} className="text-blue-300 underline hover:text-white transition-colors">service page →</Link>
+            Also view our full <Link prefetch={false} href={servicePath(product.serviceSlug)} className="text-blue-300 underline hover:text-white transition-colors">service page →</Link>
           </p>
         </div>
       </section>

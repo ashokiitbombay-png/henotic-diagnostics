@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useRef, useState } from 'react';
 import { Award, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { WES_SPECTRUM_CSS, type WesAwardItem } from '@/config/wes-test';
@@ -171,11 +172,13 @@ export default function WesAwardsCoverflow({
                 }`}
               >
                 <div className="h-44 sm:h-52 rounded-2xl bg-gradient-to-b from-purple-50/70 via-white to-slate-50 border border-slate-100 p-3 flex items-center justify-center">
-                  <img
+                  <Image
                     src={award.image}
                     alt={`${award.title} - Henotic Diagnostics`}
-                    loading="lazy"
-                    decoding="async"
+                    width={240}
+                    height={250}
+                    sizes="(max-width: 640px) 220px, 260px"
+                    quality={75}
                     className="max-h-full w-auto object-contain"
                   />
                 </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { buildPayOnlineUrl } from '@/config/payment';
@@ -135,14 +136,14 @@ function getScanPrepBadge(item: PetCtScanCatalogItem) {
 function renderMatrixCell(val: string) {
   if (val === 'included') {
     return (
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700" aria-label="Included">
+      <span role="img" className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700" aria-label="Included">
         <Check className="h-3.5 w-3.5" />
       </span>
     );
   }
   if (val === 'excluded') {
     return (
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-slate-400" aria-label="Not required">
+      <span role="img" className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-slate-600" aria-label="Not required">
         <Minus className="h-3.5 w-3.5" />
       </span>
     );
@@ -564,12 +565,13 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                     </span>
                   </div>
                   <div className="flex h-36 items-center justify-center">
-                    <img
+                    <Image
                       src={suite.imageUrl}
                       alt={suite.imageAlt}
                       width={320}
                       height={220}
-                      loading="lazy"
+                      sizes="(max-width: 640px) 220px, 260px"
+                      quality={75}
                       className="h-full w-auto object-contain drop-shadow-lg transition duration-500 group-hover:scale-105"
                     />
                   </div>
@@ -680,6 +682,7 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
+              aria-label="Search PET-CT and nuclear medicine scans"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search FDG, PSMA, DOTANOC, FAPI, DTPA, EC, MAG3, Bone, Thyroid, HIDA..."
@@ -1198,11 +1201,13 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
           <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-950">
             <div className={`h-1.5 w-full ${currentFacility.accentBarClass}`} />
             <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
-              <img
+              <Image
                 src={currentFacility.image}
                 alt={currentFacility.alt}
                 width={1200}
                 height={675}
+                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 90vw, 1200px"
+                quality={75}
                 className={`h-full w-full object-cover ${currentFacility.objectPosition}`}
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent p-4 text-white sm:p-6">
@@ -1258,11 +1263,13 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
             <div key={doc.name} className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
               <div className={`h-1.5 w-full ${doc.accentBarClass}`} />
               <div className="flex flex-col gap-4 p-5 sm:flex-row sm:p-6">
-                <img
+                <Image
                   src={doc.image}
                   alt={`${doc.name}, ${doc.role}`}
                   width={120}
                   height={120}
+                  sizes="120px"
+                  quality={75}
                   className="h-24 w-24 shrink-0 rounded-2xl object-cover object-top ring-2 ring-purple-100"
                 />
                 <div className="space-y-1.5">
@@ -1323,11 +1330,13 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                 onClick={() => setCertModal(currentCert)}
                 className="block w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2"
               >
-                <img
+                <Image
                   src={currentCert.certImage}
                   alt={currentCert.name}
                   width={360}
                   height={240}
+                  sizes="(max-width: 640px) 220px, 260px"
+                  quality={75}
                   className="mx-auto h-40 w-full object-contain"
                 />
               </button>
@@ -1381,11 +1390,13 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                 onClick={() => setAwardModal(trust.awards[awardIdx])}
                 className="block w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2"
               >
-                <img
+                <Image
                   src={trust.awards[awardIdx].image}
                   alt={trust.awards[awardIdx].title}
                   width={360}
                   height={240}
+                  sizes="(max-width: 640px) 220px, 260px"
+                  quality={75}
                   className="mx-auto h-40 w-full object-contain"
                 />
               </button>
@@ -1414,7 +1425,7 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
             <div>
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <img src={trust.googleGBadge} alt="Google" width={20} height={20} className="h-5 w-5" />
+                  <Image src={trust.googleGBadge} alt="Google" width={20} height={20} sizes="20px" quality={75} className="h-5 w-5" />
                   <span className="text-xs font-black text-slate-900">
                     {trust.googleRating.rating} ★ ({trust.googleRating.reviewCount}+)
                   </span>
@@ -1441,11 +1452,13 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <img
+                <Image
                   src={currentReview.image}
                   alt={currentReview.name}
                   width={48}
                   height={48}
+                  sizes="48px"
+                  quality={75}
                   className="h-12 w-12 rounded-full object-cover"
                 />
                 <div>
@@ -1728,6 +1741,7 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                   <span>Send on WhatsApp ({PET_CT_PHONE_DISPLAY})</span>
                 </a>
                 <Link
+                  prefetch={false}
                   href={buildPayOnlineUrl({
                     service: submitted.scan,
                     name: booking.name,
@@ -1750,10 +1764,11 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
               <form onSubmit={handleBookingSubmit} className="space-y-3.5 p-5 sm:p-6">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[11px] font-black uppercase text-slate-700">
+                    <label htmlFor="pet-ct-booking-name" className="mb-1 block text-[11px] font-black uppercase text-slate-700">
                       Patient Name *
                     </label>
                     <input
+                      id="pet-ct-booking-name"
                       type="text"
                       required
                       value={booking.name}
@@ -1763,10 +1778,11 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-black uppercase text-slate-700">
+                    <label htmlFor="pet-ct-booking-phone" className="mb-1 block text-[11px] font-black uppercase text-slate-700">
                       Mobile Number *
                     </label>
                     <input
+                      id="pet-ct-booking-phone"
                       type="tel"
                       required
                       value={booking.phone}
@@ -1778,10 +1794,11 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-black uppercase text-slate-700">
+                  <label htmlFor="pet-ct-booking-scan" className="mb-1 block text-[11px] font-black uppercase text-slate-700">
                     Scan Protocol
                   </label>
                   <select
+                    id="pet-ct-booking-scan"
                     value={booking.scan}
                     onChange={(e) => setBooking((p) => ({ ...p, scan: e.target.value }))}
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold outline-none focus:border-purple-600"
@@ -1796,10 +1813,11 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[11px] font-black uppercase text-slate-700">
+                    <label htmlFor="pet-ct-booking-area" className="mb-1 block text-[11px] font-black uppercase text-slate-700">
                       Preferred Area
                     </label>
                     <input
+                      id="pet-ct-booking-area"
                       type="text"
                       list="pet-ct-service-areas"
                       value={booking.city}
@@ -1813,10 +1831,11 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                     </datalist>
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-black uppercase text-slate-700">
+                    <label htmlFor="pet-ct-booking-date" className="mb-1 block text-[11px] font-black uppercase text-slate-700">
                       Preferred Date
                     </label>
                     <input
+                      id="pet-ct-booking-date"
                       type="date"
                       value={booking.date}
                       onChange={(e) => setBooking((p) => ({ ...p, date: e.target.value }))}
@@ -1826,10 +1845,11 @@ export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuitePro
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-black uppercase text-slate-700">
+                  <label htmlFor="pet-ct-booking-time" className="mb-1 block text-[11px] font-black uppercase text-slate-700">
                     Preferred Tracer Batch
                   </label>
                   <select
+                    id="pet-ct-booking-time"
                     value={booking.time}
                     onChange={(e) => setBooking((p) => ({ ...p, time: e.target.value }))}
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold outline-none focus:border-purple-600"

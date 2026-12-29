@@ -361,6 +361,7 @@ export default async function AllergyLocationPage({
                 <p className="text-[10px] font-black uppercase tracking-wider text-pink-700">Locality &amp; PIN Match</p>
                 <p className="font-black text-slate-900 font-mono mt-0.5">{loc.name} — {loc.pincode}</p>
                 <Link
+                  prefetch={false}
                   href={`${ALLERGY_SILO_BASE_PATH}/${resolved.activeSlug}/${resolved.canonicalMacro}`}
                   className="text-purple-700 font-bold hover:underline"
                 >

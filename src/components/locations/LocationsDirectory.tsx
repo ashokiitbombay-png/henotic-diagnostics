@@ -222,6 +222,7 @@ export default function LocationsDirectory({
             />
             <input
               type="text"
+              aria-label="Search locality name or 6-digit PIN code"
               value={searchQuery}
               onChange={handleSearchChange}
               placeholder="Search by Locality name or 6-digit PIN Code (e.g. Kharghar, 400005, Kothrud)..."
@@ -253,6 +254,7 @@ export default function LocationsDirectory({
           {/* City Dropdown */}
           <div className="w-full md:w-56 shrink-0">
             <select
+              aria-label="Filter locations by city"
               value={selectedCity}
               onChange={handleCityChange}
               className="w-full py-3.5 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer"

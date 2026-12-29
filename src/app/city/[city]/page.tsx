@@ -232,9 +232,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
         <div className="max-w-7xl mx-auto relative z-10">
           {/* Breadcrumbs */}
           <nav className="flex items-center gap-2 text-sm text-blue-300 mb-8 font-medium">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+            <Link prefetch={false} href="/" className="hover:text-white transition-colors">Home</Link>
             <ChevronRight size={14} className="text-blue-500" />
-            <Link href="/city" className="hover:text-white transition-colors">Cities</Link>
+            <Link prefetch={false} href="/city" className="hover:text-white transition-colors">Cities</Link>
             <ChevronRight size={14} className="text-blue-500" />
             <span className="text-white font-bold">{city.name}</span>
           </nav>
@@ -255,6 +255,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
 
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
+              prefetch={false}
               href="/contact#booking"
               className="inline-flex items-center justify-center gap-2 bg-white text-blue-950 font-extrabold py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-lg"
             >
@@ -352,6 +353,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               const title = formatText(slug);
               return (
                 <Link
+                  prefetch={false}
                   key={slug}
                   href={servicePath(slug)}
                   className="group bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-xl hover:border-blue-200 hover:-translate-y-1 transition-all duration-300 flex flex-col items-start gap-3"
@@ -585,6 +587,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link
+              prefetch={false}
               href="/contact#booking"
               className="inline-flex items-center justify-center gap-2 bg-white text-blue-950 font-extrabold py-4 px-10 rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-lg"
             >
@@ -611,6 +614,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 text-xs font-semibold text-slate-600">
             {services.slice(0, 60).map(slug => (
               <Link
+                prefetch={false}
                 key={slug}
                 href={servicePath(slug)}
                 className="hover:text-blue-600 transition-colors p-2 bg-slate-50 hover:bg-blue-50 rounded-xl border border-slate-100 truncate block"
@@ -622,7 +626,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </div>
           {services.length > 60 && (
             <div className="mt-6 text-center">
-              <Link href="/services" className="text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors">
+              <Link prefetch={false} href="/services" className="text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors">
                 View all {totalServices}+ services →
               </Link>
             </div>

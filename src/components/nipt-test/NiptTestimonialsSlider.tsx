@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, MapPin } from 'lucide-react';
 import type { NiptTestimonialItem, NiptTrustContent } from '@/config/nipt-test';
@@ -24,13 +25,13 @@ function CompactAvatarImage({ src, name }: { src: string; name: string }) {
 
   return (
     <div className="relative w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-purple-600 via-pink-500 to-amber-400 shrink-0 shadow-sm">
-      <img
+      <Image
         src={src}
         alt={`${name} - Verified Patient at Henotic Diagnostics`}
         width={44}
         height={44}
-        loading="lazy"
-        decoding="async"
+        sizes="44px"
+        quality={75}
         onError={() => setImgError(true)}
         className="w-full h-full rounded-full object-cover object-center ring-1 ring-white bg-white"
       />
@@ -70,17 +71,17 @@ export default function NiptTestimonialsSlider({ testimonials, googleRating }: N
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-white border border-slate-200 shadow-sm">
-            <img
+            <Image
               src={GOOGLE_WORDMARK_LOGO}
               alt="Google Verified Patient Reviews"
               width={76}
               height={26}
-              loading="lazy"
-              decoding="async"
+              sizes="80px"
+              quality={75}
               className="h-6 w-auto object-contain"
             />
             <span className="h-4 w-px bg-slate-200" />
-            <div className="flex items-center gap-1 text-amber-500 text-xs font-black">
+            <div className="flex items-center gap-1 text-amber-700 text-xs font-black">
               <span aria-hidden="true">★★★★★</span>
               <span className="text-slate-900 ml-1">{googleRating.rating} Rating</span>
             </div>
@@ -135,11 +136,11 @@ export default function NiptTestimonialsSlider({ testimonials, googleRating }: N
                       </div>
                     </div>
                     <div className="w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0">
-                      <img src={GOOGLE_G_BADGE} alt="Posted on Google" width={18} height={18} loading="lazy" decoding="async" className="w-4 h-4 object-contain" />
+                      <Image src={GOOGLE_G_BADGE} alt="Posted on Google" width={18} height={18} sizes="18px" quality={75} className="w-4 h-4 object-contain" />
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-0.5 text-amber-400 text-xs mb-2.5" aria-label={`${t.rating} out of 5 stars`}>
+                  <div role="img" className="flex items-center gap-0.5 text-amber-400 text-xs mb-2.5" aria-label={`${t.rating} out of 5 stars`}>
                     {'★'.repeat(t.rating)}
                   </div>
 
@@ -151,7 +152,7 @@ export default function NiptTestimonialsSlider({ testimonials, googleRating }: N
                     <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                     Verified Patient Review
                   </span>
-                  <span className="text-slate-400">Henotic Diagnostics</span>
+                  <span className="text-slate-600">Henotic Diagnostics</span>
                 </div>
               </article>
             </div>
@@ -161,7 +162,7 @@ export default function NiptTestimonialsSlider({ testimonials, googleRating }: N
 
       <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-50 via-white to-slate-50 border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <img src={GOOGLE_G_BADGE} alt="Google Verified Business Profile" width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
+          <Image src={GOOGLE_G_BADGE} alt="Google Verified Business Profile" width={32} height={32} sizes="32px" quality={75} className="w-8 h-8 object-contain" />
           <div>
             <p className="text-xs sm:text-sm font-black text-slate-950">Verified Diagnostic Clinic on Google Maps</p>
             <p className="text-xs text-slate-500">

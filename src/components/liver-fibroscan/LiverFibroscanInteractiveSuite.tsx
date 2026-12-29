@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Activity,
   ArrowLeftRight,
@@ -436,6 +437,7 @@ export default function LiverFibroscanInteractiveSuite({
           </div>
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
             <Link
+              prefetch={false}
               href="/pay-online"
               className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-black text-emerald-900 transition hover:bg-emerald-100"
             >
@@ -480,6 +482,7 @@ export default function LiverFibroscanInteractiveSuite({
               <Phone className="h-3.5 w-3.5" /> {LIVER_PHONE_DISPLAY}
             </a>
             <Link
+              prefetch={false}
               href="/pay-online"
               className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-900 shadow-xs hover:bg-emerald-100"
             >
@@ -511,12 +514,13 @@ export default function LiverFibroscanInteractiveSuite({
 
                 <div className="mt-4 flex justify-center">
                   <div className={`relative flex h-36 w-full items-center justify-center overflow-hidden rounded-t-[3rem] rounded-b-2xl border bg-white/80 p-2 ${suite.archTheme.accentBorder}`}>
-                    <img
+                    <Image
                       src={suite.imageUrl}
                       alt={suite.imageAlt}
                       width={260}
                       height={144}
-                      loading="lazy"
+                      sizes="(max-width: 640px) 220px, 260px"
+                      quality={75}
                       className="h-full w-auto object-contain transition duration-500 group-hover:scale-105"
                     />
                   </div>
@@ -650,6 +654,7 @@ export default function LiverFibroscanInteractiveSuite({
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
+                aria-label="Search Liver FibroScan protocols"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search FibroScan, CAP, MASLD, Spleen SSM, HBV, HCV, XL Probe..."
@@ -715,8 +720,8 @@ export default function LiverFibroscanInteractiveSuite({
                 onClick={() => setSelectedModality(opt.value)}
                 className={`rounded-full border px-2.5 py-1 text-[10px] font-bold transition ${
                   selectedModality === opt.value
-                    ? 'border-emerald-600 bg-emerald-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300'
+                    ? 'border-emerald-700 bg-emerald-700 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-400'
                 }`}
               >
                 {opt.label}
@@ -734,9 +739,10 @@ export default function LiverFibroscanInteractiveSuite({
                 <button
                   type="button"
                   onClick={() => setComparePair(null)}
-                  className="rounded-lg bg-white p-1 text-slate-500 hover:text-slate-900"
+                  aria-label="Close procedure comparison"
+                  className="rounded-lg bg-white p-1 text-slate-600 hover:text-slate-900"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -875,7 +881,7 @@ export default function LiverFibroscanInteractiveSuite({
                     <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                       <div>
                         <span className="text-base font-black text-slate-950">₹{formatLiverInr(item.price)}</span>{' '}
-                        <span className="text-[11px] text-slate-400 line-through">₹{formatLiverInr(item.mrp)}</span>
+                        <span className="text-[11px] text-slate-600 line-through">₹{formatLiverInr(item.mrp)}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         {pairTarget && (
@@ -883,9 +889,10 @@ export default function LiverFibroscanInteractiveSuite({
                             type="button"
                             onClick={() => setComparePair([item.name, pairTarget])}
                             title={`Compare with ${pairTarget}`}
+                            aria-label={`Compare with ${pairTarget}`}
                             className="rounded-lg border border-indigo-200 bg-indigo-50 p-1.5 text-indigo-800 hover:bg-indigo-100"
                           >
-                            <ArrowLeftRight className="h-3.5 w-3.5" />
+                            <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         )}
                         <button
@@ -1142,8 +1149,12 @@ export default function LiverFibroscanInteractiveSuite({
                 ))}
               </div>
               <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
+                <label htmlFor="concierge-proc-select" className="sr-only">
+                  Select procedure
+                </label>
                 <select
                   id="concierge-proc-select"
+                  aria-label="Select procedure"
                   value={quoteProcName}
                   onChange={(e) => setQuoteProcName(e.target.value)}
                   className="rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-xs font-bold text-white outline-none"
@@ -1154,8 +1165,12 @@ export default function LiverFibroscanInteractiveSuite({
                     </option>
                   ))}
                 </select>
+                <label htmlFor="concierge-area-select" className="sr-only">
+                  Select location area
+                </label>
                 <select
                   id="concierge-area-select"
+                  aria-label="Select location area"
                   value={quoteArea}
                   onChange={(e) => setQuoteArea(e.target.value)}
                   className="rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-xs font-bold text-white outline-none"
@@ -1166,8 +1181,12 @@ export default function LiverFibroscanInteractiveSuite({
                     </option>
                   ))}
                 </select>
+                <label htmlFor="concierge-slot-select" className="sr-only">
+                  Select preferred time slot
+                </label>
                 <select
                   id="concierge-slot-select"
+                  aria-label="Select preferred time slot"
                   value={quoteSlot}
                   onChange={(e) => setQuoteSlot(e.target.value)}
                   className="rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-xs font-bold text-white outline-none"
@@ -1186,7 +1205,7 @@ export default function LiverFibroscanInteractiveSuite({
               <p className="mt-1 text-lg font-black">{selectedQuoteItem.name}</p>
               <div className="mt-3 flex items-baseline gap-2">
                 <span className="text-3xl font-black text-amber-300">₹{formatLiverInr(selectedQuoteItem.price)}</span>
-                <span className="text-sm text-white/60 line-through">₹{formatLiverInr(selectedQuoteItem.mrp)}</span>
+                <span className="text-sm text-white/85 line-through">₹{formatLiverInr(selectedQuoteItem.mrp)}</span>
                 <span className="rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-black text-emerald-200">
                   Save ₹{formatLiverInr(selectedQuoteItem.savings)}
                 </span>
@@ -1203,6 +1222,7 @@ export default function LiverFibroscanInteractiveSuite({
                   Lock This Rate &amp; Book →
                 </button>
                 <Link
+                  prefetch={false}
                   href="/pay-online"
                   className="inline-flex items-center justify-center rounded-xl border border-white/30 bg-white/10 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-white/20"
                 >
@@ -1247,12 +1267,13 @@ export default function LiverFibroscanInteractiveSuite({
           </div>
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 lg:col-span-7">
-              <img
+              <Image
                 src={activeFacility.image}
                 alt={activeFacility.alt}
                 width={900}
                 height={520}
-                loading="lazy"
+                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 58vw, 680px"
+                quality={75}
                 className="aspect-[16/10] w-full object-cover"
               />
               <button
@@ -1290,7 +1311,7 @@ export default function LiverFibroscanInteractiveSuite({
                       idx === facilityIdx ? 'border-purple-600 ring-2 ring-purple-200' : 'border-slate-200 opacity-75 hover:opacity-100'
                     }`}
                   >
-                    <img src={z.image} alt={z.zone} width={120} height={70} loading="lazy" className="aspect-[16/10] w-full rounded-lg object-cover" />
+                    <Image src={z.image} alt={z.zone} width={120} height={70} sizes="120px" quality={75} className="aspect-[16/10] w-full rounded-lg object-cover" />
                   </button>
                 ))}
               </div>
@@ -1306,12 +1327,13 @@ export default function LiverFibroscanInteractiveSuite({
             <article key={doc.name} className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
               <div className={`h-1.5 w-full ${doc.accentBarClass}`} />
               <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-                <img
+                <Image
                   src={doc.image}
                   alt={`${doc.name} — ${doc.role}`}
                   width={112}
                   height={112}
-                  loading="lazy"
+                  sizes="112px"
+                  quality={75}
                   className="h-28 w-28 shrink-0 rounded-2xl border border-purple-100 object-cover object-top"
                 />
                 <div>
@@ -1335,7 +1357,7 @@ export default function LiverFibroscanInteractiveSuite({
               <div className={`h-1 w-full ${cert.accentBarClass}`} />
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <img src={cert.logo} alt={cert.name} width={88} height={40} loading="lazy" className="h-9 w-auto object-contain" />
+                  <Image src={cert.logo} alt={cert.name} width={88} height={40} sizes="80px" quality={75} className="h-9 w-auto object-contain" />
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${cert.badgeToneClass}`}>{cert.code}</span>
                 </div>
                 <h3 className="mt-3 text-sm font-black text-slate-950">{cert.name}</h3>
@@ -1360,12 +1382,12 @@ export default function LiverFibroscanInteractiveSuite({
                 5 National &amp; Quality Awards
               </p>
               <div className="flex gap-1.5">
-                <button type="button" onClick={() => setAwardIdx((i) => (i - 1 + trust.awards.length) % trust.awards.length)} className="rounded-full border p-1.5 hover:bg-slate-50"><ChevronLeft className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => setAwardIdx((i) => (i + 1) % trust.awards.length)} className="rounded-full border p-1.5 hover:bg-slate-50"><ChevronRight className="h-3.5 w-3.5" /></button>
+                <button type="button" aria-label="Previous award" onClick={() => setAwardIdx((i) => (i - 1 + trust.awards.length) % trust.awards.length)} className="rounded-full border p-1.5 hover:bg-slate-50"><ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                <button type="button" aria-label="Next award" onClick={() => setAwardIdx((i) => (i + 1) % trust.awards.length)} className="rounded-full border p-1.5 hover:bg-slate-50"><ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></button>
               </div>
             </div>
             <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <img src={activeAward.image} alt={activeAward.title} width={140} height={110} loading="lazy" className="h-28 w-36 shrink-0 rounded-xl border border-slate-100 bg-slate-50 object-contain p-1.5" />
+              <Image src={activeAward.image} alt={activeAward.title} width={140} height={110} sizes="144px" quality={75} className="h-28 w-36 shrink-0 rounded-xl border border-slate-100 bg-slate-50 object-contain p-1.5" />
               <div>
                 <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-black text-amber-800 border border-amber-200">
                   {activeAward.year} · {activeAward.badgeLabel}
@@ -1380,17 +1402,17 @@ export default function LiverFibroscanInteractiveSuite({
           <div className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <img src={LIVER_IMAGES.googleGBadge} alt="Google" width={20} height={20} loading="lazy" className="h-5 w-5" />
+                <Image src={LIVER_IMAGES.googleGBadge} alt="Google" width={20} height={20} sizes="20px" quality={75} className="h-5 w-5" />
                 <span className="text-sm font-black text-slate-950">{trust.googleRating.ratingValue} ★</span>
                 <span className="text-xs font-semibold text-slate-500">({trust.googleRating.reviewCount} reviews)</span>
               </div>
               <div className="flex gap-1.5">
-                <button type="button" onClick={() => setReviewIdx((i) => (i - 1 + trust.testimonials.length) % trust.testimonials.length)} className="rounded-full border p-1.5 hover:bg-slate-50"><ChevronLeft className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => setReviewIdx((i) => (i + 1) % trust.testimonials.length)} className="rounded-full border p-1.5 hover:bg-slate-50"><ChevronRight className="h-3.5 w-3.5" /></button>
+                <button type="button" aria-label="Previous testimonial" onClick={() => setReviewIdx((i) => (i - 1 + trust.testimonials.length) % trust.testimonials.length)} className="rounded-full border p-1.5 hover:bg-slate-50"><ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                <button type="button" aria-label="Next testimonial" onClick={() => setReviewIdx((i) => (i + 1) % trust.testimonials.length)} className="rounded-full border p-1.5 hover:bg-slate-50"><ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></button>
               </div>
             </div>
             <div className="mt-4 flex items-start gap-3.5">
-              <img src={activeReview.image} alt={activeReview.name} width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 rounded-full border border-purple-200 object-cover" />
+              <Image src={activeReview.image} alt={activeReview.name} width={56} height={56} sizes="56px" quality={75} className="h-14 w-14 shrink-0 rounded-full border border-purple-200 object-cover" />
               <div>
                 <p className="text-xs font-black text-slate-950">{activeReview.name}</p>
                 <p className="text-[11px] font-bold text-purple-700">{activeReview.service}</p>
@@ -1420,6 +1442,7 @@ export default function LiverFibroscanInteractiveSuite({
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
+                aria-label="Filter FAQs"
                 value={faqQuery}
                 onChange={(e) => setFaqQuery(e.target.value)}
                 placeholder="Filter FAQs..."
@@ -1503,10 +1526,11 @@ export default function LiverFibroscanInteractiveSuite({
           <div className="relative max-w-4xl overflow-hidden rounded-2xl bg-slate-900 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
+              aria-label="Close image preview"
               onClick={() => setLightboxImg(null)}
               className="absolute top-3 right-3 rounded-full bg-white/90 p-2 text-slate-900"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
             <img src={lightboxImg.src} alt={lightboxImg.alt} className="max-h-[80vh] w-auto object-contain" />
             {lightboxImg.caption && <p className="px-4 py-3 text-xs font-semibold text-white">{lightboxImg.caption}</p>}
@@ -1523,8 +1547,8 @@ export default function LiverFibroscanInteractiveSuite({
           <div className="relative max-w-2xl overflow-hidden rounded-2xl bg-white p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <p className="text-sm font-black text-slate-950">{activeCert.name} ({activeCert.code})</p>
-              <button type="button" onClick={() => setActiveCert(null)} className="rounded-full bg-slate-100 p-1.5">
-                <X className="h-4 w-4" />
+              <button type="button" aria-label="Close certificate details" onClick={() => setActiveCert(null)} className="rounded-full bg-slate-100 p-1.5">
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
             <img src={activeCert.certImage} alt={activeCert.name} className="max-h-[70vh] w-full rounded-xl object-contain" />
@@ -1559,8 +1583,8 @@ export default function LiverFibroscanInteractiveSuite({
                     <span className="line-through opacity-70">₹{formatLiverInr(selectedModalItem.mrp)}</span> · {selectedModalItem.fastingWindow}
                   </p>
                 </div>
-                <button type="button" onClick={() => setModalOpen(false)} className="rounded-full bg-white/15 p-1.5 hover:bg-white/25">
-                  <X className="h-4 w-4" />
+                <button type="button" aria-label="Close booking dialog" onClick={() => setModalOpen(false)} className="rounded-full bg-white/15 p-1.5 hover:bg-white/25">
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -1582,11 +1606,12 @@ export default function LiverFibroscanInteractiveSuite({
                     href={submitSuccess.waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-black text-white hover:bg-emerald-700"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-black text-white hover:bg-emerald-800"
                   >
                     <MessageCircle className="h-4 w-4" /> Confirm on WhatsApp
                   </a>
                   <Link
+                    prefetch={false}
                     href="/pay-online"
                     className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-4 py-2.5 text-xs font-extrabold text-purple-900 hover:bg-purple-100"
                   >
@@ -1603,6 +1628,7 @@ export default function LiverFibroscanInteractiveSuite({
                     </label>
                     <input
                       type="text"
+                      aria-label="Patient name"
                       required
                       value={patientName}
                       onChange={(e) => setPatientName(e.target.value)}
@@ -1616,6 +1642,7 @@ export default function LiverFibroscanInteractiveSuite({
                     </label>
                     <input
                       type="tel"
+                      aria-label="Mobile number"
                       required
                       value={patientPhone}
                       onChange={(e) => setPatientPhone(e.target.value)}
@@ -1631,6 +1658,7 @@ export default function LiverFibroscanInteractiveSuite({
                       Preferred Area / Hub
                     </label>
                     <select
+                      aria-label="Select location area"
                       value={patientArea}
                       onChange={(e) => setPatientArea(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-purple-500"
@@ -1646,6 +1674,7 @@ export default function LiverFibroscanInteractiveSuite({
                     </label>
                     <input
                       type="date"
+                      aria-label="Preferred date"
                       value={patientDate}
                       onChange={(e) => setPatientDate(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-purple-500"
@@ -1681,6 +1710,7 @@ export default function LiverFibroscanInteractiveSuite({
                   </label>
                   <input
                     type="email"
+                    aria-label="Email address for PDF copy"
                     value={patientEmail}
                     onChange={(e) => setPatientEmail(e.target.value)}
                     placeholder="name@example.com"

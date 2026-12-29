@@ -48,7 +48,7 @@ export default function HeroBlock({ title, description, locationName, regionName
             {/* LEFT COLUMN: Premium Copy & CTAs */}
             <div className="max-w-2xl relative z-20">
               <Badge variant="slate" className="px-4 py-2 bg-white border-slate-200 text-slate-800 text-sm font-extrabold mb-8">
-                <Shield size={16} className="text-[#E55D87]" /> Premium Diagnostic Center
+                <Shield size={16} className="text-[#be185d]" /> Premium Diagnostic Center
               </Badge>
               
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] mb-6 tracking-tight drop-shadow-sm">
@@ -77,7 +77,7 @@ export default function HeroBlock({ title, description, locationName, regionName
 
               <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-8 border-t border-slate-200">
                 <div className="flex flex-col gap-2">
-                  <Activity size={24} className="text-[#E55D87]" />
+                  <Activity size={24} className="text-[#be185d]" />
                   <span className="font-bold text-slate-800">Advanced<br/>Imaging</span>
                 </div>
                 <div className="flex flex-col gap-2">
@@ -110,6 +110,8 @@ export default function HeroBlock({ title, description, locationName, regionName
                     height={500}
                     className="rounded-[2.5rem] w-full h-auto object-cover aspect-[4/3] lg:aspect-square"
                     priority
+                    fetchPriority="high"
+                    quality={75}
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
                 </div>

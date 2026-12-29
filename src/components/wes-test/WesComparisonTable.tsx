@@ -9,6 +9,7 @@ function MatrixValue({ value, dark = false }: { value: string; dark?: boolean })
   if (value === 'included') {
     return (
       <span
+        role="img"
         className={`inline-flex items-center justify-center w-6 h-6 rounded-full ${
           dark ? 'bg-emerald-400/20 text-emerald-300' : 'bg-emerald-100 text-emerald-700'
         }`}
@@ -21,8 +22,9 @@ function MatrixValue({ value, dark = false }: { value: string; dark?: boolean })
   if (value === 'excluded') {
     return (
       <span
+        role="img"
         className={`inline-flex items-center justify-center w-6 h-6 rounded-full ${
-          dark ? 'text-slate-500' : 'text-slate-300'
+          dark ? 'text-slate-400' : 'text-slate-600'
         }`}
         aria-label="Not included"
       >
@@ -56,6 +58,7 @@ export default function WesComparisonTable() {
         </div>
 
         <Link
+          prefetch={false}
           href="/guides/whole-exome-sequencing-vs-clinical-exome-vs-wgs"
           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 transition shrink-0"
         >

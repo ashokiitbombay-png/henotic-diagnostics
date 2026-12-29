@@ -4,6 +4,7 @@
  * src/components/silos/registry.ts. Route params are mapped to `dexaScanSlug` / `locationSlug`.
  */
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Bone, BookOpen, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
@@ -159,16 +160,19 @@ export default function BoneHealthHubPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {resolvedPillars.map((pillar) => (
               <Link
+                prefetch={false}
                 key={pillar.slug}
                 href={`${DEXA_SILO_BASE_PATH}/${pillar.slug}`}
                 className="group rounded-[2rem] bg-white border border-purple-100 hover:border-purple-300 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all overflow-hidden flex flex-col"
               >
                 <div className="h-44 bg-gradient-to-br from-purple-100/80 via-pink-50/70 to-emerald-50/60 flex items-center justify-center p-4 relative">
-                  <img
+                  <Image
                     src={pillar.cutoutImage || pillar.primaryImage.url}
                     alt={pillar.keyword}
                     width={320}
                     height={220}
+                    sizes="(max-width: 640px) 220px, 260px"
+                    quality={75}
                     className="max-h-36 w-auto object-cover rounded-xl drop-shadow-md group-hover:scale-105 transition"
                   />
                   <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-black">
@@ -195,6 +199,7 @@ export default function BoneHealthHubPage() {
             {/* Comparison Guide Card */}
             {guide && (
               <Link
+                prefetch={false}
                 href={`/guides/${guide.slug}`}
                 className="group rounded-[2rem] bg-gradient-to-br from-slate-950 via-purple-950 to-indigo-950 text-white shadow-xl hover:-translate-y-1 transition-all p-6 flex flex-col justify-between"
               >
@@ -229,6 +234,7 @@ export default function BoneHealthHubPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {STATIC_DEXA_PANELS.map((panel) => (
               <Link
+                prefetch={false}
                 key={panel.code}
                 href={`${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}#panel-${panel.id}`}
                 className="rounded-2xl border border-slate-200 hover:border-purple-300 bg-slate-50/70 hover:bg-purple-50/40 p-5 flex flex-col gap-2 transition"
@@ -266,6 +272,7 @@ export default function BoneHealthHubPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {DEXA_MACRO_REGIONS.map((hub) => (
               <Link
+                prefetch={false}
                 key={hub.slug}
                 href={`${DEXA_SILO_BASE_PATH}/${PRIMARY_DEXA_SLUG}/${hub.slug}`}
                 className="rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-purple-50 hover:border-purple-300 p-5 transition space-y-1.5"
@@ -294,6 +301,7 @@ export default function BoneHealthHubPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {RELATED_BONE_TESTS.map((item) => (
               <Link
+                prefetch={false}
                 key={item.href}
                 href={item.href}
                 className="rounded-xl border border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/40 p-4 transition"

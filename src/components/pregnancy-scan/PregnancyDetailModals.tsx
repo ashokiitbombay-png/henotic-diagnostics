@@ -171,6 +171,7 @@ export function PregnancyProtocolDrawer({
             Book {service.name}
           </button>
           <Link
+            prefetch={false}
             href={service.href}
             onClick={onClose}
             className="min-h-[44px] px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5"

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useState } from 'react';
 import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { DexaAwardItem } from '@/config/dexa-scan';
@@ -121,11 +122,13 @@ export default function DexaAwardsCoverflow({
                 }`}
               >
                 <div className="h-44 sm:h-52 rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-100 p-3 flex items-center justify-center">
-                  <img
+                  <Image
                     src={award.image}
                     alt={`${award.title} - Henotic Diagnostics`}
-                    loading="lazy"
-                    decoding="async"
+                    width={240}
+                    height={250}
+                    sizes="(max-width: 640px) 220px, 260px"
+                    quality={75}
                     className="max-h-full w-auto object-contain"
                   />
                 </div>

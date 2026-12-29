@@ -128,12 +128,12 @@ export default function AboutBookingForm() {
                 <input type="text" name="website" value={formData.website} onChange={handleInputChange} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                   <div>
-                    <label className="block text-xs md:text-sm font-bold text-slate-700 mb-1">Patient Name</label>
-                    <input type="text" name="name" value={formData.name} onChange={handleInputChange} className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E55D87] outline-none transition bg-white shadow-sm font-medium" required />
+                    <label htmlFor="about-booking-name" className="block text-xs md:text-sm font-bold text-slate-700 mb-1">Patient Name</label>
+                    <input id="about-booking-name" type="text" name="name" value={formData.name} onChange={handleInputChange} className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E55D87] outline-none transition bg-white shadow-sm font-medium" required />
                   </div>
                   <div>
-                    <label className="block text-xs md:text-sm font-bold text-slate-700 mb-1">Mobile Number</label>
-                    <input type="tel" name="mobile" value={formData.mobile} onChange={handleInputChange} className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E55D87] outline-none transition bg-white shadow-sm font-medium" required />
+                    <label htmlFor="about-booking-mobile" className="block text-xs md:text-sm font-bold text-slate-700 mb-1">Mobile Number</label>
+                    <input id="about-booking-mobile" type="tel" name="mobile" value={formData.mobile} onChange={handleInputChange} className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E55D87] outline-none transition bg-white shadow-sm font-medium" required />
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-xs md:text-sm font-bold text-slate-700 mb-1">Test Name</label>

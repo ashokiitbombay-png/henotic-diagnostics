@@ -198,6 +198,7 @@ export default async function LocationLocalityPage({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {publishedLinks.map((item) => (
                 <Link
+                  prefetch={false}
                   key={item.href}
                   href={item.href}
                   className="px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-800 hover:border-blue-400 hover:text-blue-700 transition-all flex items-center justify-between gap-2"

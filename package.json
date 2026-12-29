@@ -5,6 +5,13 @@
   "author": "Henotic Diagnostics <info@henoticdiagnostics.com>",
   "license": "UNLICENSED",
   "private": true,
+  "browserslist": [
+    "chrome >= 95",
+    "edge >= 95",
+    "firefox >= 95",
+    "safari >= 15.4",
+    "ios_saf >= 15.4"
+  ],
   "dependencies": {
     "@apollo/client": "^4.2.1",
     "@next/third-parties": "^16.4.6",

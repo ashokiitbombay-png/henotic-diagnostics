@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import {
   Award,
   ChevronDown,
@@ -80,11 +81,14 @@ export default function UltrasoundTrustSections({
 
           <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6 items-center">
             <div className="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[16/10] shadow-lg">
-              <img
+              <Image
                 src={activeStage.image}
                 alt={`${activeStage.title} — Henotic Diagnostics`}
+                width={640}
+                height={400}
+                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+                quality={75}
                 className="w-full h-full object-cover"
-                loading="lazy"
               />
               <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-slate-950/80 text-white text-[11px] font-black uppercase tracking-wider backdrop-blur-sm">
                 Step {activeStage.step} · {activeStage.tag}
@@ -155,11 +159,14 @@ export default function UltrasoundTrustSections({
               className="rounded-[2rem] bg-white border border-purple-100 shadow-sm overflow-hidden flex flex-col sm:flex-row"
             >
               <div className="sm:w-44 bg-gradient-to-br from-purple-100 to-indigo-100 flex items-end justify-center shrink-0">
-                <img
+                <Image
                   src={doc.image}
                   alt={doc.name}
+                  width={200}
+                  height={240}
+                  sizes="(max-width: 640px) 160px, 220px"
+                  quality={75}
                   className="w-40 h-52 sm:w-full sm:h-full object-cover object-top"
-                  loading="lazy"
                 />
               </div>
               <div className="p-5 sm:p-6 space-y-2.5 flex-1">
@@ -205,7 +212,7 @@ export default function UltrasoundTrustSections({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-black text-slate-900 hover:bg-amber-100 transition"
           >
-            <img src={trust.googleGBadge} alt="Google" className="w-4 h-4 object-contain" />
+            <Image src={trust.googleGBadge} alt="Google" width={16} height={16} sizes="16px" quality={75} className="w-4 h-4 object-contain" />
             <span>{trust.googleRating.rating}</span>
             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
             <span className="text-slate-600 font-semibold">
@@ -223,11 +230,14 @@ export default function UltrasoundTrustSections({
               className="group text-left rounded-2xl border border-slate-200 hover:border-purple-400 bg-slate-50/70 hover:bg-white p-4 transition flex flex-col gap-3"
             >
               <div className="flex items-center gap-3">
-                <img
+                <Image
                   src={cert.logo}
                   alt={cert.name}
+                  width={48}
+                  height={48}
+                  sizes="80px"
+                  quality={75}
                   className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100 p-1 shrink-0"
-                  loading="lazy"
                 />
                 <div>
                   <h3 className="text-sm font-black text-slate-900 group-hover:text-purple-800">
@@ -275,11 +285,14 @@ export default function UltrasoundTrustSections({
                 onClick={() => onPreviewAward(activeAward)}
                 className="rounded-2xl overflow-hidden bg-white/10 aspect-[4/3] block"
               >
-                <img
+                <Image
                   src={activeAward.image}
                   alt={activeAward.title}
+                  width={260}
+                  height={195}
+                  sizes="(max-width: 640px) 220px, 260px"
+                  quality={75}
                   className="w-full h-full object-cover hover:scale-105 transition"
-                  loading="lazy"
                 />
               </button>
               <div className="space-y-1.5">
@@ -350,11 +363,14 @@ export default function UltrasoundTrustSections({
               className="rounded-2xl bg-white border border-purple-100 shadow-sm p-5 flex flex-col gap-3"
             >
               <div className="flex items-center gap-3">
-                <img
+                <Image
                   src={t.image}
                   alt={t.name}
+                  width={44}
+                  height={44}
+                  sizes="44px"
+                  quality={75}
                   className="w-11 h-11 rounded-full object-cover border border-purple-200 shrink-0"
-                  loading="lazy"
                 />
                 <div className="min-w-0">
                   <h3 className="text-sm font-black text-slate-900 truncate">{t.name}</h3>

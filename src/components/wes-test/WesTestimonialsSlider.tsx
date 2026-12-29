@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, Star } from 'lucide-react';
 import type { WesGoogleRating, WesTestimonialItem } from '@/config/wes-test';
@@ -46,9 +47,9 @@ export default function WesTestimonialsSlider({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-900 transition"
           >
-            <img src={googleGBadge} alt="Google" width={16} height={16} className="w-4 h-4 object-contain" />
-            <img src={googleWordmarkLogo} alt="Google Reviews" width={54} height={18} className="h-4 w-auto object-contain" />
-            <span className="text-amber-500" aria-hidden="true">★★★★★</span>
+            <Image src={googleGBadge} alt="Google" width={16} height={16} sizes="16px" quality={75} className="w-4 h-4 object-contain" />
+            <Image src={googleWordmarkLogo} alt="Google Reviews" width={54} height={18} sizes="64px" quality={75} className="h-4 w-auto object-contain" />
+            <span className="text-amber-700" aria-hidden="true">★★★★★</span>
             <span>{googleRating.rating} ({googleRating.reviewCount.toLocaleString('en-IN')}+ Reviews)</span>
           </a>
           <h2 id="wes-testimonials-heading" className="text-2xl sm:text-3xl font-black text-slate-950 mt-2.5">
@@ -121,13 +122,13 @@ export default function WesTestimonialsSlider({
               <article className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 h-full flex flex-col justify-between gap-4">
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
+                    <Image
                       src={t.image}
                       alt={t.name}
                       width={48}
                       height={48}
-                      loading="lazy"
-                      decoding="async"
+                      sizes="48px"
+                      quality={75}
                       className="w-12 h-12 rounded-full object-cover object-top border border-purple-200 bg-white shrink-0"
                     />
                     <div className="min-w-0">
@@ -139,7 +140,7 @@ export default function WesTestimonialsSlider({
                 </div>
 
                 <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs font-bold text-slate-600">
-                  <span className="inline-flex items-center gap-0.5 text-amber-500">
+                  <span className="inline-flex items-center gap-0.5 text-amber-700">
                     {Array.from({ length: t.rating }).map((_, i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
                     ))}
@@ -154,7 +155,7 @@ export default function WesTestimonialsSlider({
 
       {/* Pagination Dots Below */}
       {maxIdx > 0 && (
-        <div className="flex items-center justify-center gap-1.5" aria-label="Testimonials pagination">
+        <div role="group" className="flex items-center justify-center gap-1.5" aria-label="Testimonials pagination">
           {Array.from({ length: maxIdx + 1 }).map((_, dotIdx) => {
             const isActive = dotIdx === clampedIdx;
             return (

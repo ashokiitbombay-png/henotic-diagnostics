@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -161,7 +162,7 @@ export default function PathologyInteractiveSuite({ data }: PathologyInteractive
               className="rounded-3xl bg-white/95 border border-rose-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
             >
               <div className="aspect-[16/10] bg-slate-900 relative overflow-hidden">
-                <img src={pkg.imageUrl} alt={pkg.imageAlt} className="w-full h-full object-cover" />
+                <Image src={pkg.imageUrl} alt={pkg.imageAlt} width={640} height={400} sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px" quality={75} className="w-full h-full object-cover" />
                 <span className="absolute top-3 left-3 rounded-full bg-[#881337]/90 text-amber-200 text-[10px] font-black px-2.5 py-1">
                   {pkg.badge}
                 </span>
@@ -298,6 +299,7 @@ export default function PathologyInteractiveSuite({ data }: PathologyInteractive
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
+                aria-label="Search pathology lab tests"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search CBC, TSH, Dengue, Vitamin D..."
@@ -360,7 +362,7 @@ export default function PathologyInteractiveSuite({ data }: PathologyInteractive
                 className="rounded-3xl bg-white/95 border border-slate-200 hover:border-rose-300 overflow-hidden shadow-sm transition flex flex-col"
               >
                 <div className="aspect-[16/9] bg-slate-900 relative overflow-hidden">
-                  <img src={svc.image} alt={svc.imageAlt} className="w-full h-full object-cover" />
+                  <Image src={svc.image} alt={svc.imageAlt} width={400} height={250} sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px" quality={75} className="w-full h-full object-cover" />
                   <span
                     className={`absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-black backdrop-blur-sm ${tube.badgeClass}`}
                   >
@@ -413,6 +415,7 @@ export default function PathologyInteractiveSuite({ data }: PathologyInteractive
                     </button>
                   </div>
                   <Link
+                    prefetch={false}
                     href={svc.href}
                     className="text-[10px] font-bold text-teal-800 hover:text-[#9f1239] inline-flex items-center gap-1 justify-end"
                   >

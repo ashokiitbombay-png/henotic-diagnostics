@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import { Calendar, ChevronDown, Clock, ExternalLink, MapPin, Phone } from 'lucide-react';
 import type {
@@ -100,11 +101,13 @@ export default function LiquidBiopsyFaqAndLocationHub({
       <aside className="lg:col-span-5">
         <div className="rounded-[2rem] bg-white/95 backdrop-blur-xl border border-purple-100 shadow-xl overflow-hidden flex flex-col h-full">
           <div className="relative h-52 w-full bg-slate-900 overflow-hidden">
-            <img
+            <Image
               src={HUB_BUILDING_IMAGE}
               alt="Henotic Diagnostics Sector 15 Kharghar Molecular Oncology & Liquid Biopsy Hub"
-              loading="lazy"
-              decoding="async"
+              width={640}
+              height={400}
+              sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
+              quality={75}
               className="w-full h-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent" />

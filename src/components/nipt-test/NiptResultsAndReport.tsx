@@ -130,7 +130,7 @@ export default function NiptResultsAndReport({
                 download="Henotic-Diagnostics-Sample-NIPT-Report.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Download PDF</span>

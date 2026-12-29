@@ -80,6 +80,7 @@ export default function BlogCard({ post }: BlogCardProps) {
 
   return (
     <Link
+      prefetch={false}
       href={`/blog/${post.slug}`}
       className="group flex flex-col bg-white/80 backdrop-blur-sm rounded-2xl border border-white/60 shadow-md overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-2"
     >
@@ -90,6 +91,7 @@ export default function BlogCard({ post }: BlogCardProps) {
             src={imageSrc}
             alt={imageAlt}
             fill
+            quality={75}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover transition-transform duration-700 group-hover:scale-110"
           />
@@ -148,6 +150,9 @@ export default function BlogCard({ post }: BlogCardProps) {
                 alt={authorName}
                 width={24}
                 height={24}
+                unoptimized={!avatarUrl.includes('cdn.henoticdiagnostics.com') && !avatarUrl.includes('gravatar.com')}
+                sizes="24px"
+                quality={75}
                 className="rounded-full ring-2 ring-blue-100"
               />
             ) : (

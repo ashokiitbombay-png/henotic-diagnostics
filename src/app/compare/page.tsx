@@ -87,7 +87,7 @@ export default function ComparisonsListingPage() {
             aria-label="Breadcrumb"
             className="flex items-center justify-center gap-2 text-sm text-blue-200/70 mb-8"
           >
-            <Link href="/" className="hover:text-white transition-colors">
+            <Link prefetch={false} href="/" className="hover:text-white transition-colors">
               Home
             </Link>
             <ChevronRight size={14} className="opacity-50" />
@@ -155,6 +155,7 @@ export default function ComparisonsListingPage() {
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {categoryComparisons.map((comparison) => (
                     <Link
+                      prefetch={false}
                       key={comparison.slug}
                       href={`/compare/${comparison.slug}`}
                       className="group relative bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-100/80 shadow-lg shadow-slate-200/30 hover:shadow-xl hover:border-blue-200 hover:-translate-y-1 transition-all overflow-hidden"
@@ -230,6 +231,7 @@ export default function ComparisonsListingPage() {
                 history.
               </p>
               <Link
+                prefetch={false}
                 href="/contact#booking"
                 className="inline-flex items-center gap-3 bg-white text-blue-700 font-black px-10 py-4 rounded-2xl shadow-xl shadow-black/20 hover:shadow-2xl hover:-translate-y-0.5 transition-all text-lg"
               >

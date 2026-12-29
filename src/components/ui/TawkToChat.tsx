@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { scheduleAfterInteractionOrDelay } from '@/lib/analytics/defer-third-party';
 
 /**
  * Tawk.to Live Chat Widget — Henotic Diagnostics
@@ -32,32 +33,35 @@ export default function TawkToChat() {
       return;
     }
 
-    // Prevent duplicate loading
-    if ((window as any).__tawk_loaded) return;
-    (window as any).__tawk_loaded = true;
+    return scheduleAfterInteractionOrDelay(() => {
+      const w = window as unknown as Record<string, any>;
+      // Prevent duplicate loading
+      if (w.__tawk_loaded) return;
+      w.__tawk_loaded = true;
 
-    const Tawk_API: any = ((window as any).Tawk_API = (window as any).Tawk_API || {});
-    (window as any).Tawk_LoadStart = new Date();
+      const Tawk_API: any = (w.Tawk_API = w.Tawk_API || {});
+      w.Tawk_LoadStart = new Date();
 
-    // Position: bottom-RIGHT, above the WhatsApp + Call stack
-    // Desktop: WhatsApp stack ends at ~156px from bottom → place Tawk at 170px
-    // Mobile: WhatsApp stack ends at ~208px from bottom → place Tawk at 220px
-    Tawk_API.customStyle = {
-      visibility: {
-        desktop: { position: 'br', xOffset: 20, yOffset: 170 },
-        mobile:  { position: 'br', xOffset: 10, yOffset: 220 },
-      },
-    };
+      // Position: bottom-RIGHT, above the WhatsApp + Call stack
+      // Desktop: WhatsApp stack ends at ~156px from bottom → place Tawk at 170px
+      // Mobile: WhatsApp stack ends at ~208px from bottom → place Tawk at 220px
+      Tawk_API.customStyle = {
+        visibility: {
+          desktop: { position: 'br', xOffset: 20, yOffset: 170 },
+          mobile:  { position: 'br', xOffset: 10, yOffset: 220 },
+        },
+      };
 
-    const s1 = document.createElement('script');
-    s1.async = true;
-    s1.src = `https://embed.tawk.to/${tawkId}/${widgetId}`;
-    s1.charset = 'UTF-8';
-    s1.setAttribute('crossorigin', '*');
+      const s1 = document.createElement('script');
+      s1.async = true;
+      s1.src = `https://embed.tawk.to/${tawkId}/${widgetId}`;
+      s1.charset = 'UTF-8';
+      s1.setAttribute('crossorigin', '*');
 
-    const s0 = document.getElementsByTagName('script')[0];
-    s0?.parentNode?.insertBefore(s1, s0);
-  }, []);
+      const s0 = document.getElementsByTagName('script')[0];
+      s0?.parentNode?.insertBefore(s1, s0);
+    }, 4000);
+  }, [tawkId, widgetId]);
 
   return null;
 }

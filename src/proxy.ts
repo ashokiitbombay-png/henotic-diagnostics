@@ -140,10 +140,10 @@ export const config = {
      * - _next/image (image optimization files)
      * - booking-system (static portal)
      * - seo-image-optimizer (static tool)
-     * - favicon.ico, icon.svg, manifest.json, sw.js
+     * - favicon.ico, icon.svg, manifest.json, sw.js, workbox-*.js
      * - robots.txt, sitemap*.xml
      * - static files with extensions (.png, .jpg, .webp, .avif, .svg, .woff2, .css, .js, etc.)
      */
-    '/((?!api|_next/static|_next/image|booking-system|seo-image-optimizer|favicon\\.ico|icon\\.svg|manifest\\.json|sw\\.js|robots\\.txt|sitemap.*|.*\\.(?:png|jpg|jpeg|webp|avif|svg|ico|js|css|woff2|xml|json|txt)$).*)',
+    '/((?!api|_next/static|_next/image|booking-system|seo-image-optimizer|favicon\\.ico|icon\\.svg|manifest\\.json|sw\\.js|workbox-.*\\.js|robots\\.txt|sitemap.*|.*\\.(?:png|jpg|jpeg|webp|avif|svg|ico|js|css|woff2|xml|json|txt)$).*)',
   ],
 };

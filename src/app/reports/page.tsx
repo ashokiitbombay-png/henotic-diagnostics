@@ -70,8 +70,13 @@ function Toast({ message, onClose }: { message: string; onClose: () => void }) {
       <div className="flex items-center gap-3 rounded-2xl bg-slate-900/95 backdrop-blur-xl px-6 py-4 text-white shadow-2xl border border-white/10">
         <AlertCircle size={18} className="text-amber-400 shrink-0" />
         <span className="text-sm font-bold">{message}</span>
-        <button onClick={onClose} className="ml-2 text-white/60 hover:text-white transition-colors">
-          <X size={16} />
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Dismiss notification"
+          className="ml-2 text-white/85 hover:text-white transition-colors"
+        >
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
     </div>

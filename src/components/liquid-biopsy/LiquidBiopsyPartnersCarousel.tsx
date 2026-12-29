@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { Award, ChevronLeft, ChevronRight, HeartHandshake, Pause, Play } from 'lucide-react';
 import type { LiquidBiopsyPartnerLogo } from '@/config/liquid-biopsy';
@@ -157,13 +158,13 @@ function MovingLogoCarousel({
                 className="group w-[195px] sm:w-[228px] shrink-0 rounded-2xl bg-white border border-slate-200/80 hover:border-indigo-200 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-[0_14px_30px_-10px_rgba(15,23,42,0.12)] hover:-translate-y-1 transition-all duration-300 p-4 flex flex-col items-center justify-between text-center"
               >
                 <div className="w-full h-20 sm:h-24 flex items-center justify-center px-2">
-                  <img
+                  <Image
                     src={item.logo}
                     alt={`${item.name} - ${item.role}`}
                     width={200}
                     height={90}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="200px"
+                    quality={75}
                     className="max-h-14 sm:max-h-16 max-w-full w-auto object-contain group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
@@ -268,12 +269,12 @@ export default function LiquidBiopsyPartnersCarousel({
         </div>
 
         <div className="max-w-3xl mx-auto grid grid-cols-3 rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_16px_36px_-12px_rgba(15,23,42,0.22)]">
-          <div className="bg-[#4ba355] text-white py-5 sm:py-7 px-2 sm:px-6 flex flex-col items-center justify-center text-center">
+          <div className="bg-[#2b7a36] text-white py-5 sm:py-7 px-2 sm:px-6 flex flex-col items-center justify-center text-center">
             <span className="text-2xl sm:text-4xl lg:text-[42px] font-black tracking-tight leading-none">100+</span>
             <span className="mt-1.5 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.18em] text-white/95">CITIES</span>
             <span className="hidden sm:block text-[10px] font-medium text-white/80 mt-1">Ambient cfDNA Pickup</span>
           </div>
-          <div className="bg-[#5468c4] text-white py-5 sm:py-7 px-2 sm:px-6 flex flex-col items-center justify-center text-center">
+          <div className="bg-[#3d4fae] text-white py-5 sm:py-7 px-2 sm:px-6 flex flex-col items-center justify-center text-center">
             <span className="text-2xl sm:text-4xl lg:text-[42px] font-black tracking-tight leading-none">100+</span>
             <span className="mt-1.5 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.18em] text-white/95">HOSPITALS</span>
             <span className="hidden sm:block text-[10px] font-medium text-white/80 mt-1">Clinical Network</span>
