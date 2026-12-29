@@ -156,4 +156,17 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
     expect(deploySh).toContain('src/workers/build-coverage.ts');
     expect(deploySh).toContain('src/workers/check-partner-expiry.ts');
   });
+
+  it('hardens prune-isr-cache.sh against active route-cache ENOENT races and configures PM2 logrotate', () => {
+    const pruneSh = readRepoFile('deploy/gcp-vm/prune-isr-cache.sh');
+    expect(pruneSh).toContain('MAX_ISR_CACHE_MB="${MAX_ISR_CACHE_MB:-4096}"');
+    expect(pruneSh).toContain('TARGET_ISR_CACHE_MB="${TARGET_ISR_CACHE_MB:-2560}"');
+    expect(pruneSh).toContain('MIN_EVICT_AGE_MINUTES="${MIN_EVICT_AGE_MINUTES:-15}"');
+    expect(pruneSh).toContain('-mindepth 4 -mmin "+${MIN_EVICT_AGE_MINUTES}" -type d -empty -delete');
+    expect(pruneSh).toContain('if (min_cutoff > 0 && max_mtime[stem] >= min_cutoff) continue');
+
+    expect(deploySh).toContain('/etc/logrotate.d/henotic-pm2');
+    expect(deploySh).toContain('copytruncate');
+    expect(deploySh).toContain('maxsize 25M');
+  });
 });

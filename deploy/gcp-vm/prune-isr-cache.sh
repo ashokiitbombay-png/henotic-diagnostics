@@ -12,8 +12,9 @@ APP_DIR="${APP_DIR:-/var/www/henotic-diagnostics}"
 CURRENT_LINK="$APP_DIR/current"
 RELEASES_DIR="$APP_DIR/.live-releases"
 
-MAX_ISR_CACHE_MB="${MAX_ISR_CACHE_MB:-1536}"
-TARGET_ISR_CACHE_MB="${TARGET_ISR_CACHE_MB:-1024}"
+MAX_ISR_CACHE_MB="${MAX_ISR_CACHE_MB:-4096}"
+TARGET_ISR_CACHE_MB="${TARGET_ISR_CACHE_MB:-2560}"
+MIN_EVICT_AGE_MINUTES="${MIN_EVICT_AGE_MINUTES:-15}"
 INACTIVE_ISR_CAP_MB="${INACTIVE_ISR_CAP_MB:-128}"
 INACTIVE_ISR_TARGET_MB="${INACTIVE_ISR_TARGET_MB:-64}"
 MAX_AGE_DAYS="${MAX_AGE_DAYS:-7}"
@@ -47,8 +48,8 @@ INODE_PCT="$(df -Pi "$DF_TARGET" | awk 'NR==2 {gsub(/%/, "", $5); print $5 + 0}'
 ACTIVE_CAP_MB="$MAX_ISR_CACHE_MB"
 ACTIVE_TARGET_MB="$TARGET_ISR_CACHE_MB"
 if (( DISK_PCT >= DISK_WARN_PCT || INODE_PCT >= INODE_WARN_PCT )); then
-  (( ACTIVE_CAP_MB > 768 )) && ACTIVE_CAP_MB=768
-  (( ACTIVE_TARGET_MB > 384 )) && ACTIVE_TARGET_MB=384
+  (( ACTIVE_CAP_MB > 1024 )) && ACTIVE_CAP_MB=1024
+  (( ACTIVE_TARGET_MB > 512 )) && ACTIVE_TARGET_MB=512
   if sudo -n test -d /var/cache/nginx/henotic 2>/dev/null || [[ -d /var/cache/nginx/henotic ]]; then
     sudo -n find /var/cache/nginx/henotic -type f -mmin +120 -delete 2>/dev/null || find /var/cache/nginx/henotic -type f -mmin +120 -delete 2>/dev/null || true
   fi
@@ -108,13 +109,29 @@ list_release_cache_files() {
 
 cleanup_empty_cache_dirs() {
   local release_dir="$1"
+  local role="${2:-inactive}"
+  local route_cache_dir="$release_dir/.next/server/route-cache"
   local d
-  for d in \
-    "$release_dir/.next/server/route-cache" \
-    "$release_dir/.next/cache" \
-    "$release_dir/.next/server/app/services"; do
-    [[ -d "$d" ]] && find "$d" -mindepth 1 -type d -empty -delete 2>/dev/null || true
-  done
+
+  if [[ "$role" == "active" ]]; then
+    # Never delete top-level route-cache shard roots (APP_PAGE, APP_PAGE/<hash>, APP_PAGE/<hash>/$)
+    # or recently touched directories while henotic-web may be mid-write.
+    if [[ -d "$route_cache_dir" ]]; then
+      find "$route_cache_dir" -mindepth 4 -mmin "+${MIN_EVICT_AGE_MINUTES}" -type d -empty -delete 2>/dev/null || true
+    fi
+    for d in \
+      "$release_dir/.next/cache" \
+      "$release_dir/.next/server/app/services"; do
+      [[ -d "$d" ]] && find "$d" -mindepth 1 -mmin "+${MIN_EVICT_AGE_MINUTES}" -type d -empty -delete 2>/dev/null || true
+    done
+  else
+    for d in \
+      "$route_cache_dir" \
+      "$release_dir/.next/cache" \
+      "$release_dir/.next/server/app/services"; do
+      [[ -d "$d" ]] && find "$d" -mindepth 1 -type d -empty -delete 2>/dev/null || true
+    done
+  fi
 }
 
 emergency_clear_release_caches() {
@@ -139,7 +156,7 @@ emergency_clear_release_caches() {
       -name '*.body' \
     \) -delete 2>/dev/null || true
   fi
-  cleanup_empty_cache_dirs "$release_dir"
+  cleanup_empty_cache_dirs "$release_dir" "emergency"
 
   if [[ -d /var/cache/nginx/henotic ]]; then
     find /var/cache/nginx/henotic -type f -delete 2>/dev/null || true
@@ -226,7 +243,12 @@ prune_release_caches() {
   target_kb=$(( target_mb * 1024 ))
 
   if (( current_kb > cap_kb )); then
-    list_release_cache_files "$release_dir" | awk -F'\t' '
+    local min_cutoff=0
+    if [[ "$role" == "active" ]] && (( MIN_EVICT_AGE_MINUTES > 0 )); then
+      min_cutoff=$(( now_epoch - MIN_EVICT_AGE_MINUTES * 60 ))
+    fi
+
+    list_release_cache_files "$release_dir" | awk -F'\t' -v min_cutoff="$min_cutoff" '
       function get_stem(p,   s) {
         s = p
         if (s ~ /\.prefetch\.rsc$/) { sub(/\.prefetch\.rsc$/, "", s); return s }
@@ -255,6 +277,7 @@ prune_release_caches() {
       }
       END {
         for (stem in max_mtime) {
+          if (min_cutoff > 0 && max_mtime[stem] >= min_cutoff) continue
           printf "%.3f\t%d\t%s\n", max_mtime[stem], stem_bytes[stem], files[stem]
         }
       }
@@ -281,7 +304,7 @@ prune_release_caches() {
     fi
   fi
 
-  cleanup_empty_cache_dirs "$release_dir"
+  cleanup_empty_cache_dirs "$release_dir" "$role"
 
   local after_kb after_mb
   after_kb="$(release_cache_size_kb "$release_dir")"

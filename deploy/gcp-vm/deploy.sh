@@ -307,6 +307,20 @@ remove_cron_job() {
 if sudo -n true 2>/dev/null; then
   sudo -n install -m 0755 "$APP_DIR/deploy/gcp-vm/prune-isr-cache.sh" /usr/local/bin/prune-isr-cache.sh
   printf '%s\n' \
+    '/var/log/pm2/*.log {' \
+    '    daily' \
+    '    rotate 7' \
+    '    maxsize 25M' \
+    '    compress' \
+    '    delaycompress' \
+    '    missingok' \
+    '    notifempty' \
+    '    copytruncate' \
+    '}' \
+    | sudo -n tee /etc/logrotate.d/henotic-pm2 >/dev/null
+  sudo -n chown root:root /etc/logrotate.d/henotic-pm2
+  sudo -n chmod 0644 /etc/logrotate.d/henotic-pm2
+  printf '%s\n' \
     'SHELL=/bin/bash' \
     'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' \
     '*/10 * * * * root /usr/local/bin/prune-isr-cache.sh >> /var/log/pm2/isr-prune.log 2>&1' \
