@@ -107,6 +107,11 @@ else
 fi
 
 echo ""
+echo "▸ Cloudflare Edge Cache Purge (Optional)"
+check_var CLOUDFLARE_ZONE_ID optional
+check_var CLOUDFLARE_API_TOKEN optional
+
+echo ""
 echo "▸ Razorpay Card Gateway (Optional — Direct UPI & ICICI IMPS/NEFT Live)"
 check_var NEXT_PUBLIC_RAZORPAY_KEY_ID optional
 check_var RAZORPAY_KEY_SECRET optional
@@ -189,6 +194,14 @@ elif [[ "$(classify_val "${UPSTASH_REDIS_REST_URL:-}")" == "CONFIGURED" && "$(cl
   [[ "$upstash_code" != "200" ]] && ISSUES=$((ISSUES + 1))
 else
   echo "  • Redis (PING): SKIPPED (neither REDIS_URL nor UPSTASH_REDIS_REST_* configured)"
+fi
+
+if [[ "$(classify_val "${CLOUDFLARE_ZONE_ID:-}")" == "CONFIGURED" && "$(classify_val "${CLOUDFLARE_API_TOKEN:-}")" == "CONFIGURED" ]]; then
+  cf_zone_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}" || echo "000")"
+  echo "  • Cloudflare Zone API: HTTP $cf_zone_code"
+  [[ "$cf_zone_code" != "200" ]] && ISSUES=$((ISSUES + 1))
+else
+  echo "  • Cloudflare Zone API: SKIPPED (optional — Nginx & Redis purge active)"
 fi
 
 echo ""

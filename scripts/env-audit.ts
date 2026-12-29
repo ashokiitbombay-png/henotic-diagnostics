@@ -44,6 +44,13 @@ const GROUPS: GroupSpec[] = [
     ],
   },
   {
+    title: 'Cloudflare Edge Cache Purge (Optional)',
+    vars: [
+      { name: 'CLOUDFLARE_ZONE_ID', required: false },
+      { name: 'CLOUDFLARE_API_TOKEN', required: false },
+    ],
+  },
+  {
     title: 'Razorpay Card Gateway (Optional — Direct UPI & ICICI IMPS/NEFT Live)',
     vars: [
       { name: 'NEXT_PUBLIC_RAZORPAY_KEY_ID', required: false },
@@ -218,6 +225,20 @@ async function main(): Promise<void> {
   } else {
     console.log('  • Redis Coordination:    MISSING (set REDIS_URL or UPSTASH_REDIS_REST_*)');
     issues++;
+  }
+
+  if (
+    classifyEnv(process.env.CLOUDFLARE_ZONE_ID) === 'CONFIGURED' &&
+    classifyEnv(process.env.CLOUDFLARE_API_TOKEN) === 'CONFIGURED'
+  ) {
+    const cfZoneUrl = `https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(process.env.CLOUDFLARE_ZONE_ID as string)}`;
+    const cfStatus = await checkHttpHealth(cfZoneUrl, {
+      Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
+    });
+    console.log(`  • Cloudflare Zone API:   ${cfStatus} (api.cloudflare.com)`);
+    if (cfStatus !== 'HTTP 200') issues++;
+  } else {
+    console.log('  • Cloudflare Zone API:   SKIPPED (optional — Nginx & Redis purge active)');
   }
 
   console.log('\n' + '═'.repeat(64));

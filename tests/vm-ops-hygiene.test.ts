@@ -168,5 +168,10 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
     expect(deploySh).toContain('/etc/logrotate.d/henotic-pm2');
     expect(deploySh).toContain('copytruncate');
     expect(deploySh).toContain('maxsize 25M');
+
+    const auditEnvSh = readRepoFile('deploy/gcp-vm/audit-prod-env.sh');
+    expect(auditEnvSh).toContain('check_var CLOUDFLARE_ZONE_ID optional');
+    expect(auditEnvSh).toContain('check_var CLOUDFLARE_API_TOKEN optional');
+    expect(auditEnvSh).toContain('Cloudflare Zone API');
   });
 });

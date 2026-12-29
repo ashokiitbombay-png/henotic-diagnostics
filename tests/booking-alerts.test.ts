@@ -773,6 +773,9 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
     expect(globalCsp).toContain('https://www.google.com');
     expect(globalCsp).toContain("media-src 'self' https://cdn.henoticdiagnostics.com");
     expect(globalCsp).toContain('https://ep2.adtrafficquality.google');
+    expect(globalCsp).toContain('https://static.cloudflareinsights.com');
+    expect(globalCsp).toContain('https://cloudflareinsights.com');
+    expect(globalCsp).toContain('https://c.bing.com');
     expect(globalCsp).toContain("object-src 'none'");
     expect(globalCsp).toContain("frame-ancestors 'none'");
     expect(toolCsp).toContain("worker-src 'self' blob:");
