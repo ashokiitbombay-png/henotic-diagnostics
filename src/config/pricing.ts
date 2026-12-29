@@ -35,7 +35,7 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'breast-mri', serviceName: 'Bilateral Breast MRI', henoticPrice: 14500, marketPrice: 19000, savings: 24, currency: 'INR', category: 'MRI' },
 
   // ────────────────────────────────────
-  // CT SCAN SERVICES (8)
+  // CT SCAN SERVICES (27)
   // ────────────────────────────────────
   { serviceSlug: 'ct-scan', serviceName: 'CT Scan', henoticPrice: 4500, marketPrice: 6500, savings: 31, currency: 'INR', category: 'CT Scan' },
   { serviceSlug: 'ct-brain', serviceName: 'CT Brain', henoticPrice: 3500, marketPrice: 4500, savings: 22, currency: 'INR', category: 'CT Scan' },
@@ -45,6 +45,25 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'ct-pulmonary-angiography', serviceName: 'CT Pulmonary Angiography', henoticPrice: 10500, marketPrice: 15000, savings: 30, currency: 'INR', category: 'CT Scan' },
   { serviceSlug: 'contrast-ct-scan', serviceName: 'CT Scan with Contrast', henoticPrice: 6500, marketPrice: 8500, savings: 24, currency: 'INR', category: 'CT Scan' },
   { serviceSlug: 'whole-body-ct-scan', serviceName: 'Whole Body CT Scan', henoticPrice: 18500, marketPrice: 25000, savings: 26, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'hrct-scan', serviceName: 'HRCT Scan', henoticPrice: 4500, marketPrice: 6500, savings: 31, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-neck', serviceName: 'CT Neck', henoticPrice: 4250, marketPrice: 6000, savings: 29, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-face', serviceName: 'CT Face', henoticPrice: 4250, marketPrice: 6000, savings: 29, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-orbit', serviceName: 'CT Orbit', henoticPrice: 2500, marketPrice: 3800, savings: 34, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-pns', serviceName: 'CT PNS', henoticPrice: 3000, marketPrice: 4500, savings: 33, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-temporal-bone', serviceName: 'CT Temporal Bone', henoticPrice: 5250, marketPrice: 7500, savings: 30, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-spine', serviceName: 'CT Spine', henoticPrice: 4250, marketPrice: 6000, savings: 29, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'chest-ct-scan', serviceName: 'Chest CT Scan', henoticPrice: 4250, marketPrice: 6000, savings: 29, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'abdomen-ct-scan', serviceName: 'Abdomen CT Scan', henoticPrice: 4250, marketPrice: 6000, savings: 29, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-kub', serviceName: 'CT KUB', henoticPrice: 6050, marketPrice: 8500, savings: 29, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'cardiac-ct-scan', serviceName: 'Cardiac CT Scan', henoticPrice: 7000, marketPrice: 10000, savings: 30, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-angiography', serviceName: 'CT Angiography', henoticPrice: 9700, marketPrice: 13500, savings: 28, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-enterography', serviceName: 'CT Enterography', henoticPrice: 9700, marketPrice: 13500, savings: 28, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-colonography', serviceName: 'CT Colonography', henoticPrice: 7250, marketPrice: 10500, savings: 31, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-urology', serviceName: 'CT Urology', henoticPrice: 9700, marketPrice: 13500, savings: 28, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-guided-biopsy', serviceName: 'CT Guided Biopsy', henoticPrice: 26000, marketPrice: 35000, savings: 26, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'ct-guided-fnac', serviceName: 'CT Guided FNAC', henoticPrice: 26000, marketPrice: 35000, savings: 26, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'low-dose-ct', serviceName: 'Low Dose CT', henoticPrice: 3050, marketPrice: 4500, savings: 32, currency: 'INR', category: 'CT Scan' },
+  { serviceSlug: 'lung-cancer-screening-ct', serviceName: 'Lung Cancer Screening CT', henoticPrice: 4000, marketPrice: 6000, savings: 33, currency: 'INR', category: 'CT Scan' },
 
   // ────────────────────────────────────
   // PET CT & NUCLEAR MEDICINE (37)
@@ -506,6 +525,18 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { serviceSlug: 'fertility-genetic-test', serviceName: 'Fertility Genetic Test Panel', henoticPrice: 8500, marketPrice: 12000, savings: 29, currency: 'INR', category: 'Genetic Testing' },
   { serviceSlug: 'reproductive-genetics', serviceName: 'Reproductive Genetics Panel', henoticPrice: 9500, marketPrice: 13500, savings: 30, currency: 'INR', category: 'Genetic Testing' },
   { serviceSlug: 'fetal-genetic-testing', serviceName: 'Fetal Genetic Testing Panel', henoticPrice: 12500, marketPrice: 17500, savings: 29, currency: 'INR', category: 'Genetic Testing' },
+
+  // ────────────────────────────────────
+  // HEALTH CHECKUPS (8)
+  // ────────────────────────────────────
+  { serviceSlug: 'master-health-checkup', serviceName: 'Master Health Checkup', henoticPrice: 3800, marketPrice: 7500, savings: 49, currency: 'INR', category: 'Health Checkups' },
+  { serviceSlug: 'women-health-checkup', serviceName: 'Women Health Checkup', henoticPrice: 2500, marketPrice: 5000, savings: 50, currency: 'INR', category: 'Health Checkups' },
+  { serviceSlug: 'men-health-checkup', serviceName: 'Men Health Checkup', henoticPrice: 1650, marketPrice: 3500, savings: 53, currency: 'INR', category: 'Health Checkups' },
+  { serviceSlug: 'senior-citizen-health-checkup', serviceName: 'Senior Citizen Health Checkup', henoticPrice: 2500, marketPrice: 5000, savings: 50, currency: 'INR', category: 'Health Checkups' },
+  { serviceSlug: 'corporate-health-checkup', serviceName: 'Corporate Health Checkup', henoticPrice: 2500, marketPrice: 5000, savings: 50, currency: 'INR', category: 'Health Checkups' },
+  { serviceSlug: 'heart-health-checkup', serviceName: 'Heart Health Checkup', henoticPrice: 3800, marketPrice: 7500, savings: 49, currency: 'INR', category: 'Health Checkups' },
+  { serviceSlug: 'diabetes-health-checkup', serviceName: 'Diabetes Health Checkup', henoticPrice: 1650, marketPrice: 3500, savings: 53, currency: 'INR', category: 'Health Checkups' },
+  { serviceSlug: 'cancer-screening', serviceName: 'Cancer Screening Package', henoticPrice: 3500, marketPrice: 6500, savings: 46, currency: 'INR', category: 'Health Checkups' },
 ];
 
 // ────────────────────────────────────

@@ -3,7 +3,7 @@
  * one legacy region (350 unique nodes, deprecated `mumbai-suburban` + duplicate Raigad
  * nodes excluded), plus the 8 macro-hub slugs.
  */
-import { REGION_LOCATIONS, REGION_NAMES } from '@/config/locations';
+import { REGION_LOCATIONS, REGION_NAMES, LOCATION_DATABASE } from '@/config/locations';
 import { DEPRECATED_REGIONS, DUPLICATE_RAIGAD_LOCATIONS } from '@/lib/seo/indexing-policy';
 import { LEGACY_REGION_TO_MACRO, MACRO_TO_LEGACY_REGION } from '@/config/taxonomy/generic-categories';
 
@@ -15,6 +15,20 @@ export const MUMBAI_SUB_MACRO_REGIONS = new Set<string>([
 ]);
 
 let memo: Map<string, string> | null = null;
+let pincodeMemo: Map<string, string> | null = null;
+
+/** locality slug -> pincode string (supports single or dual PINs like '400703 / 400705') */
+export function getPincodeForLocation(locationSlug: string): string | undefined {
+  if (!pincodeMemo) {
+    pincodeMemo = new Map<string, string>();
+    for (const loc of LOCATION_DATABASE) {
+      if (loc.pincode) {
+        pincodeMemo.set(loc.slug.toLowerCase(), loc.pincode);
+      }
+    }
+  }
+  return pincodeMemo.get(locationSlug.toLowerCase());
+}
 
 /** locality slug -> legacy region key */
 export function getLocationRegionMap(): Map<string, string> {

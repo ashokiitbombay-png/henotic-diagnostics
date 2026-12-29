@@ -52,6 +52,7 @@ import {
   classifyLocationSlug,
   getAllLocalitySlugs,
   getMacroHubSlugs,
+  getPincodeForLocation,
   getRegionForLocation,
 } from '@/lib/pseo/locations-index';
 
@@ -254,7 +255,13 @@ export function getLocationNodes(category: string, service: string): L4Node[] {
     })),
     ...getAllLocalitySlugs().map((slug) => {
       const region = getRegionForLocation(slug)!;
-      return { slug, kind: 'locality' as const, region, macroRegion: toMacroSlug(region) };
+      return {
+        slug,
+        kind: 'locality' as const,
+        region,
+        macroRegion: toMacroSlug(region),
+        pincode: getPincodeForLocation(slug),
+      };
     }),
   ];
 }

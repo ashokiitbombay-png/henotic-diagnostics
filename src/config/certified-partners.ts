@@ -783,7 +783,12 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
   ) {
     return 'dexa';
   }
-  if (s.includes('mammography') || s.includes('tomosynthesis') || s.includes('sonomammography')) {
+  if (
+    s.includes('mammography') ||
+    s.includes('tomosynthesis') ||
+    s.includes('sonomammography') ||
+    s.includes('breast-diagnostics')
+  ) {
     return 'mammography';
   }
   if (
@@ -826,7 +831,9 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
     s.includes('lung-perfusion') ||
     s.includes('gastric-emptying') ||
     s.includes('hepatobiliary') ||
-    s.includes('gfr-test')
+    s.includes('gfr-test') ||
+    s === 'renal-scan' ||
+    s === 'renal-function-scan'
   ) {
     return 'pet-ct';
   }
@@ -898,7 +905,9 @@ export function mapServiceSlugToCategory(serviceSlug: string): PartnerServiceCat
     s.includes('target-scan') ||
     s.includes('level-2') ||
     s.includes('guided-fnac') ||
-    s.includes('guided-biopsy')
+    s.includes('guided-biopsy') ||
+    s.includes('deep-vein-thrombosis') ||
+    s.includes('dvt')
   ) {
     return 'ultrasound';
   }

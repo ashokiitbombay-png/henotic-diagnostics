@@ -5,7 +5,7 @@ import {
   QUALITY_GATE_VERSION,
   QUALITY_RULES,
 } from '@/lib/pseo/quality-gate';
-import type { PublishedPageRecord } from '@/lib/queries/published-pages';
+import { listAllPages, type PublishedPageRecord } from '@/lib/queries/published-pages';
 
 const BASE_RECORD: PublishedPageRecord = {
   path: '/services/ct-scans/ct-scan/kharghar',
@@ -108,5 +108,24 @@ describe('Single-source quality gate (src/lib/pseo/quality-gate.ts)', () => {
         { hasActivePartner: true, priceINR: 4500, hasNamedReviewer: true },
       ).failedRules,
     ).toContain('canonical-depth');
+  });
+
+  it('passes verified-price across every service in all 20 categories and attaches PIN to generic-silo localities', () => {
+    const hubsAndServices = listAllPages({ includeLocations: false });
+    const priceFailures = hubsAndServices.filter((rec) =>
+      evaluatePublishedPageQuality(rec).failedRules.includes('verified-price'),
+    );
+    expect(priceFailures).toEqual([]);
+
+    const echoKharghar = listAllPages().find(
+      (rec) => rec.path === '/services/cardiology/2d-echo/navi-mumbai/kharghar',
+    );
+    expect(echoKharghar).toBeDefined();
+    expect(echoKharghar?.pincode).toBe('410210');
+
+    const verdict = evaluatePublishedPageQuality(echoKharghar!);
+    expect(verdict.pass).toBe(true);
+    expect(verdict.score).toBe(100);
+    expect(verdict.failedRules).toEqual([]);
   });
 });

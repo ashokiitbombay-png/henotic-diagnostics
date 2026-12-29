@@ -185,8 +185,8 @@ export function getConfirmedPartnersForLocation(input: {
   maxAgeDays?: number;
   now?: Date;
 }): ConfirmedPartnerMatch[] {
-  const cleanPin = (input.pincode || '').trim();
-  if (!/^\d{6}$/.test(cleanPin)) return [];
+  const requestedPins = (input.pincode || '').match(/\b\d{6}\b/g) ?? [];
+  if (requestedPins.length === 0) return [];
 
   const maxAgeDays = input.maxAgeDays ?? PARTNER_VERIFICATION_MAX_AGE_DAYS;
   const now = input.now ?? new Date();
@@ -196,7 +196,7 @@ export function getConfirmedPartnersForLocation(input: {
   for (const partner of listPartners()) {
     if (!partner.isActive) continue;
     if (!isPartnerVerificationFresh(partner.verifiedAt, maxAgeDays, now)) continue;
-    if (!partner.confirmedServiceablePincodes.includes(cleanPin)) continue;
+    if (!requestedPins.some((pin) => partner.confirmedServiceablePincodes.includes(pin))) continue;
     if (category !== 'default' && !partner.serviceCategories.includes(category)) continue;
 
     const distanceKm =

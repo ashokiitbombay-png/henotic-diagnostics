@@ -13,8 +13,17 @@ const BOT_UA = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/b
 
 async function checkLive(baseUrl: string) {
   const base = baseUrl.replace(/\/+$/, '');
-  const fetchManual = (p: string) =>
-    fetch(`${base}${p}`, { headers: { 'user-agent': BOT_UA }, redirect: 'manual' });
+  const fetchManual = async (p: string) => {
+    const res = await fetch(`${base}${p}`, {
+      headers: { 'user-agent': BOT_UA },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+    });
+    const status = res.status;
+    const location = res.headers.get('location') || '';
+    res.body?.cancel().catch(() => {});
+    return { status, location };
+  };
 
   const expect200 = [
     '/services',
@@ -60,6 +69,21 @@ async function checkLive(baseUrl: string) {
     '/locations/navi-mumbai/kharghar',
     '/llms.txt',
     '/llms-full.txt',
+    '/sitemaps/services-liver-fibroscan.xml',
+    '/sitemaps/services-interventional-cardiology.xml',
+    '/sitemaps/services-cardiology.xml',
+    '/sitemaps/services-genomic-sequencing.xml',
+    '/sitemaps/services-microbiome-testing.xml',
+    '/sitemaps/services-urology-tests.xml',
+    '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan/navi-mumbai/kharghar',
+    '/services/cardiology/interventional-cardiology/coronary-angioplasty/navi-mumbai/kharghar',
+    '/services/cardiology/2d-echo/navi-mumbai/kharghar',
+    '/services/urology-tests/uroflowmetry/navi-mumbai/kharghar',
+    '/services/microbiome-testing/16s-rrna-sequencing/navi-mumbai/kharghar',
+    '/services/genomic-sequencing/whole-genome-sequencing/navi-mumbai/kharghar',
+    '/pay-online',
+    '/reports',
+    '/api/products/feed',
   ];
 
   const expect301 = [
@@ -89,6 +113,8 @@ async function checkLive(baseUrl: string) {
     '/sitemaps/genetics-core.xml',
     '/sitemaps/wes-locations/navi-mumbai.xml',
     '/sitemaps/bone-health-core.xml',
+    '/services/liver-tests/fibroscan',
+    '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan/mumbai/andheri',
   ];
 
   const expect404 = [
@@ -106,42 +132,53 @@ async function checkLive(baseUrl: string) {
   const failures: string[] = [];
   let checked = 0;
 
-  for (const p of expect200) {
+  async function runPool<T>(items: T[], concurrency: number, worker: (item: T) => Promise<void>) {
+    let idx = 0;
+    const runners = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+      while (idx < items.length) {
+        const item = items[idx++];
+        await worker(item);
+      }
+    });
+    await Promise.all(runners);
+  }
+
+  await runPool(expect200, 6, async (p) => {
     const res = await fetchManual(p);
     checked++;
     if (res.status !== 200) failures.push(`200 FAIL ${p}: got ${res.status}`);
-  }
+  });
 
-  for (const p of expect301) {
+  await runPool(expect301, 6, async (p) => {
     const res = await fetchManual(p);
     checked++;
     if (res.status !== 301) {
       failures.push(`301 FAIL ${p}: got ${res.status}`);
-      continue;
+      return;
     }
-    const loc = res.headers.get('location') || '';
+    const loc = res.location;
     const targetPath = loc ? (loc.startsWith('http') ? new URL(loc).pathname : loc) : '';
     if (!targetPath) {
       failures.push(`301 FAIL ${p}: missing Location header`);
-      continue;
+      return;
     }
     const hop2 = await fetchManual(targetPath);
     if (hop2.status !== 200) {
       failures.push(`HOP2 FAIL ${p} -> ${targetPath}: got ${hop2.status}`);
     }
-  }
+  });
 
-  for (const p of expect404) {
+  await runPool(expect404, 6, async (p) => {
     const res = await fetchManual(p);
     checked++;
     if (res.status !== 404) failures.push(`404 FAIL ${p}: got ${res.status}`);
-  }
+  });
 
-  for (const p of expect410) {
+  await runPool(expect410, 6, async (p) => {
     const res = await fetchManual(p);
     checked++;
     if (res.status !== 410) failures.push(`410 FAIL ${p}: got ${res.status}`);
-  }
+  });
 
   return { checked, failures };
 }

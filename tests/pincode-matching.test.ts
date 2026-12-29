@@ -4,6 +4,7 @@ import {
   isPartnerVerificationFresh,
   PARTNER_VERIFICATION_MAX_AGE_DAYS,
 } from '@/lib/pseo/partner-coverage';
+import { mapServiceSlugToCategory } from '@/config/certified-partners';
 
 describe('Confirmed-Pincode Partner Coverage Matching', () => {
   it('excludes partners from different pincodes even when geographically nearby', () => {
@@ -58,5 +59,24 @@ describe('Confirmed-Pincode Partner Coverage Matching', () => {
       now: staleNow,
     });
     expect(staleMatches).toEqual([]);
+  });
+
+  it('matches dual-PIN location strings strictly against confirmed partner PINs and maps specialty slugs accurately', () => {
+    const turbheMatches = getConfirmedPartnersForLocation({
+      serviceSlug: 'blood-test',
+      pincode: '400703 / 400705',
+    });
+    expect(turbheMatches.length).toBeGreaterThan(0);
+    for (const m of turbheMatches) {
+      expect(
+        m.partner.confirmedServiceablePincodes.includes('400703') ||
+          m.partner.confirmedServiceablePincodes.includes('400705'),
+      ).toBe(true);
+    }
+
+    expect(mapServiceSlugToCategory('deep-vein-thrombosis-scan')).toBe('ultrasound');
+    expect(mapServiceSlugToCategory('breast-diagnostics')).toBe('mammography');
+    expect(mapServiceSlugToCategory('renal-scan')).toBe('pet-ct');
+    expect(mapServiceSlugToCategory('renal-function-scan')).toBe('pet-ct');
   });
 });
