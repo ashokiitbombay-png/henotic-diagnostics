@@ -68,6 +68,26 @@ rm -rf "$APP_DIR/.next" || true
 echo "📦 Installing production & build dependencies..."
 NODE_ENV=development npm ci
 
+# Purge stale Payload CMS JSON cached in Redis (wp:payload:*) before Next.js build so SSG/warm fetches read fresh CMS data
+if [[ -n "${REDIS_URL:-}" ]] && command -v redis-cli >/dev/null 2>&1; then
+  REDIS_HOSTPORT="$(node -e 'try{const u=new URL(process.argv[1]);console.log(`${u.hostname}|${u.port||6379}|${decodeURIComponent(u.password||"")}`);}catch{}' "$REDIS_URL" || true)"
+  if [[ -n "$REDIS_HOSTPORT" ]]; then
+    IFS='|' read -r REDIS_HOST REDIS_PORT REDIS_PASS <<< "$REDIS_HOSTPORT"
+    DELETED_PAYLOAD_KEYS=0
+    if [[ -n "$REDIS_PASS" ]]; then
+      export REDISCLI_AUTH="$REDIS_PASS"
+    fi
+    while IFS= read -r rkey; do
+      if [[ -n "$rkey" ]]; then
+        redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" --no-auth-warning UNLINK "$rkey" >/dev/null 2>&1 || true
+        DELETED_PAYLOAD_KEYS=$((DELETED_PAYLOAD_KEYS + 1))
+      fi
+    done < <(redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" --no-auth-warning --scan --pattern 'wp:payload:*' 2>/dev/null || true)
+    unset REDISCLI_AUTH REDIS_PASS
+    echo "🧹 Flushed ${DELETED_PAYLOAD_KEYS} stale Redis wp:payload:* cache key(s) prior to build"
+  fi
+fi
+
 echo "🏗️ Building Next.js standalone production bundle..."
 NODE_OPTIONS="--max-old-space-size=4096" NEXT_TELEMETRY_DISABLED=1 npm run build
 

@@ -10,6 +10,25 @@ import { purgeNginxAndEdgeCache, resolvePathsForContent } from '@/lib/cache/ngin
 import { broadcastRouteCacheFlush } from '@/lib/pseo/route-action-cache';
 
 /**
+ * Purges Redis cache keys written by `src/lib/payload/client.ts`
+ * (`wp:payload:<collection>:*` and `wp:payload:globals:<globalSlug>`).
+ */
+async function purgePayloadSiloCache(
+  collections: string[],
+  globalSlug?: string,
+): Promise<number> {
+  let deleted = 0;
+  for (const collection of collections) {
+    deleted += await wpCachePurgeByPrefix(`payload:${collection}`);
+  }
+  if (globalSlug) {
+    const ok = await wpCacheInvalidate('payload:globals', globalSlug);
+    if (ok) deleted += 1;
+  }
+  return deleted;
+}
+
+/**
  * Enhanced ISR Revalidation API
  * 
  * Supports five modes:
@@ -55,15 +74,17 @@ export async function POST(request: NextRequest) {
       const deletedPosts = await wpCachePurgeByPrefix('post');
       const deletedPages = await wpCachePurgeByPrefix('page');
       const deletedPostLists = await wpCachePurgeByPrefix('posts');
+      const deletedPayload = await wpCachePurgeByPrefix('payload');
 
       // Purge all mirrored failsafe items on disk and memory
       const failsafeCleared = clearFailsafeData();
 
-      // Tag-based purge — covers ALL PSEO pages without enumerating paths
-      revalidateTag(CACHE_TAGS.servicesList, 'max');
-      revalidateTag(CACHE_TAGS.postsList, 'max');
-      revalidateTag(CACHE_TAGS.conditionsList, 'max');
-      revalidateTag(CACHE_TAGS.siteConfig, 'max');
+      // Tag-based purge — covers ALL PSEO & Payload silo pages without enumerating paths
+      for (const cacheTag of Object.values(CACHE_TAGS)) {
+        if (typeof cacheTag === 'string') {
+          revalidateTag(cacheTag, 'max');
+        }
+      }
 
       // Also revalidate layout paths for safety
       revalidatePath('/services', 'layout');
@@ -83,6 +104,7 @@ export async function POST(request: NextRequest) {
           posts: deletedPosts,
           pages: deletedPages,
           postLists: deletedPostLists,
+          payload: deletedPayload,
         },
         now: Date.now()
       });
@@ -247,6 +269,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 7: Genetic Testing & WES 4-Level Silo Cascade ─────────────
     if (geneticSilo === true || geneticTestSlug || (locationSlug && !allergySilo && !allergyTestSlug && !niptSilo && !niptTestSlug && !dexaSilo && !dexaScanSlug && !liquidBiopsySilo && !liquidBiopsySlug && !healthCheckupSilo && !healthCheckupSlug && !ultrasoundSilo && !ultrasoundSlug && !pregnancySilo && !pregnancySlug && !dopplerSilo && !dopplerSlug && !diagnosticSilo && !diagnosticSlug && !pathologySilo && !pathologySlug && !breastSilo && !breastSlug && !fertilitySilo && !fertilitySlug && !mriSilo && !mriSlug && !petCtSilo && !petCtSlug)) {
       const targetPaths: string[] = ['/services/genetic-testing'];
+      await purgePayloadSiloCache(['wes-pages', 'wes-panels', 'genetic-services'], 'wes-trust');
       revalidateTag(CACHE_TAGS.wesTests, 'max');
       revalidateTag(CACHE_TAGS.geneticSilo, 'max');
 
@@ -278,6 +301,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 8: Allergy Testing & Specific IgE 4-Level Silo Cascade ────
     if (allergySilo === true || allergyTestSlug) {
       const targetPaths: string[] = ['/services/allergy-testing'];
+      await purgePayloadSiloCache(['allergy-pages', 'allergy-panels'], 'allergy-trust');
       revalidateTag(CACHE_TAGS.allergyTests, 'max');
       revalidateTag(CACHE_TAGS.allergySilo, 'max');
 
@@ -308,6 +332,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 9: NIPT & Prenatal Genetic Screening 4-Level Silo Cascade ─
     if (niptSilo === true || niptTestSlug) {
       const targetPaths: string[] = ['/services/prenatal-testing'];
+      await purgePayloadSiloCache(['nipt-pages', 'nipt-panels'], 'nipt-trust');
       revalidateTag(CACHE_TAGS.niptTests, 'max');
       revalidateTag(CACHE_TAGS.niptSilo, 'max');
 
@@ -338,6 +363,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 10: Bone Health & DEXA Scan 4-Level Silo Cascade ──────────
     if (dexaSilo === true || dexaScanSlug) {
       const targetPaths: string[] = ['/services/bone-health'];
+      await purgePayloadSiloCache(['dexa-pages', 'dexa-panels'], 'dexa-trust');
       revalidateTag(CACHE_TAGS.dexaScans, 'max');
       revalidateTag(CACHE_TAGS.dexaSilo, 'max');
 
@@ -368,6 +394,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 11: Liquid Biopsy NGS 4-Level Silo Cascade ───────────────
     if (liquidBiopsySilo === true || liquidBiopsySlug) {
       const targetPaths: string[] = ['/services/liquid-biopsy'];
+      await purgePayloadSiloCache(['liquid-biopsy-pages', 'liquid-biopsy-panels'], 'liquid-biopsy-trust');
       revalidateTag(CACHE_TAGS.liquidBiopsy, 'max');
       revalidateTag(CACHE_TAGS.liquidBiopsySilo, 'max');
 
@@ -398,6 +425,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 12: Health Checkups 4-Level Silo Cascade ─────────────────
     if (healthCheckupSilo === true || healthCheckupSlug) {
       const targetPaths: string[] = ['/services/health-checkups'];
+      await purgePayloadSiloCache(['health-checkup-pages', 'health-packages'], 'health-checkup-trust');
       revalidateTag(CACHE_TAGS.healthPackages, 'max');
       revalidateTag(CACHE_TAGS.healthCheckupSilo, 'max');
 
@@ -428,6 +456,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 13: Ultrasound & Sonography 4-Level Silo Cascade ─────────
     if (ultrasoundSilo === true || ultrasoundSlug) {
       const targetPaths: string[] = ['/services/ultrasound-sonography'];
+      await purgePayloadSiloCache(['ultrasound-pages', 'ultrasound-panels'], 'ultrasound-trust');
       revalidateTag(CACHE_TAGS.ultrasoundScans, 'max');
       revalidateTag(CACHE_TAGS.ultrasoundSilo, 'max');
 
@@ -458,6 +487,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 14: Pregnancy & Fetal Medicine 4-Level Silo Cascade ──────
     if (pregnancySilo === true || pregnancySlug) {
       const targetPaths: string[] = ['/services/pregnancy-fetal-medicine'];
+      await purgePayloadSiloCache(['pregnancy-pages', 'pregnancy-panels'], 'pregnancy-trust');
       revalidateTag(CACHE_TAGS.pregnancyScans, 'max');
       revalidateTag(CACHE_TAGS.pregnancySilo, 'max');
 
@@ -488,6 +518,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 16: Diagnostic Services 4-Level Silo Cascade ──────────────
     if (diagnosticSilo === true || diagnosticSlug) {
       const targetPaths: string[] = ['/services/diagnostic-services'];
+      await purgePayloadSiloCache(['diagnostic-pages', 'diagnostic-panels'], 'diagnostic-trust');
       revalidateTag(CACHE_TAGS.diagnosticServices, 'max');
       revalidateTag(CACHE_TAGS.diagnosticSilo, 'max');
 
@@ -516,6 +547,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 15: Doppler Studies 4-Level Silo Cascade ─────────────────
     if (dopplerSilo === true || dopplerSlug) {
       const targetPaths: string[] = ['/services/doppler-studies'];
+      await purgePayloadSiloCache(['doppler-pages', 'doppler-panels'], 'doppler-trust');
       revalidateTag(CACHE_TAGS.dopplerScans, 'max');
       revalidateTag(CACHE_TAGS.dopplerSilo, 'max');
 
@@ -546,6 +578,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 17: Pathology & Lab Tests 4-Level Silo Cascade ───────────
     if (pathologySilo === true || pathologySlug) {
       const targetPaths: string[] = ['/services/pathology-lab-tests'];
+      await purgePayloadSiloCache(['pathology-pages', 'pathology-panels'], 'pathology-trust');
       revalidateTag(CACHE_TAGS.pathologyTests, 'max');
       revalidateTag(CACHE_TAGS.pathologySilo, 'max');
 
@@ -576,6 +609,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 18: Breast Imaging & 3D Mammography 4-Level Silo Cascade ──
     if (breastSilo === true || breastSlug) {
       const targetPaths: string[] = ['/services/breast-imaging'];
+      await purgePayloadSiloCache(['breast-pages', 'breast-packages'], 'breast-trust');
       revalidateTag(CACHE_TAGS.breastImaging, 'max');
       revalidateTag(CACHE_TAGS.breastSilo, 'max');
 
@@ -606,6 +640,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 19: Women's Health & Fertility Services 4-Level Silo Cascade ──
     if (fertilitySilo === true || fertilitySlug) {
       const targetPaths: string[] = ['/services/womens-fertility'];
+      await purgePayloadSiloCache(['fertility-pages', 'fertility-packages'], 'fertility-trust');
       revalidateTag(CACHE_TAGS.fertilityServices, 'max');
       revalidateTag(CACHE_TAGS.fertilitySilo, 'max');
 
@@ -636,6 +671,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 20: MRI Services 4-Level Silo Cascade ─────────────────────
     if (mriSilo === true || mriSlug) {
       const targetPaths: string[] = ['/services/mri-services'];
+      await purgePayloadSiloCache(['mri-pages', 'mri-scans'], 'mri-trust');
       revalidateTag(CACHE_TAGS.mriPages, 'max');
       revalidateTag(CACHE_TAGS.mriTrust, 'max');
       revalidateTag(CACHE_TAGS.mriSilo, 'max');
@@ -668,6 +704,7 @@ export async function POST(request: NextRequest) {
     // ── Mode 21: PET CT & Nuclear Medicine 5-Level Silo Cascade ─────────
     if (petCtSilo === true || petCtSlug) {
       const targetPaths: string[] = ['/services/pet-ct-scans'];
+      await purgePayloadSiloCache(['pet-ct-pages', 'pet-ct-scans'], 'pet-ct-trust');
       revalidateTag(CACHE_TAGS.petCtScans, 'max');
       revalidateTag(CACHE_TAGS.petCtSilo, 'max');
 

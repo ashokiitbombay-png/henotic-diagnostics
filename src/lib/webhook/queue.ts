@@ -115,6 +115,7 @@ export async function flushAndProcess(type: string): Promise<{
 
     // ── Smart Threshold Decision ─────────────────────────────────────
     if (type === 'service') {
+      await wpCachePurgeByPrefix('payload:specialty-silo-services');
       if (slugs.length >= FULL_PURGE_THRESHOLD) {
         // Too many — full purge is cheaper than individual tag invalidations
         await wpCachePurgeByPrefix('service');
@@ -138,81 +139,212 @@ export async function flushAndProcess(type: string): Promise<{
       return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
     }
 
-    if (type === 'health-packages') {
-      revalidateTag(CACHE_TAGS.healthPackages, 'max');
-      const edgePurge = await purgeNginxAndEdgeCache(resolvePathsForContent('health-packages', ''));
-      console.log(`✅ [Queue] Tag-invalidated health packages suite`);
-      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
-    }
-
-    if (type === 'health-checkup-page') {
-      for (const slug of slugs) {
-        revalidateTag(CACHE_TAGS.service(slug), 'max');
+    const siloFlushMap: Record<
+      string,
+      {
+        collections: string[];
+        globalSlug: string;
+        tags: string[];
+        isPage?: boolean;
+        extraPageTag?: (slug: string) => string;
       }
-      revalidateTag(CACHE_TAGS.healthPackages, 'max');
-      const edgePurge = await purgeNginxAndEdgeCache(
-        slugs.flatMap((slug) => resolvePathsForContent('health-checkup-page', slug))
-      );
-      console.log(`✅ [Queue] Tag-invalidated ${slugs.length} health checkup page(s)`);
-      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
-    }
+    > = {
+      'health-packages': {
+        collections: ['health-packages'],
+        globalSlug: 'health-checkup-trust',
+        tags: [CACHE_TAGS.healthPackages, CACHE_TAGS.healthCheckupSilo],
+      },
+      'health-checkup-page': {
+        collections: ['health-checkup-pages'],
+        globalSlug: 'health-checkup-trust',
+        tags: [CACHE_TAGS.healthPackages, CACHE_TAGS.healthCheckupSilo],
+        isPage: true,
+      },
+      'nipt-tests': {
+        collections: ['nipt-panels'],
+        globalSlug: 'nipt-trust',
+        tags: [CACHE_TAGS.niptTests, CACHE_TAGS.niptSilo],
+      },
+      'nipt-page': {
+        collections: ['nipt-pages'],
+        globalSlug: 'nipt-trust',
+        tags: [CACHE_TAGS.niptTests, CACHE_TAGS.niptSilo],
+        isPage: true,
+      },
+      'dexa-scans': {
+        collections: ['dexa-panels'],
+        globalSlug: 'dexa-trust',
+        tags: [CACHE_TAGS.dexaScans, CACHE_TAGS.dexaSilo],
+      },
+      'dexa-page': {
+        collections: ['dexa-pages'],
+        globalSlug: 'dexa-trust',
+        tags: [CACHE_TAGS.dexaScans, CACHE_TAGS.dexaSilo],
+        isPage: true,
+      },
+      'allergy-tests': {
+        collections: ['allergy-panels'],
+        globalSlug: 'allergy-trust',
+        tags: [CACHE_TAGS.allergyTests, CACHE_TAGS.allergySilo],
+      },
+      'allergy-page': {
+        collections: ['allergy-pages'],
+        globalSlug: 'allergy-trust',
+        tags: [CACHE_TAGS.allergyTests, CACHE_TAGS.allergySilo],
+        isPage: true,
+      },
+      'liquid-biopsy': {
+        collections: ['liquid-biopsy-panels'],
+        globalSlug: 'liquid-biopsy-trust',
+        tags: [CACHE_TAGS.liquidBiopsy, CACHE_TAGS.liquidBiopsySilo],
+      },
+      'liquid-biopsy-page': {
+        collections: ['liquid-biopsy-pages'],
+        globalSlug: 'liquid-biopsy-trust',
+        tags: [CACHE_TAGS.liquidBiopsy, CACHE_TAGS.liquidBiopsySilo],
+        isPage: true,
+      },
+      'wes-tests': {
+        collections: ['wes-panels'],
+        globalSlug: 'wes-trust',
+        tags: [CACHE_TAGS.wesTests, CACHE_TAGS.geneticSilo],
+      },
+      'wes-page': {
+        collections: ['wes-pages', 'genetic-services'],
+        globalSlug: 'wes-trust',
+        tags: [CACHE_TAGS.wesTests, CACHE_TAGS.geneticSilo],
+        isPage: true,
+      },
+      'ultrasound-scans': {
+        collections: ['ultrasound-panels'],
+        globalSlug: 'ultrasound-trust',
+        tags: [CACHE_TAGS.ultrasoundScans, CACHE_TAGS.ultrasoundSilo],
+      },
+      'ultrasound-page': {
+        collections: ['ultrasound-pages'],
+        globalSlug: 'ultrasound-trust',
+        tags: [CACHE_TAGS.ultrasoundScans, CACHE_TAGS.ultrasoundSilo],
+        isPage: true,
+      },
+      'pregnancy-scans': {
+        collections: ['pregnancy-panels'],
+        globalSlug: 'pregnancy-trust',
+        tags: [CACHE_TAGS.pregnancyScans, CACHE_TAGS.pregnancySilo],
+      },
+      'pregnancy-page': {
+        collections: ['pregnancy-pages'],
+        globalSlug: 'pregnancy-trust',
+        tags: [CACHE_TAGS.pregnancyScans, CACHE_TAGS.pregnancySilo],
+        isPage: true,
+      },
+      'doppler-scans': {
+        collections: ['doppler-panels'],
+        globalSlug: 'doppler-trust',
+        tags: [CACHE_TAGS.dopplerScans, CACHE_TAGS.dopplerSilo],
+      },
+      'doppler-page': {
+        collections: ['doppler-pages'],
+        globalSlug: 'doppler-trust',
+        tags: [CACHE_TAGS.dopplerScans, CACHE_TAGS.dopplerSilo],
+        isPage: true,
+      },
+      'diagnostic-services': {
+        collections: ['diagnostic-panels'],
+        globalSlug: 'diagnostic-trust',
+        tags: [CACHE_TAGS.diagnosticServices, CACHE_TAGS.diagnosticSilo],
+      },
+      'diagnostic-page': {
+        collections: ['diagnostic-pages'],
+        globalSlug: 'diagnostic-trust',
+        tags: [CACHE_TAGS.diagnosticServices, CACHE_TAGS.diagnosticSilo],
+        isPage: true,
+      },
+      'pathology-tests': {
+        collections: ['pathology-panels'],
+        globalSlug: 'pathology-trust',
+        tags: [CACHE_TAGS.pathologyTests, CACHE_TAGS.pathologySilo],
+      },
+      'pathology-page': {
+        collections: ['pathology-pages'],
+        globalSlug: 'pathology-trust',
+        tags: [CACHE_TAGS.pathologyTests, CACHE_TAGS.pathologySilo],
+        isPage: true,
+      },
+      'breast-imaging': {
+        collections: ['breast-packages'],
+        globalSlug: 'breast-trust',
+        tags: [CACHE_TAGS.breastImaging, CACHE_TAGS.breastSilo],
+      },
+      'breast-page': {
+        collections: ['breast-pages'],
+        globalSlug: 'breast-trust',
+        tags: [CACHE_TAGS.breastImaging, CACHE_TAGS.breastSilo],
+        isPage: true,
+      },
+      'fertility-services': {
+        collections: ['fertility-packages'],
+        globalSlug: 'fertility-trust',
+        tags: [CACHE_TAGS.fertilityServices, CACHE_TAGS.fertilitySilo],
+      },
+      'fertility-page': {
+        collections: ['fertility-pages'],
+        globalSlug: 'fertility-trust',
+        tags: [CACHE_TAGS.fertilityServices, CACHE_TAGS.fertilitySilo],
+        isPage: true,
+      },
+      'mri-services': {
+        collections: ['mri-scans'],
+        globalSlug: 'mri-trust',
+        tags: [CACHE_TAGS.mriPages, CACHE_TAGS.mriTrust, CACHE_TAGS.mriSilo],
+      },
+      'mri-page': {
+        collections: ['mri-pages'],
+        globalSlug: 'mri-trust',
+        tags: [CACHE_TAGS.mriPages, CACHE_TAGS.mriSilo],
+        isPage: true,
+        extraPageTag: (slug) => CACHE_TAGS.mriPage(slug),
+      },
+      'interventional-cardiology': {
+        collections: ['interventional-cardiology-procedures'],
+        globalSlug: 'interventional-cardiology-trust',
+        tags: [
+          CACHE_TAGS.interventionalCardiology,
+          CACHE_TAGS.interventionalCardiologyTrust,
+          CACHE_TAGS.interventionalCardiologySilo,
+        ],
+      },
+      'interventional-cardiology-page': {
+        collections: ['interventional-cardiology-pages'],
+        globalSlug: 'interventional-cardiology-trust',
+        tags: [CACHE_TAGS.interventionalCardiology, CACHE_TAGS.interventionalCardiologySilo],
+        isPage: true,
+        extraPageTag: (slug) => CACHE_TAGS.interventionalCardiologyPage(slug),
+      },
+    };
 
-    if (type === 'nipt-tests') {
-      revalidateTag(CACHE_TAGS.niptTests, 'max');
-      const edgePurge = await purgeNginxAndEdgeCache(resolvePathsForContent('nipt-tests', ''));
-      console.log(`✅ [Queue] Tag-invalidated NIPT tests suite`);
-      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
-    }
-
-    if (type === 'nipt-page') {
-      for (const slug of slugs) {
-        revalidateTag(CACHE_TAGS.service(slug), 'max');
+    const siloConfig = siloFlushMap[type];
+    if (siloConfig) {
+      for (const collection of siloConfig.collections) {
+        await wpCachePurgeByPrefix(`payload:${collection}`);
       }
-      revalidateTag(CACHE_TAGS.niptTests, 'max');
-      const edgePurge = await purgeNginxAndEdgeCache(
-        slugs.flatMap((slug) => resolvePathsForContent('nipt-page', slug))
-      );
-      console.log(`✅ [Queue] Tag-invalidated ${slugs.length} NIPT authority page(s)`);
-      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
-    }
-
-    if (type === 'dexa-scans') {
-      revalidateTag(CACHE_TAGS.dexaScans, 'max');
-      const edgePurge = await purgeNginxAndEdgeCache(resolvePathsForContent('dexa-scans', ''));
-      console.log(`✅ [Queue] Tag-invalidated DEXA scan authority suite`);
-      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
-    }
-
-    if (type === 'dexa-page') {
-      for (const slug of slugs) {
-        revalidateTag(CACHE_TAGS.service(slug), 'max');
+      await wpCacheInvalidate('payload:globals', siloConfig.globalSlug);
+      if (siloConfig.isPage) {
+        for (const slug of slugs) {
+          if (siloConfig.extraPageTag) {
+            revalidateTag(siloConfig.extraPageTag(slug), 'max');
+          }
+          revalidateTag(CACHE_TAGS.service(slug), 'max');
+        }
       }
-      revalidateTag(CACHE_TAGS.dexaScans, 'max');
-      const edgePurge = await purgeNginxAndEdgeCache(
-        slugs.flatMap((slug) => resolvePathsForContent('dexa-page', slug))
-      );
-      console.log(`✅ [Queue] Tag-invalidated ${slugs.length} DEXA authority page(s)`);
-      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
-    }
-
-    if (type === 'wes-tests') {
-      revalidateTag(CACHE_TAGS.wesTests, 'max');
-      revalidateTag(CACHE_TAGS.geneticSilo, 'max');
-      const edgePurge = await purgeNginxAndEdgeCache(resolvePathsForContent('wes-tests', ''));
-      console.log(`✅ [Queue] Tag-invalidated WES / Genetic Testing suite`);
-      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
-    }
-
-    if (type === 'wes-page') {
-      for (const slug of slugs) {
-        revalidateTag(CACHE_TAGS.service(slug), 'max');
+      for (const t of siloConfig.tags) {
+        revalidateTag(t, 'max');
       }
-      revalidateTag(CACHE_TAGS.wesTests, 'max');
-      revalidateTag(CACHE_TAGS.geneticSilo, 'max');
       const edgePurge = await purgeNginxAndEdgeCache(
-        slugs.flatMap((slug) => resolvePathsForContent('wes-page', slug))
+        siloConfig.isPage
+          ? slugs.flatMap((slug) => resolvePathsForContent(type, slug))
+          : resolvePathsForContent(type, '')
       );
-      console.log(`✅ [Queue] Tag-invalidated ${slugs.length} WES pillar page(s)`);
+      console.log(`✅ [Queue] Tag-invalidated ${type} (${slugs.length} slug(s)) + Payload Redis cache`);
       return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
     }
 
@@ -225,31 +357,6 @@ export async function flushAndProcess(type: string): Promise<{
         slugs.flatMap((slug) => resolvePathsForContent('genetic-silo', slug))
       );
       console.log(`✅ [Queue] Tag-invalidated ${slugs.length} genetic silo location/region node(s)`);
-      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
-    }
-
-    if (type === 'interventional-cardiology') {
-      revalidateTag(CACHE_TAGS.interventionalCardiology, 'max');
-      revalidateTag(CACHE_TAGS.interventionalCardiologyTrust, 'max');
-      revalidateTag(CACHE_TAGS.interventionalCardiologySilo, 'max');
-      const edgePurge = await purgeNginxAndEdgeCache(
-        resolvePathsForContent('interventional-cardiology', ''),
-      );
-      console.log(`✅ [Queue] Tag-invalidated interventional cardiology suite`);
-      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
-    }
-
-    if (type === 'interventional-cardiology-page') {
-      for (const slug of slugs) {
-        revalidateTag(CACHE_TAGS.interventionalCardiologyPage(slug), 'max');
-        revalidateTag(CACHE_TAGS.service(slug), 'max');
-      }
-      revalidateTag(CACHE_TAGS.interventionalCardiology, 'max');
-      revalidateTag(CACHE_TAGS.interventionalCardiologySilo, 'max');
-      const edgePurge = await purgeNginxAndEdgeCache(
-        slugs.flatMap((slug) => resolvePathsForContent('interventional-cardiology-page', slug)),
-      );
-      console.log(`✅ [Queue] Tag-invalidated ${slugs.length} interventional cardiology page(s)`);
       return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
     }
 
@@ -269,6 +376,8 @@ export async function flushAndProcess(type: string): Promise<{
     }
 
     if (type === 'page') {
+      await wpCachePurgeByPrefix('payload:specialty-silo-categories');
+      await wpCachePurgeByPrefix('payload:specialty-silo-guides');
       for (const slug of slugs) {
         await wpCacheInvalidate('page', `/${slug}`);
         revalidateTag(CACHE_TAGS.page(`/${slug}`), 'max');
