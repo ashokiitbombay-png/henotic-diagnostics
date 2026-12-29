@@ -9,6 +9,7 @@ import { CACHE_TAGS } from '@/lib/cache/tags';
 import { getRedis } from '@/lib/cache/redis';
 import { deleteFailsafeData } from '@/lib/wordpress/failsafeStore';
 import { purgeNginxAndEdgeCache, resolvePathsForContent } from '@/lib/cache/nginx-purge';
+import { broadcastRouteCacheFlush } from '@/lib/pseo/route-action-cache';
 
 // ── CMS Source Detection ─────────────────────────────────────────────────
 
@@ -125,6 +126,10 @@ function normalizePayload(source: CMSSource, body: Record<string, unknown>): Nor
       regions: 'genetic-silo',
       'diagnostic-centers': 'genetic-silo',
       'medical-reviewers': 'wes-tests',
+      partners: 'governance-partners',
+      'partner-services': 'governance-partners',
+      'slug-redirects': 'governance-routes',
+      'published-pages': 'governance-routes',
     };
 
     return {
@@ -447,8 +452,21 @@ export async function POST(request: NextRequest) {
       revalidateTag(CACHE_TAGS.liquidBiopsySilo, 'max');
       revalidateTag(CACHE_TAGS.location(slug), 'max');
     } else if (contentType === 'wes-tests') {
+      await wpCachePurgeByPrefix('payload:medical-reviewers');
       revalidateTag(CACHE_TAGS.wesTests, 'max');
       revalidateTag(CACHE_TAGS.geneticSilo, 'max');
+    } else if (contentType === 'governance-partners') {
+      await wpCachePurgeByPrefix('payload:partners');
+      await wpCachePurgeByPrefix('payload:partner-services');
+      revalidateTag(CACHE_TAGS.servicesList, 'max');
+      revalidateTag(CACHE_TAGS.locationsList, 'max');
+      await broadcastRouteCacheFlush({ reason: 'cms-governance-partners' });
+    } else if (contentType === 'governance-routes') {
+      await wpCachePurgeByPrefix('payload:slug-redirects');
+      await wpCachePurgeByPrefix('payload:published-pages');
+      revalidateTag('route-status', 'max');
+      revalidateTag('sitemaps', 'max');
+      await broadcastRouteCacheFlush({ reason: 'cms-governance-routes' });
     } else if (contentType === 'wes-page') {
       revalidateTag(CACHE_TAGS.service(slug), 'max');
       revalidateTag(CACHE_TAGS.wesTests, 'max');

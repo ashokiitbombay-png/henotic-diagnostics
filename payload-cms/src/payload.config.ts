@@ -12,6 +12,14 @@ import { Locations } from './collections/Locations';
 import { PrescriptionUploads } from './collections/PrescriptionUploads';
 import { BookingLeads } from './collections/BookingLeads';
 import {
+  Partners,
+  PartnerServices,
+  MedicalReviewers,
+  SlugRedirects,
+  PublishedPages,
+  StaffAuditLogs,
+} from './collections/governanceCollections';
+import {
   HealthPackages,
   HealthCheckupPages,
   NiptPanels,
@@ -132,6 +140,12 @@ export default buildConfig({
     Locations,
     PrescriptionUploads,
     BookingLeads,
+    Partners,
+    PartnerServices,
+    MedicalReviewers,
+    SlugRedirects,
+    PublishedPages,
+    StaffAuditLogs,
   ],
   globals: [
     HealthCheckupTrust,

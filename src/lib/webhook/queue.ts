@@ -3,6 +3,7 @@ import { getRedis } from '@/lib/cache/redis';
 import { wpCacheInvalidate, wpCachePurgeByPrefix } from '@/lib/cache/wp-cache';
 import { CACHE_TAGS } from '@/lib/cache/tags';
 import { EdgePurgeResult, purgeNginxAndEdgeCache, resolvePathsForContent } from '@/lib/cache/nginx-purge';
+import { broadcastRouteCacheFlush } from '@/lib/pseo/route-action-cache';
 
 // ── Constants ────────────────────────────────────────────────────────────
 
@@ -205,7 +206,7 @@ export async function flushAndProcess(type: string): Promise<{
         isPage: true,
       },
       'wes-tests': {
-        collections: ['wes-panels'],
+        collections: ['wes-panels', 'medical-reviewers'],
         globalSlug: 'wes-trust',
         tags: [CACHE_TAGS.wesTests, CACHE_TAGS.geneticSilo],
       },
@@ -345,6 +346,28 @@ export async function flushAndProcess(type: string): Promise<{
           : resolvePathsForContent(type, '')
       );
       console.log(`✅ [Queue] Tag-invalidated ${type} (${slugs.length} slug(s)) + Payload Redis cache`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
+    if (type === 'governance-partners') {
+      await wpCachePurgeByPrefix('payload:partners');
+      await wpCachePurgeByPrefix('payload:partner-services');
+      revalidateTag(CACHE_TAGS.servicesList, 'max');
+      revalidateTag(CACHE_TAGS.locationsList, 'max');
+      await broadcastRouteCacheFlush({ reason: 'cms-governance-partners' });
+      const edgePurge = await purgeNginxAndEdgeCache(['/locations', '/services', '/pricing']);
+      console.log(`✅ [Queue] Tag-invalidated governance-partners (${slugs.length} item(s))`);
+      return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
+    }
+
+    if (type === 'governance-routes') {
+      await wpCachePurgeByPrefix('payload:slug-redirects');
+      await wpCachePurgeByPrefix('payload:published-pages');
+      revalidateTag('route-status', 'max');
+      revalidateTag('sitemaps', 'max');
+      await broadcastRouteCacheFlush({ reason: 'cms-governance-routes' });
+      const edgePurge = await purgeNginxAndEdgeCache(['/sitemap.xml', '/sitemap']);
+      console.log(`✅ [Queue] Tag-invalidated governance-routes (${slugs.length} item(s))`);
       return { processed: slugs.length, slugs, mode: 'tag-invalidate', edgePurge };
     }
 
