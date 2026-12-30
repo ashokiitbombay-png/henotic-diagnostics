@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import MedicalClinicSchema from '@/components/seo/MedicalClinicSchema';
-import { OrganizationSchema } from '@/components/seo/OrganizationSchema';
+import GlobalJsonLd from '@/components/seo/GlobalJsonLd';
 import ThirdPartyScripts from '@/components/seo/ThirdPartyScripts';
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
@@ -88,28 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
 
           <ThirdPartyScripts />
-          <MedicalClinicSchema />
-          <OrganizationSchema />
-          {/* WebSite Schema for Sitelinks Search Box */}
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'WebSite',
-              '@id': 'https://www.henoticdiagnostics.com/#website',
-              name: 'Henotic Diagnostics',
-              url: 'https://www.henoticdiagnostics.com',
-              publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
-              potentialAction: {
-                '@type': 'SearchAction',
-                target: {
-                  '@type': 'EntryPoint',
-                  urlTemplate: 'https://www.henoticdiagnostics.com/services?q={search_term_string}',
-                },
-                'query-input': 'required name=search_term_string',
-              },
-            }) }}
-          />
+          <GlobalJsonLd />
           <SiteHeader />
           
           <main id="main-content" className="flex-grow">

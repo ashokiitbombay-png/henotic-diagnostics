@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Camera, ArrowRight } from 'lucide-react';
 import GalleryGrid from './GalleryGrid';
+import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
 
 /* ─── SEO Metadata ─── */
 export const metadata: Metadata = {
@@ -90,6 +91,7 @@ const categories = ['All', 'Equipment', 'Facility', 'Laboratory'] as const;
 export default function GalleryPage() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans mt-[80px]">
+      <BreadcrumbJsonLd pathname="/gallery" />
 
       {/* ─── Hero Section ─── */}
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 pt-20 pb-24 text-center">

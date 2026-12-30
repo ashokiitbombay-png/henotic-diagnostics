@@ -2,6 +2,7 @@ import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Phone } from 'lucide-react';
+import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
 
 const VIDEO_URL = 'https://cdn.henoticdiagnostics.com/Videos/henotic_diagnostics_trusted_health_care-corporate-video.mp4';
 const THUMBNAIL_URL = 'https://cdn.henoticdiagnostics.com/Hero%20Image/medical-imaging-diagnostics-henotic-diagnostics-hero-image.webp';
@@ -57,6 +58,12 @@ export default function CorporateOverviewPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 font-sans mt-[80px]">
+      <BreadcrumbJsonLd
+        items={[
+          { name: 'Home', path: '/' },
+          { name: 'Corporate Overview Video', path: '/video/corporate-overview' },
+        ]}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchema) }}

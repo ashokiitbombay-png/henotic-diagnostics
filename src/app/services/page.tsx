@@ -284,7 +284,7 @@ export default function ServicesIndexPage() {
       />
 
       {/* 🌟 Premium Service Hero with Breadcrumbs & Accreditations */}
-      <ServiceHero isServicesIndex />
+      <ServiceHero isServicesIndex hideBreadcrumbSchema />
 
       {/* Featured Genetic Testing & Whole Exome Sequencing Physical Silo Callout */}
       <section className="max-w-7xl mx-auto px-4 md:px-8 pt-8">

@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
+import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
 import { getCategorySlugs } from '@/lib/pseo/engine';
 import { getEffectiveStatus } from '@/lib/pseo/route-action-cache';
 import { getCategoryLabel, listSitemapShards } from '@/lib/pseo/sitemaps';
@@ -267,6 +268,7 @@ export default function HTMLSitemap() {
 
   return (
     <div className="min-h-screen bg-slate-50 mt-[80px] pb-24">
+      <BreadcrumbJsonLd pathname="/sitemap" />
       {/* Hero */}
       <section className="bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-900 py-16 md:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">

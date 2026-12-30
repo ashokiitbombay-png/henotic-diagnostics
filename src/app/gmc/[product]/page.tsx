@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { GMC_PRODUCTS, getGMCProduct } from '@/config/gmc-products';
 import { Calendar, Phone, Shield, CheckCircle2, MapPin, Clock, Award, Star } from 'lucide-react';
 import ProductSchema from '@/components/seo/ProductSchema';
+import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
 import { truncateMeta } from '@/lib/seo/aeo-helpers';
 import { servicePath } from '@/lib/pseo/urls';
 
@@ -76,6 +77,13 @@ export default async function GMCProductPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-slate-50 mt-[80px]">
+      <BreadcrumbJsonLd
+        items={[
+          { name: 'Home', path: '/' },
+          { name: 'Services', path: '/services' },
+          { name: product.title, path: `/gmc/${slug}` },
+        ]}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}

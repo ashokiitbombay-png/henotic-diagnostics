@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
 
 export const metadata: Metadata = {
   title: 'Download Reports | Henotic Diagnostics',
@@ -17,5 +18,10 @@ export default function ReportsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <BreadcrumbJsonLd pathname="/reports" />
+      {children}
+    </>
+  );
 }

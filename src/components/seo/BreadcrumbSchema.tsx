@@ -1,4 +1,5 @@
 import React from "react";
+import { serializeJsonLd } from "@/lib/schema/globalSchema";
 
 const BASE_URL = "https://www.henoticdiagnostics.com";
 
@@ -19,14 +20,16 @@ export default function BreadcrumbSchema({ items }: BreadcrumbSchemaProps) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.url.startsWith("http") ? item.url : `${BASE_URL}${item.url}`,
+      item: item.url.startsWith("http")
+        ? item.url
+        : `${BASE_URL}${item.url.startsWith("/") ? item.url : `/${item.url}`}`,
     })),
   };
 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
     />
   );
 }

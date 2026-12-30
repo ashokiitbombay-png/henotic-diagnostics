@@ -1,4 +1,5 @@
 import React from "react";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export default function DeliveryPolicy() {
   return (
     <div className="min-h-screen bg-slate-50 mt-[80px] py-16">
+      <BreadcrumbJsonLd pathname="/delivery-policy" />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header Block */}

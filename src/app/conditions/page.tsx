@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { ArrowRight, Heart, Brain, Bone, Baby, Droplets, Activity, Eye, Stethoscope } from 'lucide-react';
 import { CONDITIONS } from '@/config/conditions';
+import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
 
 export const metadata: Metadata = {
   title: 'Medical Conditions & Symptoms Guide | Henotic Diagnostics',
@@ -45,6 +46,7 @@ export default function ConditionsIndexPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans mt-[80px]">
+      <BreadcrumbJsonLd pathname="/conditions" />
       {/* Hero */}
       <section className="bg-gradient-to-br from-slate-900 via-blue-950 to-[#1e1b4b] py-20 px-4 md:px-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#E55D87] rounded-full mix-blend-screen filter blur-[120px] opacity-15"></div>
