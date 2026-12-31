@@ -234,7 +234,7 @@ export default function NiptBookingModal({
                   href={whatsAppUrl || `https://wa.me/${NIPT_WHATSAPP_NUMBER}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md"
+                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-md"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
                   <span>Confirm via WhatsApp</span>
@@ -263,7 +263,7 @@ export default function NiptBookingModal({
                     </span>
                     <div className="flex items-baseline gap-2 mt-0.5">
                       <span className="text-lg font-black text-slate-950">₹{formatNiptINR(selected.offerPrice)}</span>
-                      <span className="text-xs font-bold text-slate-400 line-through">
+                      <span className="text-xs font-bold text-slate-600 line-through">
                         MRP ₹{formatNiptINR(selected.mrp)}
                       </span>
                     </div>
@@ -425,7 +425,7 @@ export default function NiptBookingModal({
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md active:scale-[0.98] transition"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-md active:scale-[0.98] transition"
                 >
                   <Calendar className="w-4 h-4" aria-hidden="true" />
                   <span>Confirm via WhatsApp {selected ? `(₹${formatNiptINR(selected.offerPrice)})` : ''}</span>

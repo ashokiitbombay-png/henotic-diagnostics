@@ -190,7 +190,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       cssSelector: ['h1', '#quick-answer'],
     },
     publisher: {
-      '@id': 'https://www.henoticdiagnostics.com/#organization',
+      '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab',
     },
   };
 

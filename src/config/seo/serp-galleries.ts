@@ -830,7 +830,7 @@ export function buildSerpGalleryJsonLd(
       width: img.width,
       height: img.height,
       representativeOfPage: idx === 0,
-      publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+      publisher: { '@id': `${SITE_ORIGIN}/#diagnosticlab` },
     };
   });
 

@@ -113,17 +113,21 @@ export default function NiptInfrastructureSlider({ items }: NiptInfrastructureSl
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-1.5 mt-5">
+      <div className="flex items-center justify-center gap-0.5 mt-5">
         {Array.from({ length: maxIndex + 1 }).map((_, idx) => (
           <button
             key={idx}
             type="button"
             onClick={() => setCurrentIndex(idx)}
-            className={`h-2 rounded-full transition-all ${
-              clampedIndex === idx ? 'w-7 bg-purple-700' : 'w-2 bg-slate-300 hover:bg-slate-400'
-            }`}
+            className="inline-flex min-h-[28px] min-w-[28px] items-center justify-center cursor-pointer"
             aria-label={`Facility slide ${idx + 1}`}
-          />
+          >
+            <span
+              className={`block h-2 rounded-full transition-all ${
+                clampedIndex === idx ? 'w-7 bg-purple-700' : 'w-2 bg-slate-300 hover:bg-slate-400'
+              }`}
+            />
+          </button>
         ))}
       </div>
     </section>

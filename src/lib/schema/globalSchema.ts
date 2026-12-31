@@ -6,7 +6,7 @@
  * Unifies the 3 root entities in a single `@graph` with explicit `@id` links:
  *   - MedicalClinic (`#medicalclinic`)
  *   - DiagnosticLab (`#diagnosticlab`) — also carries merged brand credentials/areaServed
- *   - WebSite (`#website`) — omits `SearchAction` until `/services?q=` filters results
+ *   - WebSite (`#website`) — active `SearchAction` wired to `/services?q=`
  */
 
 export const SITE_URL = 'https://www.henoticdiagnostics.com';
@@ -100,12 +100,24 @@ export interface DiagnosticLabNode {
   sameAs: readonly string[];
 }
 
+export interface EntryPointNode {
+  '@type': 'EntryPoint';
+  urlTemplate: string;
+}
+
+export interface SearchActionNode {
+  '@type': 'SearchAction';
+  target: EntryPointNode;
+  'query-input': string;
+}
+
 export interface WebSiteNode {
   '@type': 'WebSite';
   '@id': string;
   name: string;
   url: string;
   publisher: IdReference;
+  potentialAction: SearchActionNode;
 }
 
 export type GlobalGraphNode = MedicalClinicNode | DiagnosticLabNode | WebSiteNode;
@@ -251,6 +263,14 @@ const webSiteNode: WebSiteNode = {
   name: 'Henotic Diagnostics',
   url: `${SITE_URL}/`,
   publisher: { '@id': DIAGNOSTIC_LAB_ID },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${SITE_URL}/services?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
 };
 
 export const globalGraphSchema: GlobalSchemaGraph = {

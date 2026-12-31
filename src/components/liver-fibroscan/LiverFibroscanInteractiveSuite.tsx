@@ -507,7 +507,7 @@ export default function LiverFibroscanInteractiveSuite({
                     </span>
                     {suite.topPillLabel}
                   </span>
-                  <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-black text-white">
+                  <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[10px] font-black text-white">
                     {suite.discountBadge}
                   </span>
                 </div>
@@ -556,7 +556,7 @@ export default function LiverFibroscanInteractiveSuite({
 
                 {/* Top 5 Protocols */}
                 <div className="mt-4 space-y-1.5">
-                  <div className="flex items-center justify-between px-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  <div className="flex items-center justify-between px-1 text-[10px] font-black uppercase tracking-wider text-slate-600">
                     <span>{suite.colHeaders[0]}</span>
                     <span>{suite.colHeaders[1]}</span>
                   </div>
@@ -805,7 +805,7 @@ export default function LiverFibroscanInteractiveSuite({
                 <tbody className="divide-y divide-slate-100 bg-white">
                   {filteredProtocols.map((item) => (
                     <tr key={item.slug} className="hover:bg-purple-50/40">
-                      <td className="px-4 py-3 font-mono text-slate-400">{item.srNo}</td>
+                      <td className="px-4 py-3 font-mono text-slate-600">{item.srNo}</td>
                       <td className="px-4 py-3">
                         <p className="font-extrabold text-slate-900">{item.name}</p>
                         <p className="line-clamp-1 text-[11px] text-slate-500">{item.description}</p>
@@ -814,7 +814,7 @@ export default function LiverFibroscanInteractiveSuite({
                       <td className="px-4 py-3 whitespace-nowrap text-slate-600">{item.fastingWindow}</td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <span className="font-black text-slate-950">₹{formatLiverInr(item.price)}</span>{' '}
-                        <span className="text-[10px] text-slate-400 line-through">₹{formatLiverInr(item.mrp)}</span>
+                        <span className="text-[10px] text-slate-600 line-through">₹{formatLiverInr(item.mrp)}</span>
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <button
@@ -1005,7 +1005,7 @@ export default function LiverFibroscanInteractiveSuite({
                   >
                     <span
                       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-                        checked ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white'
+                        checked ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white'
                       }`}
                     >
                       {checked && <Check className="h-3.5 w-3.5" />}
@@ -1306,12 +1306,13 @@ export default function LiverFibroscanInteractiveSuite({
                   <button
                     key={z.tag}
                     type="button"
+                    aria-label={`View ${z.zone}`}
                     onClick={() => setFacilityIdx(idx)}
                     className={`overflow-hidden rounded-xl border p-0.5 transition ${
                       idx === facilityIdx ? 'border-purple-600 ring-2 ring-purple-200' : 'border-slate-200 opacity-75 hover:opacity-100'
                     }`}
                   >
-                    <Image src={z.image} alt={z.zone} width={120} height={70} sizes="120px" quality={75} className="aspect-[16/10] w-full rounded-lg object-cover" />
+                    <Image src={z.image} alt="" width={120} height={70} sizes="120px" quality={75} className="aspect-[16/10] w-full rounded-lg object-cover" />
                   </button>
                 ))}
               </div>

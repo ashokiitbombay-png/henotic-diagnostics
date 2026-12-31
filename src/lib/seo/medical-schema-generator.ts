@@ -20,8 +20,8 @@ import {
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 export const SCHEMA_LAST_REVIEWED = '2026-11-24';
 
-const CLINIC_REF = { '@id': `${BASE_URL}/#clinic` };
-const ORG_REF = { '@id': `${BASE_URL}/#organization` };
+const CLINIC_REF = { '@id': `${BASE_URL}/#medicalclinic` };
+const ORG_REF = { '@id': `${BASE_URL}/#diagnosticlab` };
 
 function buildReviewedBy(serviceSlug?: string) {
   const doc = (serviceSlug ? getDoctorsForService(serviceSlug)[0] : undefined) || DOCTORS[0];
@@ -39,7 +39,7 @@ function buildReviewedBy(serviceSlug?: string) {
 // Aligned 1:1 with root MedicalClinicSchema (#clinic, DiagnosticLab, 24/7)
 export const HENOTIC_MEDICAL_ORGANIZATION = {
   '@type': 'DiagnosticLab',
-  '@id': `${BASE_URL}/#clinic`,
+  '@id': `${BASE_URL}/#medicalclinic`,
   name: 'Henotic Diagnostics',
   alternateName: 'Henotic Diagnostic Center Kharghar',
   url: BASE_URL,
@@ -724,7 +724,7 @@ export function generateLocationClinicSchema(params: LocationClinicParams) {
   const medicalClinicSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': ['DiagnosticLab', 'MedicalClinic'],
-    '@id': isFlagship ? `${BASE_URL}/#clinic` : `${BASE_URL}/#clinic-${activeHub.id}`,
+    '@id': isFlagship ? `${BASE_URL}/#medicalclinic` : `${BASE_URL}/#clinic-${activeHub.id}`,
     name: isFlagship ? 'Henotic Diagnostics' : activeHub.name,
     alternateName: `${activeHub.name} serving ${locationName}, ${regionName}`,
     description: serviceName

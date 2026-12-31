@@ -144,7 +144,7 @@ export default function NiptAwardsCoverflow({ awards, onSelectAward, modalOpen }
           })}
         </div>
 
-        <div className="flex items-center gap-2 mt-4 z-20">
+        <div className="flex items-center gap-0.5 mt-4 z-20">
           {awards.map((_, i) => (
             <button
               key={i}
@@ -153,11 +153,15 @@ export default function NiptAwardsCoverflow({ awards, onSelectAward, modalOpen }
                 setIsAutoplay(false);
                 setActiveIndex(i);
               }}
-              className={`transition-all duration-300 rounded-full ${
-                activeIndex === i ? 'w-8 h-2 bg-gradient-to-r from-purple-600 to-pink-600 shadow-sm' : 'w-2 h-2 bg-slate-300 hover:bg-slate-400'
-              }`}
+              className="inline-flex min-h-[28px] min-w-[28px] items-center justify-center cursor-pointer"
               aria-label={`Award slide ${i + 1}`}
-            />
+            >
+              <span
+                className={`block transition-all duration-300 rounded-full ${
+                  activeIndex === i ? 'w-8 h-2 bg-gradient-to-r from-purple-600 to-pink-600 shadow-sm' : 'w-2 h-2 bg-slate-300 hover:bg-slate-400'
+                }`}
+              />
+            </button>
           ))}
         </div>
 

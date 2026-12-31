@@ -4,6 +4,7 @@ import { timingSafeCompare } from '@/lib/webhook/security';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
 import { getStoredPayments, recordLead, recordPayment } from '@/lib/leads/lead-service';
 import { sendBookingAlerts } from '@/lib/notifications/booking-alerts';
+import { isRazorpayConfigured } from '@/config/payment';
 
 const HANDLED_PAYMENT_EVENTS = new Set(['payment.captured', 'order.paid']);
 
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest) {
     }
 
     const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || '';
-    if (!webhookSecret) {
+    if (!isRazorpayConfigured(webhookSecret)) {
       return NextResponse.json({ error: 'Payment webhook secret not configured' }, { status: 503 });
     }
 

@@ -203,7 +203,36 @@ export default function ReportPortalPage() {
   const HAS_BACKEND = process.env.NEXT_PUBLIC_HAS_REPORT_BACKEND === 'true';
 
   /* ── Step 1: Send OTP (when SMS OTP backend is active) or Instant Desk Handoff ── */
-  const handleSendOTP = useCallback((e: React.FormEvent) => {
+  const dispatchOtp = useCallback(async (cleanedPhone: string, isResend: boolean = false) => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch('/api/reports/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ phone: cleanedPhone }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.sent) {
+        setStep(2);
+        if (isResend) {
+          setToast(data.message || 'A new verification code has been sent.');
+        }
+      } else {
+        setError(
+          data?.message ||
+            'Unable to send OTP right now. Please contact our 24/7 desk via WhatsApp for immediate PDF delivery.'
+        );
+      }
+    } catch {
+      setError('Connection error while sending OTP. Please check your network and try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const handleSendOTP = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = phone.replace(/\D/g, '');
     if (!/^[6-9]\d{9}$/.test(cleaned)) {
@@ -212,7 +241,7 @@ export default function ReportPortalPage() {
     }
     setError('');
     if (HAS_BACKEND) {
-      setStep(2);
+      await dispatchOtp(cleaned, false);
       return;
     }
     setWhatsappDeskUrl(
@@ -223,7 +252,7 @@ export default function ReportPortalPage() {
       }),
     );
     setInstantRequestReady(true);
-  }, [phone, labIdInput, testNameInput, HAS_BACKEND]);
+  }, [phone, labIdInput, testNameInput, HAS_BACKEND, dispatchOtp]);
 
   /* ── Step 2: Verify OTP ──────────────────────────────────────────────── */
   const handleVerifyOTP = useCallback(async (e: React.FormEvent) => {
@@ -446,11 +475,20 @@ export default function ReportPortalPage() {
 
                 <button
                   type="submit"
-                  className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-[#4568dc] to-[#b06ab3] px-8 py-5 text-lg font-black text-white shadow-[0_15px_35px_-5px_rgba(69,104,220,0.4)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-5px_rgba(69,104,220,0.5)] border border-white/10 cursor-pointer"
+                  disabled={loading}
+                  className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-[#4568dc] to-[#b06ab3] px-8 py-5 text-lg font-black text-white shadow-[0_15px_35px_-5px_rgba(69,104,220,0.4)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-5px_rgba(69,104,220,0.5)] disabled:opacity-60 disabled:cursor-not-allowed border border-white/10 cursor-pointer"
                 >
                   <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                   <span className="relative z-10 flex items-center justify-center gap-3">
-                    {HAS_BACKEND ? 'Send OTP' : 'Continue to Instant PDF Delivery'} <ArrowRight size={20} />
+                    {loading && HAS_BACKEND ? (
+                      <>
+                        <Loader2 size={22} className="animate-spin" /> Sending OTP…
+                      </>
+                    ) : (
+                      <>
+                        {HAS_BACKEND ? 'Send OTP' : 'Continue to Instant PDF Delivery'} <ArrowRight size={20} />
+                      </>
+                    )}
                   </span>
                 </button>
 
@@ -576,14 +614,26 @@ export default function ReportPortalPage() {
                   </span>
                 </button>
 
-                {/* Back button */}
-                <button
-                  type="button"
-                  onClick={() => { setStep(1); setOtp(''); setError(''); }}
-                  className="w-full text-sm font-bold text-slate-500 hover:text-[#4568dc] transition-colors"
-                >
-                  ← Change phone number
-                </button>
+                {/* Resend OTP + Back button */}
+                <div className="flex flex-col items-center gap-2">
+                  {HAS_BACKEND && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => void dispatchOtp(phone.replace(/\D/g, ''), true)}
+                      className="text-sm font-extrabold text-[#4568dc] hover:underline disabled:opacity-50 cursor-pointer"
+                    >
+                      Resend OTP
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => { setStep(1); setOtp(''); setError(''); }}
+                    className="w-full text-sm font-bold text-slate-500 hover:text-[#4568dc] transition-colors"
+                  >
+                    ← Change phone number
+                  </button>
+                </div>
               </form>
             )}
 

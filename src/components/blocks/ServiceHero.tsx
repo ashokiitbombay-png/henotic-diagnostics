@@ -124,7 +124,7 @@ export default function ServiceHero({
             className="object-cover"
             priority
             fetchPriority="high"
-            quality={75}
+            quality={60}
             sizes="100vw"
             style={{ objectPosition: '50% 30%' }}
           />

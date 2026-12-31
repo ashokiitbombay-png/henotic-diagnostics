@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { captureClientException } from '@/lib/monitoring/sentry';
 
 export default function GlobalError({
   error,
@@ -11,6 +12,10 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error('[GlobalError] Unhandled root application error:', error);
+    captureClientException(error, {
+      digest: (error as { digest?: string } | null)?.digest,
+      source: 'global-error-boundary',
+    });
   }, [error]);
 
   return (

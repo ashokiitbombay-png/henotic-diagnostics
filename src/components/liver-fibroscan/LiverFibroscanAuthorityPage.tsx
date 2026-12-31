@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { CheckCircle2, ShieldCheck } from 'lucide-react';
@@ -12,12 +13,13 @@ import {
 import type { LiverHubLogistics } from '@/lib/pseo/haversine-hub';
 import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
-import PatientBookingForm from '@/components/public/PatientBookingForm';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
 import LiverFibroscanSchema from './LiverFibroscanSchema';
 import LiverFibroscanSerpGalleryStrip from './LiverFibroscanSerpGalleryStrip';
 import LiverFibroscanInteractiveSuite from './LiverFibroscanInteractiveSuite';
 import RelatedLiverFibroscanLinks from './RelatedLiverFibroscanLinks';
+
+const PatientBookingForm = dynamic(() => import('@/components/public/PatientBookingForm'));
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const PAGE_BACKGROUND =

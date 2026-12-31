@@ -132,7 +132,7 @@ export default function PartnerCenters({
           hasMap: HENOTIC_MAPS_URL,
           url: HENOTIC_MAPS_URL,
           parentOrganization: {
-            '@id': 'https://www.henoticdiagnostics.com/#organization',
+            '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab',
           },
           address: {
             '@type': 'PostalAddress',
@@ -194,7 +194,7 @@ export default function PartnerCenters({
               </>
             )}{' '}
             Central Helpline:{' '}
-            <a href={HENOTIC_TEL_LINK} className="font-extrabold text-[#b469bc] hover:underline">
+            <a href={HENOTIC_TEL_LINK} className="font-extrabold text-[#86368f] hover:underline">
               {HENOTIC_PHONE}
             </a>
             .

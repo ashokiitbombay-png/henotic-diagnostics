@@ -11,10 +11,10 @@ const services = [
 ];
 
 const GALLERY_IMAGES = [
-  { src: "https://cdn.henoticdiagnostics.com/Trust%20Signal/henotic-diagnostics-reception-waiting-area_hero.webp", alt: "Premium Reception & Waiting Area" },
-  { src: "https://cdn.henoticdiagnostics.com/Trust%20Signal/mri-scan-henotic-diagnostics_hero.webp", alt: "3T MRI Scanner Suite" },
-  { src: "https://cdn.henoticdiagnostics.com/Trust%20Signal/reception-desk-henotic-diagnostics_hero.webp", alt: "Patient Service Desk" },
-  { src: "https://cdn.henoticdiagnostics.com/Trust%20Signal/henotic-diagnostics-pet-scan_hero.webp", alt: "PET-CT Imaging Center" },
+  { src: "https://cdn.henoticdiagnostics.com/Trust%20Signal/henotic-diagnostics-reception-waiting-area_hero.webp", alt: "Patient seating lounge and illuminated reception hall at Henotic Diagnostics", caption: "Premium Reception & Waiting Area" },
+  { src: "https://cdn.henoticdiagnostics.com/Trust%20Signal/mri-scan-henotic-diagnostics_hero.webp", alt: "Inside the 3 Tesla wide-bore MRI examination room with ambient lighting", caption: "3T MRI Scanner Suite" },
+  { src: "https://cdn.henoticdiagnostics.com/Trust%20Signal/reception-desk-henotic-diagnostics_hero.webp", alt: "Front-office helpdesk assisting patients with diagnostic check-in and reports", caption: "Patient Service Desk" },
+  { src: "https://cdn.henoticdiagnostics.com/Trust%20Signal/henotic-diagnostics-pet-scan_hero.webp", alt: "Digital PET-CT gantry and imaging suite at the nuclear medicine wing", caption: "PET-CT Imaging Center" },
 ];
 
 const MODALITIES = [
@@ -41,7 +41,7 @@ export default function ServiceLines() {
             <h2 className="text-4xl font-extrabold text-blue-950 mb-4">Core Modalities</h2>
             <p className="text-slate-600 text-lg font-medium">Complete spectrum of diagnostic imaging and pathology under one roof.</p>
           </div>
-          <Link prefetch={false} href="/services" className="hidden md:flex items-center font-bold text-[#E55D87] hover:text-pink-600 transition p-2 bg-pink-50 rounded-xl px-4">
+          <Link prefetch={false} href="/services" className="hidden md:flex items-center font-bold text-[#BE185D] hover:text-pink-800 transition p-2 bg-pink-50 rounded-xl px-4">
             View All Departments <ArrowRight size={20} className="ml-2" />
           </Link>
         </div>
@@ -53,7 +53,7 @@ export default function ServiceLines() {
                 <Image
                   fill
                   src={s.img}
-                  alt={s.title}
+                  alt=""
                   className="object-cover transition-transform duration-700 group-hover:scale-110 opacity-70 group-hover:opacity-40"
                   loading="lazy"
                   quality={75}
@@ -134,7 +134,7 @@ export default function ServiceLines() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-2">
                         <span className="text-white text-[10px] sm:text-xs font-bold drop-shadow-md">
-                          {img.alt}
+                          {img.caption}
                         </span>
                       </div>
                     </div>
@@ -205,7 +205,7 @@ export default function ServiceLines() {
                         width={32}
                         height={32}
                         src="https://cdn.henoticdiagnostics.com/ICONS-SYMBOLS/Google.webp"
-                        alt="Google"
+                        alt=""
                         className="absolute -top-2 -right-2 w-8 h-8 bg-white rounded-full p-1 shadow-lg border-2 border-white object-contain"
                         loading="lazy"
                         sizes="32px"
@@ -220,7 +220,7 @@ export default function ServiceLines() {
                           width={36}
                           height={36}
                           src="https://cdn.henoticdiagnostics.com/ICONS-SYMBOLS/Google.webp"
-                          alt="Google"
+                          alt=""
                           className="w-9 h-9 object-contain drop-shadow-md"
                           loading="lazy"
                           sizes="36px"
@@ -251,7 +251,7 @@ export default function ServiceLines() {
                         width={28}
                         height={28}
                         src="https://cdn.henoticdiagnostics.com/ICONS-SYMBOLS/Google-maps.webp"
-                        alt="Google Maps"
+                        alt=""
                         className="w-7 h-7 object-contain drop-shadow-sm group-hover:scale-110 transition-transform"
                         loading="lazy"
                         sizes="28px"

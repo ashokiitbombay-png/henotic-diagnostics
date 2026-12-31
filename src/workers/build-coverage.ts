@@ -14,14 +14,29 @@ import { listAllPages } from '@/lib/queries/published-pages';
 import { getCategorySlugs } from '@/lib/pseo/engine';
 import { readPageStatusFile } from '@/lib/pseo/route-action-cache';
 import { getConfirmedPartnersForLocation, hasVerifiedPartnerInRegion } from '@/lib/pseo/partner-coverage';
+import {
+  hydratePartnerCoverageFromPayload,
+  type PartnerCoverageSource,
+} from '@/lib/pseo/payload-partners';
 import { withWorkerAdvisoryLock } from '@/lib/pseo/worker-lock';
 
 export const BUILD_COVERAGE_LOCK_NAME = 'henotic:worker:build-coverage';
 
-export async function runBuildCoverage(options: { dryRun?: boolean } = {}) {
-  const dryRun = options.dryRun ?? process.argv.includes('--dry-run');
+function parseSourceFlag(argv: readonly string[]): PartnerCoverageSource {
+  const flag = argv.find((a) => a.startsWith('--source='));
+  const val = flag ? flag.slice('--source='.length).trim().toLowerCase() : 'auto';
+  if (val === 'payload' || val === 'static' || val === 'auto') return val;
+  throw new Error(`Invalid --source value "${val}". Expected auto, payload, or static.`);
+}
 
-  return withWorkerAdvisoryLock(BUILD_COVERAGE_LOCK_NAME, () => {
+export async function runBuildCoverage(
+  options: { dryRun?: boolean; source?: PartnerCoverageSource } = {},
+) {
+  const dryRun = options.dryRun ?? process.argv.includes('--dry-run');
+  const source = options.source ?? parseSourceFlag(process.argv);
+
+  return withWorkerAdvisoryLock(BUILD_COVERAGE_LOCK_NAME, async () => {
+    const hydration = await hydratePartnerCoverageFromPayload({ source });
     const pages = listAllPages();
     const statusFile = readPageStatusFile();
     const liveRemoved = new Set(statusFile.removed);
@@ -60,6 +75,8 @@ export async function runBuildCoverage(options: { dryRun?: boolean } = {}) {
 
     const snapshot = {
       generatedAt: new Date().toISOString(),
+      coverageSource: hydration.source,
+      coverageStats: hydration.stats,
       categories: getCategorySlugs().length,
       totalRoutes: pages.length,
       newDrafts,

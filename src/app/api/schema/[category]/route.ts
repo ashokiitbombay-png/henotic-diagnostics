@@ -77,7 +77,7 @@ function buildGenericCatalogJsonLd(category: string) {
       `NABL-accredited ${label} services offered by Henotic Diagnostics.`,
     url: hubUrl,
     inLanguage: 'en-IN',
-    publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+    publisher: { '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab' },
     ...(gallery
       ? {
           image: gallery.images.map((img, idx) => ({

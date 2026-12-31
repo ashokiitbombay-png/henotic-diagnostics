@@ -49,7 +49,7 @@ export default function PayOnlinePage() {
     url: 'https://www.henoticdiagnostics.com/pay-online',
     description:
       'Verified online payment portal accepting UPI QR (ashokiitbombay@okicici), GPay, PhonePe, Paytm (8879327184), Credit Card on UPI, and ICICI Bank Kharghar NEFT/IMPS.',
-    publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+    publisher: { '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab' },
   };
 
   const paymentFaqs = [

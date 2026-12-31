@@ -82,19 +82,31 @@ function formatSlugToTitle(slug: string): string {
     .join(" ");
 }
 
-export default function MultiStepBookingModal() {
-  const [isOpen, setIsOpen] = useState(false);
+export interface MultiStepBookingModalProps {
+  initialOpen?: boolean;
+  initialDetail?: { service?: string; test?: string; location?: string };
+}
+
+export default function MultiStepBookingModal({
+  initialOpen = false,
+  initialDetail,
+}: MultiStepBookingModalProps = {}) {
+  const [isOpen, setIsOpen] = useState(initialOpen);
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
 
   // Form State
-  const [selectedService, setSelectedService] = useState<string>("mri-scan");
+  const [selectedService, setSelectedService] = useState<string>(
+    initialDetail?.service || initialDetail?.test || "mri-scan"
+  );
   const [serviceSearch, setServiceSearch] = useState<string>("");
   const [activeModality, setActiveModality] = useState<string>("all");
 
   const [patientName, setPatientName] = useState<string>("");
   const [patientPhone, setPatientPhone] = useState<string>("");
   const [patientEmail, setPatientEmail] = useState<string>("");
-  const [selectedLocation, setSelectedLocation] = useState<string>("kharghar");
+  const [selectedLocation, setSelectedLocation] = useState<string>(
+    initialDetail?.location || "kharghar"
+  );
 
   const [appointmentDate, setAppointmentDate] = useState<string>("");
   const [preferredTime, setPreferredTime] = useState<string>("");

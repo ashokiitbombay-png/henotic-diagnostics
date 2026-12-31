@@ -146,7 +146,7 @@ const nextConfig: NextConfig = {
   images: {
     minimumCacheTTL: 31536000, // 1 year persistent cache for Next.js optimized images
     formats: ['image/webp'],
-    qualities: [75],
+    qualities: [60, 75],
     // Optimized responsive device and icon breakpoints
     deviceSizes: [640, 828, 1200, 1920],
     imageSizes: [32, 64, 96, 128, 256, 384],

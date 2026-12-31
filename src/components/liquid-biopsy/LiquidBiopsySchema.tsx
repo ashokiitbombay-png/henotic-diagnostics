@@ -13,8 +13,8 @@ import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import { formatSlug } from '@/lib/utils';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
-const ORG_ID = `${BASE_URL}/#organization`;
-const CLINIC_ID = `${BASE_URL}/#clinic`;
+const ORG_ID = `${BASE_URL}/#diagnosticlab`;
+const CLINIC_ID = `${BASE_URL}/#medicalclinic`;
 
 function toJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
@@ -87,7 +87,7 @@ export default function LiquidBiopsySchema({
       headline: page.h1,
       description: page.metaDescription,
       inLanguage: 'en-IN',
-      isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+      isPartOf: { '@id': `${BASE_URL}/#website` },
       publisher: { '@id': ORG_ID },
       primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` },
       image: [{ '@id': `${pageUrl}#primaryimage` }, LIQUID_BIOPSY_HERO_SERP_IMAGE],

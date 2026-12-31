@@ -72,7 +72,7 @@ export default function SocialProofNotification() {
             <p className="text-sm font-bold text-slate-800 leading-tight">
               {proof.count} people booked <span className="text-blue-600">{proof.service}</span>
             </p>
-            <p className="text-[11px] text-slate-400 font-bold mt-0.5">
+            <p className="text-[11px] text-slate-600 font-bold mt-0.5">
               in {proof.location} today • Verified
             </p>
           </div>

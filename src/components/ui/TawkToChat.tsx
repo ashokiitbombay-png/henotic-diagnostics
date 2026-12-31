@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { scheduleAfterInteractionOrDelay } from '@/lib/analytics/defer-third-party';
+import { isValidTawkPropertyId, isValidTawkWidgetId } from '@/lib/config/integrations';
 
 /**
  * Tawk.to Live Chat Widget — Henotic Diagnostics
@@ -22,8 +23,10 @@ import { scheduleAfterInteractionOrDelay } from '@/lib/analytics/defer-third-par
  *   └─────────┘
  */
 export default function TawkToChat() {
-  const tawkId = process.env.NEXT_PUBLIC_TAWKTO_ID;
-  const widgetId = process.env.NEXT_PUBLIC_TAWKTO_WIDGET_ID || '1jsmtig1n';
+  const rawTawkId = process.env.NEXT_PUBLIC_TAWKTO_ID;
+  const rawWidgetId = process.env.NEXT_PUBLIC_TAWKTO_WIDGET_ID;
+  const tawkId = isValidTawkPropertyId(rawTawkId) ? (rawTawkId as string).trim() : '';
+  const widgetId = isValidTawkWidgetId(rawWidgetId) ? (rawWidgetId as string).trim() : '1jsmtig1n';
 
   useEffect(() => {
     if (!tawkId) {

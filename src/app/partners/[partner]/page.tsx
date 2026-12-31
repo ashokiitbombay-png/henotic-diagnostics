@@ -85,7 +85,7 @@ export default async function PartnerProfilePage({
               latitude: record.latitude,
               longitude: record.longitude,
             },
-            parentOrganization: { '@id': absoluteUrl('/#organization') },
+            parentOrganization: { '@id': absoluteUrl('/#diagnosticlab') },
           },
         ]}
       />

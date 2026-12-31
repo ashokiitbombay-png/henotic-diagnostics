@@ -51,7 +51,7 @@ export default function DoctorsPage() {
         name: 'Consultant Radiologists & Medical Specialists | Henotic Diagnostics',
         description:
           'Directory of MD Radiologists, Pathologists, Cardiologists, and Fetal Medicine specialists at Henotic Diagnostics.',
-        publisher: { '@id': `${BASE_URL}/#organization` },
+        publisher: { '@id': `${BASE_URL}/#diagnosticlab` },
         breadcrumb: { '@id': `${DOCTORS_URL}#breadcrumb` },
         mainEntity: { '@id': `${DOCTORS_URL}#doctors-list` },
       },
@@ -78,7 +78,7 @@ export default function DoctorsPage() {
             jobTitle: doc.designation,
             description: doc.credentials,
             url: `${BASE_URL}/doctors/${doc.id}`,
-            worksFor: { '@id': `${BASE_URL}/#organization` },
+            worksFor: { '@id': `${BASE_URL}/#diagnosticlab` },
           },
         })),
       },

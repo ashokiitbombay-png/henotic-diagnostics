@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import {
@@ -14,10 +15,11 @@ import {
 } from '@/config/seo/serp-galleries';
 import NiptInteractiveSuite from './NiptInteractiveSuite';
 import RelatedNiptLinks from './RelatedNiptLinks';
-import PatientBookingForm from '@/components/public/PatientBookingForm';
 import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import type { NiptHubLogistics } from '@/lib/pseo/haversine-hub';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
+
+const PatientBookingForm = dynamic(() => import('@/components/public/PatientBookingForm'));
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const PAGE_BACKGROUND =

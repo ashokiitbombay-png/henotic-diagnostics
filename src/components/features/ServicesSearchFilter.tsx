@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Search, Orbit, Activity, ScanHeart, Baby, Droplets, Heart, Bone, Stethoscope, Microscope, ArrowRight, Filter } from "lucide-react";
 import { getCanonicalServiceSlug } from "@/lib/seo/indexing-policy";
@@ -41,10 +42,40 @@ const categoryColorMap: Record<string, string> = {
 const categories = ["All", "Imaging", "Pathology", "Cardiology", "Preventive"];
 const PAGE_SIZE = 24;
 
+function ServicesUrlQuerySync({ onSync }: { onSync: (q: string) => void }) {
+  const searchParams = useSearchParams();
+  const q = searchParams.get("q") ?? "";
+
+  useEffect(() => {
+    onSync(q);
+  }, [q, onSync]);
+
+  return null;
+}
+
+function updateQueryParam(nextValue: string) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  const trimmed = nextValue.trim();
+  if (trimmed) {
+    url.searchParams.set("q", trimmed);
+  } else {
+    url.searchParams.delete("q");
+  }
+  const search = url.searchParams.toString();
+  const nextUrl = `${url.pathname}${search ? `?${search}` : ""}${url.hash}`;
+  window.history.replaceState(null, "", nextUrl);
+}
+
 export default function ServicesSearchFilter({ initialServices }: ServicesSearchFilterProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  const handleUrlSync = useCallback((q: string) => {
+    setSearchTerm((prev) => (prev === q ? prev : q));
+    if (q) setVisibleCount(PAGE_SIZE);
+  }, []);
 
   const filteredServices = initialServices.filter(service => {
     const matchesSearch = 
@@ -60,6 +91,9 @@ export default function ServicesSearchFilter({ initialServices }: ServicesSearch
 
   return (
     <>
+      <Suspense fallback={null}>
+        <ServicesUrlQuerySync onSync={handleUrlSync} />
+      </Suspense>
       {/* Search & Filter Section */}
       <section className="py-8 bg-white border-b border-slate-200 sticky top-[80px] z-40 shadow-sm">
         <div className="container mx-auto px-4 md:px-8 max-w-7xl">
@@ -74,8 +108,10 @@ export default function ServicesSearchFilter({ initialServices }: ServicesSearch
                 placeholder="Search for a test, scan, or package (e.g. MRI, Blood Test, Anomaly Scan)..." 
                 value={searchTerm}
                 onChange={(e) => {
-                  setSearchTerm(e.target.value);
+                  const val = e.target.value;
+                  setSearchTerm(val);
                   setVisibleCount(PAGE_SIZE);
+                  updateQueryParam(val);
                 }}
                 className="w-full pl-12 pr-4 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-slate-700 text-sm md:text-base"
               />
@@ -118,7 +154,7 @@ export default function ServicesSearchFilter({ initialServices }: ServicesSearch
             </span>
             {searchTerm || activeCategory !== "All" ? (
               <button 
-                onClick={() => { setSearchTerm(""); setActiveCategory("All"); setVisibleCount(PAGE_SIZE); }}
+                onClick={() => { setSearchTerm(""); setActiveCategory("All"); setVisibleCount(PAGE_SIZE); updateQueryParam(""); }}
                 className="text-blue-600 hover:underline"
               >
                 Reset filters
@@ -132,7 +168,7 @@ export default function ServicesSearchFilter({ initialServices }: ServicesSearch
               <h3 className="text-xl font-bold text-slate-700 mb-2">No services found</h3>
               <p className="text-slate-500 font-medium max-w-md mx-auto">We couldn't find any service matching "{searchTerm}". Try clearing your filters or search keywords.</p>
               <button 
-                onClick={() => { setSearchTerm(""); setActiveCategory("All"); setVisibleCount(PAGE_SIZE); }} 
+                onClick={() => { setSearchTerm(""); setActiveCategory("All"); setVisibleCount(PAGE_SIZE); updateQueryParam(""); }} 
                 className="mt-6 px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-md"
               >
                 Clear Filters

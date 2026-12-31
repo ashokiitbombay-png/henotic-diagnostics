@@ -2,12 +2,14 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { Menu, X, Phone, CalendarCheck, ChevronDown, Search } from "lucide-react";
-import BookingForm from "@/components/forms/BookingForm"; 
-import Modal from "@/components/ui/Modal";
 import { siteConfig } from "@/config/site";
-import { routesConfig } from "@/config/routes";
+import { NAV_ROUTES } from "@/config/nav-routes";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+
+const BookingForm = dynamic(() => import("@/components/forms/BookingForm"), { ssr: false });
+const Modal = dynamic(() => import("@/components/ui/Modal"), { ssr: false });
 
 export default function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
@@ -45,11 +47,11 @@ export default function SiteHeader() {
         <div className="container mx-auto px-4 md:px-8 max-w-7xl w-full flex items-center justify-between">
           
           {/* LOGO */}
-          <Link prefetch={false} href={routesConfig.home} className="flex items-center gap-3 relative z-50 group shrink-0">
+          <Link prefetch={false} href={NAV_ROUTES.home} className="flex items-center gap-3 relative z-50 group shrink-0">
             <div className="bg-white rounded-full p-1 shadow-md group-hover:scale-105 transition-transform duration-300">
               <Image 
                 src="https://cdn.henoticdiagnostics.com/Site-Icon-SVG%20files/henotic-diagnostics-logo-site-icon.webp" 
-                alt="Henotic Diagnostics Logo" 
+                alt="" 
                 width={48} 
                 height={48} 
                 className="h-10 w-10 md:h-12 md:w-12 object-contain" 
@@ -66,17 +68,17 @@ export default function SiteHeader() {
 
           {/* DESKTOP NAV (Only: Home, About Us, Services, Contact) */}
           <nav role="navigation" aria-label="Main navigation" className="hidden lg:flex items-center justify-center gap-8 text-white font-bold text-sm flex-grow">
-            <Link prefetch={false} href={routesConfig.home} className="hover:text-white/80 transition-colors duration-200 py-2 drop-shadow-sm">
+            <Link prefetch={false} href={NAV_ROUTES.home} className="hover:text-white/80 transition-colors duration-200 py-2 drop-shadow-sm">
               Home
             </Link>
-            <Link prefetch={false} href={routesConfig.aboutUs} className="hover:text-white/80 transition-colors duration-200 py-2 drop-shadow-sm">
+            <Link prefetch={false} href={NAV_ROUTES.aboutUs} className="hover:text-white/80 transition-colors duration-200 py-2 drop-shadow-sm">
               About Us
             </Link>
             
             <div className="relative group py-2" onMouseEnter={() => setIsServicesOpen(true)} onMouseLeave={() => setIsServicesOpen(false)}>
               <Link
                 prefetch={false} 
-                href={routesConfig.services} 
+                href={NAV_ROUTES.services} 
                 className="flex items-center gap-1 hover:text-white/80 transition-colors duration-200 drop-shadow-sm cursor-pointer"
               >
                 Services <ChevronDown size={16} className={`transition-transform duration-200 ${isServicesOpen ? "rotate-180" : ""}`} />
@@ -85,21 +87,21 @@ export default function SiteHeader() {
               <div className="absolute top-[120%] left-1/2 -translate-x-1/2 w-[450px] bg-white rounded-2xl shadow-xl p-6 grid grid-cols-2 gap-6 border border-gray-100">
                 <div className="flex flex-col gap-2">
                   <h4 className="text-xs font-bold text-blue-800 uppercase tracking-widest mb-2 border-b border-gray-100 pb-2 w-full text-left">Advanced Imaging</h4>
-                  <Link prefetch={false} href={routesConfig.getServiceUrl("mri-scan")} className="hover:text-blue-600 font-medium transition-colors block text-gray-600 text-sm text-left">MRI Scan (3T)</Link>
-                  <Link prefetch={false} href={routesConfig.getServiceUrl("ct-scan")} className="hover:text-blue-600 font-medium transition-colors block text-gray-600 text-sm text-left">CT Scan (128 Slice)</Link>
-                  <Link prefetch={false} href={routesConfig.getServiceUrl("pet-ct")} className="hover:text-blue-600 font-medium transition-colors block text-gray-600 text-sm text-left">PET-CT Scan</Link>
+                  <Link prefetch={false} href={NAV_ROUTES.mriScan} className="hover:text-blue-600 font-medium transition-colors block text-gray-600 text-sm text-left">MRI Scan (3T)</Link>
+                  <Link prefetch={false} href={NAV_ROUTES.ctScan} className="hover:text-blue-600 font-medium transition-colors block text-gray-600 text-sm text-left">CT Scan (128 Slice)</Link>
+                  <Link prefetch={false} href={NAV_ROUTES.petCt} className="hover:text-blue-600 font-medium transition-colors block text-gray-600 text-sm text-left">PET-CT Scan</Link>
                 </div>
                 <div className="flex flex-col gap-2">
                   <h4 className="text-xs font-bold text-pink-600 uppercase tracking-widest mb-2 border-b border-gray-100 pb-2 w-full text-left">Pathology &amp; More</h4>
-                  <Link prefetch={false} href={routesConfig.getServiceUrl("blood-test")} className="hover:text-pink-600 font-medium transition-colors block text-gray-600 text-sm text-left">Blood Tests</Link>
-                  <Link prefetch={false} href={routesConfig.getServiceUrl("full-body-check-up")} className="hover:text-pink-600 font-medium transition-colors block text-gray-600 text-sm text-left">Full Body Checkup</Link>
-                  <Link prefetch={false} href={routesConfig.getServiceUrl("ultrasound")} className="hover:text-pink-600 font-medium transition-colors block text-gray-600 text-sm text-left">Ultrasound / USG</Link>
+                  <Link prefetch={false} href={NAV_ROUTES.bloodTest} className="hover:text-pink-600 font-medium transition-colors block text-gray-600 text-sm text-left">Blood Tests</Link>
+                  <Link prefetch={false} href={NAV_ROUTES.fullBodyCheckup} className="hover:text-pink-600 font-medium transition-colors block text-gray-600 text-sm text-left">Full Body Checkup</Link>
+                  <Link prefetch={false} href={NAV_ROUTES.ultrasound} className="hover:text-pink-600 font-medium transition-colors block text-gray-600 text-sm text-left">Ultrasound / USG</Link>
                 </div>
               </div>
               )}
             </div>
 
-            <Link prefetch={false} href={routesConfig.contact} className="hover:text-white/80 transition-colors duration-200 py-2 drop-shadow-sm">
+            <Link prefetch={false} href={NAV_ROUTES.contact} className="hover:text-white/80 transition-colors duration-200 py-2 drop-shadow-sm">
               Contact
             </Link>
           </nav>
@@ -177,19 +179,19 @@ export default function SiteHeader() {
                 <span className="text-xs bg-white text-slate-500 font-mono px-2 py-0.5 rounded border border-slate-200">⌘K</span>
               </button>
 
-              <Link prefetch={false} href={routesConfig.home} className="py-4 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+              <Link prefetch={false} href={NAV_ROUTES.home} className="py-4 border-b border-gray-100" onClick={() => setIsOpen(false)}>
                 Home
               </Link>
-              <Link prefetch={false} href={routesConfig.aboutUs} className="py-4 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+              <Link prefetch={false} href={NAV_ROUTES.aboutUs} className="py-4 border-b border-gray-100" onClick={() => setIsOpen(false)}>
                 About Us
               </Link>
-              <Link prefetch={false} href={routesConfig.services} className="py-4 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+              <Link prefetch={false} href={NAV_ROUTES.services} className="py-4 border-b border-gray-100" onClick={() => setIsOpen(false)}>
                 Services
               </Link>
-              <Link prefetch={false} href={routesConfig.contact} className="py-4 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+              <Link prefetch={false} href={NAV_ROUTES.contact} className="py-4 border-b border-gray-100" onClick={() => setIsOpen(false)}>
                 Contact
               </Link>
-              <Link prefetch={false} href={routesConfig.payOnline} className="py-4 border-b border-gray-100 text-indigo-700 font-bold" onClick={() => setIsOpen(false)}>
+              <Link prefetch={false} href={NAV_ROUTES.payOnline} className="py-4 border-b border-gray-100 text-indigo-700 font-bold" onClick={() => setIsOpen(false)}>
                 Pay Online (UPI / Bank)
               </Link>
               <div className="py-4 border-b border-gray-100 flex items-center justify-between">
@@ -214,9 +216,11 @@ export default function SiteHeader() {
       </header>
 
       {/* 🌟 BULLETPROOF PREMIUM BOOKING MODAL (MAXIMUM Z-INDEX) 🌟 */}
-      <Modal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)}>
-        <BookingForm />
-      </Modal>
+      {isBookingOpen && (
+        <Modal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)}>
+          <BookingForm />
+        </Modal>
+      )}
     </>
   );
 }

@@ -4,8 +4,8 @@ import {
 } from '@/config/health-checkup';
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
-const ORG_ID = `${BASE_URL}/#organization`;
-const CLINIC_ID = `${BASE_URL}/#clinic`;
+const ORG_ID = `${BASE_URL}/#diagnosticlab`;
+const CLINIC_ID = `${BASE_URL}/#medicalclinic`;
 
 /** Serialise JSON-LD safely (prevents `</script>` breakouts from CMS content). */
 function toJsonLd(data: unknown): string {
@@ -60,7 +60,7 @@ export default function HealthCheckupSchema({
       headline: page.h1,
       description: page.metaDescription,
       inLanguage: 'en-IN',
-      isPartOf: { '@type': 'WebSite', url: BASE_URL, name: 'Henotic Diagnostics' },
+      isPartOf: { '@id': `${BASE_URL}/#website` },
       publisher: { '@id': ORG_ID },
       primaryImageOfPage: { '@id': `${url}#primaryimage` },
       image: { '@id': `${url}#primaryimage` },

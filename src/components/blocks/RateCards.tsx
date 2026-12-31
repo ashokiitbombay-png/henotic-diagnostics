@@ -1,4 +1,3 @@
-"use client";
 import React from 'react';
 import Image from 'next/image';
 import { DollarSign, ShieldAlert, ArrowRight, CheckCircle } from 'lucide-react';
@@ -15,6 +14,7 @@ interface RateCardItem {
 
 interface HealthPackage {
   title: string;
+  imageAlt?: string;
   price: string;
   oldPrice: string;
   img: string;
@@ -32,6 +32,7 @@ interface RateCardsProps {
 const DEFAULT_PACKAGES: HealthPackage[] = [
   {
     title: "Comprehensive Full Body",
+    imageAlt: "Automated clinical blood testing analyzers inside Henotic Diagnostics pathology laboratory",
     price: "₹2,999",
     oldPrice: "₹6,500",
     img: "https://cdn.henoticdiagnostics.com/Laboratory/henotic-diagnostics-blood-test-lab.webp",
@@ -40,6 +41,7 @@ const DEFAULT_PACKAGES: HealthPackage[] = [
   },
   {
     title: "Advanced Cardiac Care",
+    imageAlt: "Cardiac treadmill stress test and 2D echo diagnostic room",
     price: "₹4,499",
     oldPrice: "₹8,000",
     img: "https://cdn.henoticdiagnostics.com/2026/01/7f8eb649-tmt-test-stress-echo-test-stress-test-2d-echo-test-kharghar-henotic-diagnostics-navi-mumbai.webp",
@@ -48,6 +50,7 @@ const DEFAULT_PACKAGES: HealthPackage[] = [
   },
   {
     title: "Women's Wellness Profile",
+    imageAlt: "High-resolution pelvic and women's health ultrasound suite",
     price: "₹3,499",
     oldPrice: "₹7,200",
     img: "https://cdn.henoticdiagnostics.com/Ultrasound/henotic-diagnostics-sonography-ultrasound-pregnancy-scan-anomaly%20scan-nt-scan-kharghar-taloja%2C%20roadpali-navi%20mumbai.webp",
@@ -78,7 +81,7 @@ export default function RateCards({ items, title, variant = 'list', packages = D
                   <div className={`absolute inset-0 bg-gradient-to-t ${pkg.gradient} opacity-40 group-hover:opacity-20 transition-opacity z-10`}></div>
                   <Image 
                     src={pkg.img} 
-                    alt={pkg.title} 
+                    alt={pkg.imageAlt ?? ""} 
                     fill
                     quality={75}
                     className="w-full h-full object-cover transform group-hover:scale-110 group-hover:-translate-y-2 transition-transform duration-700 ease-out"
@@ -140,8 +143,8 @@ export default function RateCards({ items, title, variant = 'list', packages = D
             </div>
             <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end shrink-0 border-t border-slate-50 md:border-none pt-3 md:pt-0">
               <div className="text-right">
-                <span className="text-xs text-slate-400 font-bold block">Estimated Price</span>
-                <span className="text-lg font-black text-emerald-600">{item.price}</span>
+                <span className="text-xs text-slate-600 font-bold block">Estimated Price</span>
+                <span className="text-lg font-black text-emerald-700">{item.price}</span>
               </div>
               <Link prefetch={false} href="#booking" className="p-3 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-xl transition-all duration-300">
                 <ArrowRight size={18} />
@@ -150,7 +153,7 @@ export default function RateCards({ items, title, variant = 'list', packages = D
           </Card>
         ))}
       </div>
-      <p className="mt-4 text-xs font-bold text-slate-400 flex items-center gap-1.5 justify-center md:justify-start">
+      <p className="mt-4 text-xs font-bold text-slate-600 flex items-center gap-1.5 justify-center md:justify-start">
         <ShieldAlert size={14} /> Prices are indicative and subject to regional center variations.
       </p>
     </div>

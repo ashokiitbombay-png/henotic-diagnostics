@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
+import { isConfiguredSecret } from '@/lib/config/integrations';
 import {
   REPORT_SESSION_COOKIE,
   REPORT_SESSION_TTL_SECONDS,
@@ -119,7 +120,12 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Mode B: Twilio Verify Gateway (if configured) ──
-    if (otpProvider === 'twilio' && process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VERIFY_SID) {
+    if (
+      otpProvider === 'twilio' &&
+      isConfiguredSecret(process.env.TWILIO_ACCOUNT_SID) &&
+      isConfiguredSecret(process.env.TWILIO_AUTH_TOKEN) &&
+      isConfiguredSecret(process.env.TWILIO_VERIFY_SID)
+    ) {
       try {
         const auth = Buffer.from(`${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`).toString('base64');
         const twilioUrl = `https://verify.twilio.com/v2/Services/${process.env.TWILIO_VERIFY_SID}/VerificationCheck`;
@@ -133,6 +139,7 @@ export async function POST(request: NextRequest) {
             To: `+91${cleanPhone}`,
             Code: cleanOtp,
           }),
+          signal: AbortSignal.timeout(8000),
         });
         const twilioData = await res.json();
         if (twilioData.status === 'approved') {
@@ -146,11 +153,12 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Mode C: MSG91 OTP Gateway (if configured) ──
-    if (otpProvider === 'msg91' && process.env.MSG91_AUTH_KEY) {
+    if (otpProvider === 'msg91' && isConfiguredSecret(process.env.MSG91_AUTH_KEY)) {
       try {
         const res = await fetch(`https://control.msg91.com/api/v5/otp/verify?otp=${cleanOtp}&mobile=91${cleanPhone}`, {
           method: 'GET',
-          headers: { 'authkey': process.env.MSG91_AUTH_KEY },
+          headers: { 'authkey': process.env.MSG91_AUTH_KEY as string },
+          signal: AbortSignal.timeout(8000),
         });
         const msg91Data = await res.json();
         if (msg91Data.type === 'success') {

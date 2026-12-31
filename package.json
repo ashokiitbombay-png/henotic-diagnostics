@@ -39,6 +39,7 @@
     "indexnow:submit": "tsx scripts/submit-indexnow.ts",
     "indexnow:phase6": "tsx scripts/submit-indexnow.ts --phase6 --verify-live",
     "seo:validate": "tsx scripts/validate-seo-moat.ts",
+    "seo:verify-phase5": "tsx scripts/verify-phase5-seo.ts",
     "build": "next build",
     "build:shard": "tsx scripts/shard-build.ts",
     "start": "next start",
@@ -76,7 +77,10 @@
     "worker:quality-gate": "tsx src/workers/run-quality-gate.ts",
     "worker:partner-expiry": "tsx src/workers/check-partner-expiry.ts",
     "worker:audit-links": "tsx src/workers/audit-links.ts",
+    "partner:export-audit": "tsx src/workers/partner-coverage-cli.ts --export-audit",
+    "partner:import-verified": "tsx src/workers/partner-coverage-cli.ts",
     "env:audit": "tsx --env-file=.env.local scripts/env-audit.ts",
+    "env:validate-integrations": "tsx scripts/validate-integration-env.ts",
     "cache:clean-trashed": "tsx scripts/clear-trashed-cache.ts"
   },
   "devDependencies": {

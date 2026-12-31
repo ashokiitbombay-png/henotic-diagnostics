@@ -189,7 +189,7 @@ export default async function GenericCategoryHub({ def }: { def: GenericCategory
         }
       : {}),
     speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '#quick-answer'] },
-    publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+    publisher: { '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab' },
     hasPart: def.services.map((s) => ({ '@type': 'MedicalWebPage', url: absoluteUrl(servicePath(s)) })),
   };
 

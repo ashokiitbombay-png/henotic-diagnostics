@@ -66,7 +66,7 @@ export default function HomePage() {
     description: 'Book highly accurate, NABL-accredited imaging and pathology tests with same-day reports across Navi Mumbai, Mumbai, Thane, and Pune.',
     url: 'https://www.henoticdiagnostics.com',
     dateModified: '2026-11-24',
-    publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+    publisher: { '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab' },
     speakable: {
       '@type': 'SpeakableSpecification',
       cssSelector: ['#quick-answer', 'h1'],

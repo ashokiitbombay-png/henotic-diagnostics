@@ -1,3 +1,5 @@
+import { isConfiguredSecret } from '@/lib/config/integrations';
+
 export const PAYMENT_CONFIG = {
   razorpayKeyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '',
   currency: 'INR',
@@ -57,15 +59,11 @@ export const HENOTIC_PAYMENT_METHODS = {
   },
   whatsappReceiptPhone: '918879327184',
   helplineDisplay: '088793 27184',
-  helplineTel: 'tel:+918879327184',
+  helplineTel: 'tel:08879327184',
 } as const;
 
 export function isRazorpayConfigured(keyId: string = PAYMENT_CONFIG.razorpayKeyId): boolean {
-  const clean = (keyId || '').trim();
-  if (!clean) return false;
-  if (/^(?:<.*>|YOUR_|PASTE_|CHANGE_ME|placeholder)/i.test(clean)) return false;
-  if (/<YOUR_|PASTE_THE_|PASTE_YOUR_|PLACEHOLDER/i.test(clean)) return false;
-  return true;
+  return isConfiguredSecret(keyId);
 }
 
 export interface UpiPaymentUriOptions {

@@ -1,12 +1,8 @@
-"use client";
-
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { siteConfig } from "@/config/site";
 import { routesConfig } from "@/config/routes";
 import FooterHeadquartersCards from "./FooterHeadquartersCards";
-
-const NewsletterSignup = dynamic(() => import('@/components/ui/NewsletterSignup'), { ssr: false });
+import NewsletterSignup from "@/components/ui/NewsletterSignup";
 
 export default function SiteFooter() {
   return (

@@ -462,7 +462,7 @@ export default function OnlinePaymentGateway({
                 href={receipt.whatsappConfirmUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg shadow-emerald-600/20 transition"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm shadow-lg shadow-emerald-600/20 transition"
               >
                 <ExternalLink className="w-4 h-4" />
                 Send Receipt on WhatsApp ({HENOTIC_PAYMENT_METHODS.helplineDisplay})
@@ -772,7 +772,7 @@ export default function OnlinePaymentGateway({
                         <button
                           type="button"
                           onClick={() => void copyText('upi_mobile', upi.mobileNumber)}
-                          className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition cursor-pointer"
+                          className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black transition cursor-pointer"
                         >
                           {copiedKey === 'upi_mobile' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                           {copiedKey === 'upi_mobile' ? 'Copied!' : 'Copy Mobile'}
@@ -803,7 +803,7 @@ export default function OnlinePaymentGateway({
                           <a
                             href={upiLinks.paytm}
                             onClick={() => setPaymentMode('paytm')}
-                            className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#00baf2] hover:bg-[#0099c7] text-white text-xs sm:text-sm font-black shadow-sm transition"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#00688b] hover:bg-[#005270] text-white text-xs sm:text-sm font-black shadow-sm transition"
                           >
                             Pay with Paytm
                           </a>
@@ -943,7 +943,7 @@ export default function OnlinePaymentGateway({
             <form onSubmit={(e) => void handleDirectSubmit(e)} className="space-y-4 pt-4 border-t border-slate-200">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-black">3</span>
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-black">3</span>
                   Already Paid? Enter UTR / Ref No. to Generate Receipt
                 </h3>
                 <span className="text-[11px] font-bold text-emerald-700">Instant Digital Confirmation</span>
@@ -957,7 +957,7 @@ export default function OnlinePaymentGateway({
                     onClick={() => setPaymentMode(mode)}
                     className={`px-3.5 py-2 rounded-xl text-xs font-black border transition cursor-pointer ${
                       paymentMode === mode
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                        ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
                         : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-400'
                     }`}
                   >
@@ -1020,7 +1020,7 @@ export default function OnlinePaymentGateway({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-60 text-white font-black text-sm shadow-lg shadow-emerald-600/20 transition cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 disabled:opacity-60 text-white font-black text-sm shadow-lg shadow-emerald-600/20 transition cursor-pointer"
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                   {isSubmitting ? 'Recording Receipt...' : 'Confirm Payment & Generate Receipt'}

@@ -79,7 +79,7 @@ export default function ProductSchema({
         availability: 'https://schema.org/InStock',
         seller: {
           '@type': 'Organization',
-          '@id': 'https://www.henoticdiagnostics.com/#organization',
+          '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab',
           name: 'Henotic Diagnostics',
         },
         eligibleRegion: {

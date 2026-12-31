@@ -3,6 +3,7 @@ import {
   sendBookingAlerts,
   type BookingAlertSummary,
 } from '@/lib/notifications/booking-alerts';
+import { isValidHttpWebhookUrl } from '@/lib/config/integrations';
 import type { BookingLead } from './lead-service';
 
 export interface LeadNotificationResult {
@@ -51,7 +52,7 @@ export async function notifyLeadCreated(
     ''
   ).trim();
 
-  if (!webhookUrl) {
+  if (!isValidHttpWebhookUrl(webhookUrl)) {
     return { alerts, crmWebhookStatus: 'skipped' };
   }
 

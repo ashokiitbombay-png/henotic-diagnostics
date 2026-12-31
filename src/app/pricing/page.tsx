@@ -106,7 +106,7 @@ export default function PricingPage() {
       'Compare institutional diagnostic rates across 155+ NABL-accredited MRI, CT, PET-CT, Ultrasound, and blood tests in Navi Mumbai, Mumbai, Thane, and Pune.',
     url: 'https://www.henoticdiagnostics.com/pricing',
     dateModified: '2026-11-24',
-    publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+    publisher: { '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab' },
     speakable: {
       '@type': 'SpeakableSpecification',
       cssSelector: ['#quick-answer', 'h1'],

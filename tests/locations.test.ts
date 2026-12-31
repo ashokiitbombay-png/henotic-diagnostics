@@ -120,7 +120,7 @@ describe('Geographical Location Database & Local PSEO Matrix', () => {
     expect(colabaSchema.alternateName).toContain('Colaba');
     expect((colabaSchema.address as any).postalCode).toBe('400028');
     expect(colabaSchema.parentOrganization).toEqual({
-      '@id': 'https://www.henoticdiagnostics.com/#organization',
+      '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab',
     });
     expect(Array.isArray(colabaSchema.areaServed)).toBe(true);
     const colabaAreas = colabaSchema.areaServed as any[];
@@ -137,7 +137,7 @@ describe('Geographical Location Database & Local PSEO Matrix', () => {
       serviceName: 'PET-CT Scan'
     });
     expect(khargharFlagshipSchema['@type']).toEqual(['DiagnosticLab', 'MedicalClinic']);
-    expect(khargharFlagshipSchema['@id']).toBe('https://www.henoticdiagnostics.com/#clinic');
+    expect(khargharFlagshipSchema['@id']).toBe('https://www.henoticdiagnostics.com/#medicalclinic');
     expect(khargharFlagshipSchema.name).toBe('Henotic Diagnostics');
     expect((khargharFlagshipSchema.address as any).postalCode).toBe('410210');
     expect((khargharFlagshipSchema.geo as any).latitude).toBe(19.0445195);

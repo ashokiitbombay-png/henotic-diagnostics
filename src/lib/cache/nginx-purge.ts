@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { servicePath } from '@/lib/pseo/urls';
 import { broadcastRouteCacheFlush } from '@/lib/pseo/route-action-cache';
+import { isConfiguredSecret } from '@/lib/config/integrations';
 
 export interface EdgePurgeResult {
   nginxFilesDeleted: number;
@@ -345,10 +346,10 @@ export async function purgeNginxAndEdgeCache(
     // Layer C: Optional Cloudflare Zone Cache Purge
     const cfZoneId = process.env.CLOUDFLARE_ZONE_ID;
     const cfToken = process.env.CLOUDFLARE_API_TOKEN;
-    if (cfZoneId && cfToken) {
-      const cfEndpoint = `https://api.cloudflare.com/client/v4/zones/${cfZoneId}/purge_cache`;
+    if (isConfiguredSecret(cfZoneId) && isConfiguredSecret(cfToken)) {
+      const cfEndpoint = `https://api.cloudflare.com/client/v4/zones/${(cfZoneId as string).trim()}/purge_cache`;
       const cfHeaders = {
-        Authorization: `Bearer ${cfToken}`,
+        Authorization: `Bearer ${(cfToken as string).trim()}`,
         'Content-Type': 'application/json',
       };
 

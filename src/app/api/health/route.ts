@@ -5,6 +5,7 @@ import { getRedisBackend, isRedisConfigured, pingRedis } from '@/lib/cache/redis
 import { timingSafeCompare } from '@/lib/webhook/security';
 import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
 import { isRazorpayConfigured } from '@/config/payment';
+import { getIntegrationReadinessSnapshot } from '@/lib/config/integrations';
 
 export const dynamic = 'force-dynamic';
 
@@ -124,6 +125,7 @@ export async function GET(request?: NextRequest) {
         isRazorpayConfigured(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) &&
         isRazorpayConfigured(process.env.RAZORPAY_KEY_SECRET),
       webhookSecretConfigured: isRazorpayConfigured(process.env.RAZORPAY_WEBHOOK_SECRET),
+      integrations: getIntegrationReadinessSnapshot(),
     },
     { status: 200, headers: NO_STORE_HEADERS }
   );

@@ -49,3 +49,21 @@ describe('Bone Health Pricing Configuration', () => {
     }
   });
 });
+
+describe('Cardiology ABPM & 24-Hour BP Monitoring Pricing', () => {
+  it('prices ambulatory-bp-monitoring and 24-hour-bp-monitoring at ₹6,500 (MRP ₹8,500, 24% off)', () => {
+    for (const slug of ['ambulatory-bp-monitoring', '24-hour-bp-monitoring'] as const) {
+      const pricing = getPricingForService(slug);
+      expect(pricing, slug).toBeDefined();
+      expect(pricing?.category).toBe('Cardiology');
+      expect(pricing?.currency).toBe('INR');
+      expect(pricing?.henoticPrice).toBe(6500);
+      expect(pricing?.marketPrice).toBe(8500);
+      expect(pricing?.savings).toBe(24);
+      expect(getSavingsAmount(pricing!)).toBe(2000);
+      expect(
+        Math.round(((pricing!.marketPrice - pricing!.henoticPrice) / pricing!.marketPrice) * 100)
+      ).toBe(pricing!.savings);
+    }
+  });
+});

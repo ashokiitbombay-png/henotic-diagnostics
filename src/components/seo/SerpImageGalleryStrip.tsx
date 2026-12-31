@@ -80,8 +80,8 @@ export default function SerpImageGalleryStrip({
                     title={img.title}
                     width={img.width}
                     height={img.height}
-                    loading="eager"
-                    sizes="(max-width: 768px) 92vw, (max-width: 1200px) 32vw, 400px"
+                    loading="lazy"
+                    sizes="(max-width: 640px) 360px, (max-width: 1200px) 32vw, 400px"
                     quality={75}
                     itemProp="contentUrl"
                     className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] ${

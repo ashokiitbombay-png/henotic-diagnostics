@@ -4,6 +4,7 @@ import { timingSafeCompare } from '@/lib/webhook/security';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
 import { getStoredPayments, recordLead, recordPayment } from '@/lib/leads/lead-service';
 import { sendBookingAlerts } from '@/lib/notifications/booking-alerts';
+import { isRazorpayConfigured } from '@/config/payment';
 
 export async function POST(request: NextRequest) {
   try {
@@ -35,10 +36,10 @@ export async function POST(request: NextRequest) {
 
     const isProd = process.env.NODE_ENV === 'production';
 
-    // If Razorpay not configured, fail closed in production; allow mock in dev only
-    if (!razorpayKeySecret) {
+    // If Razorpay not configured (or holds placeholder value), fail closed in production; allow mock in dev only
+    if (!isRazorpayConfigured(razorpayKeySecret)) {
       if (isProd) {
-        console.error('[payment/verify] RAZORPAY_KEY_SECRET is unset in production. Rejecting verification.');
+        console.error('[payment/verify] RAZORPAY_KEY_SECRET is unset or placeholder in production. Rejecting verification.');
         return NextResponse.json({ verified: false, message: 'Payment gateway configuration error' }, { status: 500 });
       }
 

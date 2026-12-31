@@ -66,7 +66,7 @@ export default function LocationsPage() {
     description: 'Index of 350+ diagnostic service areas, PIN codes, and micro-neighbourhoods covered across Mumbai, Navi Mumbai, Thane, Pune and Raigad.',
     url: 'https://www.henoticdiagnostics.com/locations',
     dateModified: '2026-11-24',
-    publisher: { '@id': 'https://www.henoticdiagnostics.com/#organization' },
+    publisher: { '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab' },
     speakable: {
       '@type': 'SpeakableSpecification',
       cssSelector: ['#quick-answer', 'h1'],

@@ -5,7 +5,10 @@
  * `/api/revalidate` tag payloads in chunks of 100.
  *
  *   - Default mode: `report-only` (writes verdicts to `data/page-status.json`; live pages stay `published`).
- *   - `--enforce`: flips `mode` to `enforce` (`draft` -> 404, `removed` -> 410).
+ *   - `--source=auto|payload|static`: hydrates verified partners / partner-services from Payload CMS.
+ *   - `--write-snapshot`: saves hydrated Payload overlay to `data/verified-partner-coverage.json`.
+ *   - `--enforce`: flips `mode` to `enforce` (`draft` -> 404, `removed` -> 410). Safety interlock
+ *     blocks accidental enforcement when `failed > 0` unless `--allow-draft-demotions` is passed.
  *   - `--dry-run`: prints summary only without touching disk or calling `/api/revalidate`.
  */
 import fs from 'node:fs';
@@ -13,7 +16,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { listAllPages } from '@/lib/queries/published-pages';
 import { evaluatePublishedPageQuality, QUALITY_GATE_VERSION } from '@/lib/pseo/quality-gate';
-import { listPartners } from '@/lib/pseo/partner-coverage';
+import { listAllConfirmedPincodes } from '@/lib/pseo/partner-coverage';
+import {
+  hydratePartnerCoverageFromPayload,
+  type PartnerCoverageSource,
+} from '@/lib/pseo/payload-partners';
 import {
   getPageStatusFilePath,
   readPageStatusFile,
@@ -24,6 +31,13 @@ import { CACHE_TAGS } from '@/lib/cache/tags';
 import { postRevalidateTagsBatched, withWorkerAdvisoryLock } from '@/lib/pseo/worker-lock';
 
 export const QUALITY_GATE_LOCK_NAME = 'henotic:worker:run-quality-gate';
+
+function parseSourceFlag(argv: readonly string[]): PartnerCoverageSource {
+  const flag = argv.find((a) => a.startsWith('--source='));
+  const val = flag ? flag.slice('--source='.length).trim().toLowerCase() : 'auto';
+  if (val === 'payload' || val === 'static' || val === 'auto') return val;
+  throw new Error(`Invalid --source value "${val}". Expected auto, payload, or static.`);
+}
 
 async function notifyRevalidate(affectedTags: string[]): Promise<void> {
   const siteUrl = (process.env.INTERNAL_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '');
@@ -43,15 +57,28 @@ async function notifyRevalidate(affectedTags: string[]): Promise<void> {
   }
 }
 
-export async function runQualityGate(options: { dryRun?: boolean; enforce?: boolean } = {}) {
+export async function runQualityGate(
+  options: {
+    dryRun?: boolean;
+    enforce?: boolean;
+    source?: PartnerCoverageSource;
+    writeSnapshot?: boolean;
+    allowDraftDemotions?: boolean;
+  } = {},
+) {
   const dryRun = options.dryRun ?? process.argv.includes('--dry-run');
   const enforce = options.enforce ?? process.argv.includes('--enforce');
+  const source = options.source ?? parseSourceFlag(process.argv);
+  const writeSnapshot = options.writeSnapshot ?? process.argv.includes('--write-snapshot');
+  const allowDraftDemotions =
+    options.allowDraftDemotions ?? process.argv.includes('--allow-draft-demotions');
   const mode: PageStatusFile['mode'] = enforce ? 'enforce' : 'report-only';
 
   return withWorkerAdvisoryLock(QUALITY_GATE_LOCK_NAME, async () => {
+    const hydration = await hydratePartnerCoverageFromPayload({ source, writeSnapshot });
     const existing = readPageStatusFile();
     const pages = listAllPages();
-    const partnerPins = new Set(listPartners().map((p) => p.pincode).filter(Boolean));
+    const partnerPins = listAllConfirmedPincodes();
     const verdicts: Record<string, PageStatusEntry> = {};
     const removedSet = new Set<string>(existing.removed);
     const failedRuleCounts: Record<string, number> = {};
@@ -59,6 +86,10 @@ export async function runQualityGate(options: { dryRun?: boolean; enforce?: bool
     const unmappedPinMap = new Map<
       string,
       { pincode: string; region: string; sampleLocalities: Set<string>; failedRoutes: number }
+    >();
+    const modalityGapPinMap = new Map<
+      string,
+      { pincode: string; region: string; missingCategories: Set<string>; failedRoutes: number }
     >();
     const affectedTags = new Set<string>(['sitemaps', 'route-status', 'published-pages']);
     const nowIso = new Date().toISOString();
@@ -85,20 +116,32 @@ export async function runQualityGate(options: { dryRun?: boolean; enforce?: bool
         }
         if (v.failedRules.includes('active-partner') && record.pincode) {
           const pins = record.pincode.match(/\b\d{6}\b/g) ?? [];
-          if (pins.length > 0 && !pins.some((pin) => partnerPins.has(pin))) {
+          if (pins.length > 0) {
             const primaryPin = pins[0];
-            if (primaryPin) {
-              const entry = unmappedPinMap.get(primaryPin) ?? {
+            if (!pins.some((pin) => partnerPins.has(pin))) {
+              if (primaryPin) {
+                const entry = unmappedPinMap.get(primaryPin) ?? {
+                  pincode: primaryPin,
+                  region: record.region || 'unknown',
+                  sampleLocalities: new Set<string>(),
+                  failedRoutes: 0,
+                };
+                if (record.location && entry.sampleLocalities.size < 5) {
+                  entry.sampleLocalities.add(record.location);
+                }
+                entry.failedRoutes++;
+                unmappedPinMap.set(primaryPin, entry);
+              }
+            } else if (primaryPin) {
+              const gapEntry = modalityGapPinMap.get(primaryPin) ?? {
                 pincode: primaryPin,
                 region: record.region || 'unknown',
-                sampleLocalities: new Set<string>(),
+                missingCategories: new Set<string>(),
                 failedRoutes: 0,
               };
-              if (record.location && entry.sampleLocalities.size < 5) {
-                entry.sampleLocalities.add(record.location);
-              }
-              entry.failedRoutes++;
-              unmappedPinMap.set(primaryPin, entry);
+              gapEntry.missingCategories.add(record.category);
+              gapEntry.failedRoutes++;
+              modalityGapPinMap.set(primaryPin, gapEntry);
             }
           }
         }
@@ -137,10 +180,22 @@ export async function runQualityGate(options: { dryRun?: boolean; enforce?: bool
         sampleLocalities: [...entry.sampleLocalities],
       }));
 
+    const topModalityGapPincodes = [...modalityGapPinMap.values()]
+      .sort((a, b) => b.failedRoutes - a.failedRoutes)
+      .slice(0, 25)
+      .map((entry) => ({
+        pincode: entry.pincode,
+        region: entry.region,
+        failedRoutes: entry.failedRoutes,
+        missingCategories: [...entry.missingCategories].sort(),
+      }));
+
     const summary = {
       mode,
       dryRun,
       gateVersion: QUALITY_GATE_VERSION,
+      coverageSource: hydration.source,
+      coverageStats: hydration.stats,
       enforceModeReady: failed === 0,
       totalEvaluated: pages.length,
       passed,
@@ -149,9 +204,19 @@ export async function runQualityGate(options: { dryRun?: boolean; enforce?: bool
       preservedRemovedCount: existing.removed.length,
       affectedTagCount: affectedTags.size,
       unmappedPinCount: unmappedPinMap.size,
+      modalityGapPinCount: modalityGapPinMap.size,
       failedRuleCounts,
     };
     console.log(JSON.stringify(summary, null, 2));
+
+    if (enforce && failed > 0 && !allowDraftDemotions) {
+      throw new Error(
+        `Refusing to enable --enforce while ${failed} route(s) fail quality gate ` +
+          `(${unmappedPinMap.size} unmapped PINs, ${modalityGapPinMap.size} modality-gap PINs). ` +
+          `Onboard verified coverage in Payload CMS first, or explicitly pass ` +
+          `--enforce --allow-draft-demotions after business sign-off.`,
+      );
+    }
 
     if (dryRun) {
       console.log('[run-quality-gate] Dry run complete — no file written.');
@@ -179,8 +244,10 @@ export async function runQualityGate(options: { dryRun?: boolean; enforce?: bool
       ...summary,
       partnerCoverageGapSummary: {
         unmappedPinCount: unmappedPinMap.size,
+        modalityGapPinCount: modalityGapPinMap.size,
         byCategory,
         topUnmappedPincodes,
+        topModalityGapPincodes,
       },
       failedPathsCount: Object.keys(verdicts).length,
       sampleFailedPaths: Object.entries(verdicts)

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Dna } from 'lucide-react';
 import type { NiptAwardItem, NiptCertificateItem, NiptPageData, NiptPanel } from '@/config/nipt-test';
 import { formatNiptINR } from '@/config/nipt-test';
@@ -16,9 +17,21 @@ import NiptCertificatesSection from './NiptCertificatesSection';
 import NiptAwardsCoverflow from './NiptAwardsCoverflow';
 import NiptTestimonialsSlider from './NiptTestimonialsSlider';
 import NiptFaqAndLocationHub from './NiptFaqAndLocationHub';
-import NiptPanelDrawer from './NiptPanelDrawer';
-import NiptBookingModal from './NiptBookingModal';
-import { NiptAwardModal, NiptCertificateModal, NiptSampleReportModal } from './NiptModals';
+
+const NiptPanelDrawer = dynamic(() => import('./NiptPanelDrawer'), { ssr: false });
+const NiptBookingModal = dynamic(() => import('./NiptBookingModal'), { ssr: false });
+const NiptCertificateModal = dynamic(
+  () => import('./NiptModals').then((m) => m.NiptCertificateModal),
+  { ssr: false },
+);
+const NiptAwardModal = dynamic(
+  () => import('./NiptModals').then((m) => m.NiptAwardModal),
+  { ssr: false },
+);
+const NiptSampleReportModal = dynamic(
+  () => import('./NiptModals').then((m) => m.NiptSampleReportModal),
+  { ssr: false },
+);
 
 interface NiptInteractiveSuiteProps {
   data: NiptPageData;
@@ -142,24 +155,34 @@ export default function NiptInteractiveSuite({ data }: NiptInteractiveSuiteProps
       />
 
       {/* Modals & Drawers */}
-      <NiptPanelDrawer
-        panel={activeDrawerPanel}
-        onClose={() => setActiveDrawerPanel(null)}
-        onBook={(panel) => handleOpenBooking(panel)}
-      />
+      {activeDrawerPanel && (
+        <NiptPanelDrawer
+          panel={activeDrawerPanel}
+          onClose={() => setActiveDrawerPanel(null)}
+          onBook={(panel) => handleOpenBooking(panel)}
+        />
+      )}
 
-      <NiptBookingModal
-        open={isBookingOpen}
-        panels={panels}
-        initialPanel={selectedPanelForBooking}
-        pageKeyword={page.keyword}
-        locationContext={locationContext}
-        onClose={() => setIsBookingOpen(false)}
-      />
+      {isBookingOpen && (
+        <NiptBookingModal
+          open={isBookingOpen}
+          panels={panels}
+          initialPanel={selectedPanelForBooking}
+          pageKeyword={page.keyword}
+          locationContext={locationContext}
+          onClose={() => setIsBookingOpen(false)}
+        />
+      )}
 
-      <NiptCertificateModal cert={selectedCert} onClose={() => setSelectedCert(null)} />
-      <NiptAwardModal award={selectedAward} onClose={() => setSelectedAward(null)} />
-      <NiptSampleReportModal open={isSampleModalOpen} onClose={() => setIsSampleModalOpen(false)} />
+      {selectedCert && (
+        <NiptCertificateModal cert={selectedCert} onClose={() => setSelectedCert(null)} />
+      )}
+      {selectedAward && (
+        <NiptAwardModal award={selectedAward} onClose={() => setSelectedAward(null)} />
+      )}
+      {isSampleModalOpen && (
+        <NiptSampleReportModal open={isSampleModalOpen} onClose={() => setIsSampleModalOpen(false)} />
+      )}
     </div>
   );
 }

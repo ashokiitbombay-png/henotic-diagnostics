@@ -53,7 +53,7 @@ export default function NiptPanelDrawer({ panel, onClose, onBook }: NiptPanelDra
           <div className="rounded-2xl bg-gradient-to-r from-purple-50 to-emerald-50 border border-purple-200/80 p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-baseline gap-2.5 flex-wrap">
               <span className="text-2xl font-black text-slate-950">₹{formatNiptINR(panel.offerPrice)}</span>
-              <span className="text-xs sm:text-sm font-bold text-slate-400 line-through">
+              <span className="text-xs sm:text-sm font-bold text-slate-600 line-through">
                 MRP ₹{formatNiptINR(panel.mrp)}
               </span>
             </div>

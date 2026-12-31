@@ -208,7 +208,6 @@ export default function NiptHeroCard({
                     title={`${page.keyword} – Safe Maternal Blood cfDNA Screening`}
                     width={page.primaryImage.width}
                     height={page.primaryImage.height}
-                    loading="eager"
                     sizes="(max-width: 768px) 92vw, 480px"
                     quality={75}
                     className="h-[234px] sm:h-[278px] lg:h-[304px] w-auto object-contain object-bottom drop-shadow-[0_20px_24px_rgba(88,28,135,0.26)] group-hover/hero:drop-shadow-[0_28px_32px_rgba(88,28,135,0.34)] select-none pointer-events-none"
@@ -230,7 +229,7 @@ export default function NiptHeroCard({
                     <span className="block text-lg sm:text-xl font-black text-slate-950 tracking-tight leading-tight">
                       ₹{formatNiptINR(startingPanel.offerPrice)}
                     </span>
-                    <span className="block text-[10px] font-bold text-slate-400 line-through">
+                    <span className="block text-[10px] font-bold text-slate-600 line-through">
                       MRP ₹{formatNiptINR(startingPanel.mrp)}
                     </span>
                   </div>

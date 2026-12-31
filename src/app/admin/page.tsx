@@ -30,6 +30,7 @@ import {
   DIRECT_PAYMENT_MODE_LABELS,
   type DirectPaymentMode,
 } from '@/config/payment';
+import type { IntegrationReadinessSnapshot } from '@/lib/config/integrations';
 
 type AdminTab = 'health' | 'leads' | 'payments' | 'inquiries' | 'reminders';
 
@@ -45,6 +46,7 @@ interface DeepHealthData {
   mongoConfigured: boolean;
   razorpayConfigured: boolean;
   webhookSecretConfigured: boolean;
+  integrations?: IntegrationReadinessSnapshot;
 }
 
 const LEGACY_SESSION_ADMIN_KEY = 'henotic_ops_admin_token';
@@ -581,6 +583,48 @@ export default function AdminOperationsPage() {
                   { label: 'Upstash Redis', val: health.redisConfigured ? 'ACTIVE' : 'FALLBACK', ok: health.redisConfigured },
                   { label: 'Razorpay Keys', val: health.razorpayConfigured ? 'CONFIGURED' : 'UNSET', ok: health.razorpayConfigured },
                   { label: 'Webhook Secret', val: health.webhookSecretConfigured ? 'CONFIGURED' : 'UNSET', ok: health.webhookSecretConfigured },
+                  ...(health.integrations
+                    ? [
+                        {
+                          label: 'Cloudflare Purge',
+                          val: health.integrations.cloudflarePurge ? 'LIVE' : 'OPTIONAL',
+                          ok: health.integrations.cloudflarePurge,
+                        },
+                        {
+                          label: 'Reports SMS OTP',
+                          val: health.integrations.reportsPortalOtpEnabled
+                            ? `${health.integrations.otpProvider.toUpperCase()} LIVE`
+                            : 'WHATSAPP DESK',
+                          ok: health.integrations.reportsPortalOtpEnabled,
+                        },
+                        {
+                          label: 'SMTP + WhatsApp',
+                          val:
+                            health.integrations.smtpConfigured &&
+                            health.integrations.whatsappCloudConfigured
+                              ? 'LIVE'
+                              : 'PARTIAL',
+                          ok:
+                            health.integrations.smtpConfigured &&
+                            health.integrations.whatsappCloudConfigured,
+                        },
+                        {
+                          label: 'Sentry Errors',
+                          val: health.integrations.sentryConfigured ? 'LIVE' : 'OPTIONAL',
+                          ok: health.integrations.sentryConfigured,
+                        },
+                        {
+                          label: 'Tawk.to Live Chat',
+                          val: health.integrations.tawktoConfigured ? 'LIVE' : 'OFF',
+                          ok: health.integrations.tawktoConfigured,
+                        },
+                        {
+                          label: 'CRM Webhook',
+                          val: health.integrations.crmWebhookConfigured ? 'LIVE' : 'OPTIONAL',
+                          ok: health.integrations.crmWebhookConfigured,
+                        },
+                      ]
+                    : []),
                 ].map((card) => (
                   <div key={card.label} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">{card.label}</p>

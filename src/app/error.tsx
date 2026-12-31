@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import Link from "next/link";
+import { captureClientException } from "@/lib/monitoring/sentry";
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -13,6 +14,7 @@ export default function GlobalError({ error, reset }: ErrorProps) {
   useEffect(() => {
     // Log the error to an analytics or error tracking service
     console.error("Global app error caught by boundary:", error);
+    captureClientException(error, { digest: error?.digest, source: "error-boundary" });
   }, [error]);
 
   return (

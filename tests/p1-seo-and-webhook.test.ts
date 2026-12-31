@@ -196,10 +196,10 @@ describe('P1 Payment Webhook, Booking Hardening & Schema/FAQ Integrity', () => {
 
     expect((schemas.medicalWebPageSchema as any).reviewedBy['@type']).toBe('Physician');
     expect((schemas.diagnosticProcedureSchema as any).provider).toEqual({
-      '@id': 'https://www.henoticdiagnostics.com/#clinic',
+      '@id': 'https://www.henoticdiagnostics.com/#medicalclinic',
     });
     expect((schemas.medicalWebPageSchema as any).publisher).toEqual({
-      '@id': 'https://www.henoticdiagnostics.com/#organization',
+      '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab',
     });
 
     const faqQuestions: string[] = (schemas.faqSchema as any).mainEntity.map((q: any) => q.name);

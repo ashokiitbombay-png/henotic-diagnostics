@@ -685,8 +685,8 @@ describe('Patient Booking & Lead Generation Analytics Dashboard', () => {
 
       for (const tpl of templates) {
         const src = fs.readFileSync(path.join(process.cwd(), tpl.relPath), 'utf8');
-        expect(src, `${tpl.relPath} should import PatientBookingForm`).toContain(
-          "import PatientBookingForm from '@/components/public/PatientBookingForm'",
+        expect(src, `${tpl.relPath} should import PatientBookingForm`).toMatch(
+          /(?:import PatientBookingForm from '@\/components\/public\/PatientBookingForm'|const PatientBookingForm = dynamic\(\(\) => import\('@\/components\/public\/PatientBookingForm'\)\))/,
         );
         expect(src, `${tpl.relPath} should render <PatientBookingForm`).toContain(
           '<PatientBookingForm',

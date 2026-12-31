@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import {
@@ -10,7 +11,6 @@ import {
 import type { MriHubLogistics } from '@/lib/pseo/haversine-hub';
 import type { BreadcrumbItem } from '@/lib/pseo/schema-graph';
 import ServiceHero from '@/components/blocks/ServiceHero';
-import PatientBookingForm from '@/components/public/PatientBookingForm';
 import MriSchema from './MriSchema';
 import MriInteractiveSuite from './MriInteractiveSuite';
 import RelatedMriLinks from './RelatedMriLinks';
@@ -20,6 +20,8 @@ import {
   getSerpGalleryForSilo,
 } from '@/config/seo/serp-galleries';
 import { buildRobotsMetadata } from '@/lib/seo/indexing-policy';
+
+const PatientBookingForm = dynamic(() => import('@/components/public/PatientBookingForm'));
 
 const BASE_URL = 'https://www.henoticdiagnostics.com';
 const PAGE_BACKGROUND =

@@ -73,7 +73,7 @@ export default function AboutUsPage() {
     "description": "Henotic Diagnostics is a NABL, AERB, PCPNDT & ISO 9001:2015 accredited medical diagnostic and imaging network anchored in Kharghar, Navi Mumbai, serving Mumbai, Navi Mumbai, Thane, and Pune.",
     "url": "https://www.henoticdiagnostics.com/about-us",
     "dateModified": "2026-11-24",
-    "publisher": { "@id": "https://www.henoticdiagnostics.com/#organization" },
+    "publisher": { "@id": "https://www.henoticdiagnostics.com/#diagnosticlab" },
     "speakable": {
       "@type": "SpeakableSpecification",
       "cssSelector": ["#quick-answer", "h1"]

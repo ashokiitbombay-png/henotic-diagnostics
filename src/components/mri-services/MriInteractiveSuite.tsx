@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   buildWhatsAppBookingMessage,
@@ -69,8 +70,10 @@ import {
   type MriPageData,
   type MriProtocolKind,
 } from '@/config/mri-services';
-import MriBookingModal, { type MriBookingFormState } from './MriBookingModal';
-import MriDetailModals from './MriDetailModals';
+import type { MriBookingFormState } from './MriBookingModal';
+
+const MriBookingModal = dynamic(() => import('./MriBookingModal'), { ssr: false });
+const MriDetailModals = dynamic(() => import('./MriDetailModals'), { ssr: false });
 
 function getCategoryIcon(id: string) {
   switch (id) {
@@ -707,7 +710,6 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                     alt="3.0 Tesla wide-bore MRI scanner machine at Henotic Diagnostics"
                     width={480}
                     height={224}
-                    loading="eager"
                     sizes="(max-width: 640px) 90vw, 420px"
                     quality={75}
                     className="h-48 w-auto object-contain sm:h-56"
@@ -1625,7 +1627,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                   <div className="relative h-44 bg-slate-100 sm:h-52">
                     <Image
                       src={item.image}
-                      alt={item.alt}
+                      alt=""
                       width={640}
                       height={400}
                       sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 400px"
@@ -1668,17 +1670,21 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
               <ChevronRight className="h-5 w-5" />
             </button>
           </div>
-          <div className="mt-3 flex justify-center gap-1.5">
+          <div className="mt-3 flex justify-center gap-0.5">
             {trust.facilityGallery.map((item, idx) => (
               <button
                 key={item.title}
                 type="button"
                 aria-label={`View ${item.title}`}
                 onClick={() => setActiveFacilityIndex(idx)}
-                className={`h-2 rounded-full transition-all ${
-                  idx === activeFacilityIndex ? 'w-7 bg-[#0F4C81]' : 'w-2 bg-slate-300'
-                }`}
-              />
+                className="inline-flex min-h-[28px] min-w-[28px] items-center justify-center cursor-pointer"
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all ${
+                    idx === activeFacilityIndex ? 'w-7 bg-[#0F4C81]' : 'w-2 bg-slate-300'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </section>
@@ -1737,7 +1743,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                 onClick={() => setSelectedCert(cert)}
                 className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-center transition hover:border-[#0F4C81]/50 hover:shadow-md"
               >
-                <Image src={cert.logo} alt={cert.name} width={112} height={56} sizes="80px" quality={75} className="h-14 w-auto object-contain" />
+                <Image src={cert.logo} alt="" width={112} height={56} sizes="80px" quality={75} className="h-14 w-auto object-contain" />
                 <p className="font-display text-sm font-extrabold text-[#061428]">{cert.name}</p>
                 <p className="text-[11px] text-slate-500">Tap to inspect certificate</p>
               </button>
@@ -1796,7 +1802,7 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
                   >
                     <Image
                       src={award.image}
-                      alt={award.title}
+                      alt=""
                       width={200}
                       height={128}
                       sizes="(max-width: 640px) 220px, 260px"
@@ -2082,34 +2088,38 @@ export default function MriInteractiveSuite({ data }: MriInteractiveSuiteProps) 
         </p>
       </div>
 
-      <MriDetailModals
-        activeDrawerCategory={activeDrawerCategory}
-        setActiveDrawerCategory={setActiveDrawerCategory}
-        regionRateStats={regionRateStats}
-        onJumpToCategory={jumpToCategory}
-        onEnquireScan={(scanName) => openModalWith({ scan: scanName })}
-        selectedCert={selectedCert}
-        setSelectedCert={setSelectedCert}
-        certificates={trust.certificates}
-        selectedFacility={selectedFacility}
-        setSelectedFacility={setSelectedFacility}
-        facilityGallery={trust.facilityGallery}
-        selectedAward={selectedAward}
-        setSelectedAward={setSelectedAward}
-        awards={trust.awards}
-      />
+      {(activeDrawerCategory || selectedCert || selectedFacility || selectedAward) && (
+        <MriDetailModals
+          activeDrawerCategory={activeDrawerCategory}
+          setActiveDrawerCategory={setActiveDrawerCategory}
+          regionRateStats={regionRateStats}
+          onJumpToCategory={jumpToCategory}
+          onEnquireScan={(scanName) => openModalWith({ scan: scanName })}
+          selectedCert={selectedCert}
+          setSelectedCert={setSelectedCert}
+          certificates={trust.certificates}
+          selectedFacility={selectedFacility}
+          setSelectedFacility={setSelectedFacility}
+          facilityGallery={trust.facilityGallery}
+          selectedAward={selectedAward}
+          setSelectedAward={setSelectedAward}
+          awards={trust.awards}
+        />
+      )}
 
-      <MriBookingModal
-        open={bookingOpen}
-        onClose={() => setBookingOpen(false)}
-        form={form}
-        setForm={setForm}
-        formError={formError}
-        onSubmit={submitBooking}
-        lookupOfficialScanPrice={lookupOfficialScanPrice}
-        minBookingDate={minBookingDate}
-        tomorrowBookingDate={tomorrowBookingDate}
-      />
+      {bookingOpen && (
+        <MriBookingModal
+          open={bookingOpen}
+          onClose={() => setBookingOpen(false)}
+          form={form}
+          setForm={setForm}
+          formError={formError}
+          onSubmit={submitBooking}
+          lookupOfficialScanPrice={lookupOfficialScanPrice}
+          minBookingDate={minBookingDate}
+          tomorrowBookingDate={tomorrowBookingDate}
+        />
+      )}
     </div>
   );
 }

@@ -95,7 +95,6 @@ export default function NiptPanelCard({
             alt={panel.imageAlt}
             width={panel.imageWidth}
             height={panel.imageHeight}
-            loading="eager"
             sizes="(max-width: 640px) 220px, 260px"
             quality={75}
             className="h-[234px] max-h-[234px] w-auto object-contain object-bottom drop-shadow-[0_18px_20px_rgba(0,0,0,0.22)] select-none pointer-events-none"
@@ -104,7 +103,7 @@ export default function NiptPanelCard({
 
         {/* Floating Price Pill (Home Page Style) */}
         <div className="absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md px-4 py-2 rounded-2xl shadow-lg border border-slate-200/90 text-right">
-          <div className="text-[10px] sm:text-xs text-slate-400 line-through font-bold">
+          <div className="text-[10px] sm:text-xs text-slate-600 line-through font-bold">
             MRP ₹{formatNiptINR(panel.mrp)}
           </div>
           <div className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">

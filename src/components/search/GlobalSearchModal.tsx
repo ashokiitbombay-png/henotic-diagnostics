@@ -50,9 +50,9 @@ const POPULAR_SEARCH_CHIPS = [
   { label: '🏷️ Pricing & Cost', query: 'pricing' },
 ];
 
-export default function GlobalSearchModal() {
+export default function GlobalSearchModal({ initialOpen = false }: { initialOpen?: boolean }) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(initialOpen);
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [activeLocation, setActiveLocation] = useState({

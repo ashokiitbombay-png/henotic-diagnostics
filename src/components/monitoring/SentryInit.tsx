@@ -1,34 +1,44 @@
 'use client';
 
 import { useEffect } from 'react';
+import { parseSentryDsn } from '@/lib/config/integrations';
+import { captureClientException } from '@/lib/monitoring/sentry';
 
 /**
- * Sentry Error Tracking — Placeholder Component
- * 
- * INSTALLATION STEPS:
- * 1. Run: npm install @sentry/nextjs
- * 2. Run: npx @sentry/wizard@latest -i nextjs
- * 3. Set NEXT_PUBLIC_SENTRY_DSN in your .env.local
- * 4. The wizard will create sentry.client.config.ts and sentry.server.config.ts
- * 
- * This component provides a lightweight client-side error boundary
- * that reports uncaught errors to Sentry when configured.
+ * Zero-bloat Sentry client error listener.
+ * Activated strictly when NEXT_PUBLIC_SENTRY_DSN holds a valid, non-placeholder DSN.
  */
 export default function SentryInit() {
-  const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+  const rawDsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
   useEffect(() => {
-    if (!dsn) {
+    const parsed = parseSentryDsn(rawDsn);
+    if (!parsed) {
       if (process.env.NODE_ENV === 'development') {
-        console.info('ℹ️ [Sentry] NEXT_PUBLIC_SENTRY_DSN not set. Error tracking disabled.');
+        console.info('ℹ️ [Sentry] NEXT_PUBLIC_SENTRY_DSN not set or invalid. Error tracking disabled.');
       }
       return;
     }
 
-    // A simple no-op when sentry is not installed since it's removed.
-    // If you want actual Sentry, you'd add the script or install it.
-    console.info('✅ [Sentry] DSN configured, but client package not installed. Skipping init.');
-  }, [dsn]);
+    const onError = (event: ErrorEvent) => {
+      const err = event.error ?? event.message ?? 'Unhandled window error';
+      captureClientException(err, { source: 'window.onerror' });
+    };
+
+    const onUnhandledRejection = (event: PromiseRejectionEvent) => {
+      captureClientException(event.reason ?? 'Unhandled promise rejection', {
+        source: 'window.unhandledrejection',
+      });
+    };
+
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onUnhandledRejection);
+
+    return () => {
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onUnhandledRejection);
+    };
+  }, [rawDsn]);
 
   return null;
 }

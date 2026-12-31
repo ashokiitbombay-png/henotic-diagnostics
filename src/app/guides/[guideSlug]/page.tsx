@@ -540,8 +540,8 @@ export default async function ComparisonGuidePage({
           url: guideUrl,
           inLanguage: 'en-IN',
           image: gallery.images.map((i) => i.url),
-          publisher: { '@id': `${BASE_URL}/#organization` },
-          author: { '@id': `${BASE_URL}/#organization` },
+          publisher: { '@id': `${BASE_URL}/#diagnosticlab` },
+          author: { '@id': `${BASE_URL}/#diagnosticlab` },
           mainEntityOfPage: { '@id': `${guideUrl}#webpage` },
         },
         {

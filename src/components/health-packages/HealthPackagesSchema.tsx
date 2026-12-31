@@ -61,7 +61,7 @@ export default function HealthPackagesSchema({
           url: pageUrl,
           priceValidUntil: '2027-12-31',
           seller: {
-            '@id': 'https://www.henoticdiagnostics.com/#clinic',
+            '@id': 'https://www.henoticdiagnostics.com/#medicalclinic',
           },
         },
       },

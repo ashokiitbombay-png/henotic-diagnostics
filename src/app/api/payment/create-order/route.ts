@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
 import { getPricingForService } from '@/config/pricing';
+import { isRazorpayConfigured } from '@/config/payment';
 
 export async function POST(request: NextRequest) {
   try {
@@ -34,10 +35,16 @@ export async function POST(request: NextRequest) {
 
     const isProd = process.env.NODE_ENV === 'production';
 
-    // If Razorpay is not configured, fail-closed in production, mock in dev
-    if (!razorpayKeyId || !razorpayKeySecret) {
+    // If Razorpay is not configured (or holds placeholder values), fail-closed in production, mock in dev
+    if (!isRazorpayConfigured(razorpayKeyId) || !isRazorpayConfigured(razorpayKeySecret)) {
       if (isProd) {
-        return NextResponse.json({ error: 'Payment gateway configuration error' }, { status: 500 });
+        return NextResponse.json(
+          {
+            error:
+              'Razorpay card gateway is not yet active. Please pay via Direct UPI QR or ICICI Bank Transfer.',
+          },
+          { status: 503 }
+        );
       }
       return NextResponse.json({
         orderId: `mock_order_${Date.now()}`,

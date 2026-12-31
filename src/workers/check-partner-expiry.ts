@@ -11,20 +11,37 @@ import {
   scanExpiringPartnerVerifications,
   writePartnerExpiryReport,
 } from '@/lib/pseo/partner-expiry';
+import {
+  hydratePartnerCoverageFromPayload,
+  type PartnerCoverageSource,
+} from '@/lib/pseo/payload-partners';
 import { withWorkerAdvisoryLock } from '@/lib/pseo/worker-lock';
+import { isValidHttpWebhookUrl } from '@/lib/config/integrations';
 
 export const PARTNER_EXPIRY_LOCK_NAME = 'henotic:worker:check-partner-expiry';
 
-export async function runPartnerExpiryCheck(options: { dryRun?: boolean; now?: Date } = {}) {
+function parseSourceFlag(argv: readonly string[]): PartnerCoverageSource {
+  const flag = argv.find((a) => a.startsWith('--source='));
+  const val = flag ? flag.slice('--source='.length).trim().toLowerCase() : 'auto';
+  if (val === 'payload' || val === 'static' || val === 'auto') return val;
+  throw new Error(`Invalid --source value "${val}". Expected auto, payload, or static.`);
+}
+
+export async function runPartnerExpiryCheck(
+  options: { dryRun?: boolean; now?: Date; source?: PartnerCoverageSource } = {},
+) {
   const dryRun = options.dryRun ?? process.argv.includes('--dry-run');
+  const source = options.source ?? parseSourceFlag(process.argv);
 
   return withWorkerAdvisoryLock(PARTNER_EXPIRY_LOCK_NAME, async () => {
+    const hydration = await hydratePartnerCoverageFromPayload({ source });
     const report = scanExpiringPartnerVerifications(undefined, options.now);
 
     console.log(
       JSON.stringify(
         {
           mode: dryRun ? 'dry-run' : 'write',
+          coverageSource: hydration.source,
           scannedAt: report.scannedAt,
           totalActivePartners: report.totalActivePartners,
           healthyCount: report.healthyCount,
@@ -42,7 +59,7 @@ export async function runPartnerExpiryCheck(options: { dryRun?: boolean; now?: D
       console.log(`[check-partner-expiry] Wrote ${outPath}`);
 
       const webhookUrl = (process.env.PARTNER_EXPIRY_ALERT_WEBHOOK_URL || '').trim();
-      if (webhookUrl && (report.expiringSoon.length > 0 || report.expired.length > 0)) {
+      if (isValidHttpWebhookUrl(webhookUrl) && (report.expiringSoon.length > 0 || report.expired.length > 0)) {
         try {
           const res = await fetch(webhookUrl, {
             method: 'POST',

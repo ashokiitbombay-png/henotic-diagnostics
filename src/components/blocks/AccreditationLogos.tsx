@@ -89,7 +89,7 @@ export default function AccreditationLogos({
                     width={64}
                     height={64}
                     src={badge.img}
-                    alt={`${badge.title} Certified Henotic Diagnostics`}
+                    alt=""
                     sizes="80px"
                     quality={75}
                     className="w-full h-full object-contain"

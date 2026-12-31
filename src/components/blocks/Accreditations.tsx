@@ -176,7 +176,7 @@ export default function Accreditations() {
                         width={112} 
                         height={112} 
                         src={item.img} 
-                        alt={item.title} 
+                        alt="" 
                         sizes="112px"
                         quality={75}
                         className="relative z-10 w-full h-full object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-110" 
