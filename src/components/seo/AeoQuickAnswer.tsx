@@ -55,8 +55,8 @@ export default function AeoQuickAnswer({
   if (mode === 'service') {
     const modeValue = homeEligible ? '24/7 Home Pickup / Center' : specs.modalityLabel;
     const deliverySummary = homeEligible
-      ? 'with 24/7 doorstep blood pickup across Mumbai, Navi Mumbai, Thane, and Pune plus walk-in testing at 126 Henotic Diagnostics certified centers across 68 PIN codes'
-      : 'at our Sector 15 Kharghar flagship laboratory and 126 Henotic Diagnostics certified centers across Mumbai, Navi Mumbai, Thane, and Pune';
+      ? 'with 24/7 doorstep blood pickup across Mumbai, Navi Mumbai, Thane, and Pune plus walk-in testing at 136 Henotic Diagnostics certified centers across 74 PIN codes'
+      : 'at our Sector 15 Kharghar flagship laboratory and 136 Henotic Diagnostics certified centers across Mumbai, Navi Mumbai, Thane, and Pune';
 
     return (
       <section aria-label="Quick clinical summary" className="qa-box">

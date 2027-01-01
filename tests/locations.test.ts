@@ -114,11 +114,11 @@ describe('Geographical Location Database & Local PSEO Matrix', () => {
     });
 
     expect(colabaSchema['@type']).toEqual(['DiagnosticLab', 'MedicalClinic']);
-    expect(colabaSchema['@id']).toBe('https://www.henoticdiagnostics.com/#clinic-dadar-imaginx-diagnostics');
-    expect(colabaSchema.name).toContain('Imaginx Diagnostics');
-    expect((colabaSchema.address as any).streetAddress).toContain('Shivaji Park Enclave');
+    expect(colabaSchema['@id']).toBe('https://www.henoticdiagnostics.com/#clinic-partner-131');
+    expect(colabaSchema.name).toContain('Primacare Healthcare');
+    expect((colabaSchema.address as any).streetAddress).toContain('Al-Haffiz Building');
     expect(colabaSchema.alternateName).toContain('Colaba');
-    expect((colabaSchema.address as any).postalCode).toBe('400028');
+    expect((colabaSchema.address as any).postalCode).toBe('400008');
     expect(colabaSchema.parentOrganization).toEqual({
       '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab',
     });

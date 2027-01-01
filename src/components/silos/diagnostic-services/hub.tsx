@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     url: CANONICAL,
     title: 'Diagnostic Services Hub — Center, Lab & Radiology | Henotic',
     description:
-      'Explore 5 core Diagnostic Services pillars, 10 integrated services, comparison guide, and 9 regional Maharashtra macro-hubs across 126 verified centers.',
+      'Explore 5 core Diagnostic Services pillars, 10 integrated services, comparison guide, and 9 regional Maharashtra macro-hubs across 136 verified centers.',
     images: buildOpenGraphSerpImages(
       getSerpGalleryForSilo('diagnostic-services').images,
       [
@@ -113,7 +113,7 @@ export default function DiagnosticServicesHubPage() {
 
       <ServiceHero
         title="Diagnostic Services — Multi-Specialty Center, Lab & Radiology Hub"
-        subtitle="Unified NABL, ISO 15189, AERB & PCPNDT diagnostic ecosystem across 5 clinical pillars, 126 verified centers, 9 macro-hubs, and 349 Maharashtra localities — 24/7 home blood pickup & walk-in imaging suites."
+        subtitle="Unified NABL, ISO 15189, AERB & PCPNDT diagnostic ecosystem across 5 clinical pillars, 136 verified centers, 9 macro-hubs, and 349 Maharashtra localities — 24/7 home blood pickup & walk-in imaging suites."
         customBreadcrumbs={[
           { name: 'Home', url: '/' },
           { name: 'Services', url: '/services' },
@@ -137,7 +137,7 @@ export default function DiagnosticServicesHubPage() {
           </span>
           <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
             Henotic Diagnostics&apos; flagship <strong>Sector 15, Kharghar</strong> center and{' '}
-            <strong>126 verified partner centers</strong> deliver automated blood pathology from{' '}
+            <strong>136 verified partner centers</strong> deliver automated blood pathology from{' '}
             <strong>₹150</strong>, Master Blood Profiles (80+ parameters) at{' '}
             <strong>₹1,999</strong>, Executive Blood + Whole Abdomen USG combos at{' '}
             <strong>₹4,999</strong>, and AERB/PCPNDT-compliant X-Ray, Ultrasound, Color Doppler,

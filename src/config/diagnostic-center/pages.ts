@@ -60,7 +60,7 @@ export const STATIC_DIAGNOSTIC_PAGES: DiagnosticPageContent[] = [
       'Flagship multi-specialty diagnostic center uniting high-resolution imaging, automated NABL/ISO 15189 blood labs, preventive health checkups, and 24/7 home collection under one roof.',
     eyebrow: 'Flagship Hub · Consolidates Medical Diagnostics · 24/7 Care',
     intro:
-      'Located at Millennium Empire Business Park, Sector 15, Kharghar, and anchored across 126 verified partner centers in Mumbai, Navi Mumbai, Thane, Pune, and Raigad, Henotic Diagnostics eliminates fragmented clinic trips with unified PACS + LIMS records and dual MD specialist governance.',
+      'Located at Millennium Empire Business Park, Sector 15, Kharghar, and anchored across 136 verified partner centers in Mumbai, Navi Mumbai, Thane, Pune, and Raigad, Henotic Diagnostics eliminates fragmented clinic trips with unified PACS + LIMS records and dual MD specialist governance.',
     quickAnswer:
       'Henotic Diagnostics is a 24/7 NABL, ISO 15189, AERB, and PCPNDT-compliant Diagnostic Center offering 3.0T MRI, 128-slice CT, PET-CT, Ultrasound, Color Doppler, Automated Pathology, Preventive Checkups, and NGS Genomics across Navi Mumbai, Mumbai, Thane, Pune, and Raigad — with home blood pickup and same-day MD-verified digital reports.',
     primaryImage: {
@@ -87,8 +87,8 @@ export const STATIC_DIAGNOSTIC_PAGES: DiagnosticPageContent[] = [
         body: 'Splitting blood draws, ultrasound, cardiac tests, and radiology scans across multiple standalone clinics causes lost records, delayed diagnoses, and repeated travel. Henotic Diagnostics integrates every department inside one digital PACS + LIMS record so a single abnormal TSH or rising D-dimer triggers rapid TI-RADS ultrasound or urgent DVT Doppler seamlessly.',
       },
       {
-        heading: '126-Center Fulfillment Network With Dual MD Governance',
-        body: 'Anchored by our 24/7 flagship headquarters at Sector 15, Kharghar (410210), our network extends across Mumbai, Thane, Pune & PCMC, and Raigad through 126 verified diagnostic centers. Senior MMC-registered leaders — Dr. Prathibha Patil (MD, DNB Radiodiagnosis) and Dr. Amulya Patil (MD, DNB Pathology) — oversee quality, safety, and critical-value physician alerts.',
+        heading: '136-Center Fulfillment Network With Dual MD Governance',
+        body: 'Anchored by our 24/7 flagship headquarters at Sector 15, Kharghar (410210), our network extends across Mumbai, Thane, Pune & PCMC, and Raigad through 136 verified diagnostic centers. Senior MMC-registered leaders — Dr. Prathibha Patil (MD, DNB Radiodiagnosis) and Dr. Amulya Patil (MD, DNB Pathology) — oversee quality, safety, and critical-value physician alerts.',
       },
       {
         heading: 'Accredited Precision: NABL, ISO 15189, CAP, AERB & PCPNDT',
@@ -105,7 +105,7 @@ export const STATIC_DIAGNOSTIC_PAGES: DiagnosticPageContent[] = [
       {
         question: 'Where is Henotic Diagnostics flagship Diagnostic Center located?',
         answer:
-          'Second floor, Millennium Empire Business Park, Plot No 47, D Mart Rd, Sector 15, Kharghar, Navi Mumbai, Maharashtra 410210 — open 24×7 with elevator access and 126 partner centers across MMR, Thane, Pune, and Raigad.',
+          'Second floor, Millennium Empire Business Park, Plot No 47, D Mart Rd, Sector 15, Kharghar, Navi Mumbai, Maharashtra 410210 — open 24×7 with elevator access and 136 partner centers across MMR, Thane, Pune, and Raigad.',
       },
       {
         question: 'Can I combine fasting blood tests and an ultrasound in one visit?',

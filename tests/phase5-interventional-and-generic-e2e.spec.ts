@@ -341,7 +341,7 @@ test.describe('Phase 5 — Phase 4 Upgraded Generic Silos & 5 Comparison Guides 
 });
 
 test.describe('Phase 5 — Admin Ops Hygiene (Partner Expiry & Live SSE Stream)', () => {
-  test('protects /api/admin/partner-expiry (401), verifies 126 healthy partners & SSE text/event-stream after /admin SSO', async ({
+  test('protects /api/admin/partner-expiry (401), verifies 136 healthy partners & SSE text/event-stream after /admin SSO', async ({
     page,
   }) => {
     const unauthExpiry = await page.request.get('/api/admin/partner-expiry');
@@ -362,8 +362,8 @@ test.describe('Phase 5 — Admin Ops Hygiene (Partner Expiry & Live SSE Stream)'
       return { status: res.status, data: await res.json() };
     });
     expect(expiryCheck.status).toBe(200);
-    expect(expiryCheck.data.totalActivePartners).toBe(126);
-    expect(expiryCheck.data.healthyCount).toBe(126);
+    expect(expiryCheck.data.totalActivePartners).toBe(136);
+    expect(expiryCheck.data.healthyCount).toBe(136);
     expect(expiryCheck.data.expired).toHaveLength(0);
 
     const sseCheck = await page.evaluate(async () => {

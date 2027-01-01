@@ -46,8 +46,8 @@ describe('Phase 3 — Partner PIN & Modality Coverage Overlay + Onboarding CLI',
   it('merges confirmed multi-PINs and extra categories onto existing partners and resets cleanly', () => {
     resetPartnerCoverageOverlay({ disableFileOverlay: true });
     const baseStats = getPartnerCoverageStats();
-    expect(baseStats.totalPartners).toBe(126);
-    expect(baseStats.uniquePartnerWidePins).toBe(68);
+    expect(baseStats.totalPartners).toBe(136);
+    expect(baseStats.uniquePartnerWidePins).toBe(74);
     expect(baseStats.partnersWithMultiPin).toBe(0);
 
     const sampleSlug = listPartners()[0]!.slug;
@@ -68,7 +68,7 @@ describe('Phase 3 — Partner PIN & Modality Coverage Overlay + Onboarding CLI',
 
     const updated = getPartnerCoverageStats();
     expect(updated.partnersWithMultiPin).toBe(1);
-    expect(updated.uniquePartnerWidePins).toBe(69);
+    expect(updated.uniquePartnerWidePins).toBe(75);
 
     const mammoMatches = getConfirmedPartnersForLocation({
       serviceSlug: 'mammography',
@@ -79,7 +79,7 @@ describe('Phase 3 — Partner PIN & Modality Coverage Overlay + Onboarding CLI',
 
     resetPartnerCoverageOverlay({ disableFileOverlay: true });
     const restored = getPartnerCoverageStats();
-    expect(restored.uniquePartnerWidePins).toBe(68);
+    expect(restored.uniquePartnerWidePins).toBe(74);
     expect(restored.partnersWithMultiPin).toBe(0);
   });
 
@@ -192,18 +192,18 @@ describe('Phase 3 — Partner PIN & Modality Coverage Overlay + Onboarding CLI',
     expect(res.errors[0]?.message).toMatch(/retired/i);
   });
 
-  it('exports 126 real partners with blank verification columns and validates CSV round-trips', () => {
+  it('exports 136 real partners with blank verification columns and validates CSV round-trips', () => {
     resetPartnerCoverageOverlay({ disableFileOverlay: true });
     const partners = listPartners();
     const csv = buildExistingPartnersAuditCsv(partners);
     const parsed = parseCsvRecords(csv);
-    expect(parsed.length).toBe(127); // header + 126 real partners
+    expect(parsed.length).toBe(137); // header + 136 real partners
     expect(parsed[0]).toEqual([...EXISTING_AUDIT_HEADERS]);
 
-    // Unfilled CSV should skip all 126 rows with zero errors
+    // Unfilled CSV should skip all 136 rows with zero errors
     const clean = validateVerifiedAuditCsvRows(csv, partners);
     expect(clean.errors).toHaveLength(0);
-    expect(clean.skippedUnfilledRows).toBe(126);
+    expect(clean.skippedUnfilledRows).toBe(136);
     expect(clean.validChanges).toHaveLength(0);
 
     const first = partners[0]!;

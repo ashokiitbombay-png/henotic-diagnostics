@@ -448,7 +448,7 @@ export const SILO_SERP_GALLERIES: Record<SerpGallerySiloSlug, SiloSerpGalleryCon
         url: '/images/diagnostics/automated-pathology-lab.jpg',
         alt: 'ISO 15189 automated pathology and clinical chemistry laboratory',
         title: 'Automated Pathology Lab — Henotic Diagnostics',
-        caption: '24/7 doorstep blood collection backed by 126 verified centers across Maharashtra.',
+        caption: '24/7 doorstep blood collection backed by 136 verified centers across Maharashtra.',
         width: 1200,
         height: 675,
       },

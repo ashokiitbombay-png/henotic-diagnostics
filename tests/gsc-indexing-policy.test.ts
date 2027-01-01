@@ -758,8 +758,8 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     }
 
     // Zero parenthetical doctor suffixes remain, while 10 standalone doctor-named clinics stay intact
-    expect(MASTER_PARTNERS).toHaveLength(126);
-    expect(PINCODE_DIRECTORY).toHaveLength(68);
+    expect(MASTER_PARTNERS).toHaveLength(136);
+    expect(PINCODE_DIRECTORY).toHaveLength(74);
     expect(MASTER_PARTNERS.filter((p) => /\((?:Also\s+)?Drs?\./i.test(p.partnerName))).toEqual([]);
     const standaloneClinicIds = [5, 37, 42, 56, 88, 89, 96, 97, 98, 103];
     for (const id of standaloneClinicIds) {
@@ -816,9 +816,9 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
     expect(puneLftHub.hub.regionGroup).toBe('pune');
     expect(puneLftHub.hub.name).toContain('Vijaya PH');
 
-    // Verify all 126 certified partners, 68 pincodes, unified booking line, and selective PIN/locality/service matching
-    expect(MASTER_PARTNERS).toHaveLength(126);
-    expect(PINCODE_DIRECTORY).toHaveLength(68);
+    // Verify all 136 certified partners, 74 pincodes, unified booking line, and selective PIN/locality/service matching
+    expect(MASTER_PARTNERS).toHaveLength(136);
+    expect(PINCODE_DIRECTORY).toHaveLength(74);
     expect(HENOTIC_PHONE).toBe('08879327184');
     expect(mapServiceSlugToCategory('dexa-bone-scan')).toBe('dexa');
 

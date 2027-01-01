@@ -108,8 +108,9 @@ export default function PartnerCenters({
       : 'Navi Mumbai, Mumbai, Thane & Pune';
 
   const uniquePins = Array.from(new Set(selected.map((s) => s.partner.pincode)));
+  const servedPins: string[] = pincode.match(/\d{6}/g) ?? [];
   const allMatchServedPin = Boolean(
-    pincode && selected.every((s) => s.partner.pincode === pincode),
+    servedPins.length > 0 && selected.every((s) => servedPins.includes(s.partner.pincode)),
   );
 
   const partnerListSchema = {

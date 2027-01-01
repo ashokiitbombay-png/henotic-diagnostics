@@ -8,13 +8,13 @@ import { getPartnersForCity } from '@/config/certified-partners';
 
 export const metadata: Metadata = {
   title: 'Diagnostic Centers by City | Henotic Diagnostics',
-  description: 'Find 126 NABL-accredited Henotic Diagnostics flagship and certified partner centers across Mumbai, Navi Mumbai, Thane, Pune, Panvel & Raigad. 388+ tests with same-day digital reports.',
+  description: 'Find 136 NABL-accredited Henotic Diagnostics flagship and certified partner centers across Mumbai, Navi Mumbai, Thane, Pune, Panvel & Raigad. 388+ tests with same-day digital reports.',
   alternates: {
     canonical: 'https://www.henoticdiagnostics.com/city'
   },
   openGraph: {
     title: 'Diagnostic Centers by City | Henotic Diagnostics',
-    description: 'Browse 126 flagship & certified diagnostic partner centers across major cities. NABL accredited, 388+ tests, same-day reports.',
+    description: 'Browse 136 flagship & certified diagnostic partner centers across major cities. NABL accredited, 388+ tests, same-day reports.',
     url: 'https://www.henoticdiagnostics.com/city',
     type: 'website',
     images: [

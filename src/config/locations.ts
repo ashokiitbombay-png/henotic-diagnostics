@@ -6787,11 +6787,14 @@ for (const loc of LOCATION_DATABASE) {
   // Composite key: region/slug for exact disambiguation (e.g. raigad/old-panvel vs navi-mumbai/old-panvel)
   LOCATION_BY_COMPOSITE_KEY[`${loc.region}/${loc.slug}`] = loc;
 
-  // Group by pincode
-  if (!LOCATIONS_BY_PINCODE[loc.pincode]) {
-    LOCATIONS_BY_PINCODE[loc.pincode] = [];
+  // Group by full pincode string AND each individual 6-digit PIN token
+  const pinKeys = new Set([loc.pincode, ...(loc.pincode.match(/\d{6}/g) ?? [])]);
+  for (const pinKey of pinKeys) {
+    if (!LOCATIONS_BY_PINCODE[pinKey]) {
+      LOCATIONS_BY_PINCODE[pinKey] = [];
+    }
+    LOCATIONS_BY_PINCODE[pinKey].push(loc);
   }
-  LOCATIONS_BY_PINCODE[loc.pincode].push(loc);
 
   // Group by region
   if (!LOCATIONS_BY_REGION[loc.region]) {

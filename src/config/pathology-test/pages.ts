@@ -43,7 +43,7 @@ export const STATIC_PATHOLOGY_PAGES: PathologyPageContent[] = [
       'Book NABL Blood Test, Lab Test & Pathology Test from ₹180 with 24/7 free Home Blood Collection across Mumbai, Navi Mumbai, Thane, Pune & Raigad. Same-day MD reports.',
     h1: 'Blood Test, Lab Test & 24/7 Home Blood Collection',
     heroSubtitle:
-      'Consolidating Blood Test, Lab Test, Pathology Test & 24/7 doorstep Home Blood Collection inside one ISO 15189 automated laboratory network across 126 verified centers.',
+      'Consolidating Blood Test, Lab Test, Pathology Test & 24/7 doorstep Home Blood Collection inside one ISO 15189 automated laboratory network across 136 verified centers.',
     eyebrow: 'Flagship Lab Pillar · Consolidates 4 Core Lab Keywords · 24/7 Care',
     intro:
       'From a single routine CBC or thyroid check to a 85+ parameter senior preventive profile, Henotic Diagnostics pairs gentle closed-vacutainer phlebotomy with barcode LIMS chain of custody, 2–8°C cold-chain transport, and dual-verified MD Pathologist reports delivered same day.',

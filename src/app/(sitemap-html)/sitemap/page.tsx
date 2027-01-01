@@ -181,7 +181,7 @@ import {
 
 export const metadata: Metadata = {
   title: 'Sitemap — All Pages | Henotic Diagnostics',
-  description: 'Browse the complete sitemap of Henotic Diagnostics — 114,480+ indexed pages across 414 diagnostic services, 8 regions, 350 locations, and 126 certified partner centers.',
+  description: 'Browse the complete sitemap of Henotic Diagnostics — 114,480+ indexed pages across 414 diagnostic services, 8 regions, 350 locations, and 136 certified partner centers.',
   alternates: { canonical: 'https://www.henoticdiagnostics.com/sitemap' },
 };
 

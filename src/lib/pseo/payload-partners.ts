@@ -74,6 +74,7 @@ const VALID_REGION_GROUPS = new Set<CertifiedPartner['regionGroup']>([
   'thane',
   'raigad',
   'pune',
+  'maharashtra',
 ]);
 
 export function resolvePayloadBaseUrl(override?: string): string {

@@ -31,9 +31,9 @@ export const CITIES: City[] = [
     regions: ['south-mumbai', 'central-suburbs', 'western-suburbs', 'eastern-suburbs', 'mumbai-suburban'],
     description: 'Premier diagnostic services across Mumbai — from South Mumbai to the suburbs. NABL accredited MRI, CT, PET-CT, Ultrasound, Pathology & more.',
     popularServices: ['mri-scan', 'ct-scan', 'pet-ct', 'ultrasound', 'blood-test', '2d-echo', 'mammography', 'dexa-bone-scan', 'health-checkup', 'pregnancy-sonography'],
-    hubHeadline: '35 Certified Partner Centres Across South Mumbai, Central & Western Suburbs',
+    hubHeadline: '39 Certified Partner Centres Across South Mumbai, Central & Western Suburbs',
     uniqueClinicalSummary:
-      'Henotic Diagnostics connects Mumbai patients across 26+ verified pincodes — from Marine Lines (400002) and Dadar West (400028) to Ghatkopar West (400086), Chembur (400071), Andheri West (400053), Malad West (400104), and Borivali West (400092) — with high-field 3.0T MRI, Digital PET-CT, DEXA bone scans, FibroScan, Neuro EEG/EMG/NCV, and 24×7 NABL blood collection.',
+      'Henotic Diagnostics connects Mumbai patients across 28+ verified pincodes — from Marine Lines (400002), Byculla (400008), Parel (400013), Dadar East (400014), Sewri (400015), and Dadar West (400028) to Marol/Andheri East (400059), Ghatkopar West (400086), Chembur (400071), Andheri West (400053), Malad West (400104), and Borivali West (400092) — with high-field 3.0T MRI, Digital PET-CT, DEXA bone scans, FibroScan, Neuro EEG/EMG/NCV, and 24×7 NABL blood collection.',
     majorCorridors: [
       'Marine Lines, Dadar & Prabhadevi (South Mumbai)',
       'Ghatkopar, Vidyavihar & Chembur (Central / Eastern Suburbs)',
@@ -47,7 +47,7 @@ export const CITIES: City[] = [
       '24×7 MRI/CT/Echo & Pathology at Clinico Bhandup West & Neuberg Vidyavihar',
     ],
     whyChoosePoints: [
-      { icon: '🏥', title: '35 Mumbai Partner Hubs', desc: 'Walk in across South Mumbai, Central, Eastern, and Western Suburbs with one unified helpline (08879327184).' },
+      { icon: '🏥', title: '39 Mumbai Partner Hubs', desc: 'Walk in across South Mumbai, Central, Eastern, and Western Suburbs with one unified helpline (08879327184).' },
       { icon: '☢️', title: 'PET-CT & Nuclear Oncology', desc: 'Priority FDG, PSMA, DOPA, DTPA, and DMSA slots across Chembur, Ghatkopar West, and Andheri West.' },
       { icon: '🧲', title: 'Multi-Hub 3T MRI & DEXA', desc: 'Access MRI, CT, mammography, and 3-part DEXA scans at Dadar, Mulund West, Malad West, and Bhandup West.' },
       { icon: '🧠', title: 'Neuro & Cardiac Coverage', desc: 'Book EEG, EMG, NCV, BERA, VEMP, 2D Echo, and TMT across Kurla, Andheri West, Matunga East, and Goregaon.' },
@@ -91,9 +91,9 @@ export const CITIES: City[] = [
     regions: ['thane'],
     description: 'Comprehensive diagnostic services for Thane district — Dombivli, Kalyan, Mira Road, Bhiwandi & more. Walk-in & appointment available.',
     popularServices: ['mri-scan', 'ct-scan', 'ultrasound', 'blood-test', 'health-checkup', 'sonography', '2d-echo', 'hrct-chest', 'thyroid-test', 'lipid-profile'],
-    hubHeadline: '21 Certified Partner Hubs Across Thane West, Kalyan, Badlapur, Mira Road & Vasai-Virar',
+    hubHeadline: '24 Certified Partner Hubs Across Thane West, Kalwa, Kalyan, Badlapur, Mira-Bhayandar & Vasai-Virar',
     uniqueClinicalSummary:
-      'Henotic Diagnostics serves Thane district through 21 verified partner centers across 11 pincodes — spanning Khopat, Majiwada & Uthalsar (400601), Naupada & Teen Hath Naka (400602), Lokmanya Nagar (400606), Kolshet (400607), Kasarvadavali (400615), Kalyan West (421301), Ambernath (421501), Badlapur (421503), Mira Road East (401107), and Vasai-Virar (401202/401207/401303).',
+      'Henotic Diagnostics serves Thane district through 24 verified partner centers across 13 pincodes — spanning Khopat, Majiwada & Uthalsar (400601), Naupada & Teen Hath Naka (400602), Kalwa West (400605), Lokmanya Nagar (400606), Kolshet & ESIC Hospital Road (400607), Kasarvadavali (400615), Kalyan West (421301), Ambernath (421501), Badlapur (421503), Bhayandar East (401105), Mira Road East (401107), and Vasai-Virar (401202/401207/401303).',
     majorCorridors: [
       'Thane West Core (Naupada, Khopat, Majiwada, Uthalsar, Kolshet & Kasarvadavali)',
       'Kalyan West, Ambernath East & Badlapur (Central Line Corridor)',
@@ -107,12 +107,12 @@ export const CITIES: City[] = [
       'Uroflowmetry at Athaayu Uro Care (Naupada) & HSG/Pathology at Medivision Thane West',
     ],
     whyChoosePoints: [
-      { icon: '🏙️', title: '21 Thane District Partners', desc: 'Coverage spanning Thane West, Ghodbunder Road, Kalyan West, Ambernath, Badlapur, Mira Road & Vasai-Virar.' },
+      { icon: '🏙️', title: '24 Thane District Partners', desc: 'Coverage spanning Thane West, Kalwa West, Ghodbunder Road, Kalyan West, Ambernath, Badlapur, Mira-Bhayandar & Vasai-Virar.' },
       { icon: '☢️', title: '24×7 Majiwada & Kalyan PET/MRI', desc: 'High-demand PET-CT, 3T MRI, and CT suites active locally without commuting into South Mumbai.' },
       { icon: '🤰', title: 'Fetal Medicine & HSG Suites', desc: 'Dedicated pregnancy scans, anomaly scans, 3D/4D USG, and HSG at Naupada, Vasai West & Mira Road.' },
       { icon: '🩺', title: 'Specialist Neuro & Urology', desc: '4 NDC neuro labs plus CerebrumCor Spine Clinic and Athaayu Uro Care right in Thane West.' },
       { icon: '🏠', title: 'District-Wide Home Collection', desc: '24/7 doorstep blood tests across all 51 Thane localities synced with Medivision, Clinico, and Nidan.' },
-      { icon: '💰', title: 'Central Booking Transparency', desc: 'Unified 08879327184 coordination desk locking discounted institutional rates across all 11 pincodes.' },
+      { icon: '💰', title: 'Central Booking Transparency', desc: 'Unified 08879327184 coordination desk locking discounted institutional rates across all 13 pincodes.' },
     ],
   },
   {
@@ -121,9 +121,9 @@ export const CITIES: City[] = [
     regions: ['pune'],
     description: 'NABL accredited diagnostic services in Pune — Kothrud, Baner, Hinjewadi, Pimpri-Chinchwad, Hadapsar. Advanced imaging & pathology.',
     popularServices: ['mri-scan', 'ct-scan', 'pet-ct', 'ultrasound', 'blood-test', 'health-checkup', '2d-echo', 'mammography', 'hrct-chest', 'thyroid-test'],
-    hubHeadline: '41 Certified Pune & PCMC Partner Centres Across 21 Verified Pincodes',
+    hubHeadline: '42 Certified Pune & PCMC Partner Centres Across 21 Verified Pincodes',
     uniqueClinicalSummary:
-      'Henotic Diagnostics operates 41 verified partner centers across Pune and Pimpri-Chinchwad — including 19 Vijaya PH Diagnostic Centres, NM Medical DEXA hubs at Shivajinagar (411005) & Kalyani Nagar (411006), Neuberg Star Baner (411069), Meditech & Radiovision Wakad (411057), Jai Ganesh Bhosari (411039), S. S. Diagnostic Hadapsar/Kondhwa branches, Vardhan Gastro Satara Rd, and PCMC Urology & Cardiology specialists.',
+      'Henotic Diagnostics operates 42 verified partner centers across Pune and Pimpri-Chinchwad — including 19 Vijaya PH Diagnostic Centres, PC Diagnostics Pune-Satara Road (3T MRI, Cardiac CT & Mammography, 411009), NM Medical DEXA hubs at Shivajinagar (411005) & Kalyani Nagar (411006), Neuberg Star Baner (411069), Meditech & Radiovision Wakad (411057), Jai Ganesh Bhosari (411039), S. S. Diagnostic Hadapsar/Kondhwa branches, Vardhan Gastro Satara Rd, and PCMC Urology & Cardiology specialists.',
     majorCorridors: [
       'West Pune IT & Residential Belt (Baner, Pashan, Wakad, Kothrud, Aundh)',
       'PCMC & North Pune (Pimple Saudagar, Dange Chowk, Pimpri, Chinchwad, Bhosari)',
@@ -137,7 +137,7 @@ export const CITIES: City[] = [
       'Pelvic Floor EMG, Urology & Cardiology Clinics across Baner, Wakad, Dange Chowk & Hadapsar',
     ],
     whyChoosePoints: [
-      { icon: '📍', title: '41 Pune & PCMC Centres', desc: 'Largest city partner footprint across 21 Pune pincodes from Hinjewadi/Wakad to Kharadi & Undri.' },
+      { icon: '📍', title: '42 Pune & PCMC Centres', desc: 'Largest city partner footprint across 21 Pune pincodes from Hinjewadi/Wakad to Kharadi, Satara Road & Undri.' },
       { icon: '🦴', title: 'Certified DEXA & Mammography', desc: 'Dedicated DEXA body-fat & BMD scans at NM Medical Kalyani Nagar, Sancheti Hospital & Neuberg Star Baner.' },
       { icon: '🧪', title: '19 Vijaya PH Lab Branches', desc: 'Walk-in pathology, preventive packages & home blood collection covering Kothrud, Aundh, Hadapsar & Dhanori.' },
       { icon: '🩺', title: 'Urology, Gastro & Heart Clinics', desc: 'Uroflowmetry & Urodynamics at Dr. Rajesh Dhake PCMC plus cardiology at Wakad, Baner & Hadapsar.' },
@@ -237,9 +237,9 @@ export const CITIES: City[] = [
     ],
     description: 'Advanced diagnostic scans and pathology testing in Mira-Bhayandar — Mira Road, Bhayandar East & West. NABL certified testing with home sample collection.',
     popularServices: ['mri-scan', 'ct-scan', 'ultrasound', 'blood-test', 'health-checkup', '2d-echo', 'pregnancy-sonography', 'thyroid-test', 'mammography', 'color-doppler'],
-    hubHeadline: 'Certified Partners Spanning Mira Road (401107), Vasai West (401202/401207), Virar & Dahisar',
+    hubHeadline: 'Certified Partners Spanning Bhayandar East (401105), Mira Road (401107), Vasai West (401202/401207), Virar & Dahisar',
     uniqueClinicalSummary:
-      'Serving the entire Mira-Bhayandar to Vasai-Virar Western corridor via 12 nearby certified partners — including Nidan Excellence & Garuda Diagnoscan in Mira Road East (401107), Sono Hub Dahisar East (400102), Cardinal Gracias Hospital, Bliss Fetal Medicine, Suyash 3D/4D Scan & Nidan in Vasai West, Sanjivani Hospital & SDRC in Virar West (401303), plus Medcare/NM Medical Western Suburbs.',
+      'Serving the entire Mira-Bhayandar to Vasai-Virar Western corridor via 13 nearby certified partners — including PC Diagnostics Bhayandar East (MRI, CT, Echo & Doppler, 401105), Nidan Excellence & Garuda Diagnoscan in Mira Road East (401107), Sono Hub Dahisar East (400102), Cardinal Gracias Hospital, Bliss Fetal Medicine, Suyash 3D/4D Scan & Nidan in Vasai West, Sanjivani Hospital & SDRC in Virar West (401303), plus Medcare/NM Medical Western Suburbs.',
     majorCorridors: [
       'Mira Road East, Shanti Park & Beverly Park (PIN 401107)',
       'Bhayandar East/West & Dahisar Check Naka (PIN 400102)',
@@ -253,7 +253,7 @@ export const CITIES: City[] = [
       'Connected MRI, CT, PET & DEXA hubs a short WEH/Western Line ride away at Borivali, Malad & Andheri',
     ],
     whyChoosePoints: [
-      { icon: '🏙️', title: '12 Western-Belt Partners', desc: 'Dense coverage across Mira Road, Dahisar Check Naka, Vasai West, Virar West, and Borivali West.' },
+      { icon: '🏙️', title: '13 Western-Belt Partners', desc: 'Dense coverage across Bhayandar East, Mira Road, Dahisar Check Naka, Vasai West, Virar West, and Borivali West.' },
       { icon: '🤰', title: 'Fetal Medicine Excellence', desc: 'Expert NT-NB, anomaly scans, and 3D/4D obstetric sonography at Bliss & Suyash Vasai West centers.' },
       { icon: '🏥', title: '24/7 Hospital Lab Backup', desc: 'Round-the-clock hospital diagnostic support via Cardinal Gracias (Vasai) and Sanjivani (Virar West).' },
       { icon: '🧪', title: 'Local Mira Road Pathology', desc: 'Nidan Excellence & Garuda Diagnoscan provide neighborhood radiology, sonography, and pathology.' },

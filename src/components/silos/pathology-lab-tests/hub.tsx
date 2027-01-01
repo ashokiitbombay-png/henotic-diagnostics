@@ -42,7 +42,7 @@ const HUB_FAQS = [
   {
     question: 'Is 24/7 home blood collection available for all Pathology & Lab Tests?',
     answer:
-      'Yes. Certified phlebotomists perform sterile closed-vacutainer doorstep collection across Mumbai, Navi Mumbai, Thane, Pune, and Raigad with 2D LIMS barcode labeling and 2–8°C cold-chain transport. Walk-in testing is also available 24×7 across 126 verified centers.',
+      'Yes. Certified phlebotomists perform sterile closed-vacutainer doorstep collection across Mumbai, Navi Mumbai, Thane, Pune, and Raigad with 2D LIMS barcode labeling and 2–8°C cold-chain transport. Walk-in testing is also available 24×7 across 136 verified centers.',
   },
   {
     question: 'How fast are routine blood tests and fever panels reported?',
@@ -138,7 +138,7 @@ export default function PathologyLabTestsHubPage() {
           </span>
           <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
             Henotic Diagnostics&apos; <strong>Sector 15, Kharghar</strong> automated lab and{' '}
-            <strong>126 verified partner centers</strong> deliver routine Blood Tests from{' '}
+            <strong>136 verified partner centers</strong> deliver routine Blood Tests from{' '}
             <strong>₹150</strong>, CBC, Lipid, Thyroid, LFT, KFT, NGSP-HPLC HbA1c, Vitamin D/B12 &amp;
             Iron, Urine &amp; Stool Microscopy, Hormone &amp; Tumor Markers, and STAT 2–4 hr Fever
             Panels — backed by Westgard Six-Sigma QC, 2–8°C cold-chain pickup, and dual-verified MD

@@ -21,7 +21,7 @@ export const SUBLIME_GRADIENT = {
   ringColor: 'rgba(180, 105, 188, 0.42)',
 } as const;
 
-export type PartnerRegionGroup = 'navi-mumbai' | 'mumbai' | 'thane' | 'raigad' | 'pune';
+export type PartnerRegionGroup = 'navi-mumbai' | 'mumbai' | 'thane' | 'raigad' | 'pune' | 'maharashtra';
 
 export type CertifiedDivisionId =
   | 'blood-testing'
@@ -62,6 +62,7 @@ export const REGIONS = [
   'Thane, Kalyan & Vasai-Virar',
   'Raigad',
   'Pune & PCMC',
+  'Maharashtra (Nashik & Shegaon)',
 ] as const;
 
 export const PARTNER_TIERS = [
@@ -243,7 +244,8 @@ function inferDivisions(modalitiesText: string, partnerTier: string): CertifiedD
   if (/pet-ct|pet ct|pet scan|nuclear medicine|psma|dopa|dtpa|dmsa/i.test(modalitiesText)) {
     divisions.push('pet-nuclear-medicine');
   }
-  if (/\bmri\b|(?:^|[^a-z])ct(?:$|[^a-z])|ct scan|ct coronary/i.test(modalitiesText)) {
+  const withoutPetCt = modalitiesText.replace(/\bpet[\s-]*ct\b/gi, '');
+  if (/\bmri\b|(?:^|[^a-z])ct(?:$|[^a-z])|ct scan|ct coronary/i.test(withoutPetCt)) {
     divisions.push('mri-ct-services');
   }
   if (/cardiology|\becg\b|2d echo|\btmt\b|stress test|stress diagnostics|cardiac/i.test(modalitiesText)) {
@@ -280,7 +282,7 @@ type RawMasterRow = [
 ];
 
 // ============================================================================
-// ALL 126 MASTER PARTNER CENTERS (NAVI MUMBAI, MUMBAI, THANE, RAIGAD, PUNE)
+// ALL 136 MASTER PARTNER CENTERS (NAVI MUMBAI, MUMBAI, THANE, RAIGAD, PUNE, MAHARASHTRA)
 // ============================================================================
 const RAW_MASTER_ROWS: RawMasterRow[] = [
   // --- NAVI MUMBAI & PANVEL (27) ---
@@ -338,7 +340,7 @@ const RAW_MASTER_ROWS: RawMasterRow[] = [
   [50, 'Mumbai', 'Marine Lines', 'Health 360 NM – Marine Lines', 'Partner Center', 'Preventive Health Checkups, Diagnostics', '55, Maharshi Karve Rd, Dhus Wadi, Sonapur, Marine Lines, Mumbai, Maharashtra 400002', '400002', 'By Appointment', 'https://maps.app.goo.gl/Rmo9dNR4P995mfBw8', ''],
   [51, 'Mumbai', 'Marine Lines', 'NM Medical – Marine Lines', 'Partner Center', 'Pathology & Radiology Lab', 'Ground Floor, Daryanagar House, Next to ICICI Bank, Maharshi Karve Rd, Marine Lines East, Mumbai, Maharashtra 400002', '400002', 'By Appointment', 'https://maps.app.goo.gl/EVgjnihyiGiUVz259', ''],
   [52, 'Mumbai', 'Bandra / Khar West', 'NM Medical – Khar / Bandra West', 'Partner Center', 'Pathology & Radiology Lab', 'Junction of 14th & 33rd Rd, Off Linking Rd, Above Bombay Blue Restaurant, Bandra West, Mumbai, Maharashtra 400052', '400052', 'By Appointment', 'https://share.google/stfUo1qGh9vY1Is9E', ''],
-  [53, 'Mumbai', 'Andheri East', 'PC Diagnostics – Marol, Andheri East', 'Partner Center', 'Diagnostic Imaging & Pathology', 'Unit 10, Ground Floor, Mittal Industrial Premises, Andheri-Kurla Rd, Marol, Andheri East, Mumbai, Maharashtra 400059', '400059', 'By Appointment', 'https://share.google/i6wVCEVKjGgusB63J', ''],
+  [53, 'Mumbai', 'Andheri East (Marol)', 'PC Diagnostics – Marol, Andheri East', 'B2B Certified Partner', 'MRI Scan, CT Scan, Sonography, 2D Echo, ECG, Digital X-Ray, Neuro Investigations (EEG, EMG, NCV), Pathology', 'PCD Diagnostic LLP, Unit 10, Ground Floor, Mittal Industrial Premises, Andheri–Kurla Road, Mittal Industrial Estate, Marol, Andheri East, Mumbai, Maharashtra 400059', '400059', 'By Appointment', 'https://share.google/i6wVCEVKjGgusB63J', ''],
   [54, 'Mumbai', 'Andheri West', 'Medcare Institute of Diagnostics – Andheri West', 'B2B Certified Partner', 'PET Scan, CT Scan, MRI Scan, X-Ray, Sonography, 2D Echo, Neuro (EEG/EMG/NCV)', 'Ground Floor, Janki Centre, 15–18, Veera Desai Rd, Andheri Industrial Area, Andheri West, Mumbai, Maharashtra 400053', '400053', 'By Appointment', 'https://maps.app.goo.gl/47ghyVBBzVeXnXX27', 'https://share.google/mxdezAik45RavC18w'],
   [55, 'Mumbai', 'Andheri West', 'Gastrohub – D.N. Nagar, Andheri West', 'Specialist Partner', 'Liver FibroScan, Gastroenterology', '1st Floor, No. 4, Platinum Tower CHSL, Nakshatra Hospital, Ganesh Chowk, Shanti Nagar, D.N. Nagar, Andheri West, Mumbai, Maharashtra 400053', '400053', 'Fridays Only (Andheri)', 'https://share.google/ZbaAXAR6Er4A9Q34a', ''],
   [56, 'Mumbai', 'Goregaon West', "Dr. Arvind Malik's Cardiac Centre", 'Specialist Partner', 'Cardiology, ECG, 2D Echo, TMT', '1st Floor, F-37, Hiren Shopping Centre, MG Rd, Opp. Ratna Hotel Junction, Goregaon West, Mumbai, Maharashtra 400104', '400104', 'By Appointment', 'https://share.google/Bx7LmptV4rX6X15OJ', ''],
@@ -418,6 +420,18 @@ const RAW_MASTER_ROWS: RawMasterRow[] = [
   [124, 'Pune & PCMC', 'Dhanori', 'Vijaya PH Diagnostic Centre – Dhanori', 'Partner Center', 'Pathology & Radiology Lab', "Ground Floor and Mezzanine Floor, City Centre, TRIAA Vasantam, besides McDonald's, Dhanori Rd, Pune, Maharashtra 411015", '411015', 'By Appointment', 'https://www.google.com/maps/search/?api=1&query=Vijaya+PH+Diagnostic+Centre+Dhanori+Pune', ''],
   [125, 'Pune & PCMC', 'Wadgaon Sheri', 'Vijaya PH Diagnostic Centre – Wadgaon Sheri', 'Partner Center', 'Pathology & Radiology Lab', 'Near Reliance Fresh, Opp. Sun City, Kharadkar Nagar, Sainikwadi, Wadgaon Sheri Main Rd, Pune, Maharashtra 411014', '411014', 'By Appointment', 'https://www.google.com/maps/search/?api=1&query=Vijaya+PH+Diagnostic+Centre+Wadgaon+Sheri+Pune', ''],
   [126, 'Pune & PCMC', 'Undri / Hadapsar', 'Vijaya PH Diagnostic Centre – Undri / Hadapsar', 'Partner Center', 'Pathology & Radiology Lab', "City Center, Shop No. 1, Keystone Capella, near Bishop's School, opp. Undri, Undri - Hadapsar Rd, Pune, Maharashtra 411060", '411060', 'By Appointment', 'https://www.google.com/maps/search/?api=1&query=Vijaya+PH+Diagnostic+Centre+Undri+Hadapsar+Pune', ''],
+
+  // --- EXPANDED VERIFIED PARTNER NETWORK (10 NEW BRANCHES: 127–136) ---
+  [127, 'Mumbai', 'Sewri', 'Invicta Diagnostic – Sewri', 'B2B Certified Partner', 'Sonography, 2D Echo, ECG, Digital X-Ray, Neuro Investigations (EEG, EMG, NCV), Pathology', 'Invicta Diagnostic Limited, Vitthal Sadan, 7A/B, Tokershi Jivraj Road, opposite Ashok Gardens, Sewri, Mumbai, Maharashtra 400015', '400015', 'By Appointment', '', ''],
+  [128, 'Mumbai', 'Lower Parel / Parel', 'Invicta Diagnostic – Parel', 'B2B Certified Partner', 'Sonography, 2D Echo, ECG, Digital X-Ray, Dental X-Ray / OPG, Neuro Investigations (EEG, EMG, NCV), Pathology', 'Invicta Diagnostic Limited, 217/1 Ambavat Bhawan, near Janta Club, N.M. Joshi Marg, opposite Marathon Futurex, Parel, Mumbai, Maharashtra 400013', '400013', 'By Appointment', '', ''],
+  [129, 'Maharashtra (Nashik & Shegaon)', 'Shegaon', 'Sant Nagari Multispeciality Hospital – Shegaon', 'Partner Center', 'CT Scan', 'Sant Nagari Multispeciality Hospital, Pavanputra Nagar, SBI Colony, Goulkhed Road, Shegaon, Maharashtra 444203', '444203', 'By Appointment', '', ''],
+  [130, 'Thane, Kalyan & Vasai-Virar', 'Thane West (ESIC Hospital Road)', 'Invicta Diagnostic – Thane', 'B2B Certified Partner', 'MRI Scan, CT Scan, PET-CT, Sonography, 2D Echo, ECG, Digital X-Ray, Neuro Investigations (EEG, EMG, NCV), Pathology', 'Invicta Diagnostic Limited, Ground Floor, Ranka Banquet Hall, ESIC Hospital Road, Thane, Maharashtra 400607', '400607', 'By Appointment', '', ''],
+  [131, 'Mumbai', 'Byculla / New Nagpada', 'Primacare Healthcare – Byculla', 'B2B Certified Partner', 'MRI Scan, CT Scan, Sonography, 2D Echo, ECG, Digital X-Ray, Dental X-Ray / OPG, Neuro Investigations (EEG, EMG, NCV), Pathology', 'Primacare Healthcare LLP, Shop 3, Al-Haffiz Building, Mirza Galib Road, New Nagpada, Byculla, Mumbai, Maharashtra 400008', '400008', 'By Appointment', '', ''],
+  [132, 'Thane, Kalyan & Vasai-Virar', 'Kalwa West, Thane', 'PC Diagnostics – Kalwa West, Thane', 'B2B Certified Partner', 'MRI Scan, CT Scan, PET-CT, Sonography, Color Doppler, 2D Echo, Digital X-Ray, Pathology, Health Checkup', 'Shop 1, Ground Floor, Akshay Apartment, Budhaji Nagar, Kalwa West, Thane, Maharashtra 400605', '400605', 'By Appointment', '', ''],
+  [133, 'Thane, Kalyan & Vasai-Virar', 'Bhayandar East, Mira-Bhayandar', 'PC Diagnostics – Bhayandar East, Mira-Bhayandar', 'B2B Certified Partner', 'MRI Scan, CT Scan, Sonography, Color Doppler, 2D Echo, OPG, Digital X-Ray, Pathology, Health Checkup', 'Shop 1 & 2, Salasar Commercial Centre, same building as Meera Banquet, Phatak Road, near Reliance Energy, Bhayandar East, Mira Bhayandar, Maharashtra 401105', '401105', 'By Appointment', '', ''],
+  [134, 'Mumbai', 'Dadar East (Naigaon)', 'Primacare Diagnostics – Dadar East (Naigaon)', 'B2B Certified Partner', 'PET-CT, Sonography, 2D Echo, ECG, Digital X-Ray, Neuro Investigations (EEG, EMG, NCV), Pathology', 'Gala 1 to 5, Plot 30, Ghaswala Chawl, opposite Wadala Telephone Exchange, G.D. Ambekar Marg, Naigaon, Dadar East, Mumbai, Maharashtra 400014', '400014', 'By Appointment', '', ''],
+  [135, 'Maharashtra (Nashik & Shegaon)', 'Nashik', 'PC Diagnostics – Nashik', 'B2B Certified Partner', 'MRI Scan, CT Scan, Sonography, 2D Echo, ECG, Digital X-Ray, Neuro Investigations (EEG, EMG, NCV), Pathology', 'H. No. 1372/A, Vinchurkar Banglow, behind SBI, Old Agra Road, Nashik, Maharashtra 422002', '422002', 'By Appointment', '', ''],
+  [136, 'Pune & PCMC', 'Pune-Satara Road', 'PC Diagnostics – Pune-Satara Road', 'B2B Certified Partner', '3T MRI Scan, Cardiac CT, Sonography, 2D Echo, ECG, Stress Test (TMT), Digital X-Ray, Mammography, Neuro Investigations (EEG, EMG, NCV), Pathology', 'Arco Skylife, Shop 7, Ground Floor, opposite City Pride Theatre, Bhapkar Petrol Pump Lane, near Arihant Medicals, Pune-Satara Road, Pune, Maharashtra 411009', '411009', 'By Appointment', '', ''],
 ];
 
 export interface CertifiedPartnerServiceMeta {
@@ -477,6 +491,9 @@ const PINNED_COORDS: Record<number, { latitude: number; longitude: number }> = {
   23: { latitude: 19.062, longitude: 73.005 },
   45: { latitude: 19.0213, longitude: 72.8424 },
   67: { latitude: 19.210, longitude: 72.978 },
+  129: { latitude: 20.7931, longitude: 76.6996 },
+  135: { latitude: 19.9975, longitude: 73.7898 },
+  136: { latitude: 18.4810, longitude: 73.8576 },
 };
 
 const REGION_FALLBACK_COORDS: Record<PartnerRegionGroup, { latitude: number; longitude: number }> = {
@@ -485,6 +502,7 @@ const REGION_FALLBACK_COORDS: Record<PartnerRegionGroup, { latitude: number; lon
   thane: { latitude: 19.2183, longitude: 72.9781 },
   raigad: { latitude: 18.91, longitude: 73.32 },
   pune: { latitude: 18.5204, longitude: 73.8567 },
+  maharashtra: { latitude: 19.9975, longitude: 73.7898 },
 };
 
 function inferRegionMapping(
@@ -508,6 +526,9 @@ function inferRegionMapping(
   if (region === 'Pune & PCMC') {
     return { regionGroup: 'pune', regionSlugs: ['pune'] };
   }
+  if (region === 'Maharashtra (Nashik & Shegaon)') {
+    return { regionGroup: 'maharashtra', regionSlugs: ['maharashtra'] };
+  }
 
   // Mumbai split into exact metro sub-regions matching REGION_LOCATIONS keys
   const text = `${locality} ${address}`.toLowerCase();
@@ -522,6 +543,7 @@ function inferRegionMapping(
     '400012',
     '400013',
     '400014',
+    '400015',
     '400018',
     '400019',
     '400021',
@@ -555,9 +577,13 @@ function inferRegionMapping(
 
   if (
     southPins.has(pincode) ||
-    /dadar|prabhadevi|matunga|parel|mazgaon|nagpada|byculla|chowpatty|gamdevi|marine lines/.test(text)
+    /dadar|prabhadevi|matunga|parel|mazgaon|nagpada|byculla|chowpatty|gamdevi|marine lines|sewri|naigaon/.test(text)
   ) {
     return { regionGroup: 'mumbai', regionSlugs: ['south-mumbai'] };
+  }
+
+  if (pincode === '400059' || text.includes('marol')) {
+    return { regionGroup: 'mumbai', regionSlugs: ['western-suburbs', 'central-suburbs'] };
   }
 
   if (
@@ -598,7 +624,8 @@ function extractServiceCategories(modalitiesText: string, partnerTier: string): 
   if (/\bmri\b|defecography/.test(m)) {
     cats.add('mri-scan');
   }
-  if (/(?:^|[^a-z])ct(?:$|[^a-z])|ct scan|ct coronary|pet-ct|pet ct/.test(m)) {
+  const withoutPetCt = m.replace(/\bpet[\s-]*ct\b/gi, '');
+  if (/(?:^|[^a-z])ct(?:$|[^a-z])|ct scan|ct coronary/.test(withoutPetCt)) {
     cats.add('ct-scan');
   }
   if (/cardiology|\becg\b|2d echo|\btmt\b|stress test|stress diagnostics|cardiac/.test(m)) {
@@ -717,7 +744,7 @@ export const MASTER_PARTNERS: CertifiedPartner[] = RAW_MASTER_ROWS.map(
       hours,
       isFlagship: masterId === 1,
       is24x7: /24\s*hours|24x7/i.test(hours),
-      // Strictly unified Henotic Diagnostics Google Map across ALL 126 centers
+      // Strictly unified Henotic Diagnostics Google Map across ALL 136 centers
       mapsUrl: HENOTIC_MAPS_URL,
       profileUrl: HENOTIC_PROFILE_URL,
       mapQuery: HENOTIC_MAP_QUERY,
@@ -1021,7 +1048,12 @@ export function regionSlugToPartnerGroup(regionSlug: string): PartnerRegionGroup
   if (r === 'thane') return 'thane';
   if (r === 'raigad') return 'raigad';
   if (r === 'navi-mumbai') return 'navi-mumbai';
+  if (r === 'maharashtra' || r === 'nashik' || r === 'shegaon') return 'maharashtra';
   return 'mumbai';
+}
+
+function extractPinTokens(pinStr: string): string[] {
+  return (pinStr || '').match(/\d{6}/g) ?? [];
 }
 
 export type PartnerMatchType =
@@ -1083,6 +1115,7 @@ export function selectPartnersForPseo({
     : undefined;
 
   const effectivePin = qPin || locObj?.pincode || '';
+  const effectivePins = extractPinTokens(effectivePin);
   const locTokens = (locationName || locObj?.name || locationSlug.replace(/-/g, ' '))
     .toLowerCase()
     .split(/[\s-]+/)
@@ -1092,8 +1125,8 @@ export function selectPartnersForPseo({
   const originLng = locObj?.longitude ?? null;
 
   if (strictPincodeOnly) {
-    if (!effectivePin) return [];
-    const pinScopedAll = MASTER_PARTNERS.filter((p) => p.pincode === effectivePin);
+    if (effectivePins.length === 0) return [];
+    const pinScopedAll = MASTER_PARTNERS.filter((p) => effectivePins.includes(p.pincode));
     if (pinScopedAll.length === 0) return [];
 
     let pinPool = pinScopedAll.filter(isCapable);
@@ -1151,7 +1184,7 @@ export function selectPartnersForPseo({
         ? haversineKm(originLat, originLng, partner.latitude, partner.longitude)
         : null;
 
-    const exactPin = Boolean(effectivePin && partner.pincode === effectivePin);
+    const exactPin = effectivePins.length > 0 && effectivePins.includes(partner.pincode);
     const partnerLocLower = `${partner.locality} ${partner.address}`.toLowerCase();
     const exactLoc =
       locTokens.length > 0 && locTokens.some((tok) => partnerLocLower.includes(tok));
@@ -1317,7 +1350,8 @@ export function selectUniqueLocationPartners({
     : undefined;
 
   const effectivePin = qPin || locObj?.pincode || '';
-  const effectivePinNum = /^\d{6}$/.test(effectivePin) ? parseInt(effectivePin, 10) : null;
+  const effectivePins = extractPinTokens(effectivePin);
+  const effectivePinNum = effectivePins[0] ? parseInt(effectivePins[0], 10) : null;
 
   const locTokens = (locationName || locObj?.name || locLower.replace(/-/g, ' '))
     .toLowerCase()
@@ -1325,8 +1359,8 @@ export function selectUniqueLocationPartners({
     .filter((w) => w.length >= 3 && !['east', 'west', 'north', 'south', 'sector', 'city', 'mumbai'].includes(w));
 
   // Fallback coordinates for macro-hubs using exact-PIN partner centroids if locObj is absent
-  const pinCentroidPartner = effectivePin
-    ? MASTER_PARTNERS.find((p) => p.pincode === effectivePin)
+  const pinCentroidPartner = effectivePins.length > 0
+    ? MASTER_PARTNERS.find((p) => effectivePins.includes(p.pincode))
     : undefined;
   const originLat = locObj?.latitude ?? pinCentroidPartner?.latitude ?? (targetGroup ? REGION_FALLBACK_COORDS[targetGroup].latitude : null);
   const originLng = locObj?.longitude ?? pinCentroidPartner?.longitude ?? (targetGroup ? REGION_FALLBACK_COORDS[targetGroup].longitude : null);
@@ -1396,8 +1430,8 @@ export function selectUniqueLocationPartners({
   };
 
   // Tier 1: Exact PIN + Service-Capable (Flagship pinned first if present)
-  if (effectivePin) {
-    const exactPinAll = MASTER_PARTNERS.filter((p) => p.pincode === effectivePin);
+  if (effectivePins.length > 0) {
+    const exactPinAll = MASTER_PARTNERS.filter((p) => effectivePins.includes(p.pincode));
     const exactPinCapable = exactPinAll.filter(isCapable).sort((a, b) => {
       if (a.isFlagship && !b.isFlagship) return -1;
       if (!a.isFlagship && b.isFlagship) return 1;
@@ -1527,7 +1561,7 @@ export function getPartnersForCity(citySlug: string): {
     case 'mira-bhayandar':
       partners = MASTER_PARTNERS.filter(
         (p) =>
-          /mira road|vasai|virar|dahisar|borivali|kasarvadavali/i.test(
+          /mira road|mira[- ]bhayandar|bhayandar|vasai|virar|dahisar|borivali|kasarvadavali/i.test(
             `${p.locality} ${p.address}`
           )
       );
