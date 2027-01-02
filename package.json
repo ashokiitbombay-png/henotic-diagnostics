@@ -42,7 +42,7 @@
     "lint": "eslint src scripts tests",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
-    "payload:typecheck": "npm --prefix payload-cms exec -- tsc --noEmit",
+    "payload:typecheck": "npm --prefix payload-cms exec -- tsc -p payload-cms/tsconfig.json --noEmit",
     "leads:backup": "tsx scripts/backup-leads.ts",
     "test": "vitest run",
     "test:watch": "vitest",
