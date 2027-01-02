@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import {
   HENOTIC_PHONE,
-  HENOTIC_WA_LINK,
   PREP_PROTOCOLS,
   type CertifiedDivisionId,
   type CertifiedPartner,

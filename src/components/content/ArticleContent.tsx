@@ -1,16 +1,17 @@
 import { Activity } from 'lucide-react';
 import WordPressRenderer from '@/components/content/WordPressRenderer';
+import type { BlockItem } from '@/components/content/BlockRenderer';
 
 interface ArticleContentProps {
-  content: string | any[];
-  context?: Record<string, any>;
+  content: string | BlockItem[];
+  context?: Record<string, unknown>;
   showTableOfContents?: boolean;
 }
 
 export function ArticleContent({
   content,
   context,
-  showTableOfContents = true,
+  showTableOfContents: _showTableOfContents = true,
 }: ArticleContentProps) {
   const isEmpty =
     !content ||

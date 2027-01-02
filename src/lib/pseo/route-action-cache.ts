@@ -43,6 +43,7 @@ export interface PageStatusEntry {
 export interface PageStatusFile {
   mode: 'report-only' | 'enforce';
   generatedAt?: string;
+  enforcedCategories?: string[];
   pages: Record<string, PageStatusEntry>;
   removed: string[];
 }
@@ -133,6 +134,17 @@ function loadPageStatus(): { file: PageStatusFile; removed: Set<string> } {
     file = {
       mode: parsed.mode === 'enforce' ? 'enforce' : 'report-only',
       generatedAt: parsed.generatedAt,
+      ...(Array.isArray(parsed.enforcedCategories)
+        ? {
+            enforcedCategories: [
+              ...new Set(
+                parsed.enforcedCategories
+                  .map((c) => String(c || '').trim().toLowerCase())
+                  .filter(Boolean),
+              ),
+            ],
+          }
+        : {}),
       pages: parsed.pages ?? {},
       removed: Array.isArray(parsed.removed) ? parsed.removed : [],
     };
@@ -326,6 +338,13 @@ export function getEffectiveStatus(pathname: string): PageStatus {
   if (file.mode === 'enforce') {
     const entry = file.pages[p];
     if (entry?.status === 'draft') return 'draft';
+  } else if (file.enforcedCategories && file.enforcedCategories.length > 0) {
+    const segs = p.split('/').filter(Boolean);
+    const categorySeg = segs[0] === 'services' ? segs[1] : '';
+    if (categorySeg && file.enforcedCategories.includes(categorySeg)) {
+      const entry = file.pages[p];
+      if (entry?.status === 'draft') return 'draft';
+    }
   }
   return 'published';
 }

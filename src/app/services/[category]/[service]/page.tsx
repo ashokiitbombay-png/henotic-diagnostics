@@ -11,7 +11,7 @@ import { getRouteStatus } from '@/lib/queries/published-pages';
  * Silo pillars render their original authority module; generic services render the
  * WordPress-backed ServiceTemplate. Alias slugs are consolidated by next.config 301s.
  */
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const dynamicParams = false;
 
 export function generateStaticParams() {

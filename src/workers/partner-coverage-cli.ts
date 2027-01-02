@@ -17,7 +17,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
-  mapServiceSlugToCategory,
   type PartnerServiceCategory,
 } from '@/config/certified-partners';
 import { isRetiredPartnerPath } from '@/lib/compliance/retired-partner-guard';
@@ -28,6 +27,7 @@ import {
   getVerifiedPartnerCoverageFilePath,
   listAllConfirmedPincodes,
   listPartners,
+  normalizePartnerCategory,
   resetPartnerCoverageOverlay,
   type PartnerCoverageOverlay,
   type PayloadPartnerOverlay,
@@ -42,7 +42,6 @@ import { evaluatePublishedPageQuality } from '@/lib/pseo/quality-gate';
 import { listAllPages } from '@/lib/queries/published-pages';
 
 const VALID_PIN_RE = /^\d{6}$/;
-const VALID_CATEGORY_SET = new Set<string>(VALID_PARTNER_SERVICE_CATEGORIES);
 
 export const EXISTING_AUDIT_HEADERS = [
   'slug',
@@ -67,6 +66,18 @@ export const UNMAPPED_PIN_HEADERS = [
   'sampleLocalities',
   'assignedPartnerSlug',
   'confirmedScope',
+  'verifiedBy',
+  'notes',
+] as const;
+
+export const MODALITY_GAP_HEADERS = [
+  'pincode',
+  'region',
+  'existingPartnerCount',
+  'existingPartnerSlugs',
+  'failedRoutes',
+  'missingCategories',
+  'verifiedAdditionalCategories',
   'verifiedBy',
   'notes',
 ] as const;
@@ -141,14 +152,7 @@ function splitListToken(raw: string | undefined): string[] {
 }
 
 function normalizeCategoryToken(raw: string): PartnerServiceCategory | null {
-  const clean = raw.trim().toLowerCase();
-  if (!clean) return null;
-  if (VALID_CATEGORY_SET.has(clean)) return clean as PartnerServiceCategory;
-  if (clean === 'home_phlebotomy' || clean === 'home-phlebotomy' || clean === 'pathology') {
-    return 'blood-test';
-  }
-  const mapped = mapServiceSlugToCategory(clean);
-  return mapped === 'default' ? null : mapped;
+  return normalizePartnerCategory(raw);
 }
 
 /** Generates the blank-verification audit CSV covering all active real partners. */
@@ -212,6 +216,86 @@ export function buildUnmappedPinsGapCsv(rows: readonly UnmappedPinChecklistRow[]
     );
   }
   return `${lines.join('\n')}\n`;
+}
+
+export interface ModalityGapChecklistRow {
+  pincode: string;
+  region: string;
+  existingPartnerCount: number;
+  existingPartnerSlugs: string[];
+  failedRoutes: number;
+  missingCategories: string[];
+}
+
+/** Generates the blank-verification modality-gap checklist CSV for covered PINs sorted by `failedRoutes` descending. */
+export function buildModalityGapPinsCsv(rows: readonly ModalityGapChecklistRow[]): string {
+  const lines = [MODALITY_GAP_HEADERS.join(',')];
+  const sorted = [...rows].sort((a, b) => b.failedRoutes - a.failedRoutes || a.pincode.localeCompare(b.pincode));
+  for (const r of sorted) {
+    lines.push(
+      [
+        r.pincode,
+        r.region,
+        r.existingPartnerCount,
+        r.existingPartnerSlugs.join('; '),
+        r.failedRoutes,
+        r.missingCategories.join('; '),
+        '', // verifiedAdditionalCategories (operator-verified only)
+        '', // verifiedBy (required when row modified)
+        '', // notes
+      ]
+        .map(csvEscape)
+        .join(','),
+    );
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+/**
+ * Pure helper building an audited verification-renewal overlay that ONLY updates
+ * `verifiedAt` for the specified active partner slugs while preserving existing
+ * confirmed PINs and service categories unchanged.
+ */
+export function buildVerificationRenewalOverlay(
+  targetSlugs: readonly string[],
+  existingOverlay: PartnerCoverageOverlay | null = null,
+  nowIso: string = new Date().toISOString(),
+): PartnerCoverageOverlay {
+  const partnerMap = new Map<string, PayloadPartnerOverlay>();
+  for (const p of existingOverlay?.partners ?? []) {
+    partnerMap.set(p.slug.toLowerCase(), {
+      ...p,
+      confirmedServiceablePincodes: [...(p.confirmedServiceablePincodes ?? [])],
+      serviceCategories: [...(p.serviceCategories ?? [])],
+    });
+  }
+
+  for (const rawSlug of targetSlugs) {
+    const slug = rawSlug.trim().toLowerCase();
+    if (!slug || isRetiredPartnerPath(slug)) continue;
+    const prev = partnerMap.get(slug);
+    if (prev) {
+      prev.verifiedAt = nowIso;
+      prev.isActive = true;
+      partnerMap.set(slug, prev);
+    } else {
+      partnerMap.set(slug, {
+        slug,
+        verifiedAt: nowIso,
+        isActive: true,
+      });
+    }
+  }
+
+  return {
+    source: existingOverlay?.source || 'verified-renewal',
+    generatedAt: nowIso,
+    partners: [...partnerMap.values()],
+    partnerServices: (existingOverlay?.partnerServices ?? []).map((ps) => ({
+      ...ps,
+      confirmedServiceablePincodes: [...ps.confirmedServiceablePincodes],
+    })),
+  };
 }
 
 export interface ValidatedAuditChange {
@@ -557,6 +641,57 @@ function collectUnmappedPinRows(): UnmappedPinChecklistRow[] {
   }));
 }
 
+function collectModalityGapPinRows(): ModalityGapChecklistRow[] {
+  const pages = listAllPages();
+  const partners = listPartners().filter((p) => p.isActive);
+  const partnerPins = listAllConfirmedPincodes();
+  const partnersByPin = new Map<string, string[]>();
+  for (const p of partners) {
+    const pins = new Set([p.pincode, ...p.confirmedServiceablePincodes]);
+    for (const pin of pins) {
+      if (!VALID_PIN_RE.test(pin)) continue;
+      const list = partnersByPin.get(pin) ?? [];
+      if (!list.includes(p.slug)) list.push(p.slug);
+      partnersByPin.set(pin, list);
+    }
+  }
+
+  const map = new Map<
+    string,
+    { pincode: string; region: string; missingCategories: Set<string>; failedRoutes: number }
+  >();
+
+  for (const rec of pages) {
+    const v = evaluatePublishedPageQuality(rec);
+    if (v.pass || !v.failedRules.includes('active-partner') || !rec.pincode) continue;
+    const pins = rec.pincode.match(/\b\d{6}\b/g) ?? [];
+    if (pins.length === 0 || !pins.some((pin) => partnerPins.has(pin))) continue;
+    const primaryPin = pins.find((pin) => partnerPins.has(pin)) ?? pins[0];
+    if (!primaryPin) continue;
+    const entry = map.get(primaryPin) ?? {
+      pincode: primaryPin,
+      region: rec.region || 'unknown',
+      missingCategories: new Set<string>(),
+      failedRoutes: 0,
+    };
+    entry.missingCategories.add(rec.category);
+    entry.failedRoutes++;
+    map.set(primaryPin, entry);
+  }
+
+  return [...map.values()].map((e) => {
+    const slugs = (partnersByPin.get(e.pincode) ?? []).sort();
+    return {
+      pincode: e.pincode,
+      region: e.region,
+      existingPartnerCount: slugs.length,
+      existingPartnerSlugs: slugs,
+      failedRoutes: e.failedRoutes,
+      missingCategories: [...e.missingCategories].sort(),
+    };
+  });
+}
+
 async function resolvePayloadAuthHeader(): Promise<string | null> {
   const apiKey = (process.env.PAYLOAD_API_KEY || '').trim();
   if (apiKey) return `Bearer ${apiKey}`;
@@ -719,6 +854,10 @@ async function runCli(): Promise<void> {
     const unmappedCsvPath = path.join(outDir, 'unmapped-pins-gap-checklist.csv');
     fs.writeFileSync(/*turbopackIgnore: true*/ unmappedCsvPath, buildUnmappedPinsGapCsv(unmappedRows), 'utf8');
 
+    const modalityGapRows = collectModalityGapPinRows();
+    const modalityGapCsvPath = path.join(outDir, 'covered-pins-modality-gaps.csv');
+    fs.writeFileSync(/*turbopackIgnore: true*/ modalityGapCsvPath, buildModalityGapPinsCsv(modalityGapRows), 'utf8');
+
     console.log(
       JSON.stringify(
         {
@@ -728,11 +867,84 @@ async function runCli(): Promise<void> {
           existingPartnersCount: partners.length,
           unmappedPinsCsv: unmappedCsvPath,
           unmappedPinsCount: unmappedRows.length,
+          modalityGapPinsCsv: modalityGapCsvPath,
+          modalityGapPinsCount: modalityGapRows.length,
         },
         null,
         2,
       ),
     );
+    return;
+  }
+
+  if (args.includes('--renew-verified')) {
+    const apply = args.includes('--apply');
+    const allActive = args.includes('--all-active');
+    const verifiedByIdx = args.indexOf('--verified-by');
+    const verifiedBy = verifiedByIdx >= 0 ? (args[verifiedByIdx + 1] || '').trim() : '';
+    const slugsIdx = args.indexOf('--slugs');
+    const rawSlugs = slugsIdx >= 0 ? (args[slugsIdx + 1] || '').trim() : '';
+
+    if (!verifiedBy) {
+      throw new Error('--renew-verified requires --verified-by "<Name>" for audit compliance.');
+    }
+    if (!allActive && !rawSlugs) {
+      throw new Error('--renew-verified requires either --all-active or --slugs <slug1,slug2>.');
+    }
+
+    await hydratePartnerCoverageFromPayload({ source: 'auto' });
+    const activePartners = listPartners().filter((p) => p.isActive);
+    const activeSlugSet = new Set(activePartners.map((p) => p.slug.toLowerCase()));
+    const targetSlugs = allActive
+      ? activePartners.map((p) => p.slug)
+      : [...new Set(rawSlugs.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))];
+
+    const invalidSlugs = targetSlugs.filter((s) => isRetiredPartnerPath(s) || !activeSlugSet.has(s));
+    if (invalidSlugs.length > 0) {
+      throw new Error(`Invalid or retired partner slug(s) for renewal: ${invalidSlugs.join(', ')}`);
+    }
+
+    const snapshotPath = getVerifiedPartnerCoverageFilePath();
+    let existingOverlay: PartnerCoverageOverlay | null = null;
+    if (fs.existsSync(/*turbopackIgnore: true*/ snapshotPath)) {
+      try {
+        existingOverlay = JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ snapshotPath, 'utf8')) as PartnerCoverageOverlay;
+      } catch {
+        existingOverlay = null;
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const nextOverlay = buildVerificationRenewalOverlay(targetSlugs, existingOverlay, nowIso);
+    console.log(
+      JSON.stringify(
+        {
+          action: 'renew-verified',
+          dryRun: !apply,
+          pushPayload,
+          verifiedBy,
+          verifiedAt: nowIso,
+          renewedCount: targetSlugs.length,
+          sampleSlugs: targetSlugs.slice(0, 10),
+        },
+        null,
+        2,
+      ),
+    );
+
+    if (!apply) {
+      console.log('[partner-coverage-cli] Dry run complete — pass --apply to persist renewal.');
+      return;
+    }
+
+    fs.mkdirSync(/*turbopackIgnore: true*/ path.dirname(snapshotPath), { recursive: true });
+    fs.writeFileSync(/*turbopackIgnore: true*/ snapshotPath, JSON.stringify(nextOverlay, null, 2), 'utf8');
+    console.log(`[partner-coverage-cli] Wrote renewed verification snapshot: ${snapshotPath}`);
+
+    if (pushPayload) {
+      await pushOverlayToPayload(nextOverlay);
+      console.log('[partner-coverage-cli] Synced renewed verification timestamps to Payload CMS.');
+    }
     return;
   }
 
@@ -808,7 +1020,9 @@ async function runCli(): Promise<void> {
     return;
   }
 
-  console.error('Usage: tsx src/workers/partner-coverage-cli.ts --export-audit | --import-csv <path> [--dry-run] [--push-payload]');
+  console.error(
+    'Usage: tsx src/workers/partner-coverage-cli.ts --export-audit | --import-csv <path> [--dry-run] [--push-payload] | --renew-verified --verified-by "<Name>" (--all-active | --slugs <a,b>) [--apply] [--push-payload]',
+  );
   process.exitCode = 1;
 }
 

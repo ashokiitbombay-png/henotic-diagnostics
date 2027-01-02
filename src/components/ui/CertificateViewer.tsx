@@ -131,7 +131,6 @@ export default function CertificateViewer({ src, alt, onClose }: CertificateView
   }, []);
 
   // Double-tap to zoom
-  const lastTapRef = useRef(0);
   const handleDoubleClick = useCallback(() => {
     if (scale > 1) {
       resetZoom();

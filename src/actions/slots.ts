@@ -14,8 +14,8 @@ export async function getSlotsForDate(
     }
     const slots = await fetchAvailableSlots(date, locationId || "general", serviceId || "general");
     return { success: true, slots };
-  } catch (error: any) {
-    console.error("❌ getSlotsForDate Server Action Error:", error.message);
+  } catch (error: unknown) {
+    console.error("❌ getSlotsForDate Server Action Error:", error instanceof Error ? error.message : String(error));
     return { success: false, error: "Unable to load availability slots from CRM." };
   }
 }

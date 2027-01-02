@@ -38,6 +38,8 @@ read_env_value() {
   fi
 }
 
+# NOTE: ADMIN_TOTP_SECRET is intentionally NOT auto-generated here to avoid locking
+# operators out of /admin before enrolling an authenticator app via /admin -> Security tab.
 declare -a TOKEN_SPECS=(
   "ADMIN_EXPORT_TOKEN:hn_adm_"
   "COORDINATOR_TOKEN:hn_crd_"
@@ -45,6 +47,9 @@ declare -a TOKEN_SPECS=(
   "ADMIN_TASK_TOKEN:hn_tsk_"
   "REMINDERS_API_KEY:hn_rem_"
   "WEBHOOK_SIGNING_SECRET:hn_whk_"
+  "REPORT_SESSION_SECRET:hn_rpt_"
+  "AUDIT_IP_SALT:hn_aud_"
+  "PRESCRIPTION_ENCRYPTION_KEY:hn_rxk_"
 )
 
 CREATED=0

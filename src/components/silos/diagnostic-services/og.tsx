@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * diagnostic-services silo — og module (moved from src/app/services/diagnostic-services during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -25,7 +24,7 @@ export default async function DiagnosticLocalityOgImage({
 }: {
   params: Promise<{ diagnosticSlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { diagnosticSlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getDiagnosticMacroRegion(rawSlug);

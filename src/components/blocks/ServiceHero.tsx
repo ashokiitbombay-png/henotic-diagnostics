@@ -125,7 +125,7 @@ export default function ServiceHero({
             priority
             fetchPriority="high"
             quality={60}
-            sizes="100vw"
+            sizes="(max-width: 768px) 100vw, (max-width: 1440px) 100vw, 1440px"
             style={{ objectPosition: '50% 30%' }}
           />
           <div className="sh-overlay" />

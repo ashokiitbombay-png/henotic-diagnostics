@@ -18,8 +18,6 @@
  *   4. Disconnects cleanly
  */
 
-/* eslint-disable no-console */
-
 interface IndexDefinition {
   name: string;
   key: Record<string, 1 | -1 | 'text'>;

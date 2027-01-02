@@ -42,6 +42,7 @@ export default function BookingModal({ open, packages, initialPackage, pageKeywo
 
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset modal state when dialog opens
       setSelected(initialPackage ?? packages[0] ?? null);
       setSuccess(false);
       setAppointmentRef(null);

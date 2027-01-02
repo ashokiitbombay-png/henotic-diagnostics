@@ -321,7 +321,10 @@ describe('P2 API Integration Tests & AEO Helpers', () => {
     const condSchemas = generateConditionSchema('back-pain');
     expect(condSchemas?.faqSchema?.['@type']).toBe('FAQPage');
     expect(condSchemas?.faqSchema?.mainEntity).toHaveLength(4);
-    expect((condSchemas?.medicalWebPageSchema as any)?.speakable?.cssSelector).toEqual([
+    expect(
+      (condSchemas?.medicalWebPageSchema as { speakable?: { cssSelector?: string[] } } | undefined)
+        ?.speakable?.cssSelector,
+    ).toEqual([
       'h1',
       '#quick-answer',
     ]);

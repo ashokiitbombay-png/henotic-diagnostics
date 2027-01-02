@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import { ShieldCheck, Star, CheckCircle2, Phone, CalendarCheck, Sparkles, HeartPulse, Trophy } from "lucide-react";
+import { ShieldCheck, Star, CheckCircle2, Phone, Sparkles, HeartPulse, Trophy } from "lucide-react";
 // 🛡️ Booking Engine Isolation — Client Component wrapper handles dynamic({ ssr: false })
 import ClientBookingForm from "@/components/forms/ClientBookingForm";
 

@@ -20,7 +20,7 @@ import {
  */
 
 // Legitimate search engine bots, social previewers, and AI search/citation crawlers to always whitelist
-const SEARCH_ENGINE_BOTS = /googlebot|bingbot|yandex|baiduspider|duckduckbot|slurp|twitterbot|facebookexternalhit|linkedinbot|applebot|gptbot|oai-searchbot|chatgpt-user|google-extended|claudebot|claude-searchbot|claude-user|perplexitybot|perplexity-user|applebot-extended|anthropic-ai|cohere-ai|meta-externalagent|mistralai-user|duckassistbot|youbot|amazonbot/i;
+const SEARCH_ENGINE_BOTS = /googlebot|bingbot|yandex|baiduspider|duckduckbot|slurp|twitterbot|facebookexternalhit|linkedinbot|applebot|gptbot|oai-searchbot|chatgpt-user|google-extended|claudebot|claude-searchbot|claude-user|perplexitybot|perplexity-user|applebot-extended|anthropic-ai|cohere-ai|meta-externalagent|meta-webindexer|meta-externalfetcher|mistralai-user|duckassistbot|youbot|amazonbot|amzn-searchbot|amzn-user/i;
 
 // Automated scrapers, spiders, and headless HTTP libraries
 const BLOCKED_USER_AGENTS = /bytespider|ccbot|python-requests|aiohttp|scrapy|httpclient|libwww-perl|pyspider|zgrab|masscan/i;

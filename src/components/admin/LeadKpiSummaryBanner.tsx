@@ -71,6 +71,7 @@ export function LeadKpiSummaryBanner({ adminToken }: LeadKpiSummaryBannerProps) 
 
   useEffect(() => {
     if (!token && !cookieAuthed) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async summary fetch on auth mount
     fetchSummary(token);
 
     let es: EventSource | null = null;

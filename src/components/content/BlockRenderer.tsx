@@ -1,15 +1,15 @@
 import React from 'react';
 import { registry } from '@/lib/widgets';
 
-interface BlockItem {
+export interface BlockItem {
   blockName: string;
-  attrs?: Record<string, any>;
+  attrs?: Record<string, unknown>;
   innerHTML?: string;
 }
 
 interface BlockRendererProps {
   blocks: BlockItem[];
-  context?: Record<string, any>;
+  context?: Record<string, unknown>;
 }
 
 export default function BlockRenderer({ blocks, context }: BlockRendererProps) {

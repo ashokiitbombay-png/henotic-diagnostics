@@ -64,7 +64,7 @@ export function normalizePatientPhone(raw: string): string {
  * Shared form validation function (browser-safe).
  * Validates booking inputs on both the Client side (forms) and Server side (Actions / API).
  */
-export function validateBooking(data: any): ValidationResult {
+export function validateBooking(data: Record<string, unknown>): ValidationResult {
   const errors: Record<string, string> = {};
 
   const name = typeof data.name === 'string' ? data.name.trim() : '';

@@ -148,6 +148,7 @@ export default function ClinicalToolsHub() {
     const pinParam = searchParams.get('pincode');
 
     if (tabParam === 'symptoms' || tabParam === 'prep' || tabParam === 'centers' || tabParam === 'calculators') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate tab state from URL searchParams
       setActiveTab(tabParam);
     }
     if (qParam) setSymptomQuery(qParam);

@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * prenatal-testing silo — og module (moved from src/app/services/prenatal-testing during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -21,7 +20,7 @@ export default async function NiptLocalityOgImage({
 }: {
   params: Promise<{ niptTestSlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { niptTestSlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getNiptMacroRegion(rawSlug);

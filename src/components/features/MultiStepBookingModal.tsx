@@ -1,15 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import {
   X,
   CheckCircle2,
-  Calendar,
-  Clock,
-  MapPin,
   User,
-  Phone,
   Upload,
   FileText,
   Trash2,
@@ -127,7 +122,7 @@ export default function MultiStepBookingModal({
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [bookingRef, setBookingRef] = useState<string>("");
-  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [, setErrorMessage] = useState<string>("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -254,7 +249,7 @@ export default function MultiStepBookingModal({
       trackLeadSubmission(formatSlugToTitle(selectedService), locationText);
 
       setStep(5);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn("Booking action submission failed, providing instant WhatsApp fallback:", err);
       setBookingRef(generatedRef);
       // Still show success screen with WhatsApp confirmation
@@ -503,7 +498,7 @@ export default function MultiStepBookingModal({
                   2. Patient Contact & Location
                 </h4>
                 <p className="text-xs text-slate-500 font-medium">
-                  We'll send appointment confirmations and digital reports directly to this number.
+                  We&apos;ll send appointment confirmations and digital reports directly to this number.
                 </p>
               </div>
 
@@ -608,7 +603,7 @@ export default function MultiStepBookingModal({
                   3. Select Preferred Date & Prescription
                 </h4>
                 <p className="text-xs text-slate-500 font-medium">
-                  Choose a convenient time slot and optionally upload your doctor's prescription slip.
+                  Choose a convenient time slot and optionally upload your doctor&apos;s prescription slip.
                 </p>
               </div>
 
@@ -696,7 +691,7 @@ export default function MultiStepBookingModal({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-bold text-slate-700">
-                    Upload Doctor's Prescription (Optional)
+                    Upload Doctor&apos;s Prescription (Optional)
                   </label>
                   <span className="text-[11px] text-slate-400">JPG, PNG, PDF up to 10MB</span>
                 </div>
@@ -903,7 +898,7 @@ export default function MultiStepBookingModal({
             {step > 1 ? (
               <button
                 type="button"
-                onClick={() => setStep((s) => (s - 1) as any)}
+                onClick={() => setStep((s) => Math.max(1, s - 1) as 1 | 2 | 3 | 4 | 5)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-200 transition-colors"
               >
                 <ArrowLeft size={14} /> Back

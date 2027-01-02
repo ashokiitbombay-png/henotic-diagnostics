@@ -31,7 +31,11 @@ export interface RedisSetOptions {
 export interface RedisSubscriberLike {
   subscribe: (channel: string) => Promise<unknown>;
   unsubscribe?: (channel: string) => Promise<unknown>;
-  on: (event: 'message' | 'ready' | 'error', listener: (...args: any[]) => void) => unknown;
+  on: {
+    (event: 'message', listener: (channel: string, message: string) => void): unknown;
+    (event: 'ready', listener: () => void): unknown;
+    (event: 'error', listener: (err: Error) => void): unknown;
+  };
   quit?: () => Promise<unknown>;
 }
 

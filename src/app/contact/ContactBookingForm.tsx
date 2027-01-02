@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Activity,
   Calendar,
@@ -23,11 +23,9 @@ import {
 
 export default function ContactBookingForm() {
   const [formData, setFormData] = useState({ name: '', mobile: '', test: '', center: '', date: '', time: '', website: '' });
-  const [progress, setProgress] = useState(0);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  useEffect(() => {
+  const progress = useMemo(() => {
     const totalFields = 6;
     let filledFields = 0;
     if (formData.name.trim() !== '') filledFields++;
@@ -36,7 +34,7 @@ export default function ContactBookingForm() {
     if (formData.center.trim() !== '') filledFields++;
     if (formData.date.trim() !== '') filledFields++;
     if (formData.time.trim() !== '') filledFields++;
-    setProgress(Math.round((filledFields / totalFields) * 100));
+    return Math.round((filledFields / totalFields) * 100);
   }, [formData]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {

@@ -11,14 +11,12 @@ import {
   ShieldCheck,
   Clock,
   Truck,
-  FileText,
   HelpCircle,
   ChevronDown,
   X,
   ExternalLink,
   Percent,
-  CheckCircle2,
-  Award
+  CheckCircle2
 } from 'lucide-react';
 import {
   SERVICE_PRICING,
@@ -89,6 +87,7 @@ export default function DiagnosticCostEstimator() {
 
   useEffect(() => {
     const now = new Date();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initialize client-local minDate post-mount
     setMinDate(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
   }, []);
 

@@ -105,6 +105,10 @@ if [[ "$(classify_val "${GCS_BACKUP_KEY_FILE:-}")" == "CONFIGURED" ]]; then
 else
   check_var GCS_BACKUP_KEY_FILE optional
 fi
+check_var PG_BACKUP_DIR optional
+check_var BACKUP_DIR optional
+check_var PRESCRIPTION_GCS_BUCKET optional
+check_var PRESCRIPTION_ENCRYPTION_KEY optional
 
 echo ""
 echo "▸ Cloudflare Edge Cache Purge (Optional)"
@@ -130,12 +134,13 @@ check_var WHATSAPP_ADMIN_TEMPLATE_NAME optional
 check_var WHATSAPP_TEMPLATE_LANG optional
 
 echo ""
-echo "▸ OTP Gateway (Twilio / MSG91) & Reports Portal"
+echo "▸ OTP Gateway (Twilio / MSG91 / WhatsApp) & Reports Portal"
 check_var OTP_PROVIDER optional
 check_var TWILIO_ACCOUNT_SID optional
 check_var TWILIO_AUTH_TOKEN optional
 check_var TWILIO_VERIFY_SID optional
 check_var MSG91_AUTH_KEY optional
+check_var WHATSAPP_OTP_TEMPLATE_NAME optional
 check_var NEXT_PUBLIC_HAS_REPORT_BACKEND optional
 
 echo ""
@@ -147,6 +152,11 @@ check_var REVALIDATION_SECRET required
 check_var WEBHOOK_SIGNING_SECRET required
 check_var REPORT_SESSION_SECRET optional
 check_var AUDIT_IP_SALT optional
+check_var ADMIN_TOTP_SECRET optional
+check_var SRE_ALERT_WEBHOOK_URL optional
+check_var LIMS_WEBHOOK_SECRET optional
+check_var CRM_LEAD_WEBHOOK_URL optional
+check_var PARTNER_EXPIRY_ALERT_WEBHOOK_URL optional
 
 echo ""
 echo "▸ Analytics & Tracking"

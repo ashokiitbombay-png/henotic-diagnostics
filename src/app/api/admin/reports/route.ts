@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     await recordStaffAuditLogAsync({
       request,
       actorRole: guard.role || 'admin',
-      action: 'view_patient_lead',
+      action: 'upload_patient_report',
       targetCollection: 'ops-patient-reports',
       targetId: report.id,
     });

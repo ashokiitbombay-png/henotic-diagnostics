@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface CarouselProps {
@@ -16,9 +16,9 @@ export default function Carousel({ slides, autoPlay = false, interval = 5000 }: 
     setCurrent(curr => (curr === 0 ? slides.length - 1 : curr - 1));
   };
 
-  const next = () => {
+  const next = useCallback(() => {
     setCurrent(curr => (curr === slides.length - 1 ? 0 : curr + 1));
-  };
+  }, [slides.length]);
 
   const resetTimeout = () => {
     if (timeoutRef.current) {
@@ -34,7 +34,7 @@ export default function Carousel({ slides, autoPlay = false, interval = 5000 }: 
     return () => {
       resetTimeout();
     };
-  }, [current, autoPlay, interval]);
+  }, [current, autoPlay, interval, next]);
 
   if (!slides || slides.length === 0) return null;
 

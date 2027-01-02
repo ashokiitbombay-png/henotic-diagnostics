@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * womens-fertility silo — og module (moved from src/app/services/womens-fertility during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -25,7 +24,7 @@ export default async function FertilityLocalityOgImage({
 }: {
   params: Promise<{ fertilitySlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { fertilitySlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getFertilityMacroRegion(rawSlug);

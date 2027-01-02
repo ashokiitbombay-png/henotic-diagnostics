@@ -55,9 +55,56 @@ export async function issueAndSendWhatsAppOtp(
     inMemoryOtpStore.set(key, { hash: digest, expiresAtMs });
   }
 
-  const apiVersion = (process.env.WHATSAPP_API_VERSION || 'v21.0').trim();
+  const apiVersion = (
+    process.env.WHATSAPP_GRAPH_VERSION ||
+    process.env.WHATSAPP_API_VERSION ||
+    'v21.0'
+  ).trim();
   const endpoint = `https://graph.facebook.com/${apiVersion}/${encodeURIComponent(phoneNumberId)}/messages`;
   const fetchFn = options.fetchImpl ?? fetch;
+
+  const otpTemplateName = (process.env.WHATSAPP_OTP_TEMPLATE_NAME || '').trim();
+  const useTemplate = isConfiguredSecret(otpTemplateName);
+  const templateLang = (
+    process.env.WHATSAPP_OTP_TEMPLATE_LANG ||
+    process.env.WHATSAPP_TEMPLATE_LANG ||
+    'en'
+  ).trim();
+
+  const messagePayload = useTemplate
+    ? {
+        messaging_product: 'whatsapp',
+        to: `91${phone10}`,
+        type: 'template',
+        template: {
+          name: otpTemplateName,
+          language: { code: templateLang },
+          components: [
+            {
+              type: 'body',
+              parameters: [{ type: 'text', text: code }],
+            },
+            ...(process.env.WHATSAPP_OTP_TEMPLATE_HAS_COPY_BUTTON === 'true'
+              ? [
+                  {
+                    type: 'button',
+                    sub_type: 'url',
+                    index: '0',
+                    parameters: [{ type: 'text', text: code }],
+                  },
+                ]
+              : []),
+          ],
+        },
+      }
+    : {
+        messaging_product: 'whatsapp',
+        to: `91${phone10}`,
+        type: 'text',
+        text: {
+          body: `Your Henotic Diagnostics secure report portal OTP is ${code}. Valid for 10 minutes. Do not share this code with anyone.`,
+        },
+      };
 
   const res = await fetchFn(endpoint, {
     method: 'POST',
@@ -65,14 +112,7 @@ export async function issueAndSendWhatsAppOtp(
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      messaging_product: 'whatsapp',
-      to: `91${phone10}`,
-      type: 'text',
-      text: {
-        body: `Your Henotic Diagnostics secure report portal OTP is ${code}. Valid for 10 minutes. Do not share this code with anyone.`,
-      },
-    }),
+    body: JSON.stringify(messagePayload),
     signal: AbortSignal.timeout(8000),
   });
 

@@ -19,7 +19,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
-  Clock,
   Droplets,
   ExternalLink,
   HeartPulse,
@@ -188,7 +187,7 @@ export default function InterventionalCardiologyInteractiveSuite({
   data,
 }: InterventionalCardiologyInteractiveSuiteProps) {
   const { page, catalog, trust, locationContext } = data;
-  const activeCatalog = catalog.length ? catalog : [];
+  const activeCatalog = useMemo(() => (catalog.length ? catalog : []), [catalog]);
 
   const [categoryFilter, setCategoryFilter] = useState<'All' | InterventionalCardiologyCategoryKey>(
     page.defaultCategoryFilter || 'All',

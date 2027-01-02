@@ -1,7 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin, ChevronRight, ShieldCheck, Clock, Award, Building2, PhoneCall } from 'lucide-react';
+import { MapPin, ChevronRight, Building2, PhoneCall } from 'lucide-react';
 import { LOCATION_DATABASE, REGION_NAMES } from '@/config/locations';
 import LocationsDirectory from '@/components/locations/LocationsDirectory';
 import {
@@ -27,12 +27,6 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://www.henoticdiagnostics.com/api/og?title=350%2B%20Diagnostic%20Service%20Locations&subtitle=Mumbai%20%E2%80%A2%20Navi%20Mumbai%20%E2%80%A2%20Thane%20%E2%80%A2%20Pune%20%E2%80%A2%20Raigad',
-        width: 1200,
-        height: 630,
-        alt: 'Henotic Diagnostics Geographical Directory',
-      },
-      {
         url: 'https://cdn.henoticdiagnostics.com/Hero%20Image/medical-imaging-diagnostics-henotic-diagnostics-hero-image.webp',
         width: 1200,
         height: 630,
@@ -44,7 +38,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Geographical Directory — Henotic Diagnostics',
     description: 'Find diagnostic centers & doorstep blood sample collection across 350+ PIN codes in Mumbai, Navi Mumbai, Thane & Pune.',
-    images: ['https://www.henoticdiagnostics.com/api/og?title=350%2B%20Diagnostic%20Service%20Locations&subtitle=Mumbai%20%E2%80%A2%20Navi%20Mumbai%20%E2%80%A2%20Thane%20%E2%80%A2%20Pune%20%E2%80%A2%20Raigad'],
+    images: ['https://cdn.henoticdiagnostics.com/Hero%20Image/medical-imaging-diagnostics-henotic-diagnostics-hero-image.webp'],
   }
 };
 

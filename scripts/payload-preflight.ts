@@ -6,8 +6,6 @@
  * Run: npx tsx scripts/payload-preflight.ts
  */
 
-/* eslint-disable no-console */
-
 const CHECKS = {
   env: ['PAYLOAD_CMS_URL'],
   optionalEnv: ['PAYLOAD_API_KEY', 'PAYLOAD_WEBHOOK_SECRET', 'MONGODB_URI'],

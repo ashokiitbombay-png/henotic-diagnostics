@@ -120,12 +120,13 @@ function ensureDataDirectory(dataDir: string) {
     if (!fs.existsSync(/*turbopackIgnore: true*/ dataDir)) {
       fs.mkdirSync(/*turbopackIgnore: true*/ dataDir, { recursive: true });
     }
-  } catch (err) {
+  } catch {
     // Graceful fallback on read-only environments
   }
 }
 
-let cachedClientPromise: Promise<any> | null = null;
+type MongoClientInstance = import('mongodb').MongoClient;
+let cachedClientPromise: Promise<MongoClientInstance> | null = null;
 let mongoBackoffUntil = 0;
 const MONGO_ERROR_BACKOFF_MS = 10 * 60 * 1000;
 
@@ -150,7 +151,10 @@ async function getMongoCollection(collectionName: string) {
     }
     const client = await cachedClientPromise;
     mongoBackoffUntil = 0;
-    return { client, collection: client.db('henotic_production').collection(collectionName) };
+    return {
+      client,
+      collection: client.db('henotic_production').collection<{ _id: string } & Record<string, unknown>>(collectionName),
+    };
   } catch (err) {
     console.warn(`[LeadService] MongoDB connection unavailable (${collectionName}):`, err instanceof Error ? err.message : String(err));
     cachedClientPromise = null;
@@ -191,7 +195,7 @@ export async function recordLead(lead: Omit<BookingLead, 'id' | 'createdAt'>): P
   getMongoCollection('leads')
     .then(async (mongo) => {
       if (mongo) {
-        await mongo.collection.insertOne({ _id: fullLead.id as any, ...fullLead });
+        await mongo.collection.insertOne({ _id: fullLead.id, ...fullLead });
       }
     })
     .catch((mongoErr) => {
@@ -249,7 +253,7 @@ export async function recordPayment(payment: Omit<PaymentRecord, 'id' | 'created
   getMongoCollection('payments')
     .then(async (mongo) => {
       if (mongo) {
-        await mongo.collection.insertOne({ _id: fullRecord.id as any, ...fullRecord });
+        await mongo.collection.insertOne({ _id: fullRecord.id, ...fullRecord });
       }
     })
     .catch((mongoErr) => {
@@ -283,7 +287,7 @@ export async function recordInquiry(email: string, source: string = 'newsletter'
   getMongoCollection('inquiries')
     .then(async (mongo) => {
       if (mongo) {
-        await mongo.collection.insertOne({ _id: inquiry.id as any, ...inquiry });
+        await mongo.collection.insertOne({ _id: inquiry.id, ...inquiry });
       }
     })
     .catch((mongoErr) => {
@@ -617,7 +621,7 @@ export async function updateLeadRecord(
         if (patch.assignedTo !== undefined) setFields.assignedTo = patch.assignedTo;
         if (patch.assignedRole !== undefined) setFields.assignedRole = patch.assignedRole;
         if (patch.internalNotes !== undefined) setFields.internalNotes = patch.internalNotes;
-        await mongo.collection.updateOne({ _id: leadId as any }, { $set: setFields });
+        await mongo.collection.updateOne({ _id: leadId }, { $set: setFields });
       }
     })
     .catch((err) => {

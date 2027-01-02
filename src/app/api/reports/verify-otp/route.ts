@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
     // ── Mode A: Development Only Mock OTP (123456 or 999999) ──
     // Strictly disallowed in production environments
     const isProd = process.env.NODE_ENV === 'production';
-    const otpProvider = process.env.OTP_PROVIDER;
+    const otpProvider = (process.env.OTP_PROVIDER || '').trim().toLowerCase();
     if (!isProd && (process.env.NODE_ENV === 'development' || otpProvider === 'mock' || otpProvider === 'demo')) {
       if (cleanOtp === '123456' || cleanOtp === '999999') {
         await clearAuthFailures(ip, 'patient_otp');
@@ -192,8 +192,8 @@ export async function POST(request: NextRequest) {
           });
           return NextResponse.json({ verified: false, message: 'Invalid or expired OTP code' }, { status: 400 });
         }
-      } catch (twilioErr: any) {
-        console.error('[OTP] Twilio verification error:', twilioErr.message);
+      } catch (twilioErr: unknown) {
+        console.error('[OTP] Twilio verification error:', twilioErr instanceof Error ? twilioErr.message : String(twilioErr));
       }
     }
 
@@ -219,8 +219,8 @@ export async function POST(request: NextRequest) {
           });
           return NextResponse.json({ verified: false, message: msg91Data.message || 'Invalid OTP' }, { status: 400 });
         }
-      } catch (msg91Err: any) {
-        console.error('[OTP] MSG91 error:', msg91Err.message);
+      } catch (msg91Err: unknown) {
+        console.error('[OTP] MSG91 error:', msg91Err instanceof Error ? msg91Err.message : String(msg91Err));
       }
     }
 

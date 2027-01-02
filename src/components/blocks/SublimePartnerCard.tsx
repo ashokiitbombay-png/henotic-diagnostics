@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Award,
@@ -290,7 +290,7 @@ export function SublimePartnerCard({
   onOpenPrep: (prepKey: PrepKey) => void;
   onOpenBooking: (item: BookingModalItem) => void;
 }) {
-  const services = centre.services || [];
+  const services = useMemo(() => centre.services || [], [centre.services]);
   const [selectedDivisionId, setSelectedDivisionId] = useState<CertifiedDivisionId>(() => {
     if (preferredDivisionId !== 'all') {
       const match = services.find((s) => s.divisionId === preferredDivisionId);
@@ -307,6 +307,7 @@ export function SublimePartnerCard({
     const el = mapContainerRef.current;
     if (!el || mapVisible) return;
     if (typeof IntersectionObserver === 'undefined') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- fallback when IntersectionObserver unavailable
       setMapVisible(true);
       return;
     }
@@ -327,6 +328,7 @@ export function SublimePartnerCard({
     if (preferredDivisionId !== 'all') {
       const match = services.find((s) => s.divisionId === preferredDivisionId);
       if (match) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- sync preferred division prop into local tab state
         setSelectedDivisionId(match.divisionId);
         return;
       }

@@ -16,7 +16,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
-  Clock,
   CreditCard,
   Droplets,
   ExternalLink,

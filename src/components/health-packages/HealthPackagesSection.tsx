@@ -26,7 +26,7 @@ interface HealthPackagesSectionProps {
 
 export default function HealthPackagesSection({
   serviceSlug = 'health-checkup',
-  serviceName,
+  serviceName: _serviceName,
   regionName,
   locationName,
   className = '',
@@ -43,6 +43,7 @@ export default function HealthPackagesSection({
   const [selectedPackageForBooking, setSelectedPackageForBooking] = useState<HealthPackage>(HEALTH_PACKAGES[0]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync defaultFilter prop change
     setSelectedFilter(seo.defaultFilter || 'ALL');
   }, [seo.defaultFilter]);
 

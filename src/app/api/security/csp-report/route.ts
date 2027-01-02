@@ -39,6 +39,16 @@ function normalizeViolation(body: Record<string, unknown>) {
   const rawLine = body['line-number'] ?? body.lineNumber;
   const lineNumber =
     typeof rawLine === 'number' && Number.isFinite(rawLine) ? rawLine : undefined;
+  const rawDisposition = body.disposition;
+  const disposition =
+    typeof rawDisposition === 'string' && rawDisposition.trim()
+      ? rawDisposition.trim().slice(0, 24)
+      : undefined;
+  const rawStatusCode = body['status-code'] ?? body.statusCode;
+  const statusCode =
+    typeof rawStatusCode === 'number' && Number.isFinite(rawStatusCode)
+      ? Math.trunc(rawStatusCode)
+      : undefined;
 
   return {
     route: extractPath(body['document-uri'] ?? body.documentURL),
@@ -49,6 +59,8 @@ function normalizeViolation(body: Record<string, unknown>) {
       blockedUri,
       sourceFile,
       ...(lineNumber !== undefined ? { lineNumber } : {}),
+      ...(disposition !== undefined ? { disposition } : {}),
+      ...(statusCode !== undefined ? { statusCode } : {}),
     },
   };
 }

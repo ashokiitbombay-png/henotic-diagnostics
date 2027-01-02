@@ -8,15 +8,13 @@ import {
   MapPin,
   Play,
   X,
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
   CalendarCheck,
   CheckCircle2,
   Sparkles,
   Award,
 } from "lucide-react";
-import { PATIENT_REVIEWS, GOOGLE_RATING_SUMMARY, type PatientReview } from "@/config/patient-reviews";
+import { PATIENT_REVIEWS, GOOGLE_RATING_SUMMARY } from "@/config/patient-reviews";
 
 const FILTER_TABS = [
   { id: "all", label: "🌟 All Reviews (1,240+)" },
@@ -274,7 +272,7 @@ export default function GoogleReviews() {
 
                 {/* Testimonial Quote */}
                 <p className="text-xs text-slate-600 font-medium leading-relaxed mb-4">
-                  "{rev.text}"
+                  &quot;{rev.text}&quot;
                 </p>
               </div>
 

@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * bone-health silo — og module (moved from src/app/services/bone-health during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -21,7 +20,7 @@ export default async function DexaLocalityOgImage({
 }: {
   params: Promise<{ dexaScanSlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { dexaScanSlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getDexaMacroRegion(rawSlug);

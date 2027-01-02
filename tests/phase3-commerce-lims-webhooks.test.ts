@@ -36,6 +36,7 @@ import {
 } from '@/lib/webhook/outbound-dispatcher';
 import { GET as receiptRoute } from '@/app/api/payment/receipt/route';
 import { GET as downloadReportRoute } from '@/app/api/reports/download/route';
+import { POST as verifyOtpRoute } from '@/app/api/reports/verify-otp/route';
 import { GET as adminWebhooksGet, POST as adminWebhooksPost } from '@/app/api/admin/webhooks/route';
 import { resetPostgresPoolForTests } from '@/lib/db/postgres';
 import { resetRedisClientForTests } from '@/lib/cache/redis';
@@ -48,6 +49,12 @@ describe('Phase 3 — GST PDF Receipts, LIMS Reports, WhatsApp OTP & Webhook Ret
     WEBHOOK_SIGNING_SECRET: process.env.WEBHOOK_SIGNING_SECRET,
     WHATSAPP_API_TOKEN: process.env.WHATSAPP_API_TOKEN,
     WHATSAPP_PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID,
+    WHATSAPP_GRAPH_VERSION: process.env.WHATSAPP_GRAPH_VERSION,
+    WHATSAPP_OTP_TEMPLATE_NAME: process.env.WHATSAPP_OTP_TEMPLATE_NAME,
+    WHATSAPP_OTP_TEMPLATE_LANG: process.env.WHATSAPP_OTP_TEMPLATE_LANG,
+    WHATSAPP_OTP_TEMPLATE_HAS_COPY_BUTTON: process.env.WHATSAPP_OTP_TEMPLATE_HAS_COPY_BUTTON,
+    OTP_PROVIDER: process.env.OTP_PROVIDER,
+    REPORT_SESSION_SECRET: process.env.REPORT_SESSION_SECRET,
   };
 
   beforeEach(() => {
@@ -61,6 +68,7 @@ describe('Phase 3 — GST PDF Receipts, LIMS Reports, WhatsApp OTP & Webhook Ret
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     fs.rmSync(tmpDir, { recursive: true, force: true });
     for (const [k, v] of Object.entries(origEnv)) {
       if (v === undefined) delete process.env[k];
@@ -227,6 +235,61 @@ describe('Phase 3 — GST PDF Receipts, LIMS Reports, WhatsApp OTP & Webhook Ret
     expect(await verifyStoredWhatsAppOtp('9876543210', issued.code!)).toBe(true);
     // Single-use: second verification fails
     expect(await verifyStoredWhatsAppOtp('9876543210', issued.code!)).toBe(false);
+  });
+
+  it('sends Meta template payload using WHATSAPP_GRAPH_VERSION and normalizes OTP_PROVIDER in verify-otp', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    process.env.REPORT_SESSION_SECRET = 'test_phase3_report_session_secret';
+    process.env.WHATSAPP_API_TOKEN = 'test_live_wa_token_template_123';
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '123456789012345';
+    process.env.WHATSAPP_GRAPH_VERSION = 'v22.0';
+    process.env.WHATSAPP_OTP_TEMPLATE_NAME = 'henotic_report_otp';
+    process.env.WHATSAPP_OTP_TEMPLATE_LANG = 'en_US';
+    process.env.WHATSAPP_OTP_TEMPLATE_HAS_COPY_BUTTON = 'true';
+
+    const mockFetch = vi.fn(async () =>
+      new Response(JSON.stringify({ messages: [{ id: 'wamid.tpl.1' }] }), { status: 200 }),
+    ) as unknown as typeof fetch;
+
+    const issued = await issueAndSendWhatsAppOtp('9876501234', { fetchImpl: mockFetch });
+    expect(issued.sent).toBe(true);
+    expect(issued.code).toBeUndefined();
+
+    const [url, init] = (mockFetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(url).toBe('https://graph.facebook.com/v22.0/123456789012345/messages');
+    const body = JSON.parse(String(init.body));
+    const otpCode = body.template.components[0].parameters[0].text;
+    expect(otpCode).toMatch(/^\d{6}$/);
+    expect(body).toEqual({
+      messaging_product: 'whatsapp',
+      to: '919876501234',
+      type: 'template',
+      template: {
+        name: 'henotic_report_otp',
+        language: { code: 'en_US' },
+        components: [
+          { type: 'body', parameters: [{ type: 'text', text: otpCode }] },
+          {
+            type: 'button',
+            sub_type: 'url',
+            index: '0',
+            parameters: [{ type: 'text', text: otpCode }],
+          },
+        ],
+      },
+    });
+
+    // Production verify-otp accepts mixed-case / padded OTP_PROVIDER=' WhatsApp '
+    process.env.OTP_PROVIDER = ' WhatsApp ';
+    const verifyRes = await verifyOtpRoute(
+      new NextRequest('http://localhost:3000/api/reports/verify-otp', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.33.0.7' },
+        body: JSON.stringify({ phone: '9876501234', otp: otpCode }),
+      }),
+    );
+    expect(verifyRes.status).toBe(200);
+    expect((await verifyRes.json()).verified).toBe(true);
   });
 
   it('signs outbound webhooks, retries 5xx failures with backoff, promotes dead-letters, and replays via admin API', async () => {

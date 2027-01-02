@@ -5,8 +5,10 @@
 
 interface GTMEvent {
   event: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
+
+type WindowWithDataLayer = Window & { dataLayer?: GTMEvent[] };
 
 /**
  * Pushes a tracking event to the Google Tag Manager dataLayer.
@@ -16,9 +18,10 @@ export function trackGTMEvent(payload: GTMEvent): void {
   if (typeof window === "undefined") return;
 
   try {
-    const dataLayer = (window as any).dataLayer || [];
+    const win = window as WindowWithDataLayer;
+    const dataLayer = win.dataLayer || [];
     dataLayer.push(payload);
-    (window as any).dataLayer = dataLayer;
+    win.dataLayer = dataLayer;
   } catch (error) {
     console.error("Failed to push GTM event:", error);
   }

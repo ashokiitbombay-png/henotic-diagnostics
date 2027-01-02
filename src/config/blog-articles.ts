@@ -1,4 +1,4 @@
-import type { BlogPost, BlogPostCard } from "@/types/cms";
+import type { BlogPost } from "@/types/cms";
 
 export interface StaticBlogArticle extends BlogPost {
   id: string;

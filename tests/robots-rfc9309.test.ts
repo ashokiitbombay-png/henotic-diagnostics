@@ -1,5 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { NextRequest } from 'next/server';
 import robots from '@/app/robots';
+import { proxy } from '@/proxy';
 
 interface RobotsGroup {
   agents: string[];
@@ -201,6 +205,23 @@ describe('robots.ts — RFC 9309 & pSEO crawl-budget policy', () => {
       for (const p of probePaths) {
         expect(isPathAllowedForAgent(groups, bot, p), `${bot} should DISALLOW ${p}`).toBe(false);
       }
+    }
+  });
+
+  it('maintains proxy.ts allowlist parity for all Group B + Group C AI bots and avoids /api/og in hub metadata', () => {
+    for (const bot of [...AI_CITATION_BOTS, ...AI_TRAINING_BOTS]) {
+      const res = proxy(
+        new NextRequest('https://www.henoticdiagnostics.com/', {
+          headers: { 'user-agent': `${bot}/1.0` },
+        }),
+      );
+      expect(res.status, `${bot} should not be blocked by proxy.ts`).not.toBe(403);
+    }
+
+    for (const relPath of ['src/app/city/page.tsx', 'src/app/locations/page.tsx']) {
+      const src = fs.readFileSync(path.resolve(relPath), 'utf8');
+      expect(src, `${relPath} should not reference disallowed /api/og`).not.toContain('/api/og');
+      expect(src).toContain('https://cdn.henoticdiagnostics.com/');
     }
   });
 });

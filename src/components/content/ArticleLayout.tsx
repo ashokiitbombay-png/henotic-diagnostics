@@ -31,7 +31,7 @@ interface ArticleLayoutProps {
 export default function ArticleLayout({
   children,
   serviceName,
-  serviceSlug,
+  serviceSlug: _serviceSlug,
   locationName,
   regionName,
   sidebar,

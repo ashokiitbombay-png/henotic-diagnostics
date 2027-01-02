@@ -1,6 +1,6 @@
 /**
  * Idempotent seed / sync script for Payload CMS v3 PSEO governance collections:
- *   - `partners`          (all 126 verified active partners from `listPartners()`)
+ *   - `partners`          (all verified active partners from `listPartners()`)
  *   - `medical-reviewers` (all clinical doctor profiles from `DOCTORS`)
  *   - `partner-services`  (flagship verified tariffs for Kharghar HQ)
  *   - `slug-redirects`    (curated canonical 301/308 redirect rules)
@@ -17,6 +17,7 @@ import { DOCTORS } from '../src/config/doctors';
 import { getCategorySlugs } from '../src/lib/pseo/engine';
 
 const APPLY = process.argv.includes('--apply');
+const REFRESH_VERIFIED_AT = process.argv.includes('--refresh-verified-at');
 const BASE = process.env.PAYLOAD_CMS_URL?.replace(/\/+$/, '');
 const API_KEY = process.env.PAYLOAD_API_KEY;
 
@@ -44,13 +45,26 @@ async function api<T>(method: string, apiPath: string, body?: unknown): Promise<
 async function findOne(
   collection: string,
   where: Record<string, string | number>,
-): Promise<{ id: number } | null> {
+): Promise<Record<string, unknown> & { id: number } | null> {
   const params = new URLSearchParams({ limit: '1', depth: '0' });
   for (const [k, v] of Object.entries(where)) {
     params.set(`where[${k}][equals]`, String(v));
   }
-  const out = await api<{ docs: Array<{ id: number }> }>('GET', `/api/${collection}?${params.toString()}`);
+  const out = await api<{ docs: Array<Record<string, unknown> & { id: number }> }>('GET', `/api/${collection}?${params.toString()}`);
   return out.docs[0] ?? null;
+}
+
+const VALID_PIN_RE = /^\d{6}$/;
+
+function pickNewerVerifiedAt(existingIso: unknown, candidateIso: string, refreshNowIso?: string): string {
+  if (refreshNowIso) return refreshNowIso;
+  const existingStr = typeof existingIso === 'string' ? existingIso : '';
+  const existingMs = Date.parse(existingStr);
+  const candidateMs = Date.parse(candidateIso);
+  if (Number.isFinite(existingMs) && (!Number.isFinite(candidateMs) || existingMs > candidateMs)) {
+    return existingStr;
+  }
+  return candidateIso;
 }
 
 async function upsert(
@@ -284,13 +298,36 @@ async function main() {
   const partnerIdBySlug = new Map<string, number>();
 
   console.log(`\n▸ partners (${partners.length})`);
+  const syncNowIso = new Date().toISOString();
   let flagshipPartnerId: number | null = null;
   for (const p of partners) {
     const modalitiesLower = `${p.modalitiesText} ${p.name}`.toLowerCase();
     const ctMatch = modalitiesLower.match(/(\d{2,3})[-\s]*slice/);
     const capability = p.isFlagship ? 'both' : modalitiesLower.includes('mri') || modalitiesLower.includes('ct') ? 'center_visit' : 'both';
 
-    const id = await upsert('partners', { slug: p.slug }, `slug=${p.slug}`, {
+    // Non-destructive merge: preserve existing operator-confirmed PINs, categories & newer verifiedAt
+    const existingPartner = await findOne('partners', { slug: p.slug });
+    const existingPins = Array.isArray(existingPartner?.confirmedServiceablePincodes)
+      ? (existingPartner.confirmedServiceablePincodes as Array<{ pincode?: string }>)
+          .map((row) => String(row?.pincode || '').trim())
+          .filter((pin) => VALID_PIN_RE.test(pin))
+      : [];
+    const mergedPins = [...new Set([...existingPins, ...p.confirmedServiceablePincodes])];
+
+    const existingCats = Array.isArray(existingPartner?.serviceCategories)
+      ? (existingPartner.serviceCategories as Array<{ category?: string }>)
+          .map((row) => String(row?.category || '').trim())
+          .filter(Boolean)
+      : [];
+    const mergedCats = [...new Set([...existingCats, ...p.serviceCategories])];
+
+    const mergedVerifiedAt = pickNewerVerifiedAt(
+      existingPartner?.verifiedAt,
+      p.verifiedAt,
+      REFRESH_VERIFIED_AT ? syncNowIso : undefined,
+    );
+
+    const payloadData = {
       name: p.name,
       slug: p.slug,
       masterId: p.masterId,
@@ -311,17 +348,29 @@ async function main() {
         teslaStrength: p.equipment.mriTesla || undefined,
         ctSliceCount: ctMatch ? Number(ctMatch[1]) : undefined,
       },
-      serviceCategories: p.serviceCategories.map((category) => ({ category })),
-      confirmedServiceablePincodes: p.confirmedServiceablePincodes.map((pincode) => ({ pincode })),
+      serviceCategories: mergedCats.map((category) => ({ category })),
+      confirmedServiceablePincodes: mergedPins.map((pincode) => ({ pincode })),
       accreditations: {
         nablCertId: p.equipment.nablCertificate || undefined,
         aerbLicenseId: p.equipment.aerbLicence || undefined,
       },
       isFlagship: p.isFlagship,
       is_24x7: p.is24x7,
-      verifiedAt: p.verifiedAt,
+      verifiedAt: mergedVerifiedAt,
       isActive: p.isActive,
-    });
+    };
+
+    let id: number | null;
+    if (!APPLY) {
+      console.log(`  [dry-run] ${existingPartner ? 'PATCH' : 'POST '} partners slug=${p.slug} (pins=${mergedPins.length}, cats=${mergedCats.length})`);
+      id = existingPartner?.id ?? null;
+    } else if (existingPartner) {
+      await api('PATCH', `/api/partners/${existingPartner.id}`, payloadData);
+      id = existingPartner.id;
+    } else {
+      const created = await api<{ doc: { id: number } }>('POST', '/api/partners', payloadData);
+      id = created.doc.id;
+    }
     if (id !== null) {
       partnerIdBySlug.set(p.slug, id);
       if (!flagshipPartnerId && p.isFlagship && p.pincode === '410210') {

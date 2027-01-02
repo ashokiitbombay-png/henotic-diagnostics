@@ -8,13 +8,9 @@ import {
   Eye, 
   Activity, 
   Lightbulb, 
-  UserCheck, 
   Award, 
   ArrowRight, 
   Sparkles, 
-  Heart,
-  Stethoscope,
-  Building2,
   Users
 } from "lucide-react";
 

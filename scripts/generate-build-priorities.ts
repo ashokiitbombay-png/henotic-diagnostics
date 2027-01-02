@@ -9,7 +9,6 @@
 import fs from 'fs';
 import path from 'path';
 import { services } from '../src/config/services';
-import { REGION_LOCATIONS } from '../src/config/locations';
 import { CONDITIONS } from '../src/config/conditions';
 import {
   DEPRECATED_REGIONS,

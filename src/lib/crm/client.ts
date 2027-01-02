@@ -31,8 +31,8 @@ export async function fetchAvailableSlots(date: string, locationId: string, serv
     }
 
     return await res.json();
-  } catch (error: any) {
-    console.error("❌ fetchAvailableSlots CRM API Error:", error.message);
+  } catch (error: unknown) {
+    console.error("❌ fetchAvailableSlots CRM API Error:", error instanceof Error ? error.message : String(error));
     throw error;
   }
 }
@@ -72,8 +72,8 @@ export async function createCrmAppointment(payload: CrmAppointmentPayload): Prom
       appointmentId: data.appointmentId || data.id,
       message: "Appointment booked successfully in CRM."
     };
-  } catch (error: any) {
-    console.error("❌ createCrmAppointment CRM API Error:", error.message);
+  } catch (error: unknown) {
+    console.error("❌ createCrmAppointment CRM API Error:", error instanceof Error ? error.message : String(error));
     throw error;
   }
 }

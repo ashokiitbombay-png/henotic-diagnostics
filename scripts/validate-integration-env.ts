@@ -11,7 +11,6 @@
  *   npm run env:validate-integrations
  *   npx tsx scripts/validate-integration-env.ts --file .env.local
  */
-/* eslint-disable no-console */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -94,14 +93,14 @@ function main(): void {
     warnings.push('Partial Cloudflare bundle: set BOTH CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN.');
   }
 
-  // 3. Reports SMS OTP Portal
-  console.log('\n▸ 3. Patient Reports SMS OTP (/reports)  [NEXT_PUBLIC_HAS_REPORT_BACKEND requires rebuild]');
+  // 3. Reports OTP Portal
+  console.log('\n▸ 3. Patient Reports OTP (/reports)  [NEXT_PUBLIC_HAS_REPORT_BACKEND requires rebuild]');
   console.log(`  • Provider:       ${snap.otpProvider}`);
-  console.log(`  • SMS OTP ready:  ${snap.otpConfigured ? 'YES' : 'NO'}`);
+  console.log(`  • OTP ready:      ${snap.otpConfigured ? 'YES' : 'NO'}`);
   console.log(`  • Portal flag:    ${snap.reportsPortalOtpEnabled ? 'ENABLED (OTP flow)' : 'WHATSAPP DESK HANDOFF'}`);
   if (env.NEXT_PUBLIC_HAS_REPORT_BACKEND === 'true' && !snap.otpConfigured) {
     warnings.push(
-      'NEXT_PUBLIC_HAS_REPORT_BACKEND=true is set without valid OTP_PROVIDER (twilio/msg91) credentials.'
+      'NEXT_PUBLIC_HAS_REPORT_BACKEND=true is set without valid OTP_PROVIDER (twilio/msg91/whatsapp) credentials.'
     );
   }
   if ((env.OTP_PROVIDER || '').toLowerCase() === 'twilio' && !snap.otpConfigured) {
@@ -109,6 +108,18 @@ function main(): void {
   }
   if ((env.OTP_PROVIDER || '').toLowerCase() === 'msg91' && !snap.otpConfigured) {
     warnings.push('OTP_PROVIDER=msg91 requires MSG91_AUTH_KEY (and optionally MSG91_TEMPLATE_ID).');
+  }
+  if ((env.OTP_PROVIDER || '').toLowerCase() === 'whatsapp' && !snap.otpConfigured) {
+    warnings.push('OTP_PROVIDER=whatsapp requires WHATSAPP_API_TOKEN and WHATSAPP_PHONE_NUMBER_ID.');
+  }
+  if (
+    (env.OTP_PROVIDER || '').toLowerCase() === 'whatsapp' &&
+    snap.otpConfigured &&
+    !isConfiguredSecret(env.WHATSAPP_OTP_TEMPLATE_NAME)
+  ) {
+    warnings.push(
+      'OTP_PROVIDER=whatsapp without WHATSAPP_OTP_TEMPLATE_NAME uses free-form text (limited to Meta 24h window); configure an approved Meta Authentication template for production.'
+    );
   }
 
   // 4. Error Tracking, Live Chat, Analytics & CRM Webhooks
@@ -153,6 +164,25 @@ function main(): void {
   }
   if (Boolean(rzpWh?.trim()) && isPlaceholderEnvValue(rzpWh)) {
     warnings.push('RAZORPAY_WEBHOOK_SECRET contains a placeholder value (fail-closed with HTTP 503).');
+  }
+
+  // 5. Zero-Trust Ops, Encrypted Prescriptions & SRE Alerting
+  console.log('\n▸ 5. Zero-Trust Ops, Encrypted Prescriptions & SRE Alerting  [PM2 restart only]');
+  console.log(`  • Prescription AES Key:   ${snap.prescriptionEncryptionDedicated ? 'DEDICATED' : 'FALLBACK/UNSET'}`);
+  console.log(`  • Prescription GCS Store: ${snap.prescriptionGcsConfigured ? 'CONFIGURED' : 'LOCAL-ENCRYPTED'}`);
+  console.log(`  • Admin TOTP 2FA:         ${snap.adminTotpConfigured ? 'ENFORCED' : 'OPTIONAL'}`);
+  console.log(`  • SRE Alert Webhook:      ${snap.sreAlertWebhookConfigured ? 'CONFIGURED' : 'UNSET'}`);
+  console.log(`  • LIMS Ingestion Webhook: ${snap.limsWebhookConfigured ? 'CONFIGURED' : 'UNSET'}`);
+  if (isConfiguredSecret(env.PRESCRIPTION_GCS_BUCKET) && !snap.prescriptionGcsConfigured) {
+    warnings.push(
+      'PRESCRIPTION_GCS_BUCKET is set without readable GCS credentials (PRESCRIPTION_GCS_KEY_FILE, GCS_BACKUP_KEY_FILE, GOOGLE_APPLICATION_CREDENTIALS, or PRESCRIPTION_GCS_CREDENTIALS_JSON).'
+    );
+  }
+  if (
+    Boolean(env.SRE_ALERT_WEBHOOK_URL?.trim()) &&
+    !isValidHttpWebhookUrl(env.SRE_ALERT_WEBHOOK_URL)
+  ) {
+    warnings.push('SRE_ALERT_WEBHOOK_URL is set but is a placeholder or non-HTTPS URL (will be skipped).');
   }
 
   console.log('\n' + '═'.repeat(64));

@@ -54,6 +54,13 @@ describe('Phase 4 — External Integrations Hardening & Readiness', () => {
     delete process.env.MSG91_AUTH_KEY;
     delete process.env.MSG91_TEMPLATE_ID;
     delete process.env.NEXT_PUBLIC_HAS_REPORT_BACKEND;
+    delete process.env.PRESCRIPTION_ENCRYPTION_KEY;
+    delete process.env.PRESCRIPTION_GCS_BUCKET;
+    delete process.env.PRESCRIPTION_GCS_KEY_FILE;
+    delete process.env.GCS_BACKUP_KEY_FILE;
+    delete process.env.ADMIN_TOTP_SECRET;
+    delete process.env.SRE_ALERT_WEBHOOK_URL;
+    delete process.env.WHATSAPP_OTP_TEMPLATE_NAME;
   });
 
   afterEach(() => {
@@ -117,13 +124,57 @@ describe('Phase 4 — External Integrations Hardening & Readiness', () => {
     expect(otp.ready).toBe(true);
     expect(otp.provider).toBe('twilio');
 
+    const waOtp = getOtpIntegrationStatus({
+      OTP_PROVIDER: 'whatsapp',
+      WHATSAPP_API_TOKEN: 'EAA_live_token_123',
+      WHATSAPP_PHONE_NUMBER_ID: '1547994531712020',
+      NEXT_PUBLIC_HAS_REPORT_BACKEND: 'true',
+    });
+    expect(waOtp.provider).toBe('whatsapp');
+    expect(waOtp.whatsappOtpConfigured).toBe(true);
+    expect(waOtp.configured).toBe(true);
+    expect(waOtp.ready).toBe(true);
+
+    const waOtpPlaceholder = getOtpIntegrationStatus({
+      OTP_PROVIDER: 'whatsapp',
+      WHATSAPP_API_TOKEN: 'your-permanent-system-user-whatsapp-token',
+      WHATSAPP_PHONE_NUMBER_ID: '1547994531712020',
+      NEXT_PUBLIC_HAS_REPORT_BACKEND: 'true',
+    });
+    expect(waOtpPlaceholder.whatsappOtpConfigured).toBe(false);
+    expect(waOtpPlaceholder.configured).toBe(false);
+    expect(waOtpPlaceholder.ready).toBe(false);
+
     const snap = getIntegrationReadinessSnapshot({
       NEXT_PUBLIC_RAZORPAY_KEY_ID: 'rzp_test_xxxxx',
       RAZORPAY_KEY_SECRET: 'your-razorpay-secret',
       NEXT_PUBLIC_TAWKTO_ID: '6a492d5fb271bd1d477eafc0',
+      PRESCRIPTION_ENCRYPTION_KEY: 'placeholder',
+      PRESCRIPTION_GCS_BUCKET: 'my-bucket',
+      ADMIN_TOTP_SECRET: 'your-totp-secret',
+      SRE_ALERT_WEBHOOK_URL: 'http://insecure.example.net/hook',
     });
     expect(snap.razorpayCheckout).toBe(false);
     expect(snap.tawktoConfigured).toBe(true);
+    expect(snap.prescriptionEncryptionDedicated).toBe(false);
+    expect(snap.prescriptionGcsConfigured).toBe(false);
+    expect(snap.adminTotpConfigured).toBe(false);
+    expect(snap.sreAlertWebhookConfigured).toBe(false);
+    expect(snap.limsWebhookConfigured).toBe(false);
+
+    const opsReadySnap = getIntegrationReadinessSnapshot({
+      PRESCRIPTION_ENCRYPTION_KEY: 'hn_rxk_real_secret_value_123',
+      PRESCRIPTION_GCS_BUCKET: 'henotic-private-rx-bucket',
+      GCS_BACKUP_KEY_FILE: '/var/www/henotic-diagnostics/.secrets/gcs-backup-sa.json',
+      ADMIN_TOTP_SECRET: 'JBSWY3DPEHPK3PXP',
+      SRE_ALERT_WEBHOOK_URL: 'https://alerts.henotic-ops.in/sre',
+      LIMS_WEBHOOK_SECRET: 'hn_lims_secret_xyz_123',
+    });
+    expect(opsReadySnap.prescriptionEncryptionDedicated).toBe(true);
+    expect(opsReadySnap.prescriptionGcsConfigured).toBe(true);
+    expect(opsReadySnap.adminTotpConfigured).toBe(true);
+    expect(opsReadySnap.sreAlertWebhookConfigured).toBe(true);
+    expect(opsReadySnap.limsWebhookConfigured).toBe(true);
   });
 
   it('fails closed in production when Razorpay keys are placeholders', async () => {
@@ -388,6 +439,11 @@ describe('Phase 4 — External Integrations Hardening & Readiness', () => {
     process.env.OTP_PROVIDER = 'msg91';
     process.env.NEXT_PUBLIC_HAS_REPORT_BACKEND = 'true';
     process.env.NEXT_PUBLIC_TAWKTO_ID = '6a492d5fb271bd1d477eafc0';
+    process.env.PRESCRIPTION_ENCRYPTION_KEY = 'ultra_secret_rx_key_333';
+    process.env.PRESCRIPTION_GCS_BUCKET = 'henotic-private-rx-bucket';
+    process.env.GCS_BACKUP_KEY_FILE = '/var/www/henotic-diagnostics/.secrets/gcs-backup-sa.json';
+    process.env.ADMIN_TOTP_SECRET = 'ULTRASECRETTOTP222';
+    process.env.SRE_ALERT_WEBHOOK_URL = 'https://ultra-secret-sre-hook.henotic-ops.in/alert';
 
     const res = await getHealth(
       new NextRequest('http://localhost:3000/api/health?deep=1', {
@@ -407,6 +463,10 @@ describe('Phase 4 — External Integrations Hardening & Readiness', () => {
       reportsPortalOtpEnabled: true,
       sentryConfigured: true,
       tawktoConfigured: true,
+      prescriptionEncryptionDedicated: true,
+      prescriptionGcsConfigured: true,
+      adminTotpConfigured: true,
+      sreAlertWebhookConfigured: true,
     });
 
     // Zero raw secret leakage
@@ -418,6 +478,9 @@ describe('Phase 4 — External Integrations Hardening & Readiness', () => {
       'ultra_secret_cf_token_666',
       'ultra_secret_sentry_key',
       'ultra_secret_msg91_444',
+      'ultra_secret_rx_key_333',
+      'ULTRASECRETTOTP222',
+      'ultra-secret-sre-hook.henotic-ops.in',
     ]) {
       expect(rawText).not.toContain(secret);
     }

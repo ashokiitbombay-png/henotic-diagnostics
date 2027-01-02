@@ -4,7 +4,6 @@ import { MapPin, ShieldCheck, Activity, Star, Calendar, Shield, Award } from 'lu
 import Badge from '@/components/ui/Badge';
 import { siteConfig } from '@/config/site';
 import AccreditationLogos from '@/components/blocks/AccreditationLogos';
-import HomeSearchBar from '@/components/features/HomeSearchBar';
 
 interface HeroBlockProps {
   title?: string;

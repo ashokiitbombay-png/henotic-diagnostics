@@ -41,7 +41,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid Razorpay webhook signature' }, { status: 401 });
     }
 
-    let eventPayload: any;
+    let eventPayload: {
+      event?: unknown;
+      payload?: {
+        payment?: { entity?: Record<string, unknown> };
+        order?: { entity?: Record<string, unknown> };
+      };
+    };
     try {
       eventPayload = JSON.parse(rawBody);
     } catch {
@@ -164,8 +170,8 @@ export async function POST(request: NextRequest) {
       reconciledLeadId: reconciliation.matchedLeadId,
       receiptDownloadUrl: buildPaymentReceiptUrl(recordedPayment.id),
     });
-  } catch (error: any) {
-    console.error('[payment/webhook] Unhandled error:', error?.message || error);
+  } catch (error: unknown) {
+    console.error('[payment/webhook] Unhandled error:', error instanceof Error ? error.message : error);
     return NextResponse.json({ error: 'Failed to process Razorpay webhook' }, { status: 500 });
   }
 }

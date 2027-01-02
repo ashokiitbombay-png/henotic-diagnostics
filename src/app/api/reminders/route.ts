@@ -126,8 +126,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       },
       { status: 201 }
     );
-  } catch (error: any) {
-    console.error("❌ Reminder API Error:", error.message);
+  } catch (error: unknown) {
+    console.error("❌ Reminder API Error:", error instanceof Error ? error.message : String(error));
     return NextResponse.json(
       { error: 'Failed to process request or invalid JSON' },
       { status: 500 }
@@ -175,8 +175,8 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       message: 'Reminder cancelled successfully',
       reminder,
     });
-  } catch (error: any) {
-    console.error("❌ Reminder API DELETE Error:", error.message);
+  } catch (error: unknown) {
+    console.error("❌ Reminder API DELETE Error:", error instanceof Error ? error.message : String(error));
     return NextResponse.json(
       { error: 'Failed to process cancellation request' },
       { status: 500 }

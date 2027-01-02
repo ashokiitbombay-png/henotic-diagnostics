@@ -31,7 +31,6 @@ import type { BlogPost } from "@/types/cms";
 import { truncateMeta } from "@/lib/seo/aeo-helpers";
 import blogRedirects from "@/config/blog-redirects.json";
 import { isValidServiceSlug } from "@/lib/seo/slug-validator";
-import { getCanonicalServiceSlug } from "@/lib/seo/indexing-policy";
 import { servicePath } from '@/lib/pseo/urls';
 
 // ─────────────────────────────────────────────────────────────────────────────

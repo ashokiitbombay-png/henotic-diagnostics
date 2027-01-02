@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     await recordInquiry(email.trim().toLowerCase(), 'newsletter_subscription');
 
     return NextResponse.json({ success: true, message: 'Subscribed successfully' });
-  } catch (err) {
+  } catch {
     return NextResponse.json({ success: false, error: 'Failed to process subscription' }, { status: 500 });
   }
 }

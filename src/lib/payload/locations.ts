@@ -8,7 +8,6 @@ import type { PayloadLocation } from '@/types/payload';
 import {
   getLocationBySlug,
   getLocationsByRegion,
-  LOCATION_DATABASE,
   type LocationItem
 } from '@/config/locations';
 
@@ -72,7 +71,7 @@ export const getPayloadLocation = cache(async (
         if (payloadDoc && payloadDoc.isActive !== false) {
           return mergeLocation(staticLoc, payloadDoc);
         }
-      } catch (err) {
+      } catch {
         // Silent fallback to static config on network/CMS downtime
       }
       return staticLoc ?? null;
@@ -108,7 +107,7 @@ export const getPayloadLocationsForRegion = cache(async (
           const payloadBySlug = new Map(res.docs.map(d => [d.slug, d]));
           return staticLocs.map(staticLoc => mergeLocation(staticLoc, payloadBySlug.get(staticLoc.slug))!);
         }
-      } catch (err) {
+      } catch {
         // Fallback to static
       }
       return staticLocs;

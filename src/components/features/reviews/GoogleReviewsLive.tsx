@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Star, ExternalLink, ThumbsUp } from 'lucide-react';
 
 interface Review {
@@ -69,12 +69,6 @@ const WRITE_REVIEW_URL = 'https://g.page/r/CcQ3f-UNAAAAABk/review';
 
 export default function GoogleReviewsLive() {
   const [visibleCount, setVisibleCount] = useState(4);
-  const [animatedRating, setAnimatedRating] = useState(0);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setAnimatedRating(4.9), 300);
-    return () => clearTimeout(timer);
-  }, []);
 
   const avgRating = 4.9;
   const totalReviews = 1030;

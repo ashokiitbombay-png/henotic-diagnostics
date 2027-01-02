@@ -175,8 +175,8 @@ async function testSitemapIndex() {
       details: `${ms}ms (threshold: <5000ms)`,
       latencyMs: ms,
     });
-  } catch (err: any) {
-    results.push({ name: 'Sitemap Index', status: 'FAIL', details: `Error: ${err.message}` });
+  } catch (err: unknown) {
+    results.push({ name: 'Sitemap Index', status: 'FAIL', details: `Error: ${err instanceof Error ? err.message : String(err)}` });
   }
 }
 
@@ -192,8 +192,8 @@ async function testMiddleware() {
       details: `Status ${res.status}`,
       latencyMs: ms,
     });
-  } catch (err: any) {
-    results.push({ name: 'Middleware: Normal Browser (MRI)', status: 'FAIL', details: err.message });
+  } catch (err: unknown) {
+    results.push({ name: 'Middleware: Normal Browser (MRI)', status: 'FAIL', details: err instanceof Error ? err.message : String(err) });
   }
 
   try {
@@ -209,8 +209,8 @@ async function testMiddleware() {
       details: `Status ${res.status} (should be 200)`,
       latencyMs: ms,
     });
-  } catch (err: any) {
-    results.push({ name: 'Middleware: Googlebot Whitelist (CT)', status: 'FAIL', details: err.message });
+  } catch (err: unknown) {
+    results.push({ name: 'Middleware: Googlebot Whitelist (CT)', status: 'FAIL', details: err instanceof Error ? err.message : String(err) });
   }
 
   try {
@@ -223,8 +223,8 @@ async function testMiddleware() {
       details: `Status ${res.status} (expected 403)`,
       latencyMs: ms,
     });
-  } catch (err: any) {
-    results.push({ name: 'Middleware: Block python-requests', status: 'FAIL', details: err.message });
+  } catch (err: unknown) {
+    results.push({ name: 'Middleware: Block python-requests', status: 'FAIL', details: err instanceof Error ? err.message : String(err) });
   }
 
   try {
@@ -237,8 +237,8 @@ async function testMiddleware() {
       details: `Status ${res.status} (expected 403)`,
       latencyMs: ms,
     });
-  } catch (err: any) {
-    results.push({ name: 'Middleware: Block Empty UA', status: 'FAIL', details: err.message });
+  } catch (err: unknown) {
+    results.push({ name: 'Middleware: Block Empty UA', status: 'FAIL', details: err instanceof Error ? err.message : String(err) });
   }
 
   try {
@@ -251,8 +251,8 @@ async function testMiddleware() {
       details: `Status ${res.status} (expected 403)`,
       latencyMs: ms,
     });
-  } catch (err: any) {
-    results.push({ name: 'Middleware: Honeypot Trap', status: 'FAIL', details: err.message });
+  } catch (err: unknown) {
+    results.push({ name: 'Middleware: Honeypot Trap', status: 'FAIL', details: err instanceof Error ? err.message : String(err) });
   }
 
   try {
@@ -264,8 +264,8 @@ async function testMiddleware() {
       status: xCTO === 'nosniff' && (xFO === 'DENY' || xFO === 'SAMEORIGIN') ? 'PASS' : 'FAIL',
       details: `X-Content-Type-Options: ${xCTO}, X-Frame-Options: ${xFO}`,
     });
-  } catch (err: any) {
-    results.push({ name: 'Middleware: Security Headers', status: 'FAIL', details: err.message });
+  } catch (err: unknown) {
+    results.push({ name: 'Middleware: Security Headers', status: 'FAIL', details: err instanceof Error ? err.message : String(err) });
   }
 }
 
@@ -308,8 +308,8 @@ async function testJsonLdSchemas() {
         details: `${ms}ms`,
         latencyMs: ms,
       });
-    } catch (err: any) {
-      results.push({ name: `Schema (${label})`, status: 'FAIL', details: err.message });
+    } catch (err: unknown) {
+      results.push({ name: `Schema (${label})`, status: 'FAIL', details: err instanceof Error ? err.message : String(err) });
     }
   }
 
@@ -359,8 +359,8 @@ async function testJsonLdSchemas() {
         details: `${ms}ms`,
         latencyMs: ms,
       });
-    } catch (err: any) {
-      results.push({ name: `Schema (${check.label})`, status: 'FAIL', details: err.message });
+    } catch (err: unknown) {
+      results.push({ name: `Schema (${check.label})`, status: 'FAIL', details: err instanceof Error ? err.message : String(err) });
     }
   }
 }

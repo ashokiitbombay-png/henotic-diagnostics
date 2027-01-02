@@ -3,8 +3,8 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from "react"
 import { useRouter } from "next/navigation";
 import { 
   Search, Activity, Orbit, Droplets, Heart, Baby, 
-  Stethoscope, Scale, ShoppingBag, UserCheck, Sparkles, X, ArrowRight,
-  Crosshair, ShieldCheck, CheckCircle2, Flame, Clock, Zap
+  Stethoscope, Scale, ShoppingBag, UserCheck, X, ArrowRight,
+  Crosshair, ShieldCheck, CheckCircle2, Flame
 } from "lucide-react";
 import { LOCATION_DATABASE, LocationItem } from "@/config/locations";
 import { services } from "@/config/services";
@@ -60,7 +60,7 @@ export interface SitemapSearchResult {
   subtitle: string;
   url: string;
   badge: string;
-  icon: any;
+  icon: React.ElementType;
   score: number;
 }
 
@@ -118,7 +118,7 @@ services.forEach((slug, idx) => {
 });
 
 // Category to Icon Map
-const CATEGORY_ICONS: Record<string, any> = {
+const CATEGORY_ICONS: Record<string, React.ElementType> = {
   "MRI Services": Orbit,
   "CT Scan": Orbit,
   "PET-CT & Nuclear": Orbit,
@@ -191,6 +191,7 @@ export default function SimpleSubHeaderSearchBarEngine({
 
   // Hydration safety: restore saved location from localStorage
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- SSR-safe hydration mount guard
     setMounted(true);
     try {
       const saved = localStorage.getItem("henotic_active_location");

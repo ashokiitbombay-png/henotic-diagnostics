@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * doppler-studies silo — og module (moved from src/app/services/doppler-studies during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -25,7 +24,7 @@ export default async function DopplerLocalityOgImage({
 }: {
   params: Promise<{ dopplerSlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { dopplerSlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getDopplerMacroRegion(rawSlug);

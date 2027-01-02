@@ -21,12 +21,6 @@ import {
 import MedicalPseoSchema from '@/components/seo/MedicalPseoSchema';
 import { servicePath } from '@/lib/pseo/urls';
 
-const formatText = (t: string) =>
-  t
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-
 import { getHeroImageForService } from '@/config/services';
 
 // ─── Static Params ────────────────────────────────────────────────────────────

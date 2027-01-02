@@ -10,7 +10,6 @@
  *   npm run env:audit
  *   npx tsx --env-file=.env.local scripts/env-audit.ts --strict
  */
-/* eslint-disable no-console */
 
 type EnvState = 'CONFIGURED' | 'PLACEHOLDER' | 'MISSING';
 
@@ -74,7 +73,7 @@ const GROUPS: GroupSpec[] = [
     ],
   },
   {
-    title: 'OTP Gateway (Twilio / MSG91) & Reports Portal',
+    title: 'OTP Gateway (Twilio / MSG91 / WhatsApp) & Reports Portal',
     vars: [
       { name: 'OTP_PROVIDER' },
       { name: 'TWILIO_ACCOUNT_SID' },
@@ -83,6 +82,7 @@ const GROUPS: GroupSpec[] = [
       { name: 'TWILIO_VERIFY_SID' },
       { name: 'MSG91_AUTH_KEY' },
       { name: 'MSG91_TEMPLATE_ID' },
+      { name: 'WHATSAPP_OTP_TEMPLATE_NAME' },
       { name: 'NEXT_PUBLIC_HAS_REPORT_BACKEND' },
     ],
   },
@@ -95,7 +95,13 @@ const GROUPS: GroupSpec[] = [
       { name: 'REVALIDATION_SECRET', required: true },
       { name: 'WEBHOOK_SIGNING_SECRET', required: true },
       { name: 'REPORT_SESSION_SECRET', required: false },
+      { name: 'LIMS_WEBHOOK_SECRET', required: false },
       { name: 'AUDIT_IP_SALT', required: false },
+      { name: 'ADMIN_TOTP_SECRET', required: false },
+      { name: 'PRESCRIPTION_ENCRYPTION_KEY', required: false },
+      { name: 'PRESCRIPTION_GCS_BUCKET', required: false },
+      { name: 'PG_BACKUP_DIR', required: false },
+      { name: 'BACKUP_DIR', required: false },
     ],
   },
   {
@@ -117,6 +123,7 @@ const GROUPS: GroupSpec[] = [
       { name: 'CRM_LEAD_WEBHOOK_URL', required: false, isUrl: true },
       { name: 'WHATSAPP_WEBHOOK_URL', required: false, isUrl: true },
       { name: 'PARTNER_EXPIRY_ALERT_WEBHOOK_URL', required: false, isUrl: true },
+      { name: 'SRE_ALERT_WEBHOOK_URL', required: false, isUrl: true },
     ],
   },
 ];

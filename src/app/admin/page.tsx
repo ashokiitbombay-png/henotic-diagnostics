@@ -62,6 +62,106 @@ interface DeepHealthData {
   integrations?: IntegrationReadinessSnapshot;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous admin table rows serialized from multiple ops endpoints
+type AdminRow = Record<string, any>;
+
+interface SecurityPostureState {
+  cspMode?: string;
+  rateLimiter?: { backend?: string };
+  totpEnforced?: {
+    admin?: boolean;
+    front_desk_coordinator?: boolean;
+    phlebotomy_dispatch?: boolean;
+  };
+  queryTokenDisabledInProd?: boolean;
+  csrfProtection?: string;
+}
+
+interface SecurityEventItem {
+  id?: string;
+  eventType?: string;
+  severity?: string;
+  route?: string;
+  ipHash?: string;
+  createdAt?: string;
+  detail?: Record<string, unknown>;
+}
+
+interface VitalsSlowRouteRow {
+  routeGroup: string;
+  samples: number;
+  p75Lcp: number | null;
+  p75Inp: number | null;
+  p75Cls: number | null;
+  p75Ttfb: number | null;
+}
+
+interface VitalsDashboardState {
+  windowHours?: number;
+  totalSamples?: number;
+  metrics?: Record<
+    string,
+    { p75: number | null; p75Rating?: string | null; count?: number; goodPct?: number }
+  >;
+  summary?: Record<string, { p75: number | null; rating: string }>;
+  deviceBreakdown?: { mobile: number; desktop: number };
+  slowestRoutes?: VitalsSlowRouteRow[];
+}
+
+interface PseoOpsAlert {
+  code: string;
+  severity: 'warn' | 'critical';
+  message: string;
+}
+
+interface PseoUnmappedPinRow {
+  pincode: string;
+  region: string;
+  failedRoutes: number;
+  sampleLocalities?: string[];
+}
+
+interface PseoCategoryStat {
+  pass?: number;
+  fail?: number;
+  total?: number;
+}
+
+interface PseoOpsDashboardState {
+  sre?: {
+    slo?: { status?: string; alerts?: PseoOpsAlert[] };
+    disk?: { usedPct?: number; freeGb?: number } | null;
+    backups?: { latestPgBackup?: { ageHours?: number } | null };
+    deadLetterWebhooks?: number;
+    telemetry?: {
+      cwv?: {
+        lcpP75: number | null;
+        inpP75: number | null;
+        clsP75: number | null;
+        totalSamples: number;
+      };
+      cspViolationsLastHour?: number;
+    };
+  };
+  snapshot?: {
+    qualityGate?: {
+      mode?: string;
+      publishedCount?: number;
+      draftCount?: number;
+      removedCount?: number;
+      failedRuleCounts?: Record<string, number>;
+    };
+    coverageGaps?: {
+      activePartners?: number;
+      uniqueConfirmedPins?: number;
+      unmappedPinCount?: number;
+      modalityGapPinCount?: number;
+      topUnmappedPincodes?: PseoUnmappedPinRow[];
+      byCategory?: Record<string, PseoCategoryStat>;
+    } | null;
+  };
+}
+
 const LEGACY_SESSION_ADMIN_KEY = 'henotic_ops_admin_token';
 const LEGACY_SESSION_REM_KEY = 'henotic_ops_reminders_token';
 
@@ -80,12 +180,12 @@ export default function AdminOperationsPage() {
   const [search, setSearch] = useState('');
 
   const [health, setHealth] = useState<DeepHealthData | null>(null);
-  const [leads, setLeads] = useState<any[]>([]);
-  const [payments, setPayments] = useState<any[]>([]);
-  const [inquiries, setInquiries] = useState<any[]>([]);
-  const [reminders, setReminders] = useState<any[]>([]);
-  const [limsReports, setLimsReports] = useState<any[]>([]);
-  const [webhooks, setWebhooks] = useState<any[]>([]);
+  const [leads, setLeads] = useState<AdminRow[]>([]);
+  const [payments, setPayments] = useState<AdminRow[]>([]);
+  const [inquiries, setInquiries] = useState<AdminRow[]>([]);
+  const [reminders, setReminders] = useState<AdminRow[]>([]);
+  const [limsReports, setLimsReports] = useState<AdminRow[]>([]);
+  const [webhooks, setWebhooks] = useState<AdminRow[]>([]);
   const [webhookSummary, setWebhookSummary] = useState({
     total: 0,
     delivered: 0,
@@ -105,14 +205,14 @@ export default function AdminOperationsPage() {
   const [reportPdfFile, setReportPdfFile] = useState<File | null>(null);
   const [replayingWebhookId, setReplayingWebhookId] = useState<string | null>(null);
   const [webhookActionBanner, setWebhookActionBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const [securityPosture, setSecurityPosture] = useState<any>(null);
-  const [securityEvents, setSecurityEvents] = useState<any[]>([]);
+  const [securityPosture, setSecurityPosture] = useState<SecurityPostureState | null>(null);
+  const [securityEvents, setSecurityEvents] = useState<SecurityEventItem[]>([]);
   const [securitySummary, setSecuritySummary] = useState<Record<string, number>>({});
   const [securityBusy, setSecurityBusy] = useState(false);
   const [securityBanner, setSecurityBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [totpSetup, setTotpSetup] = useState<{ envVarName: string; secret: string; otpauthUri: string } | null>(null);
-  const [vitalsData, setVitalsData] = useState<any>(null);
-  const [pseoOpsData, setPseoOpsData] = useState<any>(null);
+  const [vitalsData, setVitalsData] = useState<VitalsDashboardState | null>(null);
+  const [pseoOpsData, setPseoOpsData] = useState<PseoOpsDashboardState | null>(null);
   const [pseoOpsBusy, setPseoOpsBusy] = useState(false);
   const [pseoOpsBanner, setPseoOpsBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [verifyingPaymentId, setVerifyingPaymentId] = useState<string | null>(null);
@@ -265,8 +365,8 @@ export default function AdminOperationsPage() {
           if (!res.ok) throw new Error(data.error || `Failed to load reminders (${res.status})`);
           setReminders(data.reminders || []);
         }
-      } catch (err: any) {
-        setError(err?.message || 'Request failed');
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Request failed');
       } finally {
         setLoading(false);
       }
@@ -276,6 +376,7 @@ export default function AdminOperationsPage() {
 
   useEffect(() => {
     if (authenticated) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- async tab data loader triggers state updates
       loadTabData(activeTab, remindersToken);
     }
   }, [authenticated, activeTab, remindersToken, loadTabData]);
@@ -367,7 +468,7 @@ export default function AdminOperationsPage() {
     return DIRECT_PAYMENT_MODE_LABELS[key] || mode;
   };
 
-  const buildClientPatientReceiptWaUrl = (row: any): string => {
+  const buildClientPatientReceiptWaUrl = (row: AdminRow): string => {
     if (row?.id && paymentWhatsappLinks[row.id]) {
       return paymentWhatsappLinks[row.id];
     }
@@ -397,7 +498,7 @@ export default function AdminOperationsPage() {
       : `https://api.whatsapp.com/send?text=${encoded}`;
   };
 
-  const handleVerifyPayment = async (row: any) => {
+  const handleVerifyPayment = async (row: AdminRow) => {
     if (!row?.id) return;
     setVerifyingPaymentId(row.id);
     setPaymentActionBanner(null);
@@ -629,8 +730,8 @@ export default function AdminOperationsPage() {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-    } catch (err: any) {
-      setError(err?.message || 'CSV export failed');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'CSV export failed');
     }
   };
 
@@ -1525,7 +1626,7 @@ export default function AdminOperationsPage() {
                         securityEvents.map((evt) => (
                           <tr key={evt.id}>
                             <td className="px-4 py-3 font-mono text-slate-600 whitespace-nowrap">
-                              {new Date(evt.createdAt).toLocaleString('en-IN')}
+                              {evt.createdAt ? new Date(evt.createdAt).toLocaleString('en-IN') : '—'}
                             </td>
                             <td className="px-4 py-3 font-mono font-bold text-slate-900">{evt.eventType}</td>
                             <td className="px-4 py-3 font-extrabold">
@@ -1623,7 +1724,7 @@ export default function AdminOperationsPage() {
                           </td>
                         </tr>
                       ) : (
-                        vitalsData.slowestRoutes.map((r: any) => (
+                        vitalsData.slowestRoutes.map((r: VitalsSlowRouteRow) => (
                           <tr key={r.routeGroup}>
                             <td className="px-4 py-3 font-mono font-bold text-slate-900">{r.routeGroup}</td>
                             <td className="px-4 py-3 text-slate-700">{r.samples}</td>
@@ -1670,6 +1771,16 @@ export default function AdminOperationsPage() {
                     <span className="rounded-full bg-purple-50 border border-purple-200 px-3 py-1 text-purple-700">
                       DLQ Webhooks: {pseoOpsData?.sre?.deadLetterWebhooks ?? 0}
                     </span>
+                    <span className="rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-indigo-700">
+                      CWV p75 LCP:{' '}
+                      {pseoOpsData?.sre?.telemetry?.cwv?.lcpP75 !== null &&
+                      pseoOpsData?.sre?.telemetry?.cwv?.lcpP75 !== undefined
+                        ? `${pseoOpsData.sre.telemetry.cwv.lcpP75}ms`
+                        : '—'}
+                    </span>
+                    <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-amber-800">
+                      CSP (1h): {pseoOpsData?.sre?.telemetry?.cspViolationsLastHour ?? 0}
+                    </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -1703,9 +1814,9 @@ export default function AdminOperationsPage() {
                   </div>
                 )}
 
-                {pseoOpsData?.sre?.slo?.alerts?.length > 0 && (
+                {(pseoOpsData?.sre?.slo?.alerts?.length ?? 0) > 0 && (
                   <div className="space-y-2">
-                    {pseoOpsData.sre.slo.alerts.map((alert: any) => (
+                    {(pseoOpsData?.sre?.slo?.alerts || []).map((alert: PseoOpsAlert) => (
                       <div
                         key={alert.code}
                         className={`p-3 rounded-xl border text-xs font-bold ${
@@ -1750,7 +1861,7 @@ export default function AdminOperationsPage() {
                           </td>
                         </tr>
                       ) : (
-                        Object.entries(pseoOpsData.snapshot.qualityGate.failedRuleCounts).map(([rule, count]) => (
+                        Object.entries(pseoOpsData?.snapshot?.qualityGate?.failedRuleCounts || {}).map(([rule, count]) => (
                           <tr key={rule}>
                             <td className="px-4 py-3 font-mono font-bold text-slate-900">{rule}</td>
                             <td className="px-4 py-3 font-extrabold text-rose-700">{String(count)}</td>
@@ -1760,6 +1871,126 @@ export default function AdminOperationsPage() {
                     </tbody>
                   </table>
                 </div>
+
+                {pseoOpsData?.snapshot?.coverageGaps && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                      {[
+                        {
+                          label: 'Active Partners',
+                          val: String(pseoOpsData.snapshot.coverageGaps.activePartners ?? 0),
+                        },
+                        {
+                          label: 'Confirmed PINs',
+                          val: String(pseoOpsData.snapshot.coverageGaps.uniqueConfirmedPins ?? 0),
+                        },
+                        {
+                          label: 'Unmapped PINs',
+                          val: String(pseoOpsData.snapshot.coverageGaps.unmappedPinCount ?? 0),
+                        },
+                        {
+                          label: 'Modality-Gap PINs',
+                          val: String(pseoOpsData.snapshot.coverageGaps.modalityGapPinCount ?? 0),
+                        },
+                      ].map((card) => (
+                        <div
+                          key={card.label}
+                          className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"
+                        >
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            {card.label}
+                          </p>
+                          <p className="text-2xl font-black text-slate-900 mt-1">{card.val}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                        <div className="px-4 py-3 border-b border-slate-100">
+                          <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                            Top 10 Unmapped PINs (Gap Intelligence)
+                          </h3>
+                        </div>
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-slate-50 text-slate-500 uppercase font-extrabold">
+                            <tr>
+                              <th className="px-4 py-2.5">PIN</th>
+                              <th className="px-4 py-2.5">Region</th>
+                              <th className="px-4 py-2.5">Failed Routes</th>
+                              <th className="px-4 py-2.5">Sample Localities</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {(pseoOpsData.snapshot.coverageGaps.topUnmappedPincodes || [])
+                              .slice(0, 10)
+                              .map((row: PseoUnmappedPinRow) => (
+                                <tr key={row.pincode}>
+                                  <td className="px-4 py-2 font-mono font-bold text-slate-900">
+                                    {row.pincode}
+                                  </td>
+                                  <td className="px-4 py-2 text-slate-600">{row.region}</td>
+                                  <td className="px-4 py-2 font-extrabold text-rose-700">
+                                    {String(row.failedRoutes)}
+                                  </td>
+                                  <td className="px-4 py-2 text-slate-600">
+                                    {(row.sampleLocalities || []).slice(0, 3).join(', ')}
+                                  </td>
+                                </tr>
+                              ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                        <div className="px-4 py-3 border-b border-slate-100">
+                          <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                            Category Coverage Pass Rates
+                          </h3>
+                        </div>
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-slate-50 text-slate-500 uppercase font-extrabold">
+                            <tr>
+                              <th className="px-4 py-2.5">Category</th>
+                              <th className="px-4 py-2.5">Passed</th>
+                              <th className="px-4 py-2.5">Failed</th>
+                              <th className="px-4 py-2.5">Pass Rate</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {Object.entries(pseoOpsData.snapshot.coverageGaps.byCategory || {})
+                              .sort(
+                                ([, a]: [string, PseoCategoryStat], [, b]: [string, PseoCategoryStat]) =>
+                                  (b?.fail || 0) - (a?.fail || 0),
+                              )
+                              .map(([cat, stats]: [string, PseoCategoryStat]) => {
+                                const pass = Number(stats?.pass || 0);
+                                const fail = Number(stats?.fail || 0);
+                                const total = Number(stats?.total || pass + fail);
+                                const pct = total > 0 ? ((pass / total) * 100).toFixed(1) : '0.0';
+                                return (
+                                  <tr key={cat}>
+                                    <td className="px-4 py-2 font-mono font-bold text-slate-900">
+                                      {cat}
+                                    </td>
+                                    <td className="px-4 py-2 font-semibold text-emerald-700">
+                                      {String(pass)}
+                                    </td>
+                                    <td className="px-4 py-2 font-semibold text-rose-700">
+                                      {String(fail)}
+                                    </td>
+                                    <td className="px-4 py-2 font-extrabold text-slate-900">
+                                      {pct}%
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

@@ -60,7 +60,6 @@ import {
   SAFETY_DISCLOSURE_ITEMS,
   SCAN_INDEX_MAP,
   SCAN_PRICE_MAP,
-  SCAN_PROTOCOL_MAP,
   THANE_MUMBAI_AREAS,
   formatInr,
   type MriAwardItem,

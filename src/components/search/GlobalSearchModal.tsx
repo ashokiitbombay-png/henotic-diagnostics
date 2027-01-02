@@ -8,25 +8,18 @@ import {
   MapPin,
   Activity,
   Orbit,
-  Droplets,
-  Heart,
-  Baby,
   Stethoscope,
   Scale,
   ShoppingBag,
   UserCheck,
   ArrowRight,
-  Flame,
-  Clock,
-  Sparkles,
-  Command
+  Sparkles
 } from 'lucide-react';
 import { services } from '@/config/services';
 import { CONDITIONS } from '@/config/conditions';
 import { COMPARISONS } from '@/config/comparisons';
 import { DOCTORS } from '@/config/doctors';
 import { GMC_PRODUCTS } from '@/config/gmc-products';
-import { LOCATION_DATABASE } from '@/config/locations';
 import { formatSlug } from '@/lib/utils';
 import { serviceLocationPath } from '@/lib/pseo/urls';
 import { matchMultilingualAliases } from '@/lib/i18n/search-aliases';
@@ -37,7 +30,7 @@ export interface GlobalSearchResult {
   subtitle: string;
   url: string;
   badge: string;
-  icon: any;
+  icon: React.ElementType;
   score: number;
 }
 
@@ -71,6 +64,7 @@ export default function GlobalSearchModal({ initialOpen = false }: { initialOpen
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed?.city && parsed?.region) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate active location from localStorage post-mount
           setActiveLocation({
             city: parsed.city,
             region: parsed.region,
@@ -115,6 +109,7 @@ export default function GlobalSearchModal({ initialOpen = false }: { initialOpen
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset search query when modal closes
       setQuery('');
       setSelectedIndex(0);
     }

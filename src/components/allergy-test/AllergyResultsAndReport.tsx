@@ -21,6 +21,7 @@ export function SampleAllergyPdfViewer({ isFullScreen = false }: { isFullScreen?
 
   useEffect(() => {
     if (viewMode === 'summary') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sync loading indicator on viewMode change
       setIsLoading(false);
       return;
     }

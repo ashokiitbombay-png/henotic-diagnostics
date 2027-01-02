@@ -63,6 +63,7 @@ export default function DexaBookingModal({
 
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset modal state when dialog opens
       setSelected(initialPanel ?? panels[0] ?? null);
       setBookingSuccess(false);
       setAppointmentRef(null);

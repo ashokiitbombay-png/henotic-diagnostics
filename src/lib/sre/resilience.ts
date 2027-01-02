@@ -4,9 +4,15 @@ import { isRedisConfigured, pingRedis } from '@/lib/cache/redis';
 import { isPostgresConfigured, pingPostgres } from '@/lib/db/postgres';
 import { listWebhookDeliveriesAsync } from '@/lib/webhook/outbound-dispatcher';
 import { resolveOpsDataDir } from '@/lib/pseo/ops-summary';
+import { getWebVitalsSummaryAsync } from '@/lib/performance/web-vitals-store';
+import { listRecentSecurityEventsAsync } from '@/lib/security/abuse-telemetry';
 
 const STALE_BACKUP_HOURS = 36;
 const STALE_WORKER_HOURS = 36;
+
+export const MIN_CWV_SLO_SAMPLES = 10;
+export const CSP_VIOLATIONS_WARN_PER_HOUR = 15;
+export const CSP_VIOLATIONS_CRITICAL_PER_HOUR = 50;
 
 export interface DiskUsageSnapshot {
   totalGb: number;
@@ -41,6 +47,20 @@ export interface SloEvaluation {
   alerts: SloAlert[];
 }
 
+export interface SreTelemetrySummary {
+  cwv: {
+    windowHours: number;
+    totalSamples: number;
+    lcpP75: number | null;
+    inpP75: number | null;
+    clsP75: number | null;
+    lcpSamples: number;
+    inpSamples: number;
+    clsSamples: number;
+  };
+  cspViolationsLastHour: number;
+}
+
 export interface SreResilienceSnapshot {
   disk: DiskUsageSnapshot | null;
   backups: {
@@ -57,6 +77,7 @@ export interface SreResilienceSnapshot {
   redisConfigured: boolean;
   redisPingOk: boolean | null;
   deadLetterWebhooks: number;
+  telemetry: SreTelemetrySummary;
   slo: SloEvaluation;
 }
 
@@ -192,6 +213,15 @@ export function evaluateSloStatus(input: {
   deadLetterWebhooks: number;
   latestPgBackupStale?: boolean;
   workerSnapshotsStale?: boolean;
+  cwv?: {
+    lcpP75: number | null;
+    inpP75: number | null;
+    clsP75: number | null;
+    lcpSamples: number;
+    inpSamples: number;
+    clsSamples: number;
+  };
+  cspViolationsLastHour?: number;
 }): SloEvaluation {
   const alerts: SloAlert[] = [];
 
@@ -249,6 +279,81 @@ export function evaluateSloStatus(input: {
     });
   }
 
+  if (input.cwv) {
+    if (
+      input.cwv.lcpSamples >= MIN_CWV_SLO_SAMPLES &&
+      input.cwv.lcpP75 !== null
+    ) {
+      if (input.cwv.lcpP75 > 4000) {
+        alerts.push({
+          code: 'CWV_LCP_CRITICAL',
+          severity: 'critical',
+          message: `CWV p75 LCP critical at ${input.cwv.lcpP75}ms (${input.cwv.lcpSamples} samples).`,
+        });
+      } else if (input.cwv.lcpP75 > 2500) {
+        alerts.push({
+          code: 'CWV_LCP_DEGRADED',
+          severity: 'warn',
+          message: `CWV p75 LCP degraded at ${input.cwv.lcpP75}ms (${input.cwv.lcpSamples} samples).`,
+        });
+      }
+    }
+
+    if (
+      input.cwv.inpSamples >= MIN_CWV_SLO_SAMPLES &&
+      input.cwv.inpP75 !== null
+    ) {
+      if (input.cwv.inpP75 > 500) {
+        alerts.push({
+          code: 'CWV_INP_CRITICAL',
+          severity: 'critical',
+          message: `CWV p75 INP critical at ${input.cwv.inpP75}ms (${input.cwv.inpSamples} samples).`,
+        });
+      } else if (input.cwv.inpP75 > 200) {
+        alerts.push({
+          code: 'CWV_INP_DEGRADED',
+          severity: 'warn',
+          message: `CWV p75 INP degraded at ${input.cwv.inpP75}ms (${input.cwv.inpSamples} samples).`,
+        });
+      }
+    }
+
+    if (
+      input.cwv.clsSamples >= MIN_CWV_SLO_SAMPLES &&
+      input.cwv.clsP75 !== null
+    ) {
+      if (input.cwv.clsP75 > 0.25) {
+        alerts.push({
+          code: 'CWV_CLS_CRITICAL',
+          severity: 'critical',
+          message: `CWV p75 CLS critical at ${input.cwv.clsP75} (${input.cwv.clsSamples} samples).`,
+        });
+      } else if (input.cwv.clsP75 > 0.1) {
+        alerts.push({
+          code: 'CWV_CLS_DEGRADED',
+          severity: 'warn',
+          message: `CWV p75 CLS degraded at ${input.cwv.clsP75} (${input.cwv.clsSamples} samples).`,
+        });
+      }
+    }
+  }
+
+  if (typeof input.cspViolationsLastHour === 'number') {
+    if (input.cspViolationsLastHour >= CSP_VIOLATIONS_CRITICAL_PER_HOUR) {
+      alerts.push({
+        code: 'CSP_VIOLATION_SPIKE',
+        severity: 'critical',
+        message: `CSP violation spike: ${input.cspViolationsLastHour} violations in the last hour.`,
+      });
+    } else if (input.cspViolationsLastHour >= CSP_VIOLATIONS_WARN_PER_HOUR) {
+      alerts.push({
+        code: 'CSP_VIOLATION_SPIKE',
+        severity: 'warn',
+        message: `Elevated CSP violations: ${input.cspViolationsLastHour} violations in the last hour.`,
+      });
+    }
+  }
+
   const hasCritical = alerts.some((a) => a.severity === 'critical');
   const hasWarn = alerts.some((a) => a.severity === 'warn');
 
@@ -269,13 +374,15 @@ export async function getSreResilienceSnapshotAsync(opts?: {
   const postgresConfigured = isPostgresConfigured();
   const redisConfigured = isRedisConfigured();
 
-  const [postgresPingOk, redisPingOk, dlqResult] = await Promise.all([
+  const [postgresPingOk, redisPingOk, dlqResult, vitalsSummary, securityEvents] = await Promise.all([
     pingPostgres(),
     pingRedis(),
     listWebhookDeliveriesAsync({ status: 'dead_letter', limit: 20 }).catch(() => ({
       deliveries: [],
       summary: { total: 0, delivered: 0, retrying: 0, pending: 0, deadLetter: 0 },
     })),
+    getWebVitalsSummaryAsync({ windowHours: 24, limit: 500 }).catch(() => null),
+    listRecentSecurityEventsAsync(200).catch(() => null),
   ]);
 
   const deadLetterWebhooks = dlqResult.summary?.deadLetter ?? 0;
@@ -284,6 +391,29 @@ export async function getSreResilienceSnapshotAsync(opts?: {
   const latestPgBackupStale = postgresConfigured
     ? !backups.latestPgBackup || backups.latestPgBackup.stale
     : false;
+
+  const oneHourAgoMs = Date.now() - 3600_000;
+  const cspViolationsLastHour = (securityEvents?.events ?? []).filter(
+    (evt) => evt.eventType === 'csp_violation' && Date.parse(evt.createdAt) >= oneHourAgoMs,
+  ).length;
+
+  const lcpStats = vitalsSummary?.metrics?.LCP;
+  const inpStats = vitalsSummary?.metrics?.INP;
+  const clsStats = vitalsSummary?.metrics?.CLS;
+
+  const telemetry: SreTelemetrySummary = {
+    cwv: {
+      windowHours: vitalsSummary?.windowHours ?? 24,
+      totalSamples: vitalsSummary?.totalSamples ?? 0,
+      lcpP75: lcpStats && lcpStats.count > 0 ? lcpStats.p75 : null,
+      inpP75: inpStats && inpStats.count > 0 ? inpStats.p75 : null,
+      clsP75: clsStats && clsStats.count > 0 ? clsStats.p75 : null,
+      lcpSamples: lcpStats?.count ?? 0,
+      inpSamples: inpStats?.count ?? 0,
+      clsSamples: clsStats?.count ?? 0,
+    },
+    cspViolationsLastHour,
+  };
 
   const slo = evaluateSloStatus({
     diskUsedPct: disk?.usedPct ?? null,
@@ -294,6 +424,15 @@ export async function getSreResilienceSnapshotAsync(opts?: {
     deadLetterWebhooks,
     latestPgBackupStale,
     workerSnapshotsStale,
+    cwv: {
+      lcpP75: telemetry.cwv.lcpP75,
+      inpP75: telemetry.cwv.inpP75,
+      clsP75: telemetry.cwv.clsP75,
+      lcpSamples: telemetry.cwv.lcpSamples,
+      inpSamples: telemetry.cwv.inpSamples,
+      clsSamples: telemetry.cwv.clsSamples,
+    },
+    cspViolationsLastHour,
   });
 
   return {
@@ -305,6 +444,7 @@ export async function getSreResilienceSnapshotAsync(opts?: {
     redisConfigured,
     redisPingOk,
     deadLetterWebhooks,
+    telemetry,
     slo,
   };
 }

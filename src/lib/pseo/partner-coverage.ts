@@ -201,13 +201,43 @@ function pickFresherIso(existing: string | undefined, candidate: string | undefi
   return Date.parse(candidate) >= Date.parse(existing) ? candidate : existing;
 }
 
-function normalizePartnerCategory(raw: string | undefined): PartnerServiceCategory | null {
+const SILO_CATEGORY_ALIASES: Record<string, PartnerServiceCategory> = {
+  home_phlebotomy: 'blood-test',
+  'home-phlebotomy': 'blood-test',
+  pathology: 'blood-test',
+  'pathology-lab-tests': 'blood-test',
+  'genetic-testing': 'blood-test',
+  'allergy-testing': 'blood-test',
+  'prenatal-testing': 'blood-test',
+  'liquid-biopsy': 'blood-test',
+  'health-checkups': 'blood-test',
+  'genomic-sequencing': 'blood-test',
+  'microbiome-testing': 'blood-test',
+  'breast-imaging': 'mammography',
+  'bone-health': 'dexa',
+  'urology-tests': 'urology',
+  cardiology: '2d-echo',
+  'interventional-cardiology': '2d-echo',
+  'cardiology/interventional-cardiology': '2d-echo',
+  'mri-services': 'mri-scan',
+  'ct-scans': 'ct-scan',
+  'pet-ct-scans': 'pet-ct',
+  'ultrasound-sonography': 'ultrasound',
+  'pregnancy-fetal-medicine': 'ultrasound',
+  'doppler-studies': 'ultrasound',
+  'womens-fertility': 'ultrasound',
+  'liver-tests': 'fibroscan',
+  'liver-health': 'fibroscan',
+  'liver-fibrosis-assessment': 'fibroscan',
+  'liver-health/liver-fibrosis-assessment': 'fibroscan',
+};
+
+export function normalizePartnerCategory(raw: string | undefined): PartnerServiceCategory | null {
   const clean = String(raw || '').trim().toLowerCase();
   if (!clean) return null;
   if (VALID_CATEGORY_SET.has(clean)) return clean as PartnerServiceCategory;
-  if (clean === 'home_phlebotomy' || clean === 'pathology' || clean === 'pathology-lab-tests') {
-    return 'blood-test';
-  }
+  const alias = SILO_CATEGORY_ALIASES[clean];
+  if (alias) return alias;
   const mapped = mapServiceSlugToCategory(clean);
   return mapped === 'default' ? null : mapped;
 }

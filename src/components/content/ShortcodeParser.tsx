@@ -3,7 +3,7 @@ import { registry } from '@/lib/widgets';
 
 interface ShortcodeParserProps {
   html: string;
-  context?: Record<string, any>;
+  context?: Record<string, unknown>;
 }
 
 export default function ShortcodeParser({ html, context }: ShortcodeParserProps) {

@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { CheckCircle, ShieldCheck, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { CheckCircle, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import CertificateViewer from "@/components/ui/CertificateViewer";
 
 export default function Accreditations() {

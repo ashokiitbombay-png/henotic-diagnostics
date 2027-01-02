@@ -14,6 +14,7 @@ export default function CookieConsent() {
     try {
       const consent = localStorage.getItem(STORAGE_KEY);
       if (!consent) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate cookie consent banner post-mount
         setVisible(true);
         // Trigger slide-up animation on next frame
         requestAnimationFrame(() => {

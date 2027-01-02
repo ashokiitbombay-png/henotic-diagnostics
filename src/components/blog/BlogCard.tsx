@@ -29,28 +29,6 @@ function readingTime(html: string): number {
   return Math.max(1, Math.ceil(words / 200));
 }
 
-/**
- * Extracts the first image URL from HTML content.
- * Falls back through: <img src="">, <img srcset="">, background-image url().
- */
-function extractFirstImageUrl(html: string | undefined): string | null {
-  if (!html) return null;
-
-  // Try <img src="...">
-  const imgSrcMatch = html.match(/<img[^>]+src=["']([^"']+)["']/i);
-  if (imgSrcMatch?.[1]) return imgSrcMatch[1];
-
-  // Try <img srcset="..."> (take the first URL)
-  const srcsetMatch = html.match(/<img[^>]+srcset=["']([^\s"']+)/i);
-  if (srcsetMatch?.[1]) return srcsetMatch[1];
-
-  // Try background-image: url("...")
-  const bgMatch = html.match(/background-image:\s*url\(["']?([^"')]+)["']?\)/i);
-  if (bgMatch?.[1]) return bgMatch[1];
-
-  return null;
-}
-
 /** Domains whitelisted in next.config.js for next/image optimization. */
 const OPTIMIZED_DOMAINS = [
   "cdn.henoticdiagnostics.com",

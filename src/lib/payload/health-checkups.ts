@@ -1,5 +1,4 @@
 import 'server-only';
-import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { payloadFind, payloadFindBySlug, payloadFindGlobal } from '@/lib/payload/client';
 import { CACHE_TAGS } from '@/lib/cache/tags';

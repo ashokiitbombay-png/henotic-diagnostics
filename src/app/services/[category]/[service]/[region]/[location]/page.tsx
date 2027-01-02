@@ -17,7 +17,7 @@ import { resolveService, toMacroSlug } from '@/lib/pseo/urls';
  * city/locality/sector name appear in the URL, title, H1, breadcrumbs, and schema.
  * Mismatched `(region, location)` pairs strictly return 404 Not Found.
  */
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 const PRIORITY_L5_SMOKE_SET: Array<{ category: string; service: string; region: string; location: string }> = [

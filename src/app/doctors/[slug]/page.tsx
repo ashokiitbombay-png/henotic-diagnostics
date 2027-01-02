@@ -11,7 +11,6 @@ import {
   Stethoscope,
   ChevronRight,
   ShieldCheck,
-  CalendarCheck,
   Clock,
   MapPin,
   CheckCircle2,
@@ -21,7 +20,6 @@ import { DOCTORS } from '@/config/doctors';
 import { serviceLocationPath } from '@/lib/pseo/urls';
 import MedicalPseoSchema from '@/components/seo/MedicalPseoSchema';
 import { LAB_WHATSAPP_NUMBER, LAB_PHONE_DISPLAY, LAB_PHONE_TEL } from '@/config/health-checkup/trust';
-import { siteConfig } from '@/config/site';
 import { truncateMeta } from '@/lib/seo/aeo-helpers';
 
 const formatText = (t: string) => t.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');

@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * health-checkups silo — og module (moved from src/app/services/health-checkups during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -26,7 +25,7 @@ export default async function HealthCheckupLocalityOgImage({
 }: {
   params: Promise<{ healthCheckupSlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { healthCheckupSlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getHealthCheckupMacroRegion(rawSlug);

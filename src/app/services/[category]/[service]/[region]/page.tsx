@@ -18,7 +18,7 @@ import { resolveService, toMacroSlug } from '@/lib/pseo/urls';
  * Hybrid SSG (9 macro-hubs per primary pillar + high-intent sub-service hubs) + on-demand ISR.
  * Legacy 4-segment locality slugs redirect 301 pre-stream via `src/proxy.ts` (with fallback here).
  */
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 const PRIORITY_SUB_SERVICE_REGIONS: Array<{ category: string; service: string }> = [

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin, ArrowRight, Clock, Shield, Stethoscope, Phone, Building2, ChevronRight, ChevronDown, HelpCircle } from 'lucide-react';
+import { MapPin, ArrowRight, Shield, Stethoscope, Phone, Building2, ChevronRight, ChevronDown, HelpCircle } from 'lucide-react';
 import { CITIES, getCityBySlug, SERVICE_ICONS } from '@/config/cities';
 import { REGION_LOCATIONS, REGION_NAMES, getLocationBySlug } from '@/config/locations';
 import { services } from '@/config/services';

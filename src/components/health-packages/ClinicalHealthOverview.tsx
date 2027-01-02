@@ -3,16 +3,9 @@ import {
   ShieldCheck, 
   Activity, 
   Clock, 
-  HeartPulse, 
-  Award, 
   CheckCircle2, 
-  Sparkles, 
-  Stethoscope, 
-  FileText, 
-  Phone, 
-  Calendar 
+  Stethoscope
 } from 'lucide-react';
-import Link from 'next/link';
 
 interface ClinicalHealthOverviewProps {
   serviceSlug: string;
@@ -30,11 +23,7 @@ export default function ClinicalHealthOverview({
   const isFullBody = serviceSlug.includes('full-body') || serviceSlug.includes('master');
   const isWomen = serviceSlug.includes('women');
   const isMen = !isWomen && /(^|-)men(-|$)/.test(serviceSlug);
-  const isSenior = serviceSlug.includes('senior');
   const isCancer = serviceSlug.includes('cancer');
-  const isDiabetes = serviceSlug.includes('diabet');
-  const isCardiac = serviceSlug.includes('heart') || serviceSlug.includes('cardiac');
-  const isCorporate = serviceSlug.includes('corporate') || serviceSlug.includes('employee') || serviceSlug.includes('employment') || serviceSlug.includes('executive');
 
   const locText = locationName && regionName 
     ? `in ${locationName}, ${regionName}` 

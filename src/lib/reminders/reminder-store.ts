@@ -46,7 +46,8 @@ function writeRemindersToDisk(reminders: AppointmentReminder[]): void {
   fs.renameSync(/*turbopackIgnore: true*/ tmpPath, /*turbopackIgnore: true*/ filePath);
 }
 
-let cachedClientPromise: Promise<any> | null = null;
+import type { MongoClient } from 'mongodb';
+let cachedClientPromise: Promise<MongoClient> | null = null;
 let cachedMongoUri: string | null = null;
 
 /**
@@ -133,7 +134,7 @@ export async function createReminderRecord(
     if (mongo) {
       await mongo.collection.updateOne(
         { id: reminder.id },
-        { $set: reminder, $setOnInsert: { _id: reminder.id as any } },
+        { $set: reminder, $setOnInsert: { _id: reminder.id as unknown as never } },
         { upsert: true }
       );
     }

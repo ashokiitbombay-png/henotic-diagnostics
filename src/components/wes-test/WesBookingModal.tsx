@@ -48,6 +48,7 @@ export default function WesBookingModal({
 
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync initialPanel prop when modal opens
     if (initialPanel) setSelectedPanelId(initialPanel.id);
     if (locationContext?.locationName) {
       setAddress(

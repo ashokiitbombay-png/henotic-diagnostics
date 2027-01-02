@@ -71,7 +71,7 @@ function loadCacheFromFile(forceReload = false): Record<string, { title: string;
         Object.assign(cache, JSON.parse(content));
       }
     }
-  } catch (e) {
+  } catch {
     // Fail silently to prevent console pollution
   }
   
@@ -121,7 +121,7 @@ export function saveFailsafeData(key: string, data: { title: string; content: st
     }
     fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2), 'utf8');
     console.log(`💾 [FAILSAFE STORAGE] Mirrored data for key "${key}" to local cache.`);
-  } catch (e) {
+  } catch {
     // Fail silently in read-only environments
   }
 }

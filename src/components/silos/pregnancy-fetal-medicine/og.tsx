@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * pregnancy-fetal-medicine silo — og module (moved from src/app/services/pregnancy-fetal-medicine during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -25,7 +24,7 @@ export default async function PregnancyLocalityOgImage({
 }: {
   params: Promise<{ pregnancySlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { pregnancySlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getPregnancyMacroRegion(rawSlug);

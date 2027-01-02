@@ -65,9 +65,9 @@ export default function NewsletterSignup({ variant = 'full' }: NewsletterSignupP
 
         setStatus('success');
         setEmail('');
-      } catch (err: any) {
+      } catch (err: unknown) {
         setStatus('error');
-        setErrorMsg(err.message || 'Something went wrong. Please try again.');
+        setErrorMsg(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
       }
     },
     [email]

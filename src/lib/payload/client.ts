@@ -2,7 +2,6 @@ import type {
   PayloadCollectionMap,
   PayloadCollectionSlug,
   PayloadListResponse,
-  PayloadFindByIDResponse,
   PayloadGlobalMap,
   PayloadGlobalSlug,
 } from '@/types/payload';

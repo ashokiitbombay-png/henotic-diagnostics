@@ -189,12 +189,30 @@ describe('Phase 4 — Zero-Trust Security Hardening', () => {
     expect(publicProdCsp).toContain("frame-ancestors 'none'");
     expect(publicProdCsp).toContain("object-src 'none'");
 
+    const directiveMap = new Map(
+      publicProdCsp
+        .split(';')
+        .map((d) => d.trim())
+        .filter(Boolean)
+        .map((d) => {
+          const idx = d.indexOf(' ');
+          return [d.slice(0, idx), d.slice(idx + 1)] as const;
+        }),
+    );
+    expect(directiveMap.get('img-src')).toContain('https://www.googletagmanager.com');
+    expect(directiveMap.get('connect-src')).toContain('https://*.google.ae');
+    expect(directiveMap.get('connect-src')).toContain('https://*.google.com.sg');
+    expect(directiveMap.get('connect-src')).toContain('https://cct.google');
+    expect(directiveMap.get('connect-src')).toContain('https://*.analytics.google.com');
+    expect(directiveMap.get('media-src')).toContain('data:');
+
     const publicDevCsp = buildPublicStaticCsp({ isDev: true });
     expect(publicDevCsp).toContain("'unsafe-eval'");
 
     const bookingCsp = buildBookingPortalCsp({ isDev: false });
     expect(bookingCsp).toContain('https://cdnjs.cloudflare.com');
     expect(bookingCsp).toContain('https://cdn.jsdelivr.net');
+    expect(bookingCsp).toContain("worker-src 'self' blob:");
     expect(bookingCsp).not.toContain("'unsafe-eval'");
 
     const optimizerCsp = buildImageOptimizerCsp({ isDev: false });

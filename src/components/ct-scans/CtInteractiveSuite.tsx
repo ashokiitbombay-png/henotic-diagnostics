@@ -62,7 +62,6 @@ import {
   REGION_SCANS_MAP,
   SCAN_INDEX_MAP,
   SCAN_ITEM_MAP,
-  SCAN_PROTOCOL_MAP,
   SCAN_SHORTHAND_ALIASES,
   formatInr,
   type CtAwardItem,

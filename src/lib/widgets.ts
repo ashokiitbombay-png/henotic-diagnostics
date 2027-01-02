@@ -1,5 +1,6 @@
 import dynamic from 'next/dynamic';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dynamic widget registry accepts heterogeneous block props
 export const registry: Record<string, React.ComponentType<any>> = {
   "hero-block": dynamic(() => import('@/components/blocks/HeroBlock'), { ssr: true }),
   "trust-badges": dynamic(() => import('@/components/blocks/TrustBadges'), { ssr: true }),

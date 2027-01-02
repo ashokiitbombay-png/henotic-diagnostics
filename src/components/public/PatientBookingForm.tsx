@@ -154,6 +154,7 @@ export default function PatientBookingForm({
     const sp = url.searchParams;
     const inferred = inferFromPathname(url.pathname);
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate URL attribution post-mount
     setAttribution({
       pageUrl: url.href,
       source: url.pathname,

@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * allergy-testing silo — og module (moved from src/app/services/allergy-testing during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -21,7 +20,7 @@ export default async function AllergyLocalityOgImage({
 }: {
   params: Promise<{ allergyTestSlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { allergyTestSlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getAllergyMacroRegion(rawSlug);

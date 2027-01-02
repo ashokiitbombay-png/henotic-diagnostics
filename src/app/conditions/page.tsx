@@ -35,8 +35,6 @@ const BODY_SYSTEMS = [
   { name: 'Oncological', icon: Eye, color: 'bg-slate-100 text-slate-600' },
 ];
 
-const formatText = (t: string) => t.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-
 export default function ConditionsIndexPage() {
   // Group conditions by body system
   const grouped = BODY_SYSTEMS.map(sys => ({

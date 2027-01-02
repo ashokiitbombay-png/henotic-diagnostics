@@ -605,7 +605,7 @@ function extractServiceCategories(modalitiesText: string, partnerTier: string): 
   const cats = new Set<PartnerServiceCategory>();
 
   if (
-    /pathology|blood test|path lab|nipt|full body|preventive health|health checkup|diagnostic services|diagnostic imaging & pathology|imaging & pathology|radiology & pathology/.test(
+    /pathology|blood test|path lab|nipt|full body|preventive health|health checkup|diagnostic services|diagnostic imaging & pathology|imaging & pathology|radiology & pathology|\blab\s+cent(?:re|er)s?\b/.test(
       m
     )
   ) {

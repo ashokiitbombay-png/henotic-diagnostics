@@ -194,15 +194,17 @@ describe('P1 Payment Webhook, Booking Hardening & Schema/FAQ Integrity', () => {
       locationSlug: 'kharghar',
     });
 
-    expect((schemas.medicalWebPageSchema as any).reviewedBy['@type']).toBe('Physician');
-    expect((schemas.diagnosticProcedureSchema as any).provider).toEqual({
+    expect((schemas.medicalWebPageSchema as { reviewedBy: { '@type': string } }).reviewedBy['@type']).toBe('Physician');
+    expect((schemas.diagnosticProcedureSchema as { provider: Record<string, string> }).provider).toEqual({
       '@id': 'https://www.henoticdiagnostics.com/#medicalclinic',
     });
-    expect((schemas.medicalWebPageSchema as any).publisher).toEqual({
+    expect((schemas.medicalWebPageSchema as { publisher: Record<string, string> }).publisher).toEqual({
       '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab',
     });
 
-    const faqQuestions: string[] = (schemas.faqSchema as any).mainEntity.map((q: any) => q.name);
+    const faqQuestions: string[] = (
+      schemas.faqSchema as { mainEntity: Array<{ name: string }> }
+    ).mainEntity.map((q) => q.name);
     expect(faqQuestions).toHaveLength(6);
     expect(faqQuestions.some((q) => q.includes('MRI Scan') && q.includes('Kharghar'))).toBe(true);
   });

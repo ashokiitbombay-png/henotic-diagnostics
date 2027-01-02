@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import {
   LIQUID_BIOPSY_HERO_SERP_IMAGE,
   LIQUID_BIOPSY_SILO_BASE_PATH,
-  PRIMARY_LIQUID_BIOPSY_SLUG,
   type LiquidBiopsyPageData,
 } from '@/config/liquid-biopsy';
 import type { LiquidBiopsyHubLogistics } from '@/lib/pseo/haversine-hub';

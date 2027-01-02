@@ -5,7 +5,7 @@ import { getConditionById } from '@/config/conditions';
 import { DOCTORS, getDoctorById, getDoctorsForService } from '@/config/doctors';
 import { getComparisonBySlug } from '@/config/comparisons';
 import { getHeroImageForService } from '@/config/services';
-import { categoryPath, serviceLocationPath, servicePath } from '@/lib/pseo/urls';
+import { serviceLocationPath, servicePath } from '@/lib/pseo/urls';
 import { buildLocationFAQs } from '@/lib/seo/location-faqs';
 import { buildLocalLogistics } from '@/lib/seo/local-content-builder';
 import { buildConditionFAQs } from '@/lib/seo/aeo-helpers';

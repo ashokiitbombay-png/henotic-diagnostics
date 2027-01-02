@@ -168,7 +168,7 @@ interface PetCtInteractiveSuiteProps {
 
 export default function PetCtInteractiveSuite({ data }: PetCtInteractiveSuiteProps) {
   const { page, catalog, trust, locationContext } = data;
-  const activeCatalog = catalog.length ? catalog : [];
+  const activeCatalog = useMemo(() => (catalog.length ? catalog : []), [catalog]);
 
   const [categoryFilter, setCategoryFilter] = useState<'All' | PetCtCategoryKey>(
     page.defaultCategoryFilter || 'All',

@@ -25,16 +25,19 @@ export default function ClarityScript() {
       if ((window as unknown as { clarity?: unknown }).clarity) return;
       const clarityId = resolveClarityId();
 
-      (function (c: any, l: Document, a: string, r: string, i: string) {
+      type ClarityFn = ((...args: unknown[]) => void) & { q?: IArguments[] };
+      type ClarityWindow = Window & { clarity?: ClarityFn };
+
+      (function (c: ClarityWindow, l: Document, a: 'clarity', r: string, i: string) {
         // Vendor queue stub intentionally forwards native `arguments` object
         // eslint-disable-next-line prefer-rest-params
-        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+        c[a] = c[a] || function () { (c[a]!.q = c[a]!.q || []).push(arguments); };
         const t = l.createElement(r) as HTMLScriptElement;
         t.async = true;
         t.src = 'https://www.clarity.ms/tag/' + i;
         const y = l.getElementsByTagName(r)[0];
         y?.parentNode?.insertBefore(t, y);
-      })(window, document, 'clarity', 'script', clarityId);
+      })(window as ClarityWindow, document, 'clarity', 'script', clarityId);
     }, 3800);
   }, []);
 

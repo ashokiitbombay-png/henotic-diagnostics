@@ -2,8 +2,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Search, Orbit, Activity, ScanHeart, Baby, Droplets, Heart, Bone, Stethoscope, Microscope, ArrowRight, Filter } from "lucide-react";
-import { getCanonicalServiceSlug } from "@/lib/seo/indexing-policy";
+import { Search, Orbit, Droplets, Heart, Stethoscope, Microscope, ArrowRight, Filter } from "lucide-react";
 import { servicePath } from '@/lib/pseo/urls';
 
 interface ServiceItem {
@@ -18,7 +17,7 @@ interface ServicesSearchFilterProps {
   initialServices: ServiceItem[];
 }
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, React.ElementType> = {
   "Imaging": Orbit,
   "Pathology": Droplets,
   "Cardiology": Heart,
@@ -166,7 +165,7 @@ export default function ServicesSearchFilter({ initialServices }: ServicesSearch
             <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 p-8">
               <Microscope size={48} className="mx-auto text-slate-300 mb-4 animate-pulse" />
               <h3 className="text-xl font-bold text-slate-700 mb-2">No services found</h3>
-              <p className="text-slate-500 font-medium max-w-md mx-auto">We couldn't find any service matching "{searchTerm}". Try clearing your filters or search keywords.</p>
+              <p className="text-slate-500 font-medium max-w-md mx-auto">We couldn&apos;t find any service matching &quot;{searchTerm}&quot;. Try clearing your filters or search keywords.</p>
               <button 
                 onClick={() => { setSearchTerm(""); setActiveCategory("All"); setVisibleCount(PAGE_SIZE); updateQueryParam(""); }} 
                 className="mt-6 px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-md"

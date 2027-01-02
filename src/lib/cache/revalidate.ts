@@ -1,5 +1,4 @@
 import { revalidateTag } from "next/cache";
-import { CACHE_TAGS } from "./tags";
 
 /**
  * Safely triggers an on-demand revalidation for a specific cache tag.

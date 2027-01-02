@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Award, ChevronLeft, ChevronRight, HeartHandshake, Pause, Play } from 'lucide-react';
 import type { WesPartnerLogo } from '@/config/wes-test';
 
@@ -50,19 +50,20 @@ function MovingLogoCarousel({
 
   const marqueeItems = items.length > 1 ? [...items, ...items] : items;
 
-  const syncDot = (scrollLeft: number) => {
+  const syncDot = useCallback((scrollLeft: number) => {
     if (items.length <= 1) return;
     const nextDot = ((Math.round(scrollLeft / CARD_STEP_PX) % items.length) + items.length) % items.length;
     if (nextDot !== activeDotRef.current) {
       activeDotRef.current = nextDot;
       setActiveDot(nextDot);
     }
-  };
+  }, [items.length]);
 
   useEffect(() => {
     const el = trackScrollRef.current;
     scrollFloatRef.current = 0;
     activeDotRef.current = 0;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset scroll dot when resetKey changes
     setActiveDot(0);
     if (el) el.scrollLeft = 0;
   }, [resetKey]);
@@ -101,7 +102,7 @@ function MovingLogoCarousel({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, isHoverPaused, items.length]);
+  }, [isPlaying, isHoverPaused, items.length, syncDot]);
 
   const handleStepScroll = (direction: number) => {
     const el = trackScrollRef.current;

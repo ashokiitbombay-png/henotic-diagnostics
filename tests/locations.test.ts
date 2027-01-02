@@ -3,11 +3,8 @@ import {
   LOCATION_DATABASE,
   getLocationBySlug,
   getLocationsByPincode,
-  getLocationsByCity,
   getLocationsByRegion,
   searchLocations,
-  REGION_LOCATIONS,
-  REGION_NAMES
 } from '@/config/locations';
 import { generateLocationClinicSchema } from '@/lib/seo/medical-schema-generator';
 import { isValidLocationForRegion, isValidLocationSlug } from '@/lib/seo/slug-validator';
@@ -116,17 +113,21 @@ describe('Geographical Location Database & Local PSEO Matrix', () => {
     expect(colabaSchema['@type']).toEqual(['DiagnosticLab', 'MedicalClinic']);
     expect(colabaSchema['@id']).toBe('https://www.henoticdiagnostics.com/#clinic-partner-131');
     expect(colabaSchema.name).toContain('Primacare Healthcare');
-    expect((colabaSchema.address as any).streetAddress).toContain('Al-Haffiz Building');
+    expect((colabaSchema.address as { streetAddress: string; postalCode: string }).streetAddress).toContain('Al-Haffiz Building');
     expect(colabaSchema.alternateName).toContain('Colaba');
-    expect((colabaSchema.address as any).postalCode).toBe('400008');
+    expect((colabaSchema.address as { streetAddress: string; postalCode: string }).postalCode).toBe('400008');
     expect(colabaSchema.parentOrganization).toEqual({
       '@id': 'https://www.henoticdiagnostics.com/#diagnosticlab',
     });
     expect(Array.isArray(colabaSchema.areaServed)).toBe(true);
-    const colabaAreas = colabaSchema.areaServed as any[];
+    const colabaAreas = colabaSchema.areaServed as Array<{
+      '@type': string;
+      geoMidpoint?: { latitude: number; longitude: number };
+      postalCode?: string;
+    }>;
     expect(colabaAreas[0]['@type']).toBe('GeoCircle');
-    expect(colabaAreas[0].geoMidpoint.latitude).toBe(18.9145);
-    expect(colabaAreas[0].geoMidpoint.longitude).toBe(72.8241);
+    expect(colabaAreas[0].geoMidpoint?.latitude).toBe(18.9145);
+    expect(colabaAreas[0].geoMidpoint?.longitude).toBe(72.8241);
     expect(colabaAreas[1]['@type']).toBe('AdministrativeArea');
     expect(colabaAreas[1].postalCode).toBe('400005');
 
@@ -139,8 +140,8 @@ describe('Geographical Location Database & Local PSEO Matrix', () => {
     expect(khargharFlagshipSchema['@type']).toEqual(['DiagnosticLab', 'MedicalClinic']);
     expect(khargharFlagshipSchema['@id']).toBe('https://www.henoticdiagnostics.com/#medicalclinic');
     expect(khargharFlagshipSchema.name).toBe('Henotic Diagnostics');
-    expect((khargharFlagshipSchema.address as any).postalCode).toBe('410210');
-    expect((khargharFlagshipSchema.geo as any).latitude).toBe(19.0445195);
-    expect((khargharFlagshipSchema.geo as any).longitude).toBe(73.0787376);
+    expect((khargharFlagshipSchema.address as { postalCode: string }).postalCode).toBe('410210');
+    expect((khargharFlagshipSchema.geo as { latitude: number; longitude: number }).latitude).toBe(19.0445195);
+    expect((khargharFlagshipSchema.geo as { latitude: number; longitude: number }).longitude).toBe(73.0787376);
   });
 });

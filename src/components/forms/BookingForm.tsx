@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useEffect, useMemo, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { User, Phone, Activity, MapPin, Calendar, Clock, ShieldCheck, Award, FileCheck, CheckCircle2, Lock, HeartPulse, ChevronDown, Sparkles } from "lucide-react";
@@ -200,7 +200,6 @@ export interface BookingFormProps {
 
 export default function BookingForm({ defaultService = "", defaultServiceSlug = "" }: BookingFormProps = {}) {
   const [formData, setFormData] = useState({ name: "", mobile: "", test: defaultService, center: "", date: "", time: "", slotId: "" });
-  const [progress, setProgress] = useState(0);
   const [isPending, startTransition] = useTransition();
   const [availableSlots, setAvailableSlots] = useState<{ id: string; time: string; available: boolean }[]>([]);
   const [activeCert, setActiveCert] = useState<{ url: string; title: string } | null>(null);
@@ -238,6 +237,7 @@ export default function BookingForm({ defaultService = "", defaultServiceSlug = 
       if (params.get("gclid")) sessionStorage.setItem("gclid", params.get("gclid")!);
       if (params.get("fbclid")) sessionStorage.setItem("fbclid", params.get("fbclid")!);
 
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate UTM params from sessionStorage post-mount
       setUtmData({
         utmSource: source,
         utmMedium: medium,
@@ -255,14 +255,14 @@ export default function BookingForm({ defaultService = "", defaultServiceSlug = 
     }
   }, []);
 
-  useEffect(() => {
+  const progress = useMemo(() => {
     let filled = 0;
     if (formData.name.trim() !== "") filled += 20;
     if (formData.mobile.trim() !== "" && formData.mobile.length >= 10) filled += 20;
     if (formData.test !== "") filled += 20;
     if (formData.center !== "") filled += 20;
     if (formData.date !== "" && (formData.slotId !== "" || formData.time !== "")) filled += 20;
-    setProgress(filled);
+    return filled;
   }, [formData]);
 
   const fetchSlots = (date: string, center: string, test: string) => {

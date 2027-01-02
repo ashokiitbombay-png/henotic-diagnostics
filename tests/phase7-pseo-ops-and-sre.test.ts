@@ -19,6 +19,16 @@ import { CSRF_COOKIE_NAME } from '@/lib/auth/csrf';
 import { LEAD_SESSION_COOKIE } from '@/lib/leads/lead-auth';
 import { resetSessionRevocationStoreForTests } from '@/lib/auth/session-revocation';
 import { resetRateLimitMemoryStore } from '@/lib/rate-limit';
+import {
+  flushPageStatusCache,
+  getEffectiveStatus,
+} from '@/lib/pseo/route-action-cache';
+import {
+  getPartnerCoverageStats,
+  listPartners,
+  resetPartnerCoverageOverlay,
+} from '@/lib/pseo/partner-coverage';
+import { EXISTING_AUDIT_HEADERS } from '@/workers/partner-coverage-cli';
 
 function extractCookiePair(response: Response, cookieName: string): string {
   const rawSetCookies =
@@ -114,6 +124,65 @@ describe('Phase 7 — pSEO Quality-Gate Enforcement, Coverage Ops & SRE Resilien
     });
     expect(snap.coverage?.totalRoutes).toBe(20890);
     expect(snap.enforcementReadiness.readyToEnforce).toBe(false);
+  });
+
+  it('falls back to quality-gate-report.json when page-status.json has lean pages: {} in report-only mode', async () => {
+    fs.writeFileSync(
+      path.join(tempDir, 'page-status.json'),
+      JSON.stringify({
+        mode: 'report-only',
+        generatedAt: new Date().toISOString(),
+        pages: {},
+        removed: [],
+      }),
+    );
+
+    fs.writeFileSync(
+      path.join(tempDir, 'quality-gate-report.json'),
+      JSON.stringify({
+        generatedAt: new Date().toISOString(),
+        mode: 'report-only',
+        totalEvaluated: 81154,
+        passed: 20890,
+        failed: 60264,
+        failedRuleCounts: {
+          'active-partner': 60264,
+          'partner-address-pin': 60264,
+        },
+        sampleFailedPaths: [
+          {
+            path: '/services/mri-services/mri-brain/pune/baner',
+            status: 'draft',
+            failedRules: ['active-partner', 'partner-address-pin'],
+          },
+        ],
+      }),
+    );
+
+    const snap = readPseoOpsSnapshot(tempDir);
+    expect(snap.qualityGate.mode).toBe('report-only');
+    expect(snap.qualityGate.totalEvaluated).toBe(81154);
+    expect(snap.qualityGate.publishedCount).toBe(20890);
+    expect(snap.qualityGate.draftCount).toBe(60264);
+    expect(snap.qualityGate.failedRuleCounts).toEqual({
+      'active-partner': 60264,
+      'partner-address-pin': 60264,
+    });
+    expect(snap.qualityGate.sampleFailedPaths).toHaveLength(1);
+    expect(snap.enforcementReadiness.readyToEnforce).toBe(false);
+    expect(snap.enforcementReadiness.blockingReasons[0]).toContain('60264');
+
+    const blockedEnforce = await postPseoOps(
+      new NextRequest('http://localhost:3000/api/admin/pseo-ops', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-admin-token': ADMIN_TOKEN,
+        },
+        body: JSON.stringify({ action: 'run_quality_gate', enforce: true }),
+      }),
+    );
+    expect(blockedEnforce.status).toBe(409);
   });
 
   it('guards /api/admin/pseo-ops by admin RBAC + CSRF and blocks unsafe enforce POST with 409', async () => {
@@ -303,4 +372,135 @@ describe('Phase 7 — pSEO Quality-Gate Enforcement, Coverage Ops & SRE Resilien
     expect(deploySh).toContain('sre-watchdog.sh');
     expect(deploySh).toContain('/tools');
   });
+
+  it('supports category-scoped enforcement, populates coverageGaps, guards scoped POST, and previews partner CSV without mutating state', async () => {
+    fs.writeFileSync(
+      path.join(tempDir, 'page-status.json'),
+      JSON.stringify({
+        mode: 'report-only',
+        enforcedCategories: ['bone-health'],
+        generatedAt: new Date().toISOString(),
+        pages: {
+          '/services/bone-health/dexa-bone-scan/pune/baner': {
+            status: 'draft',
+            failedRules: ['active-partner'],
+          },
+          '/services/mri-services/mri-brain/pune/baner': {
+            status: 'draft',
+            failedRules: ['active-partner'],
+          },
+        },
+        removed: [],
+      }),
+    );
+    flushPageStatusCache();
+
+    expect(getEffectiveStatus('/services/bone-health/dexa-bone-scan/pune/baner')).toBe('draft');
+    expect(getEffectiveStatus('/services/mri-services/mri-brain/pune/baner')).toBe('published');
+
+    // Lean report-only status + full quality-gate-report.json gap intelligence
+    fs.writeFileSync(
+      path.join(tempDir, 'page-status.json'),
+      JSON.stringify({
+        mode: 'report-only',
+        generatedAt: new Date().toISOString(),
+        pages: {},
+        removed: [],
+      }),
+    );
+    fs.writeFileSync(
+      path.join(tempDir, 'quality-gate-report.json'),
+      JSON.stringify({
+        generatedAt: new Date().toISOString(),
+        mode: 'report-only',
+        coverageSource: 'payload',
+        coverageStats: {
+          activePartners: 136,
+          uniqueConfirmedPins: 74,
+          partnersWithMultiPin: 0,
+          partnersWithServiceScopedPins: 1,
+        },
+        totalEvaluated: 81154,
+        passed: 20890,
+        failed: 60264,
+        failedRuleCounts: { 'active-partner': 60264 },
+        partnerCoverageGapSummary: {
+          unmappedPinCount: 102,
+          modalityGapPinCount: 63,
+          byCategory: {
+            'bone-health': { pass: 146, fail: 1650, total: 1796 },
+          },
+          topUnmappedPincodes: [
+            {
+              pincode: '400701',
+              region: 'navi-mumbai',
+              failedRoutes: 1356,
+              sampleLocalities: ['ghansoli', 'rabale'],
+            },
+          ],
+          topModalityGapPincodes: [
+            {
+              pincode: '400706',
+              region: 'navi-mumbai',
+              failedRoutes: 2268,
+              missingCategories: ['pet-ct-scans'],
+            },
+          ],
+        },
+      }),
+    );
+    flushPageStatusCache();
+
+    const snap = readPseoOpsSnapshot(tempDir);
+    expect(snap.coverageGaps?.unmappedPinCount).toBe(102);
+    expect(snap.coverageGaps?.modalityGapPinCount).toBe(63);
+    expect(snap.coverageGaps?.activePartners).toBe(136);
+    expect(snap.coverageGaps?.topUnmappedPincodes[0]?.pincode).toBe('400701');
+    expect(snap.coverageGaps?.byCategory['bone-health']?.fail).toBe(1650);
+
+    // Scoped enforce POST blocked with 409 Conflict
+    const blockedScoped = await postPseoOps(
+      new NextRequest('http://localhost:3000/api/admin/pseo-ops', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-admin-token': ADMIN_TOKEN,
+        },
+        body: JSON.stringify({
+          action: 'run_quality_gate',
+          enforceCategories: ['bone-health'],
+        }),
+      }),
+    );
+    expect(blockedScoped.status).toBe(409);
+
+    // Read-only partner CSV validation preview leaves coverage stats untouched
+    resetPartnerCoverageOverlay({ disableFileOverlay: true });
+    const beforeStats = getPartnerCoverageStats();
+    const sampleSlug = listPartners()[0]!.slug;
+    const csvText = [
+      EXISTING_AUDIT_HEADERS.join(','),
+      `${sampleSlug},Test,Navi Mumbai,Kharghar,410210,Lab,blood-test,,,400701,QA Reviewer,preview test`,
+    ].join('\n');
+
+    const previewRes = await postPseoOps(
+      new NextRequest('http://localhost:3000/api/admin/pseo-ops', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-admin-token': ADMIN_TOKEN,
+        },
+        body: JSON.stringify({ action: 'validate_partner_csv', csvText }),
+      }),
+    );
+    expect(previewRes.status).toBe(200);
+    const previewJson = await previewRes.json();
+    expect(previewJson.success).toBe(true);
+    expect(previewJson.validation.errors).toHaveLength(0);
+    expect(previewJson.preview.passDelta).toBeGreaterThan(0);
+
+    const afterStats = getPartnerCoverageStats();
+    expect(afterStats.uniqueConfirmedPins).toBe(beforeStats.uniqueConfirmedPins);
+    expect(afterStats.partnersWithServiceScopedPins).toBe(beforeStats.partnersWithServiceScopedPins);
+  }, 30_000);
 });

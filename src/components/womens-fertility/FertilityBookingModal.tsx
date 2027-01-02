@@ -88,6 +88,7 @@ export default function FertilityBookingModal({
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync default props when modal opens
     setServiceName(defaultServiceName);
     setMode(defaultMode);
   }, [defaultServiceName, defaultMode, open]);

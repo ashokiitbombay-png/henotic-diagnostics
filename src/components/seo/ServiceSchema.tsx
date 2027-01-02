@@ -24,8 +24,8 @@ export default function ServiceSchema({
   regionName,
   description,
   price,
-  ratingValue = "4.9",
-  reviewCount = "1030"
+  ratingValue: _ratingValue = "4.9",
+  reviewCount: _reviewCount = "1030"
 }: ServiceSchemaProps) {
   const baseUrl = 'https://www.henoticdiagnostics.com';
   const url = locationName && regionName

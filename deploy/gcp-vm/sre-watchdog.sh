@@ -22,7 +22,7 @@ if [[ -f "$APP_DIR/.env.local" ]]; then
     line="${line%$'\r'}"
     [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
     [[ "$line" == export\ * ]] && line="${line#export }"
-    if [[ "$line" =~ ^(SRE_ALERT_WEBHOOK_URL|OUTBOUND_WEBHOOK_SECRET)=(.*)$ ]]; then
+    if [[ "$line" =~ ^(SRE_ALERT_WEBHOOK_URL|OUTBOUND_WEBHOOK_SECRET|WEBHOOK_SIGNING_SECRET|ADMIN_EXPORT_TOKEN)=(.*)$ ]]; then
       key="${BASH_REMATCH[1]}"
       val="${BASH_REMATCH[2]}"
       if [[ "$val" =~ ^\"(.*)\"$ ]]; then
@@ -56,9 +56,10 @@ send_alert() {
   local payload
   payload="$(printf '{"event":"%s","message":"%s","host":"%s","timestamp":"%s"}' "$event_type" "$message" "$(hostname)" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')")"
   local sig_header=()
-  if [[ -n "${OUTBOUND_WEBHOOK_SECRET:-}" ]] && command -v openssl >/dev/null 2>&1; then
+  local signing_secret="${OUTBOUND_WEBHOOK_SECRET:-${WEBHOOK_SIGNING_SECRET:-}}"
+  if [[ -n "$signing_secret" ]] && command -v openssl >/dev/null 2>&1; then
     local sig
-    sig="$(printf '%s' "$payload" | openssl dgst -sha256 -hmac "$OUTBOUND_WEBHOOK_SECRET" | awk '{print $2}')"
+    sig="$(printf '%s' "$payload" | openssl dgst -sha256 -hmac "$signing_secret" | awk '{print $2}')"
     sig_header=(-H "X-Henotic-Signature: sha256=${sig}")
   fi
 
@@ -104,4 +105,27 @@ if [[ "$DISK_PCT" =~ ^[0-9]+$ ]] && (( DISK_PCT >= 85 )); then
     bash "$APP_DIR/deploy/gcp-vm/prune-isr-cache.sh" || true
   fi
   send_alert "sre.disk_high" "Root disk reached ${DISK_PCT}% and triggered automatic ISR cache pruning."
+fi
+
+# 4. Probe deep health SLO (CWV, CSP, backups, DB, Redis, DLQ)
+if [[ "$WEB_OK" == "true" && -n "${ADMIN_EXPORT_TOKEN:-}" ]] && command -v node >/dev/null 2>&1; then
+  DEEP_JSON="$(curl -sf --max-time 8 -H "X-Admin-Token: ${ADMIN_EXPORT_TOKEN}" "http://127.0.0.1:3000/api/health?deep=1" || true)"
+  if [[ -n "$DEEP_JSON" ]]; then
+    SLO_SUMMARY="$(printf '%s' "$DEEP_JSON" | node -e "
+      try {
+        const d = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+        const status = d?.sre?.slo?.status || 'healthy';
+        const codes = Array.isArray(d?.sre?.slo?.alerts) ? d.sre.slo.alerts.map((a) => a.code).filter(Boolean).join(',') : '';
+        console.log(status + '|' + codes);
+      } catch {
+        console.log('unknown|');
+      }
+    " 2>/dev/null || true)"
+    SLO_STATUS="${SLO_SUMMARY%%|*}"
+    SLO_CODES="${SLO_SUMMARY#*|}"
+    if [[ "$SLO_STATUS" == "degraded" || "$SLO_STATUS" == "critical" ]]; then
+      echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [sre-watchdog] Deep health SLO ${SLO_STATUS}: ${SLO_CODES}"
+      send_alert "sre.slo_${SLO_STATUS}" "Deep health SLO ${SLO_STATUS}: ${SLO_CODES}"
+    fi
+  fi
 fi

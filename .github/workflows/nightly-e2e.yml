@@ -76,6 +76,11 @@ jobs:
           PSEO_SAMPLE_COUNT: ${{ inputs.sample_count || '500' }}
         run: npx playwright test tests/pseo-regression.spec.ts --workers=4
 
+      - name: Run Production Ops, CSP & RFC 9309 Robots E2E Audit
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://www.henoticdiagnostics.com' }}
+        run: npx playwright test tests/phase5-ops-and-robots-e2e.spec.ts --workers=2
+
       - name: Upload Playwright Report
         if: always()
         uses: actions/upload-artifact@v4

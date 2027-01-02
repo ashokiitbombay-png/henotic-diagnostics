@@ -15,7 +15,14 @@ describe('Nightly production E2E workflow & sample generator coverage', () => {
     expect(content).toContain('PSEO_SAMPLE_COUNT');
     expect(content).toContain('https://www.henoticdiagnostics.com');
     expect(content).toContain('tests/pseo-regression.spec.ts');
+    expect(content).toContain('tests/phase5-ops-and-robots-e2e.spec.ts');
     expect(content).toContain('upload-artifact@v4');
+
+    const ciPath = path.join(process.cwd(), '.github', 'workflows', 'ci.yml');
+    expect(fs.existsSync(ciPath)).toBe(true);
+    const ciContent = fs.readFileSync(ciPath, 'utf8');
+    expect(ciContent).toContain('npm run sre:preflight');
+    expect(ciContent).toContain('npm run perf:bundle-budget');
   });
 
   it('generates 500 unique canonical URLs covering /pay-online and all 18 silos', () => {

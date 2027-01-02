@@ -44,7 +44,6 @@ import { FERTILITY_LEGACY_REDIRECT_MAP, PRIMARY_FERTILITY_SLUG } from '@/config/
 import { PRIMARY_WES_SLUG } from '@/config/wes-test';
 import {
   LIVER_CORE_PILLAR_SLUGS,
-  LIVER_SILO_BASE_PATH,
   resolveCanonicalLiverPillarSlug,
 } from '@/config/liver-fibroscan';
 

@@ -3,16 +3,15 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { 
-  MapPin, Search, ChevronDown, Activity, Orbit, Droplets, Heart, Baby, 
-  Stethoscope, Scale, ShoppingBag, UserCheck, Sparkles, Filter, Check, ArrowRight
+  MapPin, Search, ChevronDown, Orbit, Droplets, Heart, Baby, 
+  Stethoscope, Scale, ShoppingBag, UserCheck, Sparkles, Filter
 } from "lucide-react";
-import { REGION_LOCATIONS, REGION_NAMES, LOCATION_DATABASE } from "@/config/locations";
+import { REGION_LOCATIONS, REGION_NAMES } from "@/config/locations";
 import { services } from "@/config/services";
 import { CONDITIONS } from "@/config/conditions";
 import { COMPARISONS } from "@/config/comparisons";
 import { DOCTORS } from "@/config/doctors";
 import { GMC_PRODUCTS } from "@/config/gmc-products";
-import { SERVICE_CATEGORIES } from "@/config/categories";
 import { formatSlug } from "@/lib/utils";
 import { serviceLocationPath } from '@/lib/pseo/urls';
 
@@ -23,7 +22,7 @@ export interface SitemapSearchResult {
   subtitle: string;
   url: string;
   badge: string;
-  icon: any;
+  icon: React.ElementType;
 }
 
 // Location representation
@@ -368,7 +367,7 @@ export default function EdgeToEdgeSearchBar() {
                 {/* Search Results list */}
                 {sitemapResults.length === 0 ? (
                   <div className="p-6 text-center text-xs font-semibold text-slate-500">
-                    No matching sitemap results found for "{searchQuery}". Press Enter to browse all diagnostic services directory.
+                    No matching sitemap results found for &quot;{searchQuery}&quot;. Press Enter to browse all diagnostic services directory.
                   </div>
                 ) : (
                   <div className="space-y-1">

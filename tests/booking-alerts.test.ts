@@ -119,7 +119,7 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
     process.env.WHATSAPP_API_TOKEN = 'test-wa-token';
     process.env.WHATSAPP_ADMIN_PHONE = '08879327184';
 
-    const fetchCalls: Array<{ url: string; body: any }> = [];
+    const fetchCalls: Array<{ url: string; body: Record<string, unknown> }> = [];
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string | URL, init?: RequestInit) => {
@@ -582,7 +582,7 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
     process.env.WHATSAPP_API_TOKEN = 'meta-live-token';
     process.env.WHATSAPP_ADMIN_TEMPLATE_NAME = 'hello_world';
 
-    const mockFetch = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+    const mockFetch = vi.fn().mockImplementation(async (url: string, _init?: RequestInit) => {
       if (url.includes('/phone_numbers')) {
         return new Response(JSON.stringify({ data: [{ id: '999888777666555', display_phone_number: '+1 555 019 9999' }] }), {
           status: 200,
@@ -771,7 +771,7 @@ describe('Booking Alerts Engine, /api/booking & /api/admin/alerts/test', () => {
     expect(globalCsp).toContain('https://googleads.g.doubleclick.net');
     expect(globalCsp).toContain('https://*.doubleclick.net');
     expect(globalCsp).toContain('https://www.google.com');
-    expect(globalCsp).toContain("media-src 'self' https://cdn.henoticdiagnostics.com");
+    expect(globalCsp).toContain("media-src 'self' data: https://cdn.henoticdiagnostics.com");
     expect(globalCsp).toContain('https://ep2.adtrafficquality.google');
     expect(globalCsp).toContain('https://static.cloudflareinsights.com');
     expect(globalCsp).toContain('https://cloudflareinsights.com');

@@ -128,7 +128,7 @@ export default function BlogListClient({ posts }: BlogListClientProps) {
             No articles match your search or filter
           </p>
           <p className="text-sm text-slate-500 max-w-md mx-auto mb-6">
-            Try adjusting your search terms or select "All" to browse all clinical guides.
+            Try adjusting your search terms or select &quot;All&quot; to browse all clinical guides.
           </p>
           <button
             type="button"

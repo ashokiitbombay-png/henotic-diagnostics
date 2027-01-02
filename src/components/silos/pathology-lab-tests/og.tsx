@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * pathology-lab-tests silo — og module (moved from src/app/services/pathology-lab-tests during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -25,7 +24,7 @@ export default async function PathologyLocalityOgImage({
 }: {
   params: Promise<{ pathologySlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { pathologySlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getPathologyMacroRegion(rawSlug);

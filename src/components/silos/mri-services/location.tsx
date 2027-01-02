@@ -204,7 +204,6 @@ export async function generateMetadata({
   const resolved = await resolveLocalNode(mriSlug, locationSlug, regionSlug);
   if (resolved.kind === 'not-found' || resolved.kind === 'redirect') return {};
 
-  const slug = resolved.kind === 'macro' ? resolved.macroHub.slug : resolved.loc.slug;
   const placeName = resolved.kind === 'macro' ? resolved.macroHub.name : resolved.loc.name;
   const canonicalUrl = resolved.kind === 'macro' ? `${BASE_URL}${MRI_SILO_BASE_PATH}/${resolved.activeSlug}/${resolved.macroHub.slug}` : `${BASE_URL}${MRI_SILO_BASE_PATH}/${resolved.activeSlug}/${resolved.canonicalMacro}/${resolved.loc.slug}`;
 

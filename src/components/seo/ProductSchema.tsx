@@ -25,10 +25,10 @@ export default function ProductSchema({
   price,
   marketPrice,
   category,
-  prerequisites,
-  fastingGuidelines,
-  reportingTime,
-  bookingProcess,
+  prerequisites: _prerequisites,
+  fastingGuidelines: _fastingGuidelines,
+  reportingTime: _reportingTime,
+  bookingProcess: _bookingProcess,
 }: ProductSchemaProps) {
   const baseUrl = 'https://www.henoticdiagnostics.com';
   const url = `${baseUrl}${servicePath(serviceSlug)}`;

@@ -16,7 +16,7 @@ import { getRouteStatus } from '@/lib/queries/published-pages';
  * categories render the shared category hub. Silos that also own generic services
  * (Genetic Testing) append a "More tests" grid so every L3 page stays ≤ 3 clicks deep.
  */
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const dynamicParams = false;
 
 export function generateStaticParams() {

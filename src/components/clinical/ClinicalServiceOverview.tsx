@@ -6,15 +6,10 @@ import {
   Award, 
   CheckCircle2, 
   Stethoscope, 
-  FileText, 
   AlertTriangle,
   Zap,
-  MapPin,
-  Calendar,
-  Sparkles,
-  Info
+  Calendar
 } from 'lucide-react';
-import { SERVICE_CATEGORIES } from '@/config/categories';
 
 interface ClinicalServiceOverviewProps {
   serviceSlug: string;
@@ -38,7 +33,7 @@ interface ModalityProfile {
   safetyProfile: string;
 }
 
-function resolveModalityProfile(slug: string, serviceName: string, locName: string): ModalityProfile {
+function resolveModalityProfile(slug: string, serviceName: string, _locName: string): ModalityProfile {
   const lower = slug.toLowerCase();
 
   // 1. MRI Scans

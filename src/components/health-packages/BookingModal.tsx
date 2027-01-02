@@ -45,6 +45,7 @@ export default function BookingModal({
 
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- initialize client-local minDate when dialog opens
       setFormError(null);
       const now = new Date();
       setMinDate(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10));

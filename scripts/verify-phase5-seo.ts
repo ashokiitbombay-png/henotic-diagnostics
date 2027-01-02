@@ -9,7 +9,6 @@
  *   npx tsx scripts/verify-phase5-seo.ts --base http://127.0.0.1:3099 --strict-graph
  *   npx tsx scripts/verify-phase5-seo.ts --base http://127.0.0.1:3099 --strict-graph --skip-shards
  */
-/* eslint-disable no-console */
 
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';

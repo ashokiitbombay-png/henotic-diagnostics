@@ -231,4 +231,105 @@ describe('GCP VM Ops Hygiene — Nginx template & deploy.sh parity', () => {
 
     expect(deploySh).toContain("'location ^~ /_next/image'");
   });
+
+  it('isolates persistent henotic_img_cache, normalizes HTML cache key to $uri, raises ISR revalidate to 86400s, and keeps LF endings', () => {
+    expect(nginxConf).not.toContain('\r');
+    expect(deploySh).not.toContain('\r');
+
+    expect(nginxConf).toContain('keys_zone=henotic_img_cache:50m max_size=500m inactive=30d');
+    for (const botToken of [
+      'amzn-searchbot',
+      'amzn-user',
+      'meta-webindexer',
+      'meta-externalfetcher',
+    ]) {
+      expect(nginxConf).toContain(botToken);
+    }
+
+    const nextImageIdx = nginxConf.indexOf('location ^~ /_next/image {');
+    const nextImageBlock = nginxConf.slice(nextImageIdx, nextImageIdx + 950);
+    expect(nextImageBlock).toContain('proxy_cache henotic_img_cache;');
+    expect(nextImageBlock).toContain('proxy_cache_key "$scheme$host$request_uri$http_accept";');
+    expect(nextImageBlock).toContain('proxy_cache_background_update on;');
+
+    const uriKeyMatches =
+      nginxConf.match(/proxy_cache_key "\$henotic_cache_scheme\$request_method\$host\$uri";/g) || [];
+    expect(uriKeyMatches).toHaveLength(2);
+    const sixHourMatches = nginxConf.match(/proxy_cache_valid 200 6h;/g) || [];
+    expect(sixHourMatches).toHaveLength(2);
+    expect(nginxConf).toContain(
+      'proxy_cache_use_stale error timeout updating invalid_header http_500 http_502 http_503 http_504;',
+    );
+
+    expect(deploySh).toContain('if [[ "$cache_dir" == */henotic-img ]]; then');
+    expect(deploySh).toContain('Warming persistent /_next/image hero assets');
+    expect(deploySh).toContain('/services/health-checkups/full-body-checkup/navi-mumbai/kharghar');
+    expect(deploySh).toContain(
+      '/services/liver-health/liver-fibrosis-assessment/liver-fibroscan/navi-mumbai/kharghar',
+    );
+
+    for (const relRoute of [
+      'src/app/services/[category]/page.tsx',
+      'src/app/services/[category]/[service]/page.tsx',
+      'src/app/services/[category]/[service]/[region]/page.tsx',
+      'src/app/services/[category]/[service]/[region]/[location]/page.tsx',
+    ]) {
+      expect(readRepoFile(relRoute), relRoute).toContain('export const revalidate = 86400;');
+    }
+
+    const lpIdx = nginxConf.indexOf('location ^~ /lp/ {');
+    const rootIdx = nginxConf.indexOf('# Main Next.js App Router pages');
+    expect(lpIdx).toBeGreaterThan(-1);
+    expect(lpIdx).toBeLessThan(rootIdx);
+    const lpBlock = nginxConf.slice(lpIdx, rootIdx);
+    expect(lpBlock).toContain('proxy_cache_key "$henotic_cache_scheme$request_method$host$uri|$arg_keyword";');
+    expect(lpBlock).toContain('add_header X-Robots-Tag "noindex, nofollow" always;');
+
+    // Prove zero public non-/lp page.tsx routes read searchParams server-side (safe for $uri HTML cache key)
+    const appDir = path.join(process.cwd(), 'src', 'app');
+    const stack = [appDir];
+    while (stack.length > 0) {
+      const current = stack.pop()!;
+      for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+        const full = path.join(current, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== 'api' && entry.name !== 'admin' && entry.name !== 'lp') stack.push(full);
+        } else if (entry.name === 'page.tsx') {
+          expect(fs.readFileSync(full, 'utf8'), full).not.toMatch(/\bsearchParams\b/);
+        }
+      }
+    }
+  });
+
+  it('keeps Phase 3 ops scripts LF-only with safe DPDP token bootstrapping, extended env audits, and watchdog signing fallback', () => {
+    const initTokensSh = readRepoFile('deploy/gcp-vm/init-ops-tokens.sh');
+    const auditEnvSh = readRepoFile('deploy/gcp-vm/audit-prod-env.sh');
+    const watchdogSh = readRepoFile('deploy/gcp-vm/sre-watchdog.sh');
+
+    expect(initTokensSh).not.toContain('\r');
+    expect(auditEnvSh).not.toContain('\r');
+    expect(watchdogSh).not.toContain('\r');
+
+    expect(initTokensSh).toContain('"REPORT_SESSION_SECRET:hn_rpt_"');
+    expect(initTokensSh).toContain('"AUDIT_IP_SALT:hn_aud_"');
+    expect(initTokensSh).toContain('"PRESCRIPTION_ENCRYPTION_KEY:hn_rxk_"');
+    expect(initTokensSh).not.toMatch(/^\s*"ADMIN_TOTP_SECRET:/m);
+
+    for (const key of [
+      'PRESCRIPTION_GCS_BUCKET',
+      'PRESCRIPTION_ENCRYPTION_KEY',
+      'ADMIN_TOTP_SECRET',
+      'SRE_ALERT_WEBHOOK_URL',
+      'LIMS_WEBHOOK_SECRET',
+      'PG_BACKUP_DIR',
+    ]) {
+      expect(auditEnvSh).toContain(`check_var ${key} optional`);
+    }
+
+    expect(watchdogSh).toContain('SRE_ALERT_WEBHOOK_URL|OUTBOUND_WEBHOOK_SECRET|WEBHOOK_SIGNING_SECRET|ADMIN_EXPORT_TOKEN');
+    expect(watchdogSh).toContain('${OUTBOUND_WEBHOOK_SECRET:-${WEBHOOK_SIGNING_SECRET:-}}');
+    expect(watchdogSh).toContain('# 4. Probe deep health SLO (CWV, CSP, backups, DB, Redis, DLQ)');
+    expect(watchdogSh).toContain('http://127.0.0.1:3000/api/health?deep=1');
+    expect(watchdogSh).toContain('send_alert "sre.slo_${SLO_STATUS}"');
+  });
 });

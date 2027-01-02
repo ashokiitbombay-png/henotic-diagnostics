@@ -37,12 +37,20 @@ export default function TawkToChat() {
     }
 
     return scheduleAfterInteractionOrDelay(() => {
-      const w = window as unknown as Record<string, any>;
+      interface TawkApiShape {
+        customStyle?: Record<string, unknown>;
+        [key: string]: unknown;
+      }
+      const w = window as unknown as {
+        __tawk_loaded?: boolean;
+        Tawk_API?: TawkApiShape;
+        Tawk_LoadStart?: Date;
+      };
       // Prevent duplicate loading
       if (w.__tawk_loaded) return;
       w.__tawk_loaded = true;
 
-      const Tawk_API: any = (w.Tawk_API = w.Tawk_API || {});
+      const Tawk_API: TawkApiShape = (w.Tawk_API = w.Tawk_API || {});
       w.Tawk_LoadStart = new Date();
 
       // Position: bottom-RIGHT, above the WhatsApp + Call stack

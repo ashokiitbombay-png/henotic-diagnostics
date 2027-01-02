@@ -28,12 +28,21 @@ export default function MetaPixel() {
     if (typeof window === 'undefined') return;
 
     // Initialize lightweight fbq queue stub immediately so early events are preserved
-    const f = window as unknown as Record<string, any>;
+    type FbqFn = ((...args: unknown[]) => void) & {
+      callMethod?: (...args: unknown[]) => void;
+      push?: FbqFn;
+      loaded?: boolean;
+      version?: string;
+      queue?: unknown[];
+    };
+    const f = window as unknown as { fbq?: FbqFn; _fbq?: FbqFn };
     if (!f.fbq) {
-      const n: any = function () {
-        // Vendor fbq queue stub intentionally forwards native `arguments`
-        // eslint-disable-next-line prefer-spread, prefer-rest-params
-        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      const n: FbqFn = function (...args: unknown[]) {
+        if (n.callMethod) {
+          n.callMethod(...args);
+        } else {
+          n.queue?.push(args);
+        }
       };
       f.fbq = n;
       if (!f._fbq) f._fbq = n;
@@ -63,6 +72,7 @@ export default function MetaPixel() {
         />
       )}
       <noscript>
+        {/* eslint-disable-next-line @next/next/no-img-element -- 1x1 noscript Meta Pixel beacon */}
         <img
           height="1"
           width="1"

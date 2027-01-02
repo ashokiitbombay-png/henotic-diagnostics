@@ -1,14 +1,13 @@
 import React from 'react';
 import ShortcodeParser from './ShortcodeParser';
-import BlockRenderer from './BlockRenderer';
+import BlockRenderer, { type BlockItem } from './BlockRenderer';
 import { isValidServiceSlug } from '@/lib/seo/slug-validator';
-import { getCanonicalServiceSlug } from '@/lib/seo/indexing-policy';
 import { sanitizeRetiredPartnerText } from '@/lib/compliance/retired-partner-guard';
 import { servicePath } from '@/lib/pseo/urls';
 
 interface WordPressRendererProps {
-  content: string | any[];
-  context?: Record<string, any>;
+  content: string | BlockItem[];
+  context?: Record<string, unknown>;
 }
 
 /**

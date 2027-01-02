@@ -12,7 +12,10 @@ export type StaffAuditAction =
   | 'view_patient_lead'
   | 'verify_payment_utr'
   | 'revoke_all_sessions'
-  | 'run_pseo_quality_gate';
+  | 'run_pseo_quality_gate'
+  | 'upload_patient_report'
+  | 'ingest_lims_report'
+  | 'dispatch_sre_slo_alert';
 
 export interface StaffAuditLogEntry {
   id: string;

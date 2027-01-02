@@ -35,7 +35,7 @@ export default function GrievancePolicy() {
           <section>
             <h2 className="text-2xl font-black text-slate-900 mb-4">1. Patient Advocacy Philosophy</h2>
             <p>
-              We believe in non-punitive, supportive, and immediate resolution of issues. If a patient is unsatisfied with a phlebotomist's behavior, delay in report delivery, booking discrepancies, or partner lab experiences:
+              We believe in non-punitive, supportive, and immediate resolution of issues. If a patient is unsatisfied with a phlebotomist&apos;s behavior, delay in report delivery, booking discrepancies, or partner lab experiences:
             </p>
             <ul className="list-disc pl-6 space-y-2 mt-2">
               <li>Every concern is treated with absolute confidentiality and respect.</li>
@@ -70,7 +70,7 @@ export default function GrievancePolicy() {
               <p>Address: Second floor, Millennium Empire, Business Park, Plot No 47, D Mart Rd, Sector 15, Kharghar, Panvel, Maharashtra 410210</p>
               <p>Primary Direct Line: 088793 27184</p>
               <p>Secondary Support Line: 09372853584</p>
-              <p>Email: henoticdiagnostics@gmail.com (Mark subject line as "ATTN: GRIEVANCE")</p>
+              <p>Email: henoticdiagnostics@gmail.com (Mark subject line as &quot;ATTN: GRIEVANCE&quot;)</p>
               <p>Working Hours: 10:00 AM to 6:00 PM (Monday to Saturday)</p>
             </div>
           </section>

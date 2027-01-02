@@ -65,22 +65,24 @@ describe('scheduleAfterInteractionOrDelay', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    const g = globalThis as Record<string, unknown>;
     if (originalWindow === undefined) {
-      delete (globalThis as any).window;
+      delete g.window;
     } else {
-      (globalThis as any).window = originalWindow;
+      g.window = originalWindow;
     }
     if (originalDocument === undefined) {
-      delete (globalThis as any).document;
+      delete g.document;
     } else {
-      (globalThis as any).document = originalDocument;
+      g.document = originalDocument;
     }
   });
 
   it('fires callback once immediately on first interaction and ignores subsequent events or timer', () => {
     const { mockWindow, mockDocument } = createMockWindow('complete');
-    (globalThis as any).window = mockWindow;
-    (globalThis as any).document = mockDocument;
+    const g = globalThis as Record<string, unknown>;
+    g.window = mockWindow;
+    g.document = mockDocument;
 
     const cb = vi.fn();
     scheduleAfterInteractionOrDelay(cb, 3800);
@@ -101,8 +103,9 @@ describe('scheduleAfterInteractionOrDelay', () => {
 
   it('waits for window load when document is still loading, then fires once after delayMs', () => {
     const { mockWindow, mockDocument } = createMockWindow('loading');
-    (globalThis as any).window = mockWindow;
-    (globalThis as any).document = mockDocument;
+    const g = globalThis as Record<string, unknown>;
+    g.window = mockWindow;
+    g.document = mockDocument;
 
     const cb = vi.fn();
     scheduleAfterInteractionOrDelay(cb, 3800);
@@ -128,8 +131,9 @@ describe('scheduleAfterInteractionOrDelay', () => {
 
   it('cancels listeners and pending timers when cleanup is called before firing', () => {
     const { mockWindow, mockDocument } = createMockWindow('complete');
-    (globalThis as any).window = mockWindow;
-    (globalThis as any).document = mockDocument;
+    const g = globalThis as Record<string, unknown>;
+    g.window = mockWindow;
+    g.document = mockDocument;
 
     const cb = vi.fn();
     const cleanup = scheduleAfterInteractionOrDelay(cb, 3600);

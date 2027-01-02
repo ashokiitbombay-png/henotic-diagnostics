@@ -238,6 +238,7 @@ export function LeadsAnalyticsView() {
 
   useEffect(() => {
     if (authenticated) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- async analytics fetch on auth mount
       loadAnalytics();
     }
   }, [authenticated, loadAnalytics]);
@@ -267,6 +268,7 @@ export function LeadsAnalyticsView() {
       es.addEventListener('leads.synced', () => loadAnalytics());
       es.onerror = () => setLiveConnected(false);
     } catch {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- fallback state update when EventSource unavailable
       setLiveConnected(false);
     }
     return () => {

@@ -39,6 +39,20 @@ function parseSourceFlag(argv: readonly string[]): PartnerCoverageSource {
   throw new Error(`Invalid --source value "${val}". Expected auto, payload, or static.`);
 }
 
+function parseEnforceCategoriesFlag(argv: readonly string[]): string[] {
+  const flag = argv.find((a) => a.startsWith('--enforce-categories='));
+  if (!flag) return [];
+  const raw = flag.slice('--enforce-categories='.length);
+  return [
+    ...new Set(
+      raw
+        .split(',')
+        .map((c) => c.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+}
+
 async function notifyRevalidate(affectedTags: string[]): Promise<void> {
   const siteUrl = (process.env.INTERNAL_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '');
   const secret = process.env.REVALIDATION_SECRET;
@@ -61,6 +75,7 @@ export async function runQualityGate(
   options: {
     dryRun?: boolean;
     enforce?: boolean;
+    enforceCategories?: string[];
     source?: PartnerCoverageSource;
     writeSnapshot?: boolean;
     allowDraftDemotions?: boolean;
@@ -68,6 +83,14 @@ export async function runQualityGate(
 ) {
   const dryRun = options.dryRun ?? process.argv.includes('--dry-run');
   const enforce = options.enforce ?? process.argv.includes('--enforce');
+  const enforceCategories = [
+    ...new Set(
+      (options.enforceCategories ?? parseEnforceCategoriesFlag(process.argv))
+        .map((c) => c.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  const scopedEnforceSet = new Set(enforceCategories);
   const source = options.source ?? parseSourceFlag(process.argv);
   const writeSnapshot = options.writeSnapshot ?? process.argv.includes('--write-snapshot');
   const allowDraftDemotions =
@@ -80,6 +103,7 @@ export async function runQualityGate(
     const pages = listAllPages();
     const partnerPins = listAllConfirmedPincodes();
     const verdicts: Record<string, PageStatusEntry> = {};
+    const scopedVerdicts: Record<string, PageStatusEntry> = {};
     const removedSet = new Set<string>(existing.removed);
     const failedRuleCounts: Record<string, number> = {};
     const byCategory: Record<string, { pass: number; fail: number; total: number }> = {};
@@ -95,6 +119,7 @@ export async function runQualityGate(
     const nowIso = new Date().toISOString();
     let passed = 0;
     let failed = 0;
+    let scopedFailedCount = 0;
     let demotedToRemoved = 0;
 
     for (const record of pages) {
@@ -166,6 +191,10 @@ export async function runQualityGate(
             lastQualityCheckAt: nowIso,
           };
         }
+        if (scopedEnforceSet.has(record.category.toLowerCase())) {
+          scopedFailedCount++;
+          scopedVerdicts[v.path] = verdicts[v.path];
+        }
       }
       byCategory[record.category] = catStat;
     }
@@ -192,6 +221,7 @@ export async function runQualityGate(
 
     const summary = {
       mode,
+      enforcedCategories: [...scopedEnforceSet],
       dryRun,
       gateVersion: QUALITY_GATE_VERSION,
       coverageSource: hydration.source,
@@ -218,17 +248,26 @@ export async function runQualityGate(
       );
     }
 
+    if (!enforce && scopedEnforceSet.size > 0 && scopedFailedCount > 0 && !allowDraftDemotions) {
+      throw new Error(
+        `Refusing to enable --enforce-categories=${[...scopedEnforceSet].join(',')} while ` +
+          `${scopedFailedCount} scoped route(s) fail quality gate. Resolve coverage gaps first ` +
+          `or explicitly pass --allow-draft-demotions after business sign-off.`,
+      );
+    }
+
     if (dryRun) {
       console.log('[run-quality-gate] Dry run complete — no file written.');
       return summary;
     }
 
-    // Keep proxy.ts's page-status.json lean (< 2 KB) in report-only mode while storing
-    // full verdict diagnostics in quality-gate-report.json.
+    // Keep proxy.ts's page-status.json lean (< 2 KB) in pure report-only mode while storing
+    // scoped or full verdict entries when enforcement is active.
     const nextFile: PageStatusFile = {
       mode,
       generatedAt: nowIso,
-      pages: enforce ? verdicts : {},
+      ...(scopedEnforceSet.size > 0 ? { enforcedCategories: [...scopedEnforceSet] } : {}),
+      pages: enforce ? verdicts : scopedEnforceSet.size > 0 ? scopedVerdicts : {},
       removed: [...removedSet],
     };
 

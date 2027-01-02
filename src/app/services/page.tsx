@@ -7,7 +7,6 @@ import { ALLERGY_SILO_REDIRECTED_SLUGS, BREAST_SILO_REDIRECTED_SLUGS, DEXA_SILO_
 import { isAllergyPillarSlug, ALLERGY_SILO_BASE_PATH } from "@/config/allergy-test";
 import { isBreastPillarSlug, BREAST_SILO_BASE_PATH } from "@/config/breast-imaging";
 import { isFertilityPillarSlug, FERTILITY_SILO_BASE_PATH } from "@/config/womens-fertility";
-import { isMriPillarSlug, MRI_SILO_BASE_PATH } from "@/config/mri-services";
 import { isDexaPillarSlug, DEXA_SILO_BASE_PATH } from "@/config/dexa-scan";
 import { isDiagnosticPillarSlug, DIAGNOSTIC_SILO_BASE_PATH } from "@/config/diagnostic-center";
 import { isDopplerPillarSlug, DOPPLER_SILO_BASE_PATH } from "@/config/doppler-scan";
@@ -402,7 +401,7 @@ export default function ServicesIndexPage() {
       <section className="py-20 bg-white border-t border-slate-100">
         <div className="container mx-auto px-4 max-w-4xl text-center">
           <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6">Need a Customized Health Package?</h2>
-          <p className="text-lg text-slate-600 font-medium mb-10">Our medical experts can help you select the exact tests required based on your doctor's prescription or health goals.</p>
+          <p className="text-lg text-slate-600 font-medium mb-10">Our medical experts can help you select the exact tests required based on your doctor&apos;s prescription or health goals.</p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link prefetch={false} href="/contact#booking" className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-4 px-8 rounded-2xl shadow-lg transition-all text-lg">
               Book Appointment

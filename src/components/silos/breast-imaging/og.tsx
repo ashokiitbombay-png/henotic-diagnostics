@@ -1,5 +1,4 @@
 import { getRegionDisplayName } from '@/lib/pseo/locations-index';
-import { formatSlug } from '@/lib/utils';
 /**
  * breast-imaging silo — og module (moved from src/app/services/breast-imaging during the henotic-pseo
  * migration). Rendered by the unified /services/[category]/[service]/[location] engine via
@@ -25,7 +24,7 @@ export default async function BreastLocalityOgImage({
 }: {
   params: Promise<{ breastSlug: string; locationSlug: string; regionSlug?: string }>;
 }) {
-  const { breastSlug, locationSlug, regionSlug } = await params;
+  const { locationSlug, regionSlug } = await params;
   const rawSlug = locationSlug.toLowerCase();
 
   const macro = getBreastMacroRegion(rawSlug);

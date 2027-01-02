@@ -12,6 +12,7 @@ import { GENERIC_CATEGORIES, type GenericCategoryDef, type SiloCategorySlug } fr
 import { getSiloPrimaryServiceMap, isSiloCategory } from '@/lib/pseo/urls';
 
 type RouteParams = Record<string, string>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous per-silo dynamic route param objects
 type PageProps = { params: Promise<any> };
 
 export interface SiloHubModule {

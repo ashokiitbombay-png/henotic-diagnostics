@@ -77,6 +77,7 @@ export default function LiquidBiopsyBookingModal({
 
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset modal state when dialog opens
       setSelected(initialPanel ?? panels.find((p) => p.popular) ?? panels[0] ?? null);
       setBookingSuccess(false);
       setAppointmentRef(null);

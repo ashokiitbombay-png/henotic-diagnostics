@@ -6,7 +6,7 @@
  * SECURITY: Never return or log raw secret values from this module.
  */
 
-export type OtpProviderName = 'twilio' | 'msg91' | 'none';
+export type OtpProviderName = 'twilio' | 'msg91' | 'whatsapp' | 'none';
 
 export interface ParsedSentryDsn {
   publicKey: string;
@@ -19,6 +19,7 @@ export interface OtpIntegrationStatus {
   provider: OtpProviderName;
   twilioConfigured: boolean;
   msg91Configured: boolean;
+  whatsappOtpConfigured: boolean;
   configured: boolean;
   reportBackendEnabled: boolean;
   ready: boolean;
@@ -43,6 +44,11 @@ export interface IntegrationReadinessSnapshot {
   crmWebhookConfigured: boolean;
   partnerExpiryWebhookConfigured: boolean;
   payloadCmsConfigured: boolean;
+  prescriptionEncryptionDedicated: boolean;
+  prescriptionGcsConfigured: boolean;
+  adminTotpConfigured: boolean;
+  sreAlertWebhookConfigured: boolean;
+  limsWebhookConfigured: boolean;
 }
 
 const PLACEHOLDER_PATTERNS: RegExp[] = [
@@ -162,7 +168,9 @@ export function getOtpIntegrationStatus(
 ): OtpIntegrationStatus {
   const rawProvider = (env.OTP_PROVIDER || '').trim().toLowerCase();
   const provider: OtpProviderName =
-    rawProvider === 'twilio' || rawProvider === 'msg91' ? rawProvider : 'none';
+    rawProvider === 'twilio' || rawProvider === 'msg91' || rawProvider === 'whatsapp'
+      ? rawProvider
+      : 'none';
 
   const twilioConfigured =
     provider === 'twilio' &&
@@ -171,13 +179,18 @@ export function getOtpIntegrationStatus(
     isConfiguredSecret(env.TWILIO_VERIFY_SID);
 
   const msg91Configured = provider === 'msg91' && isConfiguredSecret(env.MSG91_AUTH_KEY);
-  const configured = twilioConfigured || msg91Configured;
+  const whatsappOtpConfigured =
+    provider === 'whatsapp' &&
+    isConfiguredSecret(env.WHATSAPP_API_TOKEN || env.WHATSAPP_ACCESS_TOKEN) &&
+    isConfiguredSecret(env.WHATSAPP_PHONE_NUMBER_ID);
+  const configured = twilioConfigured || msg91Configured || whatsappOtpConfigured;
   const reportBackendEnabled = env.NEXT_PUBLIC_HAS_REPORT_BACKEND === 'true';
 
   return {
     provider,
     twilioConfigured,
     msg91Configured,
+    whatsappOtpConfigured,
     configured,
     reportBackendEnabled,
     ready: configured && reportBackendEnabled,
@@ -196,6 +209,11 @@ export function getIntegrationReadinessSnapshot(
 
   const payloadUrl = (env.PAYLOAD_INTERNAL_URL || env.PAYLOAD_CMS_URL || '').trim();
   const crmUrl = (env.CRM_LEAD_WEBHOOK_URL || env.WHATSAPP_WEBHOOK_URL || '').trim();
+  const hasPrescriptionGcsCreds =
+    isConfiguredSecret(env.PRESCRIPTION_GCS_CREDENTIALS_JSON) ||
+    isConfiguredSecret(env.PRESCRIPTION_GCS_KEY_FILE) ||
+    isConfiguredSecret(env.GCS_BACKUP_KEY_FILE) ||
+    isConfiguredSecret(env.GOOGLE_APPLICATION_CREDENTIALS);
 
   return {
     razorpayCheckout:
@@ -229,5 +247,11 @@ export function getIntegrationReadinessSnapshot(
     partnerExpiryWebhookConfigured: isValidHttpWebhookUrl(env.PARTNER_EXPIRY_ALERT_WEBHOOK_URL),
     payloadCmsConfigured:
       isValidHttpWebhookUrl(payloadUrl) && isConfiguredSecret(env.PAYLOAD_API_KEY),
+    prescriptionEncryptionDedicated: isConfiguredSecret(env.PRESCRIPTION_ENCRYPTION_KEY),
+    prescriptionGcsConfigured:
+      isConfiguredSecret(env.PRESCRIPTION_GCS_BUCKET) && hasPrescriptionGcsCreds,
+    adminTotpConfigured: isConfiguredSecret(env.ADMIN_TOTP_SECRET),
+    sreAlertWebhookConfigured: isValidHttpWebhookUrl(env.SRE_ALERT_WEBHOOK_URL),
+    limsWebhookConfigured: isConfiguredSecret(env.LIMS_WEBHOOK_SECRET),
   };
 }

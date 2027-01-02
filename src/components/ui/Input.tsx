@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  icon?: React.ComponentType<any>;
+  icon?: React.ComponentType<{ size?: number | string; className?: string }>;
   label?: string;
   error?: string;
 }

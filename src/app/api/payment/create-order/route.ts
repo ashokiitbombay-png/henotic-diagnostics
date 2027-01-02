@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
 import { recordSecurityEvent } from '@/lib/security/abuse-telemetry';
 import { getPricingForService } from '@/config/pricing';

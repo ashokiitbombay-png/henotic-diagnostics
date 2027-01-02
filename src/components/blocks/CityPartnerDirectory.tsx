@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import {
-  Building2,
   Clock,
   Compass,
   FileText,
@@ -19,7 +18,6 @@ import {
   DIVISION_META,
   HENOTIC_PHONE,
   HENOTIC_TEL_LINK,
-  HENOTIC_WA_LINK,
   PARTNER_TIERS,
   PREP_PROTOCOLS,
   SUBLIME_GRADIENT,
