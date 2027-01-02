@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm --prefix payload-cms install --no-audit --no-fund
+      - run: npm --prefix payload-cms install --legacy-peer-deps --no-audit --no-fund
       - run: npm run payload:typecheck
 
   build:

@@ -63,7 +63,7 @@ NEW_PKG_HASH="$(sha256sum package.json | awk '{print $1}')"
 OLD_PKG_HASH="$(cat "$PAYLOAD_DIR/.pkg-hash" 2>/dev/null || true)"
 if [[ ! -d "$PAYLOAD_DIR/node_modules" || "$NEW_PKG_HASH" != "$OLD_PKG_HASH" ]]; then
   echo "📥 Installing Payload CMS dependencies (package.json changed or node_modules missing)..."
-  npm install --no-audit --no-fund
+  npm install --legacy-peer-deps --no-audit --no-fund
   printf '%s\n' "$NEW_PKG_HASH" > "$PAYLOAD_DIR/.pkg-hash"
 else
   echo "⚡ Payload CMS package.json unchanged — reusing existing node_modules"
