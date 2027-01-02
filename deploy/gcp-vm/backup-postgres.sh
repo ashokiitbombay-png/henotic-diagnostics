@@ -22,7 +22,7 @@ if [[ -f "$APP_DIR/.env.local" ]]; then
     line="${line%$'\r'}"
     [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
     [[ "$line" == export\ * ]] && line="${line#export }"
-    if [[ "$line" =~ ^(DATABASE_URL|PGDATABASE|PGUSER|PGHOST|PGPORT|PGPASSWORD|GCS_BACKUP_BUCKET|GCS_BACKUP_KEY_FILE|PG_BACKUP_RETENTION_DAYS|BACKUP_DIR)=(.*)$ ]]; then
+    if [[ "$line" =~ ^(DATABASE_URL|PGDATABASE|PGUSER|PGHOST|PGPORT|PGPASSWORD|GCS_BACKUP_BUCKET|GCS_BACKUP_KEY_FILE|PG_BACKUP_RETENTION_DAYS|PG_BACKUP_DIR|BACKUP_DIR)=(.*)$ ]]; then
       key="${BASH_REMATCH[1]}"
       val="${BASH_REMATCH[2]}"
       if [[ "$val" =~ ^\"(.*)\"$ ]]; then
@@ -37,7 +37,7 @@ if [[ -f "$APP_DIR/.env.local" ]]; then
   done < "$APP_DIR/.env.local"
 fi
 
-BACKUP_DIR="${BACKUP_DIR:-$APP_DIR/backups}"
+BACKUP_DIR="${PG_BACKUP_DIR:-${BACKUP_DIR:-$APP_DIR/backups}}"
 PG_BACKUP_RETENTION_DAYS="${PG_BACKUP_RETENTION_DAYS:-14}"
 GCS_BACKUP_BUCKET="${GCS_BACKUP_BUCKET:-}"
 GCS_BACKUP_KEY_FILE="${GCS_BACKUP_KEY_FILE:-}"

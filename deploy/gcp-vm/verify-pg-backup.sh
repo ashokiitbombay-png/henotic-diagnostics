@@ -14,7 +14,7 @@ if [[ -f "$APP_DIR/.env.local" ]]; then
     line="${line%$'\r'}"
     [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
     [[ "$line" == export\ * ]] && line="${line#export }"
-    if [[ "$line" =~ ^(BACKUP_DIR|PG_BACKUP_MAX_AGE_HOURS)=(.*)$ ]]; then
+    if [[ "$line" =~ ^(PG_BACKUP_DIR|BACKUP_DIR|PG_BACKUP_MAX_AGE_HOURS)=(.*)$ ]]; then
       key="${BASH_REMATCH[1]}"
       val="${BASH_REMATCH[2]}"
       if [[ "$val" =~ ^\"(.*)\"$ ]]; then
@@ -29,7 +29,7 @@ if [[ -f "$APP_DIR/.env.local" ]]; then
   done < "$APP_DIR/.env.local"
 fi
 
-BACKUP_DIR="${BACKUP_DIR:-$APP_DIR/backups}"
+BACKUP_DIR="${PG_BACKUP_DIR:-${BACKUP_DIR:-$APP_DIR/backups}}"
 MAX_AGE_HOURS="${PG_BACKUP_MAX_AGE_HOURS:-36}"
 
 if [[ ! -d "$BACKUP_DIR" ]]; then

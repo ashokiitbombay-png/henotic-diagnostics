@@ -111,21 +111,42 @@ function findLatestMatchingFile(dir: string, matcher: (name: string) => boolean)
   }
 }
 
+function resolveBackupDir(
+  primaryEnvKey: 'PG_BACKUP_DIR' | 'BACKUP_DIR',
+  secondaryEnvKey: 'BACKUP_DIR' | 'PG_BACKUP_DIR',
+  backupDirOverride?: string,
+): string {
+  if (backupDirOverride) return path.resolve(backupDirOverride);
+
+  const primary = (process.env[primaryEnvKey] || '').trim();
+  if (primary) return path.resolve(primary);
+
+  const secondary = (process.env[secondaryEnvKey] || '').trim();
+  if (secondary) return path.resolve(secondary);
+
+  const dataDir = (process.env.LEAD_DATA_DIR || '').trim();
+  if (dataDir) {
+    const siblingBackups = path.resolve(dataDir, '..', 'backups');
+    if (fs.existsSync(siblingBackups)) return siblingBackups;
+  }
+
+  return path.join(process.cwd(), 'backups');
+}
+
 /** Inspects the backup directory for the latest PostgreSQL and leads backup archives. */
 export function getLatestBackupSnapshot(backupDirOverride?: string): {
   latestPgBackup: BackupFileInfo | null;
   latestLeadsBackup: BackupFileInfo | null;
 } {
-  const backupDir = backupDirOverride
-    ? path.resolve(backupDirOverride)
-    : (process.env.BACKUP_DIR || '').trim() || path.join(process.cwd(), 'backups');
+  const pgBackupDir = resolveBackupDir('PG_BACKUP_DIR', 'BACKUP_DIR', backupDirOverride);
+  const leadsBackupDir = resolveBackupDir('BACKUP_DIR', 'PG_BACKUP_DIR', backupDirOverride);
 
   return {
     latestPgBackup: findLatestMatchingFile(
-      backupDir,
+      pgBackupDir,
       (name) => name.startsWith('postgres-') && name.endsWith('.dump'),
     ),
-    latestLeadsBackup: findLatestMatchingFile(backupDir, (name) => name.startsWith('leads-')),
+    latestLeadsBackup: findLatestMatchingFile(leadsBackupDir, (name) => name.startsWith('leads-')),
   };
 }
 

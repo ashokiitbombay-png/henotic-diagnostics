@@ -47,6 +47,7 @@ describe('Phase 7 — pSEO Quality-Gate Enforcement, Coverage Ops & SRE Resilien
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'henotic-phase7-data-'));
     backupDir = fs.mkdtempSync(path.join(os.tmpdir(), 'henotic-phase7-bkp-'));
     process.env.LEAD_DATA_DIR = tempDir;
+    delete process.env.PG_BACKUP_DIR;
     process.env.BACKUP_DIR = backupDir;
     process.env.PAGE_STATUS_FILE = path.join(tempDir, 'page-status.json');
     process.env.ADMIN_EXPORT_TOKEN = ADMIN_TOKEN;
@@ -203,6 +204,41 @@ describe('Phase 7 — pSEO Quality-Gate Enforcement, Coverage Ops & SRE Resilien
     fs.utimesSync(dumpFile, oldTime, oldTime);
     const bkpStale = getLatestBackupSnapshot(backupDir);
     expect(bkpStale.latestPgBackup?.stale).toBe(true);
+
+    // PG_BACKUP_DIR takes precedence over BACKUP_DIR when no override is passed
+    const pgOnlyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'henotic-phase7-pg-'));
+    try {
+      const pgDump = path.join(pgOnlyDir, 'postgres-20270102-090000.dump');
+      fs.writeFileSync(pgDump, 'fresh-pg-dump');
+      process.env.PG_BACKUP_DIR = pgOnlyDir;
+      process.env.BACKUP_DIR = backupDir;
+      const fromPgEnv = getLatestBackupSnapshot();
+      expect(fromPgEnv.latestPgBackup?.filename).toBe('postgres-20270102-090000.dump');
+      expect(fromPgEnv.latestPgBackup?.stale).toBe(false);
+    } finally {
+      delete process.env.PG_BACKUP_DIR;
+      fs.rmSync(pgOnlyDir, { recursive: true, force: true });
+    }
+
+    // Sibling ../backups next to LEAD_DATA_DIR is used when both env vars are unset
+    const appRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'henotic-phase7-app-'));
+    try {
+      const appData = path.join(appRoot, 'data');
+      const appBackups = path.join(appRoot, 'backups');
+      fs.mkdirSync(appData, { recursive: true });
+      fs.mkdirSync(appBackups, { recursive: true });
+      fs.writeFileSync(path.join(appBackups, 'postgres-20270102-100000.dump'), 'sibling-pg-dump');
+      delete process.env.PG_BACKUP_DIR;
+      delete process.env.BACKUP_DIR;
+      process.env.LEAD_DATA_DIR = appData;
+      const fromSibling = getLatestBackupSnapshot();
+      expect(fromSibling.latestPgBackup?.filename).toBe('postgres-20270102-100000.dump');
+      expect(fromSibling.latestPgBackup?.stale).toBe(false);
+    } finally {
+      process.env.LEAD_DATA_DIR = tempDir;
+      process.env.BACKUP_DIR = backupDir;
+      fs.rmSync(appRoot, { recursive: true, force: true });
+    }
 
     expect(
       evaluateSloStatus({
