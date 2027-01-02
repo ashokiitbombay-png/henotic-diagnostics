@@ -1,0 +1,270 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { NextRequest } from 'next/server';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  evaluateSafeEnforcementGate,
+  readPseoOpsSnapshot,
+} from '@/lib/pseo/ops-summary';
+import {
+  evaluateSloStatus,
+  getDiskUsageSnapshot,
+  getLatestBackupSnapshot,
+} from '@/lib/sre/resilience';
+import { GET as getPseoOps, POST as postPseoOps } from '@/app/api/admin/pseo-ops/route';
+import { GET as getHealth } from '@/app/api/health/route';
+import { POST as postSession } from '@/app/api/leads/session/route';
+import { CSRF_COOKIE_NAME } from '@/lib/auth/csrf';
+import { LEAD_SESSION_COOKIE } from '@/lib/leads/lead-auth';
+import { resetSessionRevocationStoreForTests } from '@/lib/auth/session-revocation';
+import { resetRateLimitMemoryStore } from '@/lib/rate-limit';
+
+function extractCookiePair(response: Response, cookieName: string): string {
+  const rawSetCookies =
+    typeof response.headers.getSetCookie === 'function'
+      ? response.headers.getSetCookie()
+      : [response.headers.get('set-cookie') || ''];
+  for (const header of rawSetCookies) {
+    const firstPart = header.split(';')[0]?.trim() || '';
+    if (firstPart.startsWith(`${cookieName}=`)) {
+      return firstPart;
+    }
+  }
+  return '';
+}
+
+describe('Phase 7 — pSEO Quality-Gate Enforcement, Coverage Ops & SRE Resilience', () => {
+  const originalEnv = { ...process.env };
+  const ADMIN_TOKEN = 'phase7_admin_token_xyz';
+  const COORD_TOKEN = 'phase7_coord_token_abc';
+  let tempDir = '';
+  let backupDir = '';
+
+  beforeEach(() => {
+    resetRateLimitMemoryStore();
+    resetSessionRevocationStoreForTests();
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'henotic-phase7-data-'));
+    backupDir = fs.mkdtempSync(path.join(os.tmpdir(), 'henotic-phase7-bkp-'));
+    process.env.LEAD_DATA_DIR = tempDir;
+    process.env.BACKUP_DIR = backupDir;
+    process.env.PAGE_STATUS_FILE = path.join(tempDir, 'page-status.json');
+    process.env.ADMIN_EXPORT_TOKEN = ADMIN_TOKEN;
+    process.env.COORDINATOR_TOKEN = COORD_TOKEN;
+    process.env.PAYLOAD_SECRET = 'phase7_signing_secret_123';
+    delete process.env.PAYLOAD_CMS_URL;
+    delete process.env.DATABASE_URL;
+    delete process.env.REDIS_URL;
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+    if (tempDir && fs.existsSync(tempDir)) fs.rmSync(tempDir, { recursive: true, force: true });
+    if (backupDir && fs.existsSync(backupDir)) fs.rmSync(backupDir, { recursive: true, force: true });
+  });
+
+  it('enforces safe pSEO enforcement interlock and reads quality-gate & coverage snapshots', () => {
+    expect(evaluateSafeEnforcementGate({ enforce: true, draftCount: 5 }).allowed).toBe(false);
+    expect(
+      evaluateSafeEnforcementGate({ enforce: true, draftCount: 5, allowDraftDemotions: true }).allowed,
+    ).toBe(true);
+    expect(evaluateSafeEnforcementGate({ enforce: true, draftCount: 0 }).allowed).toBe(true);
+    expect(evaluateSafeEnforcementGate({ enforce: false, draftCount: 12 }).allowed).toBe(true);
+
+    fs.writeFileSync(
+      path.join(tempDir, 'page-status.json'),
+      JSON.stringify({
+        mode: 'report-only',
+        generatedAt: new Date().toISOString(),
+        pages: {
+          '/services/mri-services/mri-brain': { status: 'published' },
+          '/services/mri-services/mri-knee/pune/baner': {
+            status: 'draft',
+            failedRules: ['verified-price', 'partner-pincode'],
+          },
+        },
+        removed: ['/services/retired-test'],
+      }),
+    );
+
+    fs.writeFileSync(
+      path.join(tempDir, 'coverage-snapshot.json'),
+      JSON.stringify({
+        generatedAt: new Date().toISOString(),
+        coverageSource: 'static',
+        categories: 20,
+        totalRoutes: 20890,
+        newDrafts: 0,
+        churnedToRemoved: 0,
+        byLevel: { category: 20, service: 300 },
+      }),
+    );
+
+    const snap = readPseoOpsSnapshot(tempDir);
+    expect(snap.qualityGate.mode).toBe('report-only');
+    expect(snap.qualityGate.publishedCount).toBe(1);
+    expect(snap.qualityGate.draftCount).toBe(1);
+    expect(snap.qualityGate.removedCount).toBe(1);
+    expect(snap.qualityGate.failedRuleCounts).toEqual({
+      'verified-price': 1,
+      'partner-pincode': 1,
+    });
+    expect(snap.coverage?.totalRoutes).toBe(20890);
+    expect(snap.enforcementReadiness.readyToEnforce).toBe(false);
+  });
+
+  it('guards /api/admin/pseo-ops by admin RBAC + CSRF and blocks unsafe enforce POST with 409', async () => {
+    fs.writeFileSync(
+      path.join(tempDir, 'page-status.json'),
+      JSON.stringify({
+        mode: 'report-only',
+        generatedAt: new Date().toISOString(),
+        pages: {
+          '/services/test/draft-page': { status: 'draft', failedRules: ['verified-price'] },
+        },
+        removed: [],
+      }),
+    );
+
+    const unauth = await getPseoOps(new NextRequest('http://localhost:3000/api/admin/pseo-ops'));
+    expect(unauth.status).toBe(401);
+
+    const coord = await getPseoOps(
+      new NextRequest('http://localhost:3000/api/admin/pseo-ops', {
+        headers: { 'x-admin-token': COORD_TOKEN },
+      }),
+    );
+    expect(coord.status).toBe(403);
+
+    const adminGet = await getPseoOps(
+      new NextRequest('http://localhost:3000/api/admin/pseo-ops', {
+        headers: { 'x-admin-token': ADMIN_TOKEN },
+      }),
+    );
+    expect(adminGet.status).toBe(200);
+    const getJson = await adminGet.json();
+    expect(getJson.ok).toBe(true);
+    expect(getJson.snapshot.qualityGate.draftCount).toBe(1);
+    expect(getJson.sre.slo).toBeDefined();
+
+    // Unsafe enforce without allowDraftDemotions returns 409 Conflict
+    const blockedEnforce = await postPseoOps(
+      new NextRequest('http://localhost:3000/api/admin/pseo-ops', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-admin-token': ADMIN_TOKEN,
+        },
+        body: JSON.stringify({ action: 'run_quality_gate', enforce: true }),
+      }),
+    );
+    expect(blockedEnforce.status).toBe(409);
+
+    // Cookie-authenticated POST without CSRF token returns 403
+    const loginRes = await postSession(
+      new Request('http://localhost:3000/api/leads/session', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.70' },
+        body: JSON.stringify({ token: ADMIN_TOKEN }),
+      }),
+    );
+    const sessionPair = extractCookiePair(loginRes, LEAD_SESSION_COOKIE);
+    const csrfPair = extractCookiePair(loginRes, CSRF_COOKIE_NAME);
+    const noCsrfPost = await postPseoOps(
+      new NextRequest('http://localhost:3000/api/admin/pseo-ops', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          cookie: `${sessionPair}; ${csrfPair}`,
+        },
+        body: JSON.stringify({ action: 'run_coverage_audit', dryRun: true }),
+      }),
+    );
+    expect(noCsrfPost.status).toBe(403);
+  });
+
+  it('evaluates disk, backup freshness, SLO status, and exposes sre inside /api/health?deep=1', async () => {
+    const disk = getDiskUsageSnapshot();
+    if (disk) {
+      expect(disk.totalGb).toBeGreaterThan(0);
+      expect(disk.usedPct).toBeGreaterThanOrEqual(0);
+    }
+
+    const dumpFile = path.join(backupDir, 'postgres-20270102-030000.dump');
+    fs.writeFileSync(dumpFile, 'dummy-dump-bytes');
+    const bkpFresh = getLatestBackupSnapshot(backupDir);
+    expect(bkpFresh.latestPgBackup?.filename).toBe('postgres-20270102-030000.dump');
+    expect(bkpFresh.latestPgBackup?.stale).toBe(false);
+
+    // Backdate mtime by 48h -> stale
+    const oldTime = new Date(Date.now() - 48 * 3600_000);
+    fs.utimesSync(dumpFile, oldTime, oldTime);
+    const bkpStale = getLatestBackupSnapshot(backupDir);
+    expect(bkpStale.latestPgBackup?.stale).toBe(true);
+
+    expect(
+      evaluateSloStatus({
+        diskUsedPct: 40,
+        postgresConfigured: true,
+        postgresPingOk: true,
+        redisConfigured: true,
+        redisPingOk: true,
+        deadLetterWebhooks: 0,
+      }).status,
+    ).toBe('healthy');
+
+    expect(
+      evaluateSloStatus({
+        diskUsedPct: 82,
+        postgresConfigured: true,
+        postgresPingOk: true,
+        redisConfigured: true,
+        redisPingOk: true,
+        deadLetterWebhooks: 2,
+      }).status,
+    ).toBe('degraded');
+
+    expect(
+      evaluateSloStatus({
+        diskUsedPct: 95,
+        postgresConfigured: true,
+        postgresPingOk: false,
+        redisConfigured: true,
+        redisPingOk: true,
+        deadLetterWebhooks: 0,
+      }).status,
+    ).toBe('critical');
+
+    const healthRes = await getHealth(
+      new NextRequest('http://localhost:3000/api/health?deep=1', {
+        headers: { 'x-admin-token': ADMIN_TOKEN },
+      }),
+    );
+    expect(healthRes.status).toBe(200);
+    const healthJson = await healthRes.json();
+    expect(healthJson.sre).toBeDefined();
+    expect(healthJson.sre.slo.status).toMatch(/^(healthy|degraded|critical)$/);
+  });
+
+  it('keeps all deploy/gcp-vm shell, SQL, and Nginx files strictly LF-only with Phase 7 crons wired', () => {
+    const deployDir = path.resolve('deploy/gcp-vm');
+    const sqlDir = path.join(deployDir, 'sql');
+    const files: string[] = [
+      ...fs.readdirSync(deployDir).filter((f) => f.endsWith('.sh') || f === 'nginx-henotic.conf').map((f) => path.join(deployDir, f)),
+      ...fs.readdirSync(sqlDir).filter((f) => f.endsWith('.sql')).map((f) => path.join(sqlDir, f)),
+    ];
+
+    expect(files.length).toBeGreaterThanOrEqual(10);
+    for (const f of files) {
+      expect(fs.readFileSync(f, 'utf8'), f).not.toContain('\r');
+    }
+
+    const deploySh = fs.readFileSync(path.join(deployDir, 'deploy.sh'), 'utf8');
+    expect(deploySh).toContain('src/workers/run-quality-gate.ts');
+    expect(deploySh).toContain('verify-pg-backup.sh');
+    expect(deploySh).toContain('sre-watchdog.sh');
+    expect(deploySh).toContain('/tools');
+  });
+});

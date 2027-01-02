@@ -95,6 +95,10 @@ export default function MultiStepBookingModal({
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
 
   // Form State
+  const [datePresets] = useState(() => ({
+    today: new Date().toISOString().split("T")[0],
+    tomorrow: new Date(Date.now() + 86400000).toISOString().split("T")[0],
+  }));
   const [selectedService, setSelectedService] = useState<string>(
     initialDetail?.service || initialDetail?.test || "mri-scan"
   );
@@ -612,10 +616,10 @@ export default function MultiStepBookingModal({
               <div>
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   {[
-                    { label: "Today (Fast-Track)", val: new Date().toISOString().split("T")[0] },
+                    { label: "Today (Fast-Track)", val: datePresets.today },
                     {
                       label: "Tomorrow",
-                      val: new Date(Date.now() + 86400000).toISOString().split("T")[0],
+                      val: datePresets.tomorrow,
                     },
                   ].map((preset) => (
                     <button

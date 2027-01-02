@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { timingSafeCompare } from '@/lib/webhook/security';
 import { normalizeIndianPhone } from '@/lib/auth/otp';
-import { getAllMergedLeads, getLeadDataPaths } from '@/lib/leads/lead-service';
+import { getAllMergedLeads, getAllMergedLeadsAsync, getLeadDataPaths } from '@/lib/leads/lead-service';
+import {
+  computeBiomarkerTrends,
+  listPatientReportsAsync,
+  type BiomarkerTrendSeries,
+} from '@/lib/reports/lims-reports';
 import { escapeHtml } from '@/lib/notifications/booking-alerts';
 
 export const REPORT_SESSION_COOKIE = 'henotic_report_session';
@@ -185,16 +190,11 @@ export function readPrivateReportFile(
   };
 }
 
-/**
- * Looks up diagnostic reports strictly linked to the verified 10-digit patient mobile.
- * Never returns records belonging to any other phone number.
- */
-export function findReportsForPatientPhone(phone10: string): PatientReportItem[] {
-  const normalized = normalizeIndianPhone(phone10);
-  if (!normalized) return [];
-
-  const leads = getAllMergedLeads();
-  const matched = leads.filter((lead) => normalizeIndianPhone(lead.phone) === normalized);
+function mapLeadsToPatientReports(
+  normalizedPhone: string,
+  leads: ReturnType<typeof getAllMergedLeads>,
+): PatientReportItem[] {
+  const matched = leads.filter((lead) => normalizeIndianPhone(lead.phone) === normalizedPhone);
 
   return matched.map((lead) => {
     const hasFile = Boolean(readPrivateReportFile(lead.id));
@@ -205,7 +205,7 @@ export function findReportsForPatientPhone(phone10: string): PatientReportItem[]
     const testName = lead.service || 'Diagnostic Investigation';
     const location = lead.location || 'Henotic Diagnostics Flagship Center, Kharghar';
     const whatsappUrl = buildReportDeskWhatsAppUrl({
-      phone: normalized,
+      phone: normalizedPhone,
       labId: lead.appointmentId || lead.id,
       testName,
       patientName: lead.name,
@@ -223,6 +223,72 @@ export function findReportsForPatientPhone(phone10: string): PatientReportItem[]
       whatsappUrl,
     };
   });
+}
+
+/**
+ * Looks up diagnostic reports strictly linked to the verified 10-digit patient mobile.
+ * Never returns records belonging to any other phone number.
+ */
+export function findReportsForPatientPhone(phone10: string): PatientReportItem[] {
+  const normalized = normalizeIndianPhone(phone10);
+  if (!normalized) return [];
+
+  return mapLeadsToPatientReports(normalized, getAllMergedLeads());
+}
+
+/** PostgreSQL-first async lookup merging LIMS uploaded reports with linked leads. */
+export async function findReportsForPatientPhoneAsync(phone10: string): Promise<PatientReportItem[]> {
+  const bundle = await getPatientPortalBundleAsync(phone10);
+  return bundle.reports;
+}
+
+/** Returns merged reports and chronological biomarker trend series for a verified patient mobile. */
+export async function getPatientPortalBundleAsync(phone10: string): Promise<{
+  reports: PatientReportItem[];
+  biomarkerTrends: BiomarkerTrendSeries[];
+}> {
+  const normalized = normalizeIndianPhone(phone10);
+  if (!normalized) return { reports: [], biomarkerTrends: [] };
+
+  const [limsReports, leads] = await Promise.all([
+    listPatientReportsAsync({ patientPhone: normalized, limit: 200 }),
+    getAllMergedLeadsAsync(),
+  ]);
+
+  const linkedLeadIds = new Set<string>();
+  const merged: PatientReportItem[] = limsReports.map((r) => {
+    if (r.leadId) linkedLeadIds.add(r.leadId);
+    const hasFile = Boolean(r.pdfFilename || readPrivateReportFile(r.id));
+    return {
+      id: r.id,
+      testName: r.testName,
+      date: r.reportDate,
+      status: hasFile || r.status === 'Ready' ? 'Ready' : 'Processing',
+      doctor: r.doctorName,
+      location: r.location,
+      hasFile,
+      downloadUrl: `/api/reports/download?id=${encodeURIComponent(r.id)}`,
+      whatsappUrl: buildReportDeskWhatsAppUrl({
+        phone: normalized,
+        labId: r.labId,
+        testName: r.testName,
+        patientName: r.patientName,
+      }),
+    };
+  });
+
+  const leadItems = mapLeadsToPatientReports(
+    normalized,
+    leads.filter((l) => !linkedLeadIds.has(l.id)),
+  );
+  const reports = [...merged, ...leadItems].sort(
+    (a, b) => Date.parse(b.date) - Date.parse(a.date),
+  );
+
+  return {
+    reports,
+    biomarkerTrends: computeBiomarkerTrends(limsReports),
+  };
 }
 
 /**

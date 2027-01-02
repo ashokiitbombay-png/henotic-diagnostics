@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next';
 import blogRedirects from './src/config/blog-redirects.json';
 import { buildUnifiedRedirects } from './src/config/taxonomy/unified-redirects';
+import {
+  buildBookingPortalCsp,
+  buildImageOptimizerCsp,
+  buildPublicStaticCsp,
+} from './src/lib/security/csp';
 
 type RedirectRule = { source: string; destination: string; statusCode: 301 };
 
@@ -130,7 +135,7 @@ function buildSiloRedirects(opts: SiloRedirectOptions): RedirectRule[] {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
-  serverExternalPackages: ['ioredis'],
+  serverExternalPackages: ['ioredis', 'pg'],
   // Disables per-process in-memory ISR cache so PM2 cluster workers share consistent disk ISR entries after /api/revalidate webhooks
   cacheMaxMemorySize: 0,
   outputFileTracingIncludes: {
@@ -145,8 +150,9 @@ const nextConfig: NextConfig = {
   },
   images: {
     minimumCacheTTL: 31536000, // 1 year persistent cache for Next.js optimized images
-    formats: ['image/webp'],
-    qualities: [60, 75],
+    formats: ['image/avif', 'image/webp'],
+    qualities: [60, 75, 85],
+    dangerouslyAllowSVG: false,
     // Optimized responsive device and icon breakpoints
     deviceSizes: [640, 828, 1200, 1920],
     imageSizes: [32, 64, 96, 128, 256, 384],
@@ -173,7 +179,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     webpackBuildWorker: true,
-    optimizePackageImports: ['lucide-react', '@apollo/client'],
+    optimizePackageImports: ['lucide-react'],
   },
   turbopack: {},
   async redirects() {
@@ -745,6 +751,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const isDev = process.env.NODE_ENV === 'development';
     const immutableCacheHeader = [
       { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
     ];
@@ -756,7 +763,7 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://*.googleadservices.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://www.google.com https://checkout.razorpay.com https://connect.facebook.net https://embed.tawk.to https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://apis.google.com https://www.gstatic.com https://www.clarity.ms https://scripts.clarity.ms https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://cdn.henoticdiagnostics.com https://secure.gravatar.com https://www.facebook.com https://*.google.com https://*.google.co.in https://*.gstatic.com https://*.googleapis.com https://*.google-analytics.com https://*.googleadservices.com https://*.doubleclick.net https://pagead2.googlesyndication.com https://*.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://c.bing.com https://*.bing.com; media-src 'self' https://cdn.henoticdiagnostics.com; connect-src 'self' https://cdn.henoticdiagnostics.com https://api.razorpay.com https://www.google.com https://*.google.com https://*.google.co.in https://*.google-analytics.com https://www.googleadservices.com https://*.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://*.doubleclick.net https://pagead2.googlesyndication.com https://*.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com https://*.facebook.com https://connect.facebook.net wss://*.tawk.to https://*.tawk.to https://cloudflareinsights.com https://c.bing.com https://*.bing.com; frame-src 'self' https://api.razorpay.com https://embed.tawk.to https://www.google.com https://maps.google.com https://*.google.com https://*.gstatic.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://tpc.googlesyndication.com https://*.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://cdn.henoticdiagnostics.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" },
+          { key: 'Content-Security-Policy', value: buildPublicStaticCsp({ isDev }) },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self), payment=(self), usb=()' }
         ],
       },
@@ -784,6 +791,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
           { key: 'Pragma', value: 'no-cache' },
+          { key: 'Content-Security-Policy', value: buildBookingPortalCsp({ isDev }) },
         ],
       },
       {
@@ -792,6 +800,7 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
           { key: 'Pragma', value: 'no-cache' },
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Content-Security-Policy', value: buildImageOptimizerCsp({ isDev }) },
         ],
       },
       {
@@ -827,20 +836,6 @@ const nextConfig: NextConfig = {
         headers: immutableCacheHeader,
       },
     ];
-
-    // SEO Image Optimizer + No-Background Studio: scoped CSP extension so the optional,
-    // on-demand AI background-removal engine (ONNX model + WASM, executed 100% in-browser)
-    // can be fetched. Applies ONLY to the noindex internal tool path; site-wide CSP is unchanged.
-    const baseCsp =
-      staticHeaders[0].headers.find((h) => h.key === 'Content-Security-Policy')?.value || '';
-    const toolHeaderEntry = staticHeaders.find((h) => h.source === '/seo-image-optimizer/:path*');
-    if (baseCsp && toolHeaderEntry) {
-      const toolCsp = baseCsp
-        .replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval' blob: https://staticimgly.com")
-        .replace("connect-src 'self'", "connect-src 'self' blob: data: https://cdn.jsdelivr.net https://staticimgly.com https://huggingface.co https://*.hf.co https://*.huggingface.co")
-        .replace("object-src 'none'", "worker-src 'self' blob:; object-src 'none'");
-      toolHeaderEntry.headers.push({ key: 'Content-Security-Policy', value: toolCsp });
-    }
 
     return staticHeaders;
   },

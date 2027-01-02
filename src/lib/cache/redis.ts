@@ -25,6 +25,17 @@ export interface RedisSetOptions {
 }
 
 /**
+ * Minimal structural subset of a dedicated `ioredis` subscriber connection
+ * (separate from the command client because subscribed Redis connections cannot run GET/SET).
+ */
+export interface RedisSubscriberLike {
+  subscribe: (channel: string) => Promise<unknown>;
+  unsubscribe?: (channel: string) => Promise<unknown>;
+  on: (event: 'message' | 'ready' | 'error', listener: (...args: any[]) => void) => unknown;
+  quit?: () => Promise<unknown>;
+}
+
+/**
  * Minimal structural subset of `@upstash/redis` used for Pub/Sub broadcasts,
  * live lead event fanout, and cross-worker cache-flush epochs.
  */
@@ -188,19 +199,139 @@ export function createIoRedisAdapter(io: IoRedisLike): LocalRedisAdapter {
 let _redis: Redis | null | undefined;
 let _backend: RedisBackend = 'none';
 let _testOverride: RedisPubSubClient | null | undefined = undefined;
+let _testSubscriberOverride: RedisSubscriberLike | null | undefined = undefined;
+let _subClient: RedisSubscriberLike | null = null;
 let _lastRedisErrorLogAt = 0;
+let _lastSubErrorLogAt = 0;
+const _subListeners = new Map<string, Set<(message: string) => void>>();
 
 /** Injects a mock Redis client in unit tests without network calls. */
 export function setRedisClientForTests(client: RedisPubSubClient | null | undefined): void {
   _testOverride = client;
 }
 
+/** Injects a mock dedicated Redis Pub/Sub subscriber for unit tests. */
+export function setRedisSubscriberForTests(sub: RedisSubscriberLike | null | undefined): void {
+  _testSubscriberOverride = sub;
+  _subClient = null;
+  _subListeners.clear();
+  if (sub) {
+    attachSubscriberHandlers(sub);
+  }
+}
+
 /** Clears any test Redis client override and resets singleton env resolution. */
 export function resetRedisClientForTests(): void {
   _testOverride = undefined;
+  _testSubscriberOverride = undefined;
   _redis = undefined;
+  if (_subClient && typeof _subClient.quit === 'function') {
+    void _subClient.quit().catch(() => undefined);
+  }
+  _subClient = null;
+  _subListeners.clear();
   _backend = 'none';
   _lastRedisErrorLogAt = 0;
+  _lastSubErrorLogAt = 0;
+}
+
+function attachSubscriberHandlers(sub: RedisSubscriberLike): void {
+  sub.on('message', (channel: string, message: string) => {
+    const handlers = _subListeners.get(channel);
+    if (!handlers || handlers.size === 0) return;
+    for (const fn of handlers) {
+      try {
+        fn(message);
+      } catch {
+        // Isolate subscriber listener errors
+      }
+    }
+  });
+
+  sub.on('ready', () => {
+    for (const channel of _subListeners.keys()) {
+      void Promise.resolve(sub.subscribe(channel)).catch(() => undefined);
+    }
+  });
+
+  sub.on('error', (err: Error) => {
+    const now = Date.now();
+    if (now - _lastSubErrorLogAt >= ERROR_LOG_THROTTLE_MS) {
+      _lastSubErrorLogAt = now;
+      console.warn('[Redis] Subscriber error:', err?.message || String(err));
+    }
+  });
+}
+
+function getOrCreateSubscriber(): RedisSubscriberLike | null {
+  if (_testSubscriberOverride !== undefined) return _testSubscriberOverride;
+  if (_subClient) return _subClient;
+
+  const redisUrl = process.env.REDIS_URL?.trim();
+  if (!redisUrl || !/^rediss?:\/\//i.test(redisUrl)) return null;
+
+  const io = new IORedis(redisUrl, {
+    maxRetriesPerRequest: null,
+    enableReadyCheck: true,
+    connectTimeout: 3000,
+    retryStrategy: (times: number) => Math.min(times * 200, 3000),
+  });
+
+  const sub = io as unknown as RedisSubscriberLike;
+  attachSubscriberHandlers(sub);
+  _subClient = sub;
+  return _subClient;
+}
+
+/**
+ * Returns true when native push-based Redis Pub/Sub (`ioredis` SUBSCRIBE) is available
+ * (either via injected test subscriber or `REDIS_URL`).
+ */
+export function hasNativeRedisPubSub(): boolean {
+  if (_testSubscriberOverride !== undefined) return _testSubscriberOverride !== null;
+  const redisUrl = process.env.REDIS_URL?.trim();
+  return Boolean(redisUrl && /^rediss?:\/\//i.test(redisUrl));
+}
+
+/**
+ * Subscribes a listener to a Redis Pub/Sub channel using one shared dedicated TCP
+ * subscriber connection per Node worker. Returns an unsubscribe cleanup callback.
+ */
+export function subscribeRedisChannel(
+  channel: string,
+  listener: (message: string) => void,
+): () => void {
+  const sub = getOrCreateSubscriber();
+  if (!sub) return () => undefined;
+
+  let set = _subListeners.get(channel);
+  const needsSubscribe = !set;
+  if (!set) {
+    set = new Set();
+    _subListeners.set(channel, set);
+  }
+  set.add(listener);
+
+  if (needsSubscribe) {
+    void Promise.resolve(sub.subscribe(channel)).catch((err) => {
+      console.warn(
+        `[Redis] Failed to subscribe to ${channel}:`,
+        err instanceof Error ? err.message : String(err),
+      );
+    });
+  }
+
+  return () => {
+    const current = _subListeners.get(channel);
+    if (!current) return;
+    current.delete(listener);
+    if (current.size === 0) {
+      _subListeners.delete(channel);
+      if (typeof sub.unsubscribe === 'function') {
+        void Promise.resolve(sub.unsubscribe(channel)).catch(() => undefined);
+      }
+    }
+  };
 }
 
 /** Returns the active Redis backend identifier based on env or initialized client. */

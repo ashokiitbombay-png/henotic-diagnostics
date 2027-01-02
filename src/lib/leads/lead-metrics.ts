@@ -1,5 +1,6 @@
 import {
   getAllMergedLeads,
+  getAllMergedLeadsAsync,
   resolveWorkflowStatus,
   type BookingLead,
 } from './lead-service';
@@ -498,4 +499,12 @@ export function buildLeadsCsv(leads: BookingLead[]): string {
     headers.map(escapeCsvCell).join(','),
     ...rows.map((r) => r.map(escapeCsvCell).join(',')),
   ].join('\n');
+}
+
+/** PostgreSQL-first async analytics loader with JSONL fallback. */
+export async function computeLeadAnalyticsAsync(
+  filters: LeadMetricsFilter = {},
+): Promise<LeadAnalyticsResult> {
+  const leads = await getAllMergedLeadsAsync();
+  return computeLeadAnalytics(filters, leads);
 }

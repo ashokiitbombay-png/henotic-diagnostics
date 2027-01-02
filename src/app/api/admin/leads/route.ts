@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getStoredLeads, getStoredPayments, getStoredInquiries } from '@/lib/leads/lead-service';
-import { recordStaffAuditLog } from '@/lib/leads/audit-log';
-import { ADMIN_ONLY_ROLES, requireStaff } from '@/lib/auth';
+import { getStoredLeadsAsync, getStoredPaymentsAsync, getStoredInquiriesAsync } from '@/lib/leads/lead-service';
+import { recordStaffAuditLogAsync } from '@/lib/leads/audit-log';
+import { ADMIN_ONLY_ROLES, requireStaffAsync } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,14 +14,14 @@ export async function GET(request: NextRequest) {
   const format = searchParams.get('format') || 'json';
   const type = searchParams.get('type') || 'leads';
 
-  const guard = requireStaff(request, ADMIN_ONLY_ROLES);
+  const guard = await requireStaffAsync(request, ADMIN_ONLY_ROLES);
   if (!guard.ok) {
     return guard.response;
   }
 
   // 1. Payments Export
   if (type === 'payments') {
-    const payments = getStoredPayments(500);
+    const payments = await getStoredPaymentsAsync(500);
     if (format === 'csv') {
       const headers = ['ID', 'Date', 'OrderID', 'PaymentID', 'Amount', 'Currency', 'Service', 'PatientName', 'PatientPhone', 'Status', 'PaymentMethod', 'PatientEmail', 'VerifiedAt', 'VerifiedBy'];
       const rows = payments.map((p) => [
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
 
   // 2. Newsletter / Inquiries Export
   if (type === 'inquiries') {
-    const inquiries = getStoredInquiries(500);
+    const inquiries = await getStoredInquiriesAsync(500);
     if (format === 'csv') {
       const headers = ['ID', 'Date', 'Email', 'Source'];
       const rows = inquiries.map((i) => [
@@ -76,10 +76,10 @@ export async function GET(request: NextRequest) {
   }
 
   // 3. Leads Export (Default)
-  const leads = getStoredLeads(500);
+  const leads = await getStoredLeadsAsync(500);
 
   if (format === 'csv') {
-    recordStaffAuditLog({
+    await recordStaffAuditLogAsync({
       request,
       actorRole: guard.role,
       action: 'export_leads_csv',

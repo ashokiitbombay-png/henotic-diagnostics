@@ -6,7 +6,9 @@ import {
   HENOTIC_PAYMENT_METHODS,
 } from '@/config/payment';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
-import { getStoredPayments, recordLead, recordPayment } from '@/lib/leads/lead-service';
+import { recordSecurityEvent } from '@/lib/security/abuse-telemetry';
+import { getStoredPaymentsAsync, recordLead, recordPayment } from '@/lib/leads/lead-service';
+import { buildPaymentReceiptUrl } from '@/lib/commerce/gst-invoice-pdf';
 import { normalizeIndianMobile } from '@/lib/validations/bookingSchema';
 import { sendBookingAlerts } from '@/lib/notifications/booking-alerts';
 import {
@@ -123,6 +125,11 @@ export async function POST(request: NextRequest) {
     const ip = getClientIP(request);
     const limiter = await rateLimitDistributed(`payment-direct:${ip}`, 10, 60_000);
     if (!limiter.success) {
+      void recordSecurityEvent({
+        eventType: 'rate_limit_exceeded',
+        ip,
+        route: '/api/payment/confirm-direct',
+      });
       return NextResponse.json(
         {
           success: false,
@@ -170,7 +177,7 @@ export async function POST(request: NextRequest) {
     } = parsed.data;
 
     // Idempotent duplicate protection by UTR / transaction reference
-    const existing = getStoredPayments(500).find(
+    const existing = (await getStoredPaymentsAsync(500)).find(
       (p) => (p.paymentId || '').toUpperCase() === utrReference,
     );
 
@@ -188,6 +195,7 @@ export async function POST(request: NextRequest) {
           amount: existing.amount,
           paymentMode: existing.paymentMethod || paymentMode,
           recordedAt: existing.createdAt,
+          receiptDownloadUrl: buildPaymentReceiptUrl(existing.id),
           whatsappConfirmUrl: buildReceiptWhatsAppUrl({
             receiptId: existingReceiptId,
             amount: existing.amount,
@@ -211,7 +219,7 @@ export async function POST(request: NextRequest) {
     const orderId = `direct_${paymentMode}_${Date.now()}`;
     const recordedAt = new Date().toISOString();
 
-    await recordPayment({
+    const recordedDirect = await recordPayment({
       orderId,
       paymentId: utrReference,
       amount,
@@ -225,6 +233,7 @@ export async function POST(request: NextRequest) {
       utrReference,
       bookingRef: receiptId,
     });
+    const receiptDownloadUrl = buildPaymentReceiptUrl(recordedDirect.id);
 
     const whatsappConfirmUrl = buildReceiptWhatsAppUrl({
       receiptId,
@@ -313,6 +322,7 @@ export async function POST(request: NextRequest) {
         status: 'utr_submitted',
         amount,
         paymentMode,
+        receiptDownloadUrl,
         recordedAt,
         whatsappConfirmUrl,
       },

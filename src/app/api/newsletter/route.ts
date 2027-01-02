@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
+import { recordSecurityEvent } from '@/lib/security/abuse-telemetry';
 import { recordInquiry } from '@/lib/leads/lead-service';
 
 export async function POST(request: NextRequest) {
@@ -7,6 +8,11 @@ export async function POST(request: NextRequest) {
     const ip = getClientIP(request);
     const limiter = await rateLimitDistributed(`newsletter:${ip}`, 5, 60_000);
     if (!limiter.success) {
+      void recordSecurityEvent({
+        eventType: 'rate_limit_exceeded',
+        ip,
+        route: '/api/newsletter',
+      });
       return NextResponse.json(
         { success: false, error: 'Too many subscription attempts. Please try again later.' },
         { status: 429 }

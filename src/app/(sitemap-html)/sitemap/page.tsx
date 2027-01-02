@@ -294,6 +294,7 @@ export default function HTMLSitemap() {
             <a href="/sitemaps/partners.xml" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Partners XML
             </a>
+            {/* eslint-disable @next/next/no-html-link-for-pages */}
             <a href="/api/schema/genetic-testing" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Genetic Testing JSON-LD
             </a>
@@ -312,6 +313,7 @@ export default function HTMLSitemap() {
             <a href="/api/schema/liver-fibroscan" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Liver &amp; FibroScan® JSON-LD
             </a>
+            {/* eslint-enable @next/next/no-html-link-for-pages */}
             <a href="/robots.txt" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-all">
               <FileText size={16} /> Robots.txt
             </a>

@@ -1,0 +1,13 @@
+.next
+out
+build
+current
+.live-releases
+node_modules
+payload-cms
+public
+data
+*.json
+*.md
+playwright-report
+test-results

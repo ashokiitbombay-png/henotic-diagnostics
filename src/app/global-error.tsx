@@ -85,6 +85,8 @@ export default function GlobalError({
             >
               Try Again
             </button>
+            {/* Hard reload intentionally bypasses router inside root error boundary */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
               style={{

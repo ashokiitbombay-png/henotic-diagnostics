@@ -66,6 +66,7 @@ export interface PaymentReceipt {
   patientEmail?: string;
   bookingRef?: string;
   whatsappConfirmUrl?: string;
+  receiptDownloadUrl?: string;
   duplicate?: boolean;
 }
 
@@ -269,6 +270,7 @@ export default function OnlinePaymentGateway({
         patientEmail: patientEmail.trim() || undefined,
         bookingRef: bookingRef.trim() || undefined,
         whatsappConfirmUrl: data.whatsappConfirmUrl,
+        receiptDownloadUrl: data.receiptDownloadUrl,
         duplicate: Boolean(data.duplicate),
       };
 
@@ -372,6 +374,7 @@ export default function OnlinePaymentGateway({
               patientPhone: cleanPhone,
               patientEmail: patientEmail.trim() || undefined,
               bookingRef: bookingRef.trim() || undefined,
+              receiptDownloadUrl: verifyData.receiptDownloadUrl,
             };
             setReceipt(generatedReceipt);
             onPaymentSuccess?.(generatedReceipt);
@@ -466,6 +469,16 @@ export default function OnlinePaymentGateway({
               >
                 <ExternalLink className="w-4 h-4" />
                 Send Receipt on WhatsApp ({HENOTIC_PAYMENT_METHODS.helplineDisplay})
+              </a>
+            )}
+            {receipt.receiptDownloadUrl && (
+              <a
+                href={receipt.receiptDownloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm shadow-lg transition"
+              >
+                Download PDF Receipt
               </a>
             )}
             <button

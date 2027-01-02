@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { isRetiredPartnerPath } from '@/lib/compliance/retired-partner-guard';
 import { resolveRouteAction } from '@/lib/pseo/route-action-cache';
+import {
+  buildStrictAdminNonceCsp,
+  generateCspNonce,
+  isStrictNonceRoute,
+} from '@/lib/security/csp';
 
 /**
  * 🛡️ Henotic Diagnostics Edge Security & Canonical Routing Middleware
@@ -123,6 +128,35 @@ export function proxy(request: NextRequest) {
   }
 
   // 4. Pass request with Security Headers
+  // Apply strict per-request cryptographic nonce CSP ONLY on dynamic `/admin` routes
+  // so public SSG/ISR pages keep full static generation and CDN/Nginx caching.
+  const isPrefetch =
+    Boolean(request.headers.get('next-router-prefetch')) ||
+    request.headers.get('purpose') === 'prefetch';
+
+  if (isStrictNonceRoute(pathname) && !isPrefetch) {
+    const nonce = generateCspNonce();
+    const csp = buildStrictAdminNonceCsp(nonce, {
+      isDev: process.env.NODE_ENV === 'development',
+    });
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set('x-nonce', nonce);
+    requestHeaders.set('Content-Security-Policy', csp);
+
+    const response = NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
+    response.headers.set('Content-Security-Policy', csp);
+    response.headers.set('x-nonce', nonce);
+    response.headers.set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+    response.headers.set('X-Content-Type-Options', 'nosniff');
+    response.headers.set('X-Frame-Options', 'DENY');
+    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    return response;
+  }
+
   const response = NextResponse.next();
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', 'DENY');

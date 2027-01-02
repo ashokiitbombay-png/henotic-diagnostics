@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireStaff } from '@/lib/auth';
+import { requireStaffAsync } from '@/lib/auth';
 import {
   readPartnerExpiryReport,
   scanExpiringPartnerVerifications,
@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
  * Auth-gated endpoint powering the `/admin` Expiring Partner Verifications banner.
  */
 export async function GET(request: NextRequest) {
-  const guard = requireStaff(request, ['admin', 'front_desk_coordinator']);
+  const guard = await requireStaffAsync(request, ['admin', 'front_desk_coordinator']);
   if (!guard.ok) {
     return guard.response;
   }

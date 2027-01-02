@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { scheduleAfterInteractionOrDelay } from "@/lib/analytics/defer-third-party";
 
@@ -17,26 +18,31 @@ function resolveGtmId(): string {
 }
 
 export default function ThirdPartyScripts() {
+  const pathname = usePathname();
+  const isStrictAdmin = pathname === "/admin" || Boolean(pathname?.startsWith("/admin/"));
   const [loadCoreScripts, setLoadCoreScripts] = useState(false);
   const [loadAds, setLoadAds] = useState(false);
   const gtmId = resolveGtmId();
 
   useEffect(() => {
+    if (isStrictAdmin) return;
     (window as unknown as { dataLayer?: unknown[] }).dataLayer =
       (window as unknown as { dataLayer?: unknown[] }).dataLayer || [];
 
     return scheduleAfterInteractionOrDelay(() => {
       setLoadCoreScripts(true);
     }, 3600);
-  }, []);
+  }, [isStrictAdmin]);
 
   useEffect(() => {
-    if (!loadCoreScripts) return;
+    if (isStrictAdmin || !loadCoreScripts) return;
     const timer = setTimeout(() => {
       setLoadAds(true);
     }, 400);
     return () => clearTimeout(timer);
-  }, [loadCoreScripts]);
+  }, [isStrictAdmin, loadCoreScripts]);
+
+  if (isStrictAdmin) return null;
 
   return (
     <>

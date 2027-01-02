@@ -24,15 +24,24 @@ import {
   Loader2,
   MessageCircle,
   ExternalLink,
+  FileText,
+  Webhook,
+  Upload,
+  RotateCcw,
+  ShieldAlert,
+  KeyRound,
+  Gauge,
+  ServerCog,
   X,
 } from 'lucide-react';
 import {
   DIRECT_PAYMENT_MODE_LABELS,
   type DirectPaymentMode,
 } from '@/config/payment';
+import { withCsrfHeaders } from '@/lib/auth/csrf-client';
 import type { IntegrationReadinessSnapshot } from '@/lib/config/integrations';
 
-type AdminTab = 'health' | 'leads' | 'payments' | 'inquiries' | 'reminders';
+type AdminTab = 'health' | 'leads' | 'payments' | 'inquiries' | 'reminders' | 'reports' | 'webhooks' | 'security' | 'vitals' | 'pseo_sre';
 
 interface DeepHealthData {
   status: 'ok' | 'degraded';
@@ -43,6 +52,10 @@ interface DeepHealthData {
   dataDirWritable: boolean;
   failsafeCacheKeys: number;
   redisConfigured: boolean;
+  redisNativePubSub?: boolean;
+  postgresConfigured?: boolean;
+  postgresPingOk?: boolean | null;
+  prescriptionStorageBackend?: string;
   mongoConfigured: boolean;
   razorpayConfigured: boolean;
   webhookSecretConfigured: boolean;
@@ -54,6 +67,8 @@ const LEGACY_SESSION_REM_KEY = 'henotic_ops_reminders_token';
 
 export default function AdminOperationsPage() {
   const [adminToken, setAdminToken] = useState('');
+  const [totpCode, setTotpCode] = useState('');
+  const [totpRequired, setTotpRequired] = useState(false);
   const [remindersToken, setRemindersToken] = useState('');
   const [showAdminToken, setShowAdminToken] = useState(false);
   const [showRemindersToken, setShowRemindersToken] = useState(false);
@@ -69,6 +84,37 @@ export default function AdminOperationsPage() {
   const [payments, setPayments] = useState<any[]>([]);
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [reminders, setReminders] = useState<any[]>([]);
+  const [limsReports, setLimsReports] = useState<any[]>([]);
+  const [webhooks, setWebhooks] = useState<any[]>([]);
+  const [webhookSummary, setWebhookSummary] = useState({
+    total: 0,
+    delivered: 0,
+    retrying: 0,
+    pending: 0,
+    deadLetter: 0,
+  });
+  const [rxUploadBanner, setRxUploadBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [uploadingReport, setUploadingReport] = useState(false);
+  const [reportForm, setReportForm] = useState({
+    patientPhone: '',
+    labId: '',
+    testName: '',
+    patientName: '',
+    biomarkersJson: '',
+  });
+  const [reportPdfFile, setReportPdfFile] = useState<File | null>(null);
+  const [replayingWebhookId, setReplayingWebhookId] = useState<string | null>(null);
+  const [webhookActionBanner, setWebhookActionBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [securityPosture, setSecurityPosture] = useState<any>(null);
+  const [securityEvents, setSecurityEvents] = useState<any[]>([]);
+  const [securitySummary, setSecuritySummary] = useState<Record<string, number>>({});
+  const [securityBusy, setSecurityBusy] = useState(false);
+  const [securityBanner, setSecurityBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [totpSetup, setTotpSetup] = useState<{ envVarName: string; secret: string; otpauthUri: string } | null>(null);
+  const [vitalsData, setVitalsData] = useState<any>(null);
+  const [pseoOpsData, setPseoOpsData] = useState<any>(null);
+  const [pseoOpsBusy, setPseoOpsBusy] = useState(false);
+  const [pseoOpsBanner, setPseoOpsBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [verifyingPaymentId, setVerifyingPaymentId] = useState<string | null>(null);
   const [notifyPatientOnVerify, setNotifyPatientOnVerify] = useState(true);
   const [paymentActionBanner, setPaymentActionBanner] = useState<{
@@ -140,6 +186,69 @@ export default function AdminOperationsPage() {
           if (tab === 'leads') setLeads(data.leads || []);
           if (tab === 'payments') setPayments(data.payments || []);
           if (tab === 'inquiries') setInquiries(data.inquiries || []);
+        } else if (tab === 'reports') {
+          const res = await fetch('/api/admin/reports?limit=100', {
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const data = await res.json();
+          if (res.status === 401) {
+            setAuthenticated(false);
+            throw new Error('Session expired. Please sign in again.');
+          }
+          if (!res.ok) throw new Error(data.error || `Failed to load reports (${res.status})`);
+          setLimsReports(data.reports || []);
+        } else if (tab === 'webhooks') {
+          const res = await fetch('/api/admin/webhooks?limit=100', {
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const data = await res.json();
+          if (res.status === 401) {
+            setAuthenticated(false);
+            throw new Error('Session expired. Please sign in again.');
+          }
+          if (!res.ok) throw new Error(data.error || `Failed to load webhooks (${res.status})`);
+          setWebhooks(data.deliveries || []);
+          if (data.summary) setWebhookSummary(data.summary);
+        } else if (tab === 'security') {
+          const res = await fetch('/api/admin/security?limit=100', {
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const data = await res.json();
+          if (res.status === 401) {
+            setAuthenticated(false);
+            throw new Error('Session expired. Please sign in again.');
+          }
+          if (!res.ok) throw new Error(data.error || `Failed to load security telemetry (${res.status})`);
+          setSecurityPosture(data.security || null);
+          setSecurityEvents(data.events || []);
+          setSecuritySummary(data.summary || {});
+        } else if (tab === 'vitals') {
+          const res = await fetch('/api/admin/vitals?hours=24&limit=500', {
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const data = await res.json();
+          if (res.status === 401) {
+            setAuthenticated(false);
+            throw new Error('Session expired. Please sign in again.');
+          }
+          if (!res.ok) throw new Error(data.error || `Failed to load Web Vitals (${res.status})`);
+          setVitalsData(data);
+        } else if (tab === 'pseo_sre') {
+          const res = await fetch('/api/admin/pseo-ops', {
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const data = await res.json();
+          if (res.status === 401) {
+            setAuthenticated(false);
+            throw new Error('Session expired. Please sign in again.');
+          }
+          if (!res.ok) throw new Error(data.error || `Failed to load pSEO & SRE ops (${res.status})`);
+          setPseoOpsData(data);
         } else if (tab === 'reminders') {
           const headers: Record<string, string> = {};
           if (remToken) headers['x-api-key'] = remToken;
@@ -186,17 +295,23 @@ export default function AdminOperationsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ token: trimmedAdmin }),
+        body: JSON.stringify({
+          token: trimmedAdmin,
+          ...(totpCode.trim() ? { totpCode: totpCode.trim() } : {}),
+        }),
       });
       const sessionData = await sessionRes.json().catch(() => null);
       if (!sessionRes.ok || !sessionData?.authenticated) {
+        if (sessionData?.totpRequired) setTotpRequired(true);
         setError(sessionData?.error || 'Invalid operations token.');
         return;
       }
       if (sessionData.role !== 'admin') {
-        await fetch('/api/leads/session', { method: 'DELETE', credentials: 'same-origin' }).catch(
-          () => undefined
-        );
+        await fetch('/api/leads/session', {
+          method: 'DELETE',
+          headers: withCsrfHeaders(),
+          credentials: 'same-origin',
+        }).catch(() => undefined);
         setError(
           'This token belongs to a Coordinator or Phlebotomy role. Sign in at /admin/leads-dashboard instead.',
         );
@@ -205,6 +320,8 @@ export default function AdminOperationsPage() {
 
       // Clear raw admin token from state/DOM; all subsequent calls use the HttpOnly cookie.
       setAdminToken('');
+      setTotpCode('');
+      setTotpRequired(false);
       setRemindersToken(trimmedRem);
       setAuthenticated(true);
       setError('');
@@ -217,7 +334,11 @@ export default function AdminOperationsPage() {
 
   const handleSignOut = async () => {
     try {
-      await fetch('/api/leads/session', { method: 'DELETE', credentials: 'same-origin' });
+      await fetch('/api/leads/session', {
+        method: 'DELETE',
+        headers: withCsrfHeaders(),
+        credentials: 'same-origin',
+      });
     } catch {
       // ignore network error
     }
@@ -285,7 +406,7 @@ export default function AdminOperationsPage() {
     try {
       const res = await fetch('/api/admin/payments/verify', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: withCsrfHeaders({ 'Content-Type': 'application/json' }),
         credentials: 'same-origin',
         body: JSON.stringify({
           id: row.id,
@@ -343,6 +464,155 @@ export default function AdminOperationsPage() {
     }
     return { pending, verified };
   }, [payments]);
+
+  const handleUploadLimsReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setUploadingReport(true);
+    setRxUploadBanner(null);
+    try {
+      const fd = new FormData();
+      fd.set('patientPhone', reportForm.patientPhone);
+      fd.set('labId', reportForm.labId);
+      fd.set('testName', reportForm.testName);
+      if (reportForm.patientName.trim()) fd.set('patientName', reportForm.patientName.trim());
+      if (reportForm.biomarkersJson.trim()) fd.set('biomarkersJson', reportForm.biomarkersJson.trim());
+      if (reportPdfFile) fd.set('file', reportPdfFile);
+
+      const res = await fetch('/api/admin/reports', {
+        method: 'POST',
+        headers: withCsrfHeaders(),
+        credentials: 'same-origin',
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setRxUploadBanner({ type: 'error', message: data.error || 'Report upload failed.' });
+        return;
+      }
+      setRxUploadBanner({ type: 'success', message: `Uploaded report ${data.report.labId} for ${data.report.patientPhone}.` });
+      setReportForm({ patientPhone: '', labId: '', testName: '', patientName: '', biomarkersJson: '' });
+      setReportPdfFile(null);
+      await loadTabData('reports', remindersToken);
+    } catch {
+      setRxUploadBanner({ type: 'error', message: 'Network error uploading report.' });
+    } finally {
+      setUploadingReport(false);
+    }
+  };
+
+  const handleWebhookAction = async (action: 'replay' | 'process-queue', id?: string) => {
+    setReplayingWebhookId(id || '__queue__');
+    setWebhookActionBanner(null);
+    try {
+      const res = await fetch('/api/admin/webhooks', {
+        method: 'POST',
+        headers: withCsrfHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify(action === 'replay' ? { action, id } : { action }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setWebhookActionBanner({ type: 'error', message: data.error || 'Webhook action failed.' });
+        return;
+      }
+      setWebhookActionBanner({
+        type: 'success',
+        message:
+          action === 'replay'
+            ? `Replayed ${id} -> status: ${data.delivery?.status || 'updated'}`
+            : `Processed ${data.result?.processed ?? 0} due webhook(s) (${data.result?.delivered ?? 0} delivered, ${data.result?.deadLetter ?? 0} dead-letter).`,
+      });
+      await loadTabData('webhooks', remindersToken);
+    } catch {
+      setWebhookActionBanner({ type: 'error', message: 'Network error executing webhook action.' });
+    } finally {
+      setReplayingWebhookId(null);
+    }
+  };
+
+  const handleRevokeAllSessions = async () => {
+    setSecurityBusy(true);
+    setSecurityBanner(null);
+    try {
+      const res = await fetch('/api/admin/security', {
+        method: 'POST',
+        headers: withCsrfHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ action: 'revoke_all_sessions' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setSecurityBanner({ type: 'error', message: data?.error || 'Could not revoke sessions.' });
+        return;
+      }
+      setSecurityBanner({
+        type: 'success',
+        message: 'All active sessions revoked across Redis & PostgreSQL. Please sign in again.',
+      });
+      setAuthenticated(false);
+    } catch {
+      setSecurityBanner({ type: 'error', message: 'Network error revoking sessions.' });
+    } finally {
+      setSecurityBusy(false);
+    }
+  };
+
+  const handleGenerateTotpSetup = async () => {
+    setSecurityBusy(true);
+    setSecurityBanner(null);
+    try {
+      const res = await fetch('/api/admin/security', {
+        method: 'POST',
+        headers: withCsrfHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ action: 'generate_totp_setup', role: 'admin' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setSecurityBanner({ type: 'error', message: data?.error || 'Could not generate TOTP secret.' });
+        return;
+      }
+      setTotpSetup({
+        envVarName: data.envVarName,
+        secret: data.secret,
+        otpauthUri: data.otpauthUri,
+      });
+    } catch {
+      setSecurityBanner({ type: 'error', message: 'Network error generating TOTP secret.' });
+    } finally {
+      setSecurityBusy(false);
+    }
+  };
+
+  const handlePseoOpsAction = async (action: 'run_quality_gate' | 'run_coverage_audit') => {
+    setPseoOpsBusy(true);
+    setPseoOpsBanner(null);
+    try {
+      const res = await fetch('/api/admin/pseo-ops', {
+        method: 'POST',
+        headers: withCsrfHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ action, dryRun: false, enforce: false }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setPseoOpsBanner({ type: 'error', message: data?.error || 'Action failed.' });
+        return;
+      }
+      setPseoOpsBanner({
+        type: 'success',
+        message:
+          action === 'run_quality_gate'
+            ? 'Quality-gate report-only scan completed.'
+            : 'Coverage snapshot refreshed.',
+      });
+      await loadTabData('pseo_sre', remindersToken);
+    } catch {
+      setPseoOpsBanner({ type: 'error', message: 'Network error running pSEO ops action.' });
+    } finally {
+      setPseoOpsBusy(false);
+    }
+  };
 
   const handleCsvDownload = async (type: 'leads' | 'payments' | 'inquiries') => {
     try {
@@ -511,6 +781,28 @@ export default function AdminOperationsPage() {
               </p>
             </div>
 
+            {totpRequired && (
+              <div>
+                <label
+                  htmlFor="ops-totp-code"
+                  className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+                >
+                  2FA Authenticator Code (6 Digits)
+                </label>
+                <input
+                  id="ops-totp-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="123456"
+                  className="w-full px-4 py-3 rounded-xl border border-blue-300 bg-blue-50 text-sm font-mono tracking-widest outline-none focus:border-blue-600 focus:bg-white"
+                />
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={loading}
@@ -541,6 +833,11 @@ export default function AdminOperationsPage() {
                 { id: 'payments' as const, label: 'Payments', icon: CreditCard },
                 { id: 'inquiries' as const, label: 'Inquiries', icon: Mail },
                 { id: 'reminders' as const, label: 'Reminders', icon: Bell },
+                { id: 'reports' as const, label: 'Reports (LIMS)', icon: FileText },
+                { id: 'webhooks' as const, label: 'Webhooks & DLQ', icon: Webhook },
+                { id: 'security' as const, label: 'Security & Limits', icon: ShieldAlert },
+                { id: 'vitals' as const, label: 'Core Web Vitals', icon: Gauge },
+                { id: 'pseo_sre' as const, label: 'pSEO & SRE Ops', icon: ServerCog },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -580,7 +877,9 @@ export default function AdminOperationsPage() {
                   { label: 'Failsafe WP Cache Keys', val: String(health.failsafeCacheKeys), ok: health.failsafeCacheKeys > 0 },
                   { label: 'RSS Memory / Node', val: `${health.memoryRssMb} MB (${health.nodeVersion})`, ok: true },
                   { label: 'MongoDB Configured', val: health.mongoConfigured ? 'ACTIVE' : 'UNSET', ok: health.mongoConfigured },
-                  { label: 'Upstash Redis', val: health.redisConfigured ? 'ACTIVE' : 'FALLBACK', ok: health.redisConfigured },
+                  { label: 'PostgreSQL Ops DB', val: health.postgresConfigured ? (health.postgresPingOk ? 'ONLINE' : 'DEGRADED') : 'JSONL', ok: Boolean(health.postgresConfigured && health.postgresPingOk) },
+                  { label: 'Prescription Store', val: (health.prescriptionStorageBackend || 'local-encrypted').toUpperCase(), ok: true },
+                  { label: 'Redis / PubSub', val: health.redisConfigured ? (health.redisNativePubSub ? 'PUSH LIVE' : 'ACTIVE') : 'FALLBACK', ok: health.redisConfigured },
                   { label: 'Razorpay Keys', val: health.razorpayConfigured ? 'CONFIGURED' : 'UNSET', ok: health.razorpayConfigured },
                   { label: 'Webhook Secret', val: health.webhookSecretConfigured ? 'CONFIGURED' : 'UNSET', ok: health.webhookSecretConfigured },
                   ...(health.integrations
@@ -637,7 +936,7 @@ export default function AdminOperationsPage() {
               </div>
             )}
 
-            {activeTab !== 'health' && (
+            {activeTab !== 'health' && activeTab !== 'reports' && activeTab !== 'webhooks' && (
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                 <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div className="relative w-full sm:w-80">
@@ -852,6 +1151,15 @@ export default function AdminOperationsPage() {
                                       <MessageCircle size={12} />
                                       WhatsApp Receipt
                                     </a>
+                                    <a
+                                      href={`/api/payment/receipt?id=${encodeURIComponent(row.id)}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 text-[11px] font-extrabold text-blue-700 hover:text-blue-800 hover:underline"
+                                    >
+                                      <Download size={12} />
+                                      PDF Receipt
+                                    </a>
                                   </div>
                                 ) : (
                                   <span className="text-[11px] text-slate-400 font-medium">—</span>
@@ -887,7 +1195,575 @@ export default function AdminOperationsPage() {
                 </div>
               </div>
             )}
-          </div>
+            {activeTab === 'reports' && (
+              <div className="space-y-6">
+                <form
+                  onSubmit={handleUploadLimsReport}
+                  className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4"
+                >
+                  <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+                    <Upload size={16} className="text-blue-600" />
+                    Upload Encrypted LIMS Report PDF
+                  </h2>
+                  {rxUploadBanner && (
+                    <div
+                      className={`p-3 rounded-xl text-xs font-bold border ${
+                        rxUploadBanner.type === 'success'
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          : 'bg-rose-50 border-rose-200 text-rose-700'
+                      }`}
+                    >
+                      {rxUploadBanner.message}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input
+                      required
+                      type="tel"
+                      aria-label="Patient 10-digit mobile"
+                      placeholder="Patient mobile (10 digits)"
+                      value={reportForm.patientPhone}
+                      onChange={(e) => setReportForm((f) => ({ ...f, patientPhone: e.target.value }))}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none focus:border-blue-500"
+                    />
+                    <input
+                      required
+                      type="text"
+                      aria-label="Lab ID"
+                      placeholder="Lab ID (e.g. HN-LAB-1042)"
+                      value={reportForm.labId}
+                      onChange={(e) => setReportForm((f) => ({ ...f, labId: e.target.value }))}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none focus:border-blue-500"
+                    />
+                    <input
+                      required
+                      type="text"
+                      aria-label="Test Name"
+                      placeholder="Test / Scan Name"
+                      value={reportForm.testName}
+                      onChange={(e) => setReportForm((f) => ({ ...f, testName: e.target.value }))}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none focus:border-blue-500"
+                    />
+                    <input
+                      type="text"
+                      aria-label="Patient Name"
+                      placeholder="Patient Name (optional)"
+                      value={reportForm.patientName}
+                      onChange={(e) => setReportForm((f) => ({ ...f, patientName: e.target.value }))}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none focus:border-blue-500"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      aria-label="Signed PDF report"
+                      onChange={(e) => setReportPdfFile(e.target.files?.[0] || null)}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
+                    />
+                    <input
+                      type="text"
+                      aria-label="Biomarkers JSON"
+                      placeholder='Optional biomarkers JSON: [{"code":"HBA1C","name":"HbA1c","value":5.7,"unit":"%","refHigh":6.0}]'
+                      value={reportForm.biomarkersJson}
+                      onChange={(e) => setReportForm((f) => ({ ...f, biomarkersJson: e.target.value }))}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono outline-none focus:border-blue-500"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={uploadingReport}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-extrabold cursor-pointer"
+                  >
+                    {uploadingReport ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                    Save Encrypted Report
+                  </button>
+                </form>
+
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500 uppercase font-extrabold">
+                      <tr>
+                        <th className="px-4 py-3">Lab ID</th>
+                        <th className="px-4 py-3">Mobile</th>
+                        <th className="px-4 py-3">Test</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">Storage</th>
+                        <th className="px-4 py-3">Biomarkers</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {limsReports.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="px-4 py-8 text-center text-slate-500 font-semibold">
+                            No LIMS reports uploaded yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        limsReports.map((r) => (
+                          <tr key={r.id}>
+                            <td className="px-4 py-3 font-mono font-bold text-slate-900">{r.labId}</td>
+                            <td className="px-4 py-3 font-mono text-slate-600">{r.patientPhone}</td>
+                            <td className="px-4 py-3 font-semibold text-slate-800">{r.testName}</td>
+                            <td className="px-4 py-3 font-bold text-emerald-700">{r.status}</td>
+                            <td className="px-4 py-3 text-slate-500">{r.storageBackend || 'metadata'}</td>
+                            <td className="px-4 py-3 text-slate-600">{Array.isArray(r.biomarkers) ? r.biomarkers.length : 0}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'webhooks' && (
+              <div className="space-y-4">
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-emerald-700">
+                      Delivered: {webhookSummary.delivered}
+                    </span>
+                    <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-amber-800">
+                      Retrying: {webhookSummary.retrying}
+                    </span>
+                    <span className="rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-rose-700">
+                      Dead Letter: {webhookSummary.deadLetter}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={replayingWebhookId === '__queue__'}
+                    onClick={() => handleWebhookAction('process-queue')}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
+                  >
+                    {replayingWebhookId === '__queue__' ? (
+                      <Loader2 size={13} className="animate-spin" />
+                    ) : (
+                      <RotateCcw size={13} />
+                    )}
+                    Process Retry Queue
+                  </button>
+                </div>
+
+                {webhookActionBanner && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-bold border ${
+                      webhookActionBanner.type === 'success'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : 'bg-rose-50 border-rose-200 text-rose-700'
+                    }`}
+                  >
+                    {webhookActionBanner.message}
+                  </div>
+                )}
+
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500 uppercase font-extrabold">
+                      <tr>
+                        <th className="px-4 py-3">Event</th>
+                        <th className="px-4 py-3">Target</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">Attempts</th>
+                        <th className="px-4 py-3">Last Error / HTTP</th>
+                        <th className="px-4 py-3">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {webhooks.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="px-4 py-8 text-center text-slate-500 font-semibold">
+                            No outbound webhook deliveries logged yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        webhooks.map((d) => (
+                          <tr key={d.id}>
+                            <td className="px-4 py-3 font-mono font-bold text-slate-900">{d.eventType}</td>
+                            <td className="px-4 py-3 font-mono text-slate-600 max-w-xs truncate">{d.targetUrl}</td>
+                            <td className="px-4 py-3 font-extrabold">
+                              <span
+                                className={
+                                  d.status === 'delivered'
+                                    ? 'text-emerald-700'
+                                    : d.status === 'dead_letter'
+                                      ? 'text-rose-700'
+                                      : 'text-amber-700'
+                                }
+                              >
+                                {d.status}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-slate-700">
+                              {d.attemptCount} / {d.maxAttempts}
+                            </td>
+                            <td className="px-4 py-3 text-slate-600">{d.lastError || d.lastHttpStatus || '-'}</td>
+                            <td className="px-4 py-3">
+                              {d.status !== 'delivered' && (
+                                <button
+                                  type="button"
+                                  disabled={replayingWebhookId === d.id}
+                                  onClick={() => handleWebhookAction('replay', d.id)}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-2.5 py-1 text-[11px] font-extrabold text-white cursor-pointer"
+                                >
+                                  <RotateCcw size={11} />
+                                  Replay
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'security' && (
+              <div className="space-y-4">
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-emerald-700">
+                      CSP: {securityPosture?.cspMode || 'strict-nonce-admin'}
+                    </span>
+                    <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-blue-700">
+                      Limiter: {securityPosture?.rateLimiter?.backend || 'sliding-window'}
+                    </span>
+                    <span className="rounded-full bg-purple-50 border border-purple-200 px-3 py-1 text-purple-700">
+                      CSRF: {securityPosture?.csrfProtection || 'double-submit-cookie'}
+                    </span>
+                    <span className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-slate-700">
+                      Admin 2FA: {securityPosture?.totpEnforced?.admin ? 'ENFORCED' : 'OPTIONAL'}
+                    </span>
+                    <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-amber-800">
+                      Prod ?token=: {securityPosture?.queryTokenDisabledInProd ? 'BLOCKED' : 'LEGACY'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={securityBusy}
+                      onClick={handleGenerateTotpSetup}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 px-3.5 py-2 text-xs font-extrabold text-white cursor-pointer"
+                    >
+                      <KeyRound size={13} />
+                      Generate 2FA Secret
+                    </button>
+                    <button
+                      type="button"
+                      disabled={securityBusy}
+                      onClick={handleRevokeAllSessions}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 px-3.5 py-2 text-xs font-extrabold text-white cursor-pointer"
+                    >
+                      <LogOut size={13} />
+                      Revoke All Sessions
+                    </button>
+                  </div>
+                </div>
+
+                {securityBanner && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-bold border ${
+                      securityBanner.type === 'success'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : 'bg-rose-50 border-rose-200 text-rose-700'
+                    }`}
+                  >
+                    {securityBanner.message}
+                  </div>
+                )}
+
+                {totpSetup && (
+                  <div className="bg-amber-50 rounded-2xl border border-amber-200 p-4 text-xs space-y-2">
+                    <p className="font-extrabold text-amber-900">
+                      Add to <code className="font-mono">.env.local</code> and restart PM2 to enforce Admin 2FA:
+                    </p>
+                    <p className="font-mono bg-white rounded-lg p-2 border border-amber-200 break-all">
+                      {totpSetup.envVarName}={totpSetup.secret}
+                    </p>
+                    <p className="font-mono text-[11px] text-amber-800 break-all">
+                      {totpSetup.otpauthUri}
+                    </p>
+                  </div>
+                )}
+
+                {Object.keys(securitySummary).length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {Object.entries(securitySummary).map(([eventType, count]) => (
+                      <span
+                        key={eventType}
+                        className="rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700"
+                      >
+                        {eventType}: <span className="text-slate-950">{count}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500 uppercase font-extrabold">
+                      <tr>
+                        <th className="px-4 py-3">Time</th>
+                        <th className="px-4 py-3">Event</th>
+                        <th className="px-4 py-3">Severity</th>
+                        <th className="px-4 py-3">Route</th>
+                        <th className="px-4 py-3">IP Hash</th>
+                        <th className="px-4 py-3">Detail</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {securityEvents.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="px-4 py-8 text-center text-slate-500 font-semibold">
+                            No security telemetry events recorded yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        securityEvents.map((evt) => (
+                          <tr key={evt.id}>
+                            <td className="px-4 py-3 font-mono text-slate-600 whitespace-nowrap">
+                              {new Date(evt.createdAt).toLocaleString('en-IN')}
+                            </td>
+                            <td className="px-4 py-3 font-mono font-bold text-slate-900">{evt.eventType}</td>
+                            <td className="px-4 py-3 font-extrabold">
+                              <span
+                                className={
+                                  evt.severity === 'high'
+                                    ? 'text-rose-700'
+                                    : evt.severity === 'warn'
+                                      ? 'text-amber-700'
+                                      : 'text-blue-700'
+                                }
+                              >
+                                {evt.severity}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 font-mono text-slate-600">{evt.route || '-'}</td>
+                            <td className="px-4 py-3 font-mono text-slate-500">{evt.ipHash || '-'}</td>
+                            <td className="px-4 py-3 font-mono text-[11px] text-slate-600 max-w-xs truncate">
+                              {evt.detail ? JSON.stringify(evt.detail) : '-'}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'vitals' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                  {(['LCP', 'INP', 'CLS', 'FCP', 'TTFB'] as const).map((metricName) => {
+                    const m = vitalsData?.metrics?.[metricName];
+                    const unit = metricName === 'CLS' ? '' : ' ms';
+                    const rating = m?.p75Rating || null;
+                    const badgeClass =
+                      rating === 'good'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                        : rating === 'needs-improvement'
+                          ? 'bg-amber-50 border-amber-200 text-amber-800'
+                          : rating === 'poor'
+                            ? 'bg-rose-50 border-rose-200 text-rose-700'
+                            : 'bg-slate-100 border-slate-200 text-slate-600';
+                    return (
+                      <div key={metricName} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-black text-slate-900">{metricName}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${badgeClass}`}>
+                            {rating ? rating : 'no data'}
+                          </span>
+                        </div>
+                        <p className="text-2xl font-black text-slate-900">
+                          {m?.count ? `${m.p75}${unit}` : '—'}
+                        </p>
+                        <p className="text-[11px] font-semibold text-slate-600">
+                          p75 · {m?.count || 0} sample(s){m?.count ? ` · ${m.goodPct}% good` : ''}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {vitalsData?.deviceBreakdown && (
+                  <div className="flex flex-wrap gap-2 text-xs font-extrabold">
+                    <span className="rounded-full bg-white border border-slate-200 px-3 py-1 text-slate-700">
+                      Total Samples ({vitalsData.windowHours}h): {vitalsData.totalSamples}
+                    </span>
+                    <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-blue-700">
+                      Mobile: {vitalsData.deviceBreakdown.mobile}
+                    </span>
+                    <span className="rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-indigo-700">
+                      Desktop: {vitalsData.deviceBreakdown.desktop}
+                    </span>
+                  </div>
+                )}
+
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500 uppercase font-extrabold">
+                      <tr>
+                        <th className="px-4 py-3">Route Template</th>
+                        <th className="px-4 py-3">Samples</th>
+                        <th className="px-4 py-3">p75 LCP</th>
+                        <th className="px-4 py-3">p75 INP</th>
+                        <th className="px-4 py-3">p75 CLS</th>
+                        <th className="px-4 py-3">p75 TTFB</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {!vitalsData?.slowestRoutes?.length ? (
+                        <tr>
+                          <td colSpan={6} className="px-4 py-8 text-center text-slate-500 font-semibold">
+                            No Core Web Vitals samples recorded yet. Real user beacons stream to /api/rum/vitals.
+                          </td>
+                        </tr>
+                      ) : (
+                        vitalsData.slowestRoutes.map((r: any) => (
+                          <tr key={r.routeGroup}>
+                            <td className="px-4 py-3 font-mono font-bold text-slate-900">{r.routeGroup}</td>
+                            <td className="px-4 py-3 text-slate-700">{r.samples}</td>
+                            <td className="px-4 py-3 font-mono text-slate-700">{r.p75Lcp !== null ? `${r.p75Lcp} ms` : '-'}</td>
+                            <td className="px-4 py-3 font-mono text-slate-700">{r.p75Inp !== null ? `${r.p75Inp} ms` : '-'}</td>
+                            <td className="px-4 py-3 font-mono text-slate-700">{r.p75Cls !== null ? r.p75Cls : '-'}</td>
+                            <td className="px-4 py-3 font-mono text-slate-700">{r.p75Ttfb !== null ? `${r.p75Ttfb} ms` : '-'}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'pseo_sre' && (
+              <div className="space-y-4">
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                    <span
+                      className={`rounded-full border px-3 py-1 ${
+                        pseoOpsData?.sre?.slo?.status === 'critical'
+                          ? 'bg-rose-50 border-rose-200 text-rose-700'
+                          : pseoOpsData?.sre?.slo?.status === 'degraded'
+                            ? 'bg-amber-50 border-amber-200 text-amber-800'
+                            : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                      }`}
+                    >
+                      SLO: {(pseoOpsData?.sre?.slo?.status || 'unknown').toUpperCase()}
+                    </span>
+                    <span className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-slate-700">
+                      Disk:{' '}
+                      {pseoOpsData?.sre?.disk
+                        ? `${pseoOpsData.sre.disk.usedPct}% (${pseoOpsData.sre.disk.freeGb} GB free)`
+                        : '—'}
+                    </span>
+                    <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-blue-700">
+                      PG Backup:{' '}
+                      {pseoOpsData?.sre?.backups?.latestPgBackup
+                        ? `${pseoOpsData.sre.backups.latestPgBackup.ageHours}h old`
+                        : 'none'}
+                    </span>
+                    <span className="rounded-full bg-purple-50 border border-purple-200 px-3 py-1 text-purple-700">
+                      DLQ Webhooks: {pseoOpsData?.sre?.deadLetterWebhooks ?? 0}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={pseoOpsBusy}
+                      onClick={() => handlePseoOpsAction('run_coverage_audit')}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 px-3.5 py-2 text-xs font-extrabold text-white cursor-pointer"
+                    >
+                      Refresh Coverage Snapshot
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pseoOpsBusy}
+                      onClick={() => handlePseoOpsAction('run_quality_gate')}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-3.5 py-2 text-xs font-extrabold text-white cursor-pointer"
+                    >
+                      Run Quality Gate (Report-Only)
+                    </button>
+                  </div>
+                </div>
+
+                {pseoOpsBanner && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-bold border ${
+                      pseoOpsBanner.type === 'success'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : 'bg-rose-50 border-rose-200 text-rose-700'
+                    }`}
+                  >
+                    {pseoOpsBanner.message}
+                  </div>
+                )}
+
+                {pseoOpsData?.sre?.slo?.alerts?.length > 0 && (
+                  <div className="space-y-2">
+                    {pseoOpsData.sre.slo.alerts.map((alert: any) => (
+                      <div
+                        key={alert.code}
+                        className={`p-3 rounded-xl border text-xs font-bold ${
+                          alert.severity === 'critical'
+                            ? 'bg-rose-50 border-rose-200 text-rose-800'
+                            : 'bg-amber-50 border-amber-200 text-amber-900'
+                        }`}
+                      >
+                        [{alert.code}] {alert.message}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[
+                    { label: 'Quality-Gate Mode', val: (pseoOpsData?.snapshot?.qualityGate?.mode || 'report-only').toUpperCase() },
+                    { label: 'Published Routes', val: String(pseoOpsData?.snapshot?.qualityGate?.publishedCount ?? 0) },
+                    { label: 'Draft / Failing', val: String(pseoOpsData?.snapshot?.qualityGate?.draftCount ?? 0) },
+                    { label: 'Removed (410)', val: String(pseoOpsData?.snapshot?.qualityGate?.removedCount ?? 0) },
+                  ].map((card) => (
+                    <div key={card.label} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{card.label}</p>
+                      <p className="text-2xl font-black text-slate-900 mt-1">{card.val}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500 uppercase font-extrabold">
+                      <tr>
+                        <th className="px-4 py-3">Failed Quality Rule</th>
+                        <th className="px-4 py-3">Impacted Routes</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {Object.keys(pseoOpsData?.snapshot?.qualityGate?.failedRuleCounts || {}).length === 0 ? (
+                        <tr>
+                          <td colSpan={2} className="px-4 py-8 text-center text-slate-500 font-semibold">
+                            No failing quality-gate rules recorded in the latest snapshot.
+                          </td>
+                        </tr>
+                      ) : (
+                        Object.entries(pseoOpsData.snapshot.qualityGate.failedRuleCounts).map(([rule, count]) => (
+                          <tr key={rule}>
+                            <td className="px-4 py-3 font-mono font-bold text-slate-900">{rule}</td>
+                            <td className="px-4 py-3 font-extrabold text-rose-700">{String(count)}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            </div>
         )}
       </div>
     </div>

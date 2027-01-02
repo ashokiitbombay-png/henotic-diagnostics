@@ -1,9 +1,9 @@
-import crypto from 'node:crypto';
 import {
   sendBookingAlerts,
   type BookingAlertSummary,
 } from '@/lib/notifications/booking-alerts';
 import { isValidHttpWebhookUrl } from '@/lib/config/integrations';
+import { dispatchSignedWebhook } from '@/lib/webhook/outbound-dispatcher';
 import type { BookingLead } from './lead-service';
 
 export interface LeadNotificationResult {
@@ -57,55 +57,41 @@ export async function notifyLeadCreated(
   }
 
   try {
-    const payload = JSON.stringify({
-      event: 'booking_lead.created',
-      timestamp: new Date().toISOString(),
-      lead: {
-        appointmentId: lead.appointmentId,
-        name: lead.name,
-        phone: lead.phone,
-        email: lead.email,
-        service: lead.service,
-        serviceSlug: lead.serviceSlug,
-        city: lead.city,
-        location: lead.location,
-        pincode: lead.pincode,
-        collectionType: lead.collectionType,
-        date: lead.date,
-        time: lead.time,
-        price: lead.price,
-        pageUrl: lead.pageUrl || lead.source,
-        utmSource: lead.utmSource,
-        utmMedium: lead.utmMedium,
-        utmCampaign: lead.utmCampaign,
-        utmTerm: lead.utmTerm,
-        utmContent: lead.utmContent,
-        gclid: lead.gclid,
-        fbclid: lead.fbclid,
+    const { delivered } = await dispatchSignedWebhook({
+      eventType: 'booking_lead.created',
+      targetUrl: webhookUrl,
+      payload: {
+        event: 'booking_lead.created',
+        timestamp: new Date().toISOString(),
+        lead: {
+          appointmentId: lead.appointmentId,
+          name: lead.name,
+          phone: lead.phone,
+          email: lead.email,
+          service: lead.service,
+          serviceSlug: lead.serviceSlug,
+          city: lead.city,
+          location: lead.location,
+          pincode: lead.pincode,
+          collectionType: lead.collectionType,
+          date: lead.date,
+          time: lead.time,
+          price: lead.price,
+          pageUrl: lead.pageUrl || lead.source,
+          utmSource: lead.utmSource,
+          utmMedium: lead.utmMedium,
+          utmCampaign: lead.utmCampaign,
+          utmTerm: lead.utmTerm,
+          utmContent: lead.utmContent,
+          gclid: lead.gclid,
+          fbclid: lead.fbclid,
+        },
       },
-    });
-
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-    const secret = process.env.WEBHOOK_SIGNING_SECRET || process.env.PAYLOAD_WEBHOOK_SECRET;
-    if (secret) {
-      headers['X-Henotic-Signature'] = crypto
-        .createHmac('sha256', secret)
-        .update(payload)
-        .digest('hex');
-    }
-
-    const res = await fetch(webhookUrl, {
-      method: 'POST',
-      headers,
-      body: payload,
-      signal: AbortSignal.timeout(5000),
     });
 
     return {
       alerts,
-      crmWebhookStatus: res.ok ? 'sent' : 'failed',
+      crmWebhookStatus: delivered ? 'sent' : 'failed',
     };
   } catch (err) {
     console.warn(

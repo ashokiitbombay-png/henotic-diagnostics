@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
-import { getLeadById, updateLeadRecord } from '@/lib/leads/lead-service';
+import { verifyAdminLeadRequestAsync } from '@/lib/leads/lead-auth';
+import { verifyStaffCsrfRequest } from '@/lib/auth/csrf';
+import { recordSecurityEvent } from '@/lib/security/abuse-telemetry';
+import { getLeadByIdAsync, updateLeadRecord } from '@/lib/leads/lead-service';
 import { leadStatusUpdateSchema } from '@/lib/leads/lead-validation';
-import { recordStaffAuditLog } from '@/lib/leads/audit-log';
+import { recordStaffAuditLogAsync } from '@/lib/leads/audit-log';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -15,18 +17,18 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = verifyAdminLeadRequest(request);
+  const auth = await verifyAdminLeadRequestAsync(request);
   if (!auth.authorized) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: NO_STORE_HEADERS });
   }
 
   const { id } = await context.params;
-  const lead = getLeadById(id);
+  const lead = await getLeadByIdAsync(id);
   if (!lead) {
     return NextResponse.json({ error: 'Lead not found' }, { status: 404, headers: NO_STORE_HEADERS });
   }
 
-  recordStaffAuditLog({
+  await recordStaffAuditLogAsync({
     request,
     actorRole: auth.role || 'admin',
     action: 'view_patient_lead',
@@ -41,9 +43,24 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = verifyAdminLeadRequest(request);
+  const auth = await verifyAdminLeadRequestAsync(request);
   if (!auth.authorized) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: NO_STORE_HEADERS });
+  }
+
+  const csrf = verifyStaffCsrfRequest(request, auth.authMethod);
+  if (!csrf.ok) {
+    void recordSecurityEvent({
+      eventType: 'csrf_rejected',
+      severity: 'high',
+      route: '/api/leads/[id]',
+      actorRole: auth.role,
+      detail: { reason: csrf.reason },
+    });
+    return NextResponse.json(
+      { error: 'CSRF validation failed. Refresh the page and try again.' },
+      { status: 403, headers: NO_STORE_HEADERS },
+    );
   }
 
   const { id } = await context.params;

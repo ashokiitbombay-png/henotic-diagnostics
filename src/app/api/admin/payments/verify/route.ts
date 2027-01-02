@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ADMIN_ONLY_ROLES, requireStaff } from '@/lib/auth';
-import { getPaymentById, verifyPaymentRecord } from '@/lib/leads/lead-service';
-import { recordStaffAuditLog } from '@/lib/leads/audit-log';
+import { ADMIN_ONLY_ROLES, requireStaffAsync } from '@/lib/auth';
+import { getPaymentByIdAsync, verifyPaymentRecord } from '@/lib/leads/lead-service';
+import { recordStaffAuditLogAsync } from '@/lib/leads/audit-log';
+import { buildPaymentReceiptUrl } from '@/lib/commerce/gst-invoice-pdf';
+import { reconcilePaymentWithLead } from '@/lib/commerce/reconcile-payment';
 import {
   DIRECT_PAYMENT_MODE_LABELS,
   type DirectPaymentMode,
@@ -24,7 +26,7 @@ function resolvePaymentModeLabel(paymentMethod?: string): string {
 }
 
 export async function POST(request: NextRequest) {
-  const guard = requireStaff(request, ADMIN_ONLY_ROLES);
+  const guard = await requireStaffAsync(request, ADMIN_ONLY_ROLES);
   if (!guard.ok) {
     return guard.response;
   }
@@ -53,7 +55,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const existing = getPaymentById(targetKey);
+  const existing = await getPaymentByIdAsync(targetKey);
   if (!existing) {
     return NextResponse.json(
       { success: false, error: 'Payment record not found.' },
@@ -79,7 +81,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  recordStaffAuditLog({
+  const reconciliation = await reconcilePaymentWithLead(updated).catch(() => ({
+    action: 'none' as const,
+    matchedLeadId: undefined,
+  }));
+
+  await recordStaffAuditLogAsync({
     request,
     actorRole: guard.role || 'admin',
     action: 'verify_payment_utr',
@@ -135,6 +142,8 @@ export async function POST(request: NextRequest) {
       payment: finalPayment,
       alerts,
       patientWhatsAppReceiptUrl,
+      reconciledLeadId: reconciliation.matchedLeadId,
+      receiptDownloadUrl: buildPaymentReceiptUrl(finalPayment.id),
     },
     { status: 200, headers: NO_STORE_HEADERS },
   );

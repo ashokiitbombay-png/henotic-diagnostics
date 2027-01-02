@@ -1,13 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
+import {
+  clearAuthFailures,
+  isIpLockedOut,
+  recordAuthFailureAndCheckLockout,
+  recordSecurityEvent,
+} from '@/lib/security/abuse-telemetry';
 import { isConfiguredSecret } from '@/lib/config/integrations';
 import {
   REPORT_SESSION_COOKIE,
   REPORT_SESSION_TTL_SECONDS,
   buildReportDeskWhatsAppUrl,
   createReportSessionCookieValue,
-  findReportsForPatientPhone,
+  getPatientPortalBundleAsync,
 } from '@/lib/reports/report-session';
+import { verifyStoredWhatsAppOtp } from '@/lib/auth/whatsapp-otp';
 
 /**
  * OTP Verification for Patient Report Access
@@ -22,11 +29,11 @@ import {
 
 const PHONE_REGEX = /^[6-9]\d{9}$/;
 
-function buildVerifiedResponse(
+async function buildVerifiedResponse(
   cleanPhone: string,
   extra: Record<string, unknown>,
 ) {
-  const reports = findReportsForPatientPhone(cleanPhone);
+  const { reports, biomarkerTrends } = await getPatientPortalBundleAsync(cleanPhone);
   const whatsappDeskUrl = buildReportDeskWhatsAppUrl({ phone: cleanPhone });
   const response = NextResponse.json(
     {
@@ -34,6 +41,7 @@ function buildVerifiedResponse(
       ...extra,
       phone: cleanPhone,
       reports,
+      biomarkerTrends,
       whatsappDeskUrl,
     },
     {
@@ -89,8 +97,22 @@ export async function POST(request: NextRequest) {
 
     // Rate limit per IP: 20 attempts per 15 minutes
     const ip = getClientIP(request);
+    const lockout = await isIpLockedOut(ip, 'patient_otp');
+    if (lockout.locked) {
+      return NextResponse.json(
+        { verified: false, message: 'Too many failed verification attempts. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(lockout.retryAfterSeconds) } }
+      );
+    }
+
     const ipLimiter = await rateLimitDistributed(`otp-ip:${ip}`, 20, 15 * 60_000);
     if (!ipLimiter.success) {
+      void recordSecurityEvent({
+        eventType: 'rate_limit_exceeded',
+        ip,
+        route: '/api/reports/verify-otp',
+        detail: { scope: 'ip' },
+      });
       return NextResponse.json(
         { verified: false, message: 'Too many attempts. Please try again later.' },
         { status: 429, headers: { 'Retry-After': String(Math.ceil((ipLimiter.resetTime - Date.now()) / 1000)) } }
@@ -100,6 +122,12 @@ export async function POST(request: NextRequest) {
     // Rate limit per phone: 5 attempts per 15 minutes
     const phoneLimiter = await rateLimitDistributed(`otp-phone:${cleanPhone}`, 5, 15 * 60_000);
     if (!phoneLimiter.success) {
+      void recordSecurityEvent({
+        eventType: 'rate_limit_exceeded',
+        ip,
+        route: '/api/reports/verify-otp',
+        detail: { scope: 'phone' },
+      });
       return NextResponse.json(
         { verified: false, message: 'Too many OTP attempts for this phone number. Please try again in 15 minutes.' },
         { status: 429, headers: { 'Retry-After': String(Math.ceil((phoneLimiter.resetTime - Date.now()) / 1000)) } }
@@ -112,11 +140,20 @@ export async function POST(request: NextRequest) {
     const otpProvider = process.env.OTP_PROVIDER;
     if (!isProd && (process.env.NODE_ENV === 'development' || otpProvider === 'mock' || otpProvider === 'demo')) {
       if (cleanOtp === '123456' || cleanOtp === '999999') {
-        return buildVerifiedResponse(cleanPhone, {
+        await clearAuthFailures(ip, 'patient_otp');
+        return await buildVerifiedResponse(cleanPhone, {
           mock: true,
           message: 'OTP verified successfully (development mode).',
         });
       }
+      await recordAuthFailureAndCheckLockout(ip, 'patient_otp', { maxFailures: 8 });
+      void recordSecurityEvent({
+        eventType: 'auth_failure',
+        ip,
+        route: '/api/reports/verify-otp',
+        detail: { provider: 'mock' },
+      });
+      return NextResponse.json({ verified: false, message: 'Invalid or expired OTP code' }, { status: 400 });
     }
 
     // ── Mode B: Twilio Verify Gateway (if configured) ──
@@ -143,8 +180,16 @@ export async function POST(request: NextRequest) {
         });
         const twilioData = await res.json();
         if (twilioData.status === 'approved') {
-          return buildVerifiedResponse(cleanPhone, { message: 'OTP verified successfully' });
+          await clearAuthFailures(ip, 'patient_otp');
+          return await buildVerifiedResponse(cleanPhone, { message: 'OTP verified successfully' });
         } else {
+          await recordAuthFailureAndCheckLockout(ip, 'patient_otp', { maxFailures: 8 });
+          void recordSecurityEvent({
+            eventType: 'auth_failure',
+            ip,
+            route: '/api/reports/verify-otp',
+            detail: { provider: 'twilio' },
+          });
           return NextResponse.json({ verified: false, message: 'Invalid or expired OTP code' }, { status: 400 });
         }
       } catch (twilioErr: any) {
@@ -162,13 +207,38 @@ export async function POST(request: NextRequest) {
         });
         const msg91Data = await res.json();
         if (msg91Data.type === 'success') {
-          return buildVerifiedResponse(cleanPhone, { message: 'OTP verified successfully' });
+          await clearAuthFailures(ip, 'patient_otp');
+          return await buildVerifiedResponse(cleanPhone, { message: 'OTP verified successfully' });
         } else {
+          await recordAuthFailureAndCheckLockout(ip, 'patient_otp', { maxFailures: 8 });
+          void recordSecurityEvent({
+            eventType: 'auth_failure',
+            ip,
+            route: '/api/reports/verify-otp',
+            detail: { provider: 'msg91' },
+          });
           return NextResponse.json({ verified: false, message: msg91Data.message || 'Invalid OTP' }, { status: 400 });
         }
       } catch (msg91Err: any) {
         console.error('[OTP] MSG91 error:', msg91Err.message);
       }
+    }
+
+    // ── Mode C2: Meta WhatsApp Cloud API OTP Verification ──
+    if (otpProvider === 'whatsapp') {
+      const ok = await verifyStoredWhatsAppOtp(cleanPhone, cleanOtp);
+      if (ok) {
+        await clearAuthFailures(ip, 'patient_otp');
+        return await buildVerifiedResponse(cleanPhone, { message: 'OTP verified successfully' });
+      }
+      await recordAuthFailureAndCheckLockout(ip, 'patient_otp', { maxFailures: 8 });
+      void recordSecurityEvent({
+        eventType: 'auth_failure',
+        ip,
+        route: '/api/reports/verify-otp',
+        detail: { provider: 'whatsapp' },
+      });
+      return NextResponse.json({ verified: false, message: 'Invalid or expired OTP code' }, { status: 400 });
     }
 
     // ── Mode D: Fallback Patient Message ──

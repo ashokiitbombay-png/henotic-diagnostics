@@ -125,7 +125,7 @@ async function main(): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let MongoClient: any;
   try {
-    // @ts-ignore — dynamic optional import
+    // @ts-expect-error — dynamic optional import
     const mongodb = await import('mongodb');
     MongoClient = mongodb.MongoClient;
   } catch {

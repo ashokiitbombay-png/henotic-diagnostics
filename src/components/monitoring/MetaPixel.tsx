@@ -31,6 +31,8 @@ export default function MetaPixel() {
     const f = window as unknown as Record<string, any>;
     if (!f.fbq) {
       const n: any = function () {
+        // Vendor fbq queue stub intentionally forwards native `arguments`
+        // eslint-disable-next-line prefer-spread, prefer-rest-params
         n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
       };
       f.fbq = n;

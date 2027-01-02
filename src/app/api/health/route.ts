@@ -1,11 +1,19 @@
 import fs from 'fs';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
-import { getRedisBackend, isRedisConfigured, pingRedis } from '@/lib/cache/redis';
+import {
+  getRedisBackend,
+  hasNativeRedisPubSub,
+  isRedisConfigured,
+  pingRedis,
+} from '@/lib/cache/redis';
+import { isPostgresConfigured, pingPostgres } from '@/lib/db/postgres';
+import { getPrescriptionStorageBackend } from '@/lib/leads/prescription-storage';
 import { timingSafeCompare } from '@/lib/webhook/security';
-import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
+import { verifyAdminLeadRequestAsync } from '@/lib/leads/lead-auth';
 import { isRazorpayConfigured } from '@/config/payment';
 import { getIntegrationReadinessSnapshot } from '@/lib/config/integrations';
+import { getSreResilienceSnapshotAsync } from '@/lib/sre/resilience';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,7 +102,7 @@ export async function GET(request?: NextRequest) {
   const provided = request ? extractToken(request.headers) : '';
   const headerAuthorized =
     Boolean(provided) && configuredTokens.some((expected) => timingSafeCompare(provided, expected));
-  const sessionAuth = !headerAuthorized && request ? verifyAdminLeadRequest(request) : { authorized: false };
+  const sessionAuth = !headerAuthorized && request ? await verifyAdminLeadRequestAsync(request) : { authorized: false };
   const authorized =
     headerAuthorized || (sessionAuth.authorized && sessionAuth.role === 'admin');
 
@@ -119,13 +127,18 @@ export async function GET(request?: NextRequest) {
       failsafeCacheKeys,
       redisConfigured: isRedisConfigured(),
       redisBackend: getRedisBackend(),
+      redisNativePubSub: hasNativeRedisPubSub(),
       redisPingOk: await pingRedis(),
+      postgresConfigured: isPostgresConfigured(),
+      postgresPingOk: await pingPostgres(),
+      prescriptionStorageBackend: getPrescriptionStorageBackend(),
       mongoConfigured: Boolean(process.env.MONGODB_URI),
       razorpayConfigured:
         isRazorpayConfigured(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) &&
         isRazorpayConfigured(process.env.RAZORPAY_KEY_SECRET),
       webhookSecretConfigured: isRazorpayConfigured(process.env.RAZORPAY_WEBHOOK_SECRET),
       integrations: getIntegrationReadinessSnapshot(),
+      sre: await getSreResilienceSnapshotAsync(),
     },
     { status: 200, headers: NO_STORE_HEADERS }
   );

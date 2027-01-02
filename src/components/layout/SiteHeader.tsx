@@ -7,6 +7,7 @@ import { Menu, X, Phone, CalendarCheck, ChevronDown, Search } from "lucide-react
 import { siteConfig } from "@/config/site";
 import { NAV_ROUTES } from "@/config/nav-routes";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import LocaleSwitcher from "@/components/ui/LocaleSwitcher";
 
 const BookingForm = dynamic(() => import("@/components/forms/BookingForm"), { ssr: false });
 const Modal = dynamic(() => import("@/components/ui/Modal"), { ssr: false });
@@ -96,6 +97,7 @@ export default function SiteHeader() {
                   <Link prefetch={false} href={NAV_ROUTES.bloodTest} className="hover:text-pink-600 font-medium transition-colors block text-gray-600 text-sm text-left">Blood Tests</Link>
                   <Link prefetch={false} href={NAV_ROUTES.fullBodyCheckup} className="hover:text-pink-600 font-medium transition-colors block text-gray-600 text-sm text-left">Full Body Checkup</Link>
                   <Link prefetch={false} href={NAV_ROUTES.ultrasound} className="hover:text-pink-600 font-medium transition-colors block text-gray-600 text-sm text-left">Ultrasound / USG</Link>
+                  <Link prefetch={false} href={NAV_ROUTES.tools} className="hover:text-blue-700 font-bold transition-colors block text-blue-600 text-sm text-left pt-1 border-t border-gray-100">Clinical Tools &amp; Calculators</Link>
                 </div>
               </div>
               )}
@@ -194,6 +196,13 @@ export default function SiteHeader() {
               <Link prefetch={false} href={NAV_ROUTES.payOnline} className="py-4 border-b border-gray-100 text-indigo-700 font-bold" onClick={() => setIsOpen(false)}>
                 Pay Online (UPI / Bank)
               </Link>
+              <Link prefetch={false} href={NAV_ROUTES.tools} className="py-4 border-b border-gray-100 text-blue-700 font-bold" onClick={() => setIsOpen(false)}>
+                Clinical Tools &amp; Calculators
+              </Link>
+              <div className="py-4 border-b border-gray-100 flex items-center justify-between gap-2">
+                <span>Language</span>
+                <LocaleSwitcher variant="light" />
+              </div>
               <div className="py-4 border-b border-gray-100 flex items-center justify-between">
                 <span>Theme</span>
                 <ThemeToggle />

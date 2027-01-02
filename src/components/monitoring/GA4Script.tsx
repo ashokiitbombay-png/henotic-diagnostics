@@ -44,6 +44,8 @@ export default function GA4Script() {
     if (!w.gtag) {
       w.dataLayer = w.dataLayer || [];
       const gtag = function (..._args: unknown[]) {
+        // Google gtag.js requires native `IArguments` objects in dataLayer
+        // eslint-disable-next-line prefer-rest-params
         w.dataLayer!.push(arguments);
       };
       w.gtag = gtag;

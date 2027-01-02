@@ -29,6 +29,7 @@ import { GMC_PRODUCTS } from '@/config/gmc-products';
 import { LOCATION_DATABASE } from '@/config/locations';
 import { formatSlug } from '@/lib/utils';
 import { serviceLocationPath } from '@/lib/pseo/urls';
+import { matchMultilingualAliases } from '@/lib/i18n/search-aliases';
 
 export interface GlobalSearchResult {
   type: 'service' | 'location' | 'condition' | 'comparison' | 'doctor' | 'product' | 'page';
@@ -224,7 +225,20 @@ export default function GlobalSearchModal({ initialOpen = false }: { initialOpen
       }
     });
 
-    // 6. Pricing Hub shortcut
+    // 6. Multilingual Hindi/Marathi/colloquial aliases & /tools calculators
+    matchMultilingualAliases(q, 4).forEach((alias) => {
+      results.push({
+        type: 'page',
+        title: alias.label,
+        subtitle: alias.subtitle,
+        url: alias.url,
+        badge: alias.category,
+        icon: Sparkles,
+        score: 98,
+      });
+    });
+
+    // 7. Pricing Hub shortcut
     if ('pricing'.includes(q) || 'cost'.includes(q) || 'rate'.includes(q) || 'discount'.includes(q)) {
       results.push({
         type: 'page',
@@ -237,7 +251,16 @@ export default function GlobalSearchModal({ initialOpen = false }: { initialOpen
       });
     }
 
-    return results.sort((a, b) => b.score - a.score).slice(0, 8);
+    // Deduplicate by URL keeping highest score
+    const deduped = new Map<string, GlobalSearchResult>();
+    for (const r of results) {
+      const existing = deduped.get(r.url);
+      if (!existing || r.score > existing.score) {
+        deduped.set(r.url, r);
+      }
+    }
+
+    return Array.from(deduped.values()).sort((a, b) => b.score - a.score).slice(0, 8);
   }, [query, activeLocation]);
 
   const handleSelect = useCallback((url: string) => {

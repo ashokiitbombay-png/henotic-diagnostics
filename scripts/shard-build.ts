@@ -11,7 +11,7 @@ import { execSync } from 'child_process';
  */
 function parseShardArg(): { shardIndex: number; shardTotal: number } | null {
   const args = process.argv.slice(2);
-  let shardArg = args.find(arg => arg.startsWith('--shard='));
+  const shardArg = args.find(arg => arg.startsWith('--shard='));
 
   let value = '';
   if (shardArg) {

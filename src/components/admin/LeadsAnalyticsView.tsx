@@ -33,6 +33,7 @@ import {
 import type { LeadAnalyticsResult, LeadDateRange } from '@/lib/leads/lead-metrics';
 import type { BookingLead } from '@/lib/leads/lead-service';
 import LeadStatusBadgeCell from './LeadStatusBadgeCell';
+import { withCsrfHeaders } from '@/lib/auth/csrf-client';
 
 const SESSION_ADMIN_KEY = 'henotic_ops_admin_token';
 
@@ -88,6 +89,8 @@ function buildFilterQuery(params: {
 export function LeadsAnalyticsView() {
   const [token, setToken] = useState('');
   const [tokenInput, setTokenInput] = useState('');
+  const [totpCode, setTotpCode] = useState('');
+  const [totpRequired, setTotpRequired] = useState(false);
   const [showToken, setShowToken] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [authChecking, setAuthChecking] = useState(true);
@@ -113,7 +116,9 @@ export function LeadsAnalyticsView() {
   const [savedId, setSavedId] = useState<string | null>(null);
 
   const soundRef = useRef(soundEnabled);
-  soundRef.current = soundEnabled;
+  useEffect(() => {
+    soundRef.current = soundEnabled;
+  }, [soundEnabled]);
 
   useEffect(() => {
     let active = true;
@@ -284,10 +289,14 @@ export function LeadsAnalyticsView() {
       const res = await fetch('/api/leads/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: trimmed }),
+        body: JSON.stringify({
+          token: trimmed,
+          ...(totpCode.trim() ? { totpCode: totpCode.trim() } : {}),
+        }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.authenticated) {
+        if (data?.totpRequired) setTotpRequired(true);
         setError(
           data?.error ||
             'Invalid operations token. Check ADMIN_EXPORT_TOKEN, COORDINATOR_TOKEN, or PHLEBOTOMY_DISPATCH_TOKEN.',
@@ -297,6 +306,8 @@ export function LeadsAnalyticsView() {
 
       setViewerRole(String(data.role || ''));
       setTokenInput('');
+      setTotpCode('');
+      setTotpRequired(false);
       setToken('');
       setAuthenticated(true);
     } catch {
@@ -308,7 +319,11 @@ export function LeadsAnalyticsView() {
 
   const handleSignOut = async () => {
     try {
-      await fetch('/api/leads/session', { method: 'DELETE' });
+      await fetch('/api/leads/session', {
+        method: 'DELETE',
+        headers: withCsrfHeaders(),
+        credentials: 'same-origin',
+      });
     } catch {
       // ignore network error while clearing local state
     }
@@ -322,10 +337,10 @@ export function LeadsAnalyticsView() {
     try {
       const res = await fetch(`/api/leads/${encodeURIComponent(leadId)}`, {
         method: 'PATCH',
-        headers: {
+        headers: withCsrfHeaders({
           'Content-Type': 'application/json',
           ...authHeaders(),
-        },
+        }),
         body: JSON.stringify({ workflowStatus: newStatus }),
       });
       if (res.status === 401) {
@@ -352,10 +367,10 @@ export function LeadsAnalyticsView() {
     try {
       const res = await fetch(`/api/leads/${encodeURIComponent(leadId)}`, {
         method: 'PATCH',
-        headers: {
+        headers: withCsrfHeaders({
           'Content-Type': 'application/json',
           ...authHeaders(),
-        },
+        }),
         body: JSON.stringify({ assignedTo }),
       });
       if (res.status === 401) {
@@ -484,6 +499,28 @@ export function LeadsAnalyticsView() {
               Validated server-side and stored in an 8-hour HttpOnly signed session cookie.
             </p>
           </div>
+
+          {totpRequired && (
+            <div>
+              <label
+                htmlFor="leads-totp-code"
+                className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5"
+              >
+                2FA Authenticator Code (6 Digits)
+              </label>
+              <input
+                id="leads-totp-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="123456"
+                className="w-full px-4 py-3 rounded-xl border border-purple-300 bg-purple-50 text-sm font-mono tracking-widest outline-none focus:border-purple-600 focus:bg-white"
+              />
+            </div>
+          )}
 
           <button
             type="submit"

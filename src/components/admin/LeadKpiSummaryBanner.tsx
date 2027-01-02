@@ -75,11 +75,8 @@ export function LeadKpiSummaryBanner({ adminToken }: LeadKpiSummaryBannerProps) 
 
     let es: EventSource | null = null;
     try {
-      const streamUrl =
-        cookieAuthed || !token
-          ? '/api/leads/stream'
-          : `/api/leads/stream?token=${encodeURIComponent(token)}`;
-      es = new EventSource(streamUrl);
+      // Authenticate SSE strictly via HttpOnly session cookie (never expose token in URL).
+      es = new EventSource('/api/leads/stream');
       es.addEventListener('connected', () => setLiveConnected(true));
       const handleLiveUpdate = () => {
         fetchSummary(token);

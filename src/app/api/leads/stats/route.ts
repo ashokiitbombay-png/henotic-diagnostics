@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
-import { computeLeadAnalytics, type LeadDateRange } from '@/lib/leads/lead-metrics';
+import { verifyAdminLeadRequestAsync } from '@/lib/leads/lead-auth';
+import { computeLeadAnalyticsAsync, type LeadDateRange } from '@/lib/leads/lead-metrics';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -16,7 +16,7 @@ const VALID_RANGES = new Set<LeadDateRange>(['today', '7d', '30d', 'all', 'custo
  * `LeadKpiSummaryBanner` and `/admin/leads-dashboard`.
  */
 export async function GET(request: NextRequest) {
-  const auth = verifyAdminLeadRequest(request);
+  const auth = await verifyAdminLeadRequestAsync(request);
   if (!auth.authorized) {
     return NextResponse.json(
       { error: 'Unauthorized lead analytics access.' },
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   const rawLimit = Number(sp.get('limit') || '200');
   const limit = Number.isFinite(rawLimit) ? rawLimit : 200;
 
-  const analytics = computeLeadAnalytics({
+  const analytics = await computeLeadAnalyticsAsync({
     range,
     from: sp.get('from') || undefined,
     to: sp.get('to') || undefined,

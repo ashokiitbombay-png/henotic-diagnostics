@@ -17,8 +17,14 @@ import {
   ClipboardList,
   MessageCircle,
   ExternalLink,
+  Eye,
+  TrendingUp,
+  TrendingDown,
+  Minus,
   X,
 } from 'lucide-react';
+import LocaleSwitcher from '@/components/ui/LocaleSwitcher';
+import { useLocale } from '@/providers/LocaleProvider';
 
 /* ═══════════════════════════════════════════════════════════════════════════════
    Types
@@ -183,6 +189,81 @@ function OTPInput({ value, onChange }: { value: string; onChange: (val: string) 
   );
 }
 
+interface BiomarkerTrendPoint {
+  date: string;
+  value: number;
+  flag: 'low' | 'normal' | 'high';
+  reportId: string;
+}
+
+interface BiomarkerTrendSeries {
+  code: string;
+  name: string;
+  unit: string;
+  refLow?: number;
+  refHigh?: number;
+  latestValue: number;
+  latestFlag: 'low' | 'normal' | 'high';
+  delta: number | null;
+  direction: 'up' | 'down' | 'stable';
+  points: BiomarkerTrendPoint[];
+}
+
+function BiomarkerSparkline({ series }: { series: BiomarkerTrendSeries }) {
+  const width = 160;
+  const height = 40;
+  const pad = 6;
+  const values = series.points.map((p) => p.value);
+  const minVal = Math.min(...values, series.refLow ?? values[0]);
+  const maxVal = Math.max(...values, series.refHigh ?? values[0]);
+  const range = Math.max(maxVal - minVal, 1);
+
+  const toX = (i: number) =>
+    series.points.length === 1
+      ? width / 2
+      : pad + (i / (series.points.length - 1)) * (width - pad * 2);
+  const toY = (v: number) => height - pad - ((v - minVal) / range) * (height - pad * 2);
+
+  const polyline = series.points.map((p, i) => `${toX(i).toFixed(1)},${toY(p.value).toFixed(1)}`).join(' ');
+  const strokeColor =
+    series.latestFlag === 'high' ? '#e11d48' : series.latestFlag === 'low' ? '#d97706' : '#059669';
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-label={`${series.name} trend chart`}
+      className="overflow-visible"
+    >
+      {series.refLow !== undefined && series.refHigh !== undefined && (
+        <rect
+          x={pad}
+          y={toY(series.refHigh)}
+          width={width - pad * 2}
+          height={Math.max(2, toY(series.refLow) - toY(series.refHigh))}
+          fill="#d1fae5"
+          opacity={0.55}
+          rx={2}
+        />
+      )}
+      {series.points.length > 1 && (
+        <polyline fill="none" stroke={strokeColor} strokeWidth="2.2" strokeLinecap="round" points={polyline} />
+      )}
+      {series.points.map((p, i) => (
+        <circle
+          key={`${p.reportId}-${i}`}
+          cx={toX(i)}
+          cy={toY(p.value)}
+          r={3.2}
+          fill={p.flag === 'high' ? '#e11d48' : p.flag === 'low' ? '#d97706' : '#059669'}
+        />
+      ))}
+    </svg>
+  );
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════════
    Main Page Component
    ═══════════════════════════════════════════════════════════════════════════════ */
@@ -194,6 +275,8 @@ export default function ReportPortalPage() {
   const [instantRequestReady, setInstantRequestReady] = useState(false);
   const [otp, setOtp] = useState('');
   const [reports, setReports] = useState<Report[]>([]);
+  const [biomarkerTrends, setBiomarkerTrends] = useState<BiomarkerTrendSeries[]>([]);
+  const [previewReport, setPreviewReport] = useState<Report | null>(null);
   const [whatsappDeskUrl, setWhatsappDeskUrl] = useState('');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -277,7 +360,11 @@ export default function ReportPortalPage() {
 
       if (data.verified) {
         const list: Report[] = Array.isArray(data.reports) ? data.reports : [];
+        const trends: BiomarkerTrendSeries[] = Array.isArray(data.biomarkerTrends)
+          ? data.biomarkerTrends
+          : [];
         setReports(list);
+        setBiomarkerTrends(trends);
         setWhatsappDeskUrl(
           data.whatsappDeskUrl || buildClientReportDeskWhatsAppUrl({ phone }),
         );
@@ -344,6 +431,7 @@ export default function ReportPortalPage() {
     return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   };
 
+  const { locale, t } = useLocale();
   return (
     <div className="min-h-screen mt-[80px]">
 
@@ -359,10 +447,13 @@ export default function ReportPortalPage() {
         <div className="absolute top-20 right-0 w-[300px] h-[300px] bg-[#b06ab3]/10 rounded-full blur-[100px] pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl mx-auto">
-          {/* Badge */}
-          <span className="inline-flex items-center gap-2 py-2 px-5 rounded-full bg-blue-100/80 backdrop-blur text-[#4568dc] font-extrabold text-xs tracking-widest uppercase mb-8 shadow-sm border border-blue-200/50">
-            <Lock size={14} /> Secure Patient Portal
-          </span>
+          {/* Badge & Language Switcher */}
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
+            <span className="inline-flex items-center gap-2 py-2 px-5 rounded-full bg-blue-100/80 backdrop-blur text-[#4568dc] font-extrabold text-xs tracking-widest uppercase shadow-sm border border-blue-200/50">
+              <Lock size={14} /> {locale === 'en' ? 'Secure Patient Portal' : t('reportsPortalTitle')}
+            </span>
+            <LocaleSwitcher variant="light" />
+          </div>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 tracking-tight mb-6">
             Access Your{' '}
@@ -372,8 +463,15 @@ export default function ReportPortalPage() {
           </h1>
 
           <p className="text-lg md:text-xl text-slate-600 font-medium max-w-2xl mx-auto leading-relaxed">
-            View and download your diagnostic reports securely. Your medical data is protected with end-to-end encryption.
+            {locale === 'en'
+              ? 'View and download your diagnostic reports securely. Your medical data is protected with end-to-end encryption.'
+              : t('reportsPortalSubtitle')}
           </p>
+          {locale !== 'en' && (
+            <p className="mt-3 text-xs font-bold text-[#4568dc]">
+              {t('reportsQuickAssist')}
+            </p>
+          )}
         </div>
       </section>
 
@@ -715,6 +813,17 @@ export default function ReportPortalPage() {
 
                             {report.status === 'Ready' ? (
                               <>
+                                {report.hasFile && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewReport(report)}
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3 py-2 text-xs font-extrabold text-white transition cursor-pointer"
+                                    title="Preview report PDF"
+                                  >
+                                    <Eye size={14} />
+                                    Preview
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   disabled={downloadingId === report.id}
@@ -757,10 +866,74 @@ export default function ReportPortalPage() {
                   </div>
                 )}
 
+                {biomarkerTrends.length > 0 && (
+                  <div className="space-y-3 pt-2">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-base font-extrabold text-slate-900">
+                        Longitudinal Biomarker Trends
+                      </h3>
+                      <span className="text-[11px] font-bold text-slate-500">
+                        Green band = reference range
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {biomarkerTrends.map((series) => (
+                        <div
+                          key={series.code}
+                          className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs flex flex-col gap-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="text-xs font-black text-slate-900">{series.name}</p>
+                              <p className="text-[11px] font-semibold text-slate-500">
+                                {series.refLow !== undefined || series.refHigh !== undefined
+                                  ? `Ref: ${series.refLow ?? '–'} – ${series.refHigh ?? '–'} ${series.unit}`
+                                  : series.code}
+                              </p>
+                            </div>
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                                series.latestFlag === 'high'
+                                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  : series.latestFlag === 'low'
+                                    ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              }`}
+                            >
+                              {series.latestFlag}
+                            </span>
+                          </div>
+                          <div className="flex items-end justify-between gap-2">
+                            <div>
+                              <span className="text-xl font-black text-slate-900">
+                                {series.latestValue}
+                              </span>{' '}
+                              <span className="text-xs font-bold text-slate-500">{series.unit}</span>
+                              {series.delta !== null && (
+                                <span className="ml-2 inline-flex items-center gap-0.5 text-[11px] font-bold text-slate-600">
+                                  {series.direction === 'up' ? (
+                                    <TrendingUp size={12} />
+                                  ) : series.direction === 'down' ? (
+                                    <TrendingDown size={12} />
+                                  ) : (
+                                    <Minus size={12} />
+                                  )}
+                                  {series.delta > 0 ? `+${series.delta}` : series.delta}
+                                </span>
+                              )}
+                            </div>
+                            <BiomarkerSparkline series={series} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Back button */}
                 <button
                   type="button"
-                  onClick={() => { setStep(1); setPhone(''); setOtp(''); setReports([]); setInstantRequestReady(false); setError(''); }}
+                  onClick={() => { setStep(1); setPhone(''); setOtp(''); setReports([]); setBiomarkerTrends([]); setPreviewReport(null); setInstantRequestReady(false); setError(''); }}
                   className="w-full text-sm font-bold text-slate-500 hover:text-[#4568dc] transition-colors cursor-pointer"
                 >
                   ← Check another number
@@ -790,6 +963,50 @@ export default function ReportPortalPage() {
           </div>
         </div>
       </section>
+
+      {/* Inline PDF Preview Modal */}
+      {previewReport && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`PDF preview for ${previewReport.testName}`}
+        >
+          <div className="w-full max-w-4xl h-[85vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-sm font-black text-slate-900 truncate">
+                  {previewReport.testName}
+                </h3>
+                <p className="text-[11px] font-mono text-slate-500">{previewReport.id}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleDownloadReport(previewReport)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer"
+                >
+                  <Download size={13} />
+                  Download
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewReport(null)}
+                  aria-label="Close report preview"
+                  className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+            <iframe
+              src={`${previewReport.downloadUrl}&inline=1`}
+              title={`Diagnostic Report PDF Preview - ${previewReport.testName}`}
+              className="flex-1 w-full bg-slate-100"
+            />
+          </div>
+        </div>
+      )}
 
       {/* Slide-up keyframe for toast */}
       <style jsx>{`

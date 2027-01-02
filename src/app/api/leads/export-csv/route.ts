@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireStaff } from '@/lib/auth';
+import { requireStaffAsync } from '@/lib/auth';
 import { buildLeadsCsv, filterLeads, type LeadDateRange } from '@/lib/leads/lead-metrics';
-import { getAllMergedLeads } from '@/lib/leads/lead-service';
-import { recordStaffAuditLog } from '@/lib/leads/audit-log';
+import { getAllMergedLeadsAsync } from '@/lib/leads/lead-service';
+import { recordStaffAuditLogAsync } from '@/lib/leads/audit-log';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -14,7 +14,7 @@ const VALID_RANGES = new Set<LeadDateRange>(['today', '7d', '30d', 'all', 'custo
  * Neutralizes spreadsheet formula injection and records every export in `StaffAuditLogs`.
  */
 export async function GET(request: NextRequest) {
-  const guard = requireStaff(request, ['admin', 'front_desk_coordinator']);
+  const guard = await requireStaffAsync(request, ['admin', 'front_desk_coordinator']);
   if (!guard.ok) {
     return guard.response;
   }
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   const rawRange = (sp.get('range') || 'all').toLowerCase() as LeadDateRange;
   const range: LeadDateRange = VALID_RANGES.has(rawRange) ? rawRange : 'all';
 
-  const filtered = filterLeads(getAllMergedLeads(), {
+  const filtered = filterLeads(await getAllMergedLeadsAsync(), {
     range,
     from: sp.get('from') || undefined,
     to: sp.get('to') || undefined,
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
     q: sp.get('q') || undefined,
   });
 
-  recordStaffAuditLog({
+  await recordStaffAuditLogAsync({
     request,
     actorRole: guard.role,
     action: 'export_leads_csv',

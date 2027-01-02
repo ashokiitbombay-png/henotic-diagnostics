@@ -233,7 +233,7 @@ function allGuideSlugs(): string[] {
 
 function buildCoreEntries(): UrlEntry[] {
   const staticRoutes = [
-    '/', '/services', '/locations', '/pricing', '/pay-online', '/city', '/doctors', '/conditions',
+    '/', '/services', '/locations', '/pricing', '/tools', '/pay-online', '/city', '/doctors', '/conditions',
     '/compare', '/guides', '/blog', '/about-us', '/contact', '/gallery', '/leadership',
     '/booking-system', '/video/corporate-overview', '/privacy', '/terms',
     '/cancellation-policy', '/delivery-policy', '/grievance-policy',
@@ -243,7 +243,7 @@ function buildCoreEntries(): UrlEntry[] {
     loc: absoluteUrl(route),
     lastmod: SITEMAP_LASTMOD,
     changefreq: 'weekly',
-    priority: route === '/' ? 1.0 : ['/services', '/locations', '/city'].includes(route) ? 0.9 : ['/pricing', '/pay-online'].includes(route) ? 0.8 : 0.7,
+    priority: route === '/' ? 1.0 : ['/services', '/locations', '/city'].includes(route) ? 0.9 : route === '/tools' ? 0.85 : ['/pricing', '/pay-online'].includes(route) ? 0.8 : 0.7,
   }));
 
   const blogRedirectMap = blogRedirects as Record<string, string>;

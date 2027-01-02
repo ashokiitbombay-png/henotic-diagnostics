@@ -26,6 +26,8 @@ export default function ClarityScript() {
       const clarityId = resolveClarityId();
 
       (function (c: any, l: Document, a: string, r: string, i: string) {
+        // Vendor queue stub intentionally forwards native `arguments` object
+        // eslint-disable-next-line prefer-rest-params
         c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
         const t = l.createElement(r) as HTMLScriptElement;
         t.async = true;

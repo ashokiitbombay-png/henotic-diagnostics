@@ -14,6 +14,14 @@ on:
         options:
           - main
           - experiment-pseo-routing
+      deploy_payload:
+        description: 'Force Payload CMS rebuild & reload'
+        type: boolean
+        default: false
+      sync_governance:
+        description: 'Force governance seed sync to Payload CMS'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-gcp-vm
@@ -23,20 +31,98 @@ jobs:
   deploy:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DEPLOY_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || github.event.workflow_run.head_branch || 'main' }}
+      DEPLOY_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+      DEPLOY_PAYLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_payload && 'true' || 'false' }}
+      SYNC_GOVERNANCE: ${{ github.event_name == 'workflow_dispatch' && inputs.sync_governance && 'true' || 'false' }}
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        env:
-          DEPLOY_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || github.event.workflow_run.head_branch || 'main' }}
-          DEPLOY_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+      - name: Checkout target ref
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.GCP_VM_IP }}
-          username: ${{ secrets.GCP_VM_USER }}
-          key: ${{ secrets.GCP_SSH_KEY }}
-          envs: DEPLOY_BRANCH,DEPLOY_SHA
-          script_stop: true
-          command_timeout: 20m
-          script: |
+          ref: ${{ env.DEPLOY_SHA || env.DEPLOY_BRANCH }}
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Configure ephemeral SSH key
+        env:
+          GCP_SSH_KEY: ${{ secrets.GCP_SSH_KEY }}
+          GCP_VM_IP: ${{ secrets.GCP_VM_IP }}
+        run: |
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$GCP_SSH_KEY" > "$HOME/.ssh/id_deploy"
+          chmod 600 "$HOME/.ssh/id_deploy"
+          ssh-keyscan -H "$GCP_VM_IP" >> "$HOME/.ssh/known_hosts" 2>/dev/null || true
+
+      - name: Fetch public NEXT_PUBLIC_* env flags from VM (no secrets printed)
+        env:
+          GCP_VM_IP: ${{ secrets.GCP_VM_IP }}
+          GCP_VM_USER: ${{ secrets.GCP_VM_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/id_deploy" -o StrictHostKeyChecking=accept-new "${GCP_VM_USER}@${GCP_VM_IP}" \
+            "grep -E '^NEXT_PUBLIC_[A-Z0-9_]+=' /var/www/henotic-diagnostics/.env.local || true" \
+            > .env.production.local
+          if ! grep -q '^NEXT_PUBLIC_SITE_URL=' .env.production.local; then
+            echo 'NEXT_PUBLIC_SITE_URL=https://www.henoticdiagnostics.com' >> .env.production.local
+          fi
+          echo "Fetched public build keys (names only):"
+          cut -d= -f1 .env.production.local | sort
+
+      - name: Restore Next.js Build Cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-deploy-nextjs-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            ${{ runner.os }}-deploy-nextjs-${{ hashFiles('**/package-lock.json') }}-
+
+      - name: Install dependencies & build standalone release on CI runner
+        run: |
+          set -euo pipefail
+          npm ci
+          NODE_OPTIONS="--max-old-space-size=4096" NEXT_TELEMETRY_DISABLED=1 npm run build
+          rm -rf .next/standalone/public
+          cp -r public .next/standalone/public
+          mkdir -p .next/standalone/.next
+          rm -rf .next/standalone/.next/static
+          cp -r .next/static .next/standalone/.next/static
+          if [[ -f "src/lib/wordpress/failsafe-cache.json" && ! -f ".next/standalone/src/lib/wordpress/failsafe-cache.json" ]]; then
+            mkdir -p .next/standalone/src/lib/wordpress
+            cp "src/lib/wordpress/failsafe-cache.json" ".next/standalone/src/lib/wordpress/failsafe-cache.json"
+          fi
+          if [[ -d "src/config/llms" ]]; then
+            mkdir -p .next/standalone/src/config/llms
+            cp -r src/config/llms/* .next/standalone/src/config/llms/
+          fi
+          tar -czf /tmp/henotic-standalone.tar.gz -C .next/standalone .
+          ls -lh /tmp/henotic-standalone.tar.gz
+
+      - name: Upload standalone tarball to VM
+        env:
+          GCP_VM_IP: ${{ secrets.GCP_VM_IP }}
+          GCP_VM_USER: ${{ secrets.GCP_VM_USER }}
+        run: |
+          set -euo pipefail
+          scp -i "$HOME/.ssh/id_deploy" -o StrictHostKeyChecking=accept-new \
+            /tmp/henotic-standalone.tar.gz \
+            "${GCP_VM_USER}@${GCP_VM_IP}:/tmp/henotic-standalone.tar.gz"
+
+      - name: Activate prebuilt release on GCP VM
+        env:
+          GCP_VM_IP: ${{ secrets.GCP_VM_IP }}
+          GCP_VM_USER: ${{ secrets.GCP_VM_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/id_deploy" -o StrictHostKeyChecking=accept-new \
+            "${GCP_VM_USER}@${GCP_VM_IP}" \
+            "DEPLOY_BRANCH='${DEPLOY_BRANCH}' DEPLOY_SHA='${DEPLOY_SHA}' DEPLOY_PAYLOAD='${DEPLOY_PAYLOAD}' SYNC_GOVERNANCE='${SYNC_GOVERNANCE}' bash -s" <<'REMOTE'
             set -euo pipefail
             APP_DIR="/var/www/henotic-diagnostics"
             cd "$APP_DIR"
@@ -49,8 +135,6 @@ jobs:
               "$APP_DIR/current/.next/server/app/services" \
               "$HOME/.npm" /var/cache/nginx/henotic /var/log/pm2 2>/dev/null || true
 
-            # Always reclaim unreferenced build intermediates, npm caches & crashed git lock/pack/0-byte files before git fetch
-            # (Live PM2 workers run from $APP_DIR/current/.next, never from $APP_DIR/.next)
             rm -rf "$APP_DIR/.next" "$HOME/.npm/_cacache" "$HOME/.npm/_logs" 2>/dev/null || true
             rm -f "$APP_DIR/.git/index.lock" "$APP_DIR/.git/FETCH_HEAD.lock" "$APP_DIR/.git/objects/pack/tmp_"* 2>/dev/null || true
             find "$APP_DIR/.git/objects" -type f -empty -delete 2>/dev/null || true
@@ -118,6 +202,7 @@ jobs:
               df -Pi "$APP_DIR" / || true
             fi
 
+            PREV_SHA="$(git rev-parse HEAD)"
             git fetch --prune origin "$DEPLOY_BRANCH"
             git checkout "$DEPLOY_BRANCH"
             if [ -n "${DEPLOY_SHA:-}" ]; then
@@ -125,5 +210,36 @@ jobs:
             else
               git reset --hard FETCH_HEAD
             fi
+            NEW_SHA="$(git rev-parse HEAD)"
+
             chmod +x deploy/gcp-vm/*.sh
-            ./deploy/gcp-vm/deploy.sh
+            ./deploy/gcp-vm/deploy.sh --prebuilt /tmp/henotic-standalone.tar.gz
+
+            PAYLOAD_CHANGED=false
+            PARTNERS_CHANGED=false
+            if [[ "$PREV_SHA" != "$NEW_SHA" ]]; then
+              if git diff --name-only "$PREV_SHA" "$NEW_SHA" | grep -q '^payload-cms/'; then
+                PAYLOAD_CHANGED=true
+              fi
+              if git diff --name-only "$PREV_SHA" "$NEW_SHA" | grep -q '^src/config/certified-partners\.ts$'; then
+                PARTNERS_CHANGED=true
+              fi
+            fi
+
+            if [[ "$DEPLOY_PAYLOAD" == "true" || "$PAYLOAD_CHANGED" == "true" ]]; then
+              echo "🔄 Deploying Payload CMS (triggered by change or manual dispatch)..."
+              if [[ "$SYNC_GOVERNANCE" == "true" || "$PARTNERS_CHANGED" == "true" ]]; then
+                ./deploy/gcp-vm/deploy-payload.sh --sync-governance
+              else
+                ./deploy/gcp-vm/deploy-payload.sh
+              fi
+            elif [[ "$SYNC_GOVERNANCE" == "true" || "$PARTNERS_CHANGED" == "true" ]]; then
+              echo "🔄 Syncing governance records to live Payload CMS..."
+              ./node_modules/.bin/tsx --env-file=.env.local scripts/payload-seed-governance.ts --apply
+            fi
+          REMOTE
+
+      - name: Cleanup ephemeral SSH key and build artifacts
+        if: always()
+        run: |
+          rm -f "$HOME/.ssh/id_deploy" /tmp/henotic-standalone*.tar.gz .env.production.local

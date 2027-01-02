@@ -6,6 +6,33 @@ RELEASES_DIR="$APP_DIR/.live-releases"
 CURRENT_LINK="$APP_DIR/current"
 DATA_DIR="$APP_DIR/data"
 KEEP_RELEASES=2
+PREBUILT_TARBALL=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --prebuilt)
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "❌ --prebuilt requires a tarball path." >&2
+        exit 1
+      fi
+      PREBUILT_TARBALL="$2"
+      shift 2
+      ;;
+    --prebuilt=*)
+      PREBUILT_TARBALL="${1#--prebuilt=}"
+      if [[ -z "$PREBUILT_TARBALL" ]]; then
+        echo "❌ --prebuilt requires a tarball path." >&2
+        exit 1
+      fi
+      shift
+      ;;
+    *)
+      echo "❌ Unknown argument: $1" >&2
+      echo "Usage: $0 [--prebuilt <tarball_path>]" >&2
+      exit 1
+      ;;
+  esac
+done
 
 cd "$APP_DIR"
 mkdir -p "$RELEASES_DIR" "$DATA_DIR"
@@ -65,8 +92,34 @@ done
 # Clean any leftover build artifacts from prior interrupted builds before installing & rebuilding
 rm -rf "$APP_DIR/.next" || true
 
-echo "📦 Installing production & build dependencies..."
-NODE_ENV=development npm ci
+LOCKFILE_HASH_FILE="$APP_DIR/.vm-lockfile.sha256"
+CURRENT_LOCKFILE_HASH=""
+if [[ -f "$APP_DIR/package-lock.json" ]]; then
+  CURRENT_LOCKFILE_HASH="$(sha256sum "$APP_DIR/package-lock.json" | awk '{print $1}')"
+fi
+
+if [[ -n "$PREBUILT_TARBALL" ]]; then
+  if [[ ! -s "$PREBUILT_TARBALL" ]]; then
+    echo "❌ Prebuilt tarball missing or empty: $PREBUILT_TARBALL" >&2
+    exit 1
+  fi
+  STORED_LOCKFILE_HASH="$(cat "$LOCKFILE_HASH_FILE" 2>/dev/null || true)"
+  if [[ ! -x "$APP_DIR/node_modules/.bin/tsx" || "$CURRENT_LOCKFILE_HASH" != "$STORED_LOCKFILE_HASH" ]]; then
+    echo "📦 Syncing VM worker dependencies (tsx missing or package-lock.json changed)..."
+    NODE_ENV=development npm ci
+    if [[ -n "$CURRENT_LOCKFILE_HASH" ]]; then
+      printf '%s\n' "$CURRENT_LOCKFILE_HASH" > "$LOCKFILE_HASH_FILE"
+    fi
+  else
+    echo "⚡ VM worker dependencies up to date — skipping npm ci for prebuilt deploy"
+  fi
+else
+  echo "📦 Installing production & build dependencies..."
+  NODE_ENV=development npm ci
+  if [[ -n "$CURRENT_LOCKFILE_HASH" ]]; then
+    printf '%s\n' "$CURRENT_LOCKFILE_HASH" > "$LOCKFILE_HASH_FILE"
+  fi
+fi
 
 # Purge stale Payload CMS JSON cached in Redis (wp:payload:*) before Next.js build so SSG/warm fetches read fresh CMS data
 if [[ -n "${REDIS_URL:-}" ]] && command -v redis-cli >/dev/null 2>&1; then
@@ -88,18 +141,35 @@ if [[ -n "${REDIS_URL:-}" ]] && command -v redis-cli >/dev/null 2>&1; then
   fi
 fi
 
-echo "🏗️ Building Next.js standalone production bundle..."
-NODE_OPTIONS="--max-old-space-size=4096" NEXT_TELEMETRY_DISABLED=1 npm run build
+if [[ -n "$PREBUILT_TARBALL" ]]; then
+  echo "📦 Extracting prebuilt standalone release from $PREBUILT_TARBALL..."
+  mkdir -p .next/standalone
+  tar -xzf "$PREBUILT_TARBALL" -C .next/standalone
+  if [[ ! -f ".next/standalone/server.js" ]]; then
+    echo "❌ Extracted prebuilt tarball is missing .next/standalone/server.js!" >&2
+    exit 1
+  fi
+  if [[ ! -d ".next/standalone/public" ]]; then
+    cp -r public .next/standalone/public
+  fi
+  if [[ ! -d ".next/standalone/.next/static" ]]; then
+    echo "❌ Extracted prebuilt tarball is missing .next/standalone/.next/static!" >&2
+    exit 1
+  fi
+else
+  echo "🏗️ Building Next.js standalone production bundle..."
+  NODE_OPTIONS="--max-old-space-size=4096" NEXT_TELEMETRY_DISABLED=1 npm run build
 
-echo "📂 Copying public assets and static chunks into standalone bundle..."
-rm -rf .next/standalone/public
-cp -r public .next/standalone/public
+  echo "📂 Copying public assets and static chunks into standalone bundle..."
+  rm -rf .next/standalone/public
+  cp -r public .next/standalone/public
+
+  mkdir -p .next/standalone/.next
+  rm -rf .next/standalone/.next/static
+  cp -r .next/static .next/standalone/.next/static
+fi
 
 PREV_RELEASE="$(readlink -f "$CURRENT_LINK" 2>/dev/null || true)"
-
-mkdir -p .next/standalone/.next
-rm -rf .next/standalone/.next/static
-cp -r .next/static .next/standalone/.next/static
 
 OWN_MANIFEST="$APP_DIR/.next/standalone/.next/static/.own-static-manifest"
 : > "$OWN_MANIFEST"
@@ -199,8 +269,11 @@ cp "$APP_DIR/.env.local" "$RELEASE_DIR/.env.local"
 chmod 600 "$RELEASE_DIR/.env.local"
 ln -sfn "$RELEASE_DIR" "$CURRENT_LINK"
 
-# Purge leftover .next build cache & npm download cache immediately (live PM2 runs from $CURRENT_LINK)
+# Purge leftover .next build cache, prebuilt tarball & npm download cache immediately (live PM2 runs from $CURRENT_LINK)
 rm -rf "$APP_DIR/.next" "$HOME/.npm/_cacache" "$HOME/.npm/_logs" 2>/dev/null || true
+if [[ -n "$PREBUILT_TARBALL" ]]; then
+  rm -f "$PREBUILT_TARBALL" 2>/dev/null || true
+fi
 
 if pm2 describe henotic-web >/dev/null 2>&1; then
   echo "♻️ Reloading PM2 cluster (henotic-web)..."
@@ -274,7 +347,7 @@ if (( ${#RELEASES[@]} > KEEP_RELEASES )); then
 fi
 
 echo "🧹 Enforcing ISR disk-cache cap, 10-minute prune cron & daily lead backup cron..."
-chmod +x "$APP_DIR/deploy/gcp-vm/prune-isr-cache.sh" "$APP_DIR/deploy/gcp-vm/backup-leads.sh" || true
+chmod +x "$APP_DIR/deploy/gcp-vm/prune-isr-cache.sh" "$APP_DIR/deploy/gcp-vm/backup-leads.sh" "$APP_DIR/deploy/gcp-vm/verify-pg-backup.sh" "$APP_DIR/deploy/gcp-vm/sre-watchdog.sh" || true
 
 ensure_cron_job() {
   local marker="$1"
@@ -346,7 +419,12 @@ if command -v crontab >/dev/null 2>&1; then
   ensure_cron_job "backup-leads.sh" "30 2 * * * /var/www/henotic-diagnostics/deploy/gcp-vm/backup-leads.sh >> /var/log/pm2/backup-leads.log 2>&1"
   ensure_cron_job "backup-postgres.sh" "0 3 * * * /var/www/henotic-diagnostics/deploy/gcp-vm/backup-postgres.sh >> /var/log/pm2/backup-postgres.log 2>&1"
   ensure_cron_job "src/workers/build-coverage.ts" "5 3 * * * cd /var/www/henotic-diagnostics && LEAD_DATA_DIR=/var/www/henotic-diagnostics/data ./node_modules/.bin/tsx --env-file=.env.local src/workers/build-coverage.ts >> /var/log/pm2/worker-coverage.log 2>&1"
+  ensure_cron_job "src/workers/run-quality-gate.ts" "15 3 * * * cd /var/www/henotic-diagnostics && LEAD_DATA_DIR=/var/www/henotic-diagnostics/data ./node_modules/.bin/tsx --env-file=.env.local src/workers/run-quality-gate.ts --source=auto --write-snapshot >> /var/log/pm2/worker-quality-gate.log 2>&1"
   ensure_cron_job "src/workers/check-partner-expiry.ts" "30 3 * * * cd /var/www/henotic-diagnostics && LEAD_DATA_DIR=/var/www/henotic-diagnostics/data ./node_modules/.bin/tsx --env-file=.env.local src/workers/check-partner-expiry.ts >> /var/log/pm2/worker-partner-expiry.log 2>&1"
+  ensure_cron_job "verify-pg-backup.sh" "35 3 * * * /var/www/henotic-diagnostics/deploy/gcp-vm/verify-pg-backup.sh >> /var/log/pm2/verify-pg-backup.log 2>&1"
+  ensure_cron_job "src/workers/purge-expired-prescriptions.ts" "45 3 * * * cd /var/www/henotic-diagnostics && LEAD_DATA_DIR=/var/www/henotic-diagnostics/data ./node_modules/.bin/tsx --env-file=.env.local src/workers/purge-expired-prescriptions.ts --apply >> /var/log/pm2/worker-rx-purge.log 2>&1"
+  ensure_cron_job "src/workers/retry-webhooks.ts" "*/5 * * * * cd /var/www/henotic-diagnostics && LEAD_DATA_DIR=/var/www/henotic-diagnostics/data ./node_modules/.bin/tsx --env-file=.env.local src/workers/retry-webhooks.ts >> /var/log/pm2/worker-webhooks.log 2>&1"
+  ensure_cron_job "sre-watchdog.sh" "*/5 * * * * /var/www/henotic-diagnostics/deploy/gcp-vm/sre-watchdog.sh >> /var/log/pm2/sre-watchdog.log 2>&1"
 fi
 
 # Sync live Nginx cache directives safely without disturbing Certbot 443 TLS config, flush stale proxy cache, and purge Cloudflare if configured
@@ -460,7 +538,7 @@ if [[ -n "$SAMPLE_CSS_PATH" ]]; then
 fi
 
 echo "🔥 Warming loopback Nginx cache on key core & DEXA routes (8081 + 443)..."
-for warm_path in / /sitemap /services /about-us /contact /pricing /pay-online /locations /doctors /llms.txt /llms-full.txt /city/mumbai /sitemaps/core.xml /sitemaps/services-ct-scans.xml /sitemaps/services-pet-ct-scans.xml /sitemaps/services-mri-services.xml /sitemaps/services-cardiology.xml /sitemaps/services-liver-fibroscan.xml /sitemaps/services-genomic-sequencing.xml /sitemaps/services-microbiome-testing.xml /sitemaps/services-urology-tests.xml /services/ct-scans /services/ct-scans/ct-scan /services/ct-scans/hrct-chest/navi-mumbai/kharghar /services/ct-scans/ct-brain/pune/ravet /services/pet-ct-scans /services/pet-ct-scans/pet-ct /services/pet-ct-scans/psma-pet-scan/navi-mumbai/kharghar /services/pet-ct-scans/dtpa-scan/pune/ravet /api/schema/pet-ct-scans /guides/digital-tof-pet-ct-vs-spect-gamma-vs-ct-mri /services/cardiology /services/cardiology/2d-echo /services/cardiology/interventional-cardiology /services/cardiology/interventional-cardiology/coronary-angioplasty /api/schema/interventional-cardiology /sitemaps/services-interventional-cardiology.xml /guides/coronary-angioplasty-vs-stenting-vs-ffr-ivus-tavr-guide /guides/ecg-vs-2d-echo-vs-tmt-vs-holter-cardiac-test-guide /services/liver-health /services/liver-health/liver-fibrosis-assessment /services/liver-health/liver-fibrosis-assessment/liver-fibroscan /api/schema/liver-fibroscan /guides/fibroscan-vs-liver-ultrasound-vs-lft-fatty-liver-guide /services/genomic-sequencing /services/genomic-sequencing/whole-genome-sequencing /services/microbiome-testing /services/microbiome-testing/16s-rrna-sequencing /services/urology-tests /services/urology-tests/uroflowmetry /services/bone-health /services/bone-health/dexa-bone-scan /services/bone-health/osteoporosis-screening /services/bone-health/dexa-scan-body-fat /services/bone-health/dexa-bone-scan/mumbai /services/bone-health/dexa-bone-scan/navi-mumbai /services/bone-health/dexa-bone-scan/prabhadevi /services/mri-services /services/mri-services/mri-scan /sitemap-mri-scans.xml /services/health-checkups /services/health-checkups/full-body-checkup /services/health-checkups/master-health-checkup /services/health-checkups/full-body-checkup/mumbai /services/health-checkups/full-body-checkup/navi-mumbai /services/ultrasound-sonography /services/ultrasound-sonography/ultrasound-scan /services/ultrasound-sonography/ultrasound-scan/mumbai /services/ultrasound-sonography/ultrasound-scan/navi-mumbai /services/ultrasound-sonography/ultrasound-scan/kharghar /services/pregnancy-fetal-medicine /services/pregnancy-fetal-medicine/pregnancy-sonography /services/pregnancy-fetal-medicine/pregnancy-sonography/mumbai /services/pregnancy-fetal-medicine/pregnancy-sonography/navi-mumbai /services/pregnancy-fetal-medicine/pregnancy-sonography/kharghar /services/doppler-studies /services/doppler-studies/color-doppler /services/doppler-studies/color-doppler/mumbai /services/doppler-studies/color-doppler/navi-mumbai /services/doppler-studies/color-doppler/kharghar /services/diagnostic-services /services/diagnostic-services/diagnostic-center /services/diagnostic-services/diagnostic-center/mumbai /services/diagnostic-services/diagnostic-center/navi-mumbai /services/diagnostic-services/diagnostic-center/kharghar /services/pathology-lab-tests /services/pathology-lab-tests/blood-test /services/pathology-lab-tests/blood-test/mumbai /services/pathology-lab-tests/blood-test/navi-mumbai /services/pathology-lab-tests/blood-test/kharghar /services/breast-imaging /services/breast-imaging/mammography /services/breast-imaging/3d-mammography /services/breast-imaging/sonomammography /services/breast-imaging/mammography/mumbai /services/breast-imaging/mammography/navi-mumbai /services/breast-imaging/mammography/kharghar /services/womens-fertility /services/womens-fertility/follicular-study /services/womens-fertility/hsg-test /services/womens-fertility/ssg-test /services/womens-fertility/follicular-study/mumbai /services/womens-fertility/follicular-study/navi-mumbai /services/womens-fertility/follicular-study/kharghar /services/prenatal-testing /services/prenatal-testing/nipt-test /services/prenatal-testing/nipt-test/mumbai /services/prenatal-testing/nipt-test/navi-mumbai /services/allergy-testing /services/allergy-testing/allergy-blood-test /services/allergy-testing/comprehensive-allergy-panel /services/allergy-testing/allergy-blood-test/mumbai /services/allergy-testing/allergy-blood-test/navi-mumbai /services/liquid-biopsy /services/liquid-biopsy/liquid-biopsy-ngs /services/liquid-biopsy/comprehensive-liquid-biopsy-cgp /services/liquid-biopsy/ctdna-mrd-liquid-biopsy /services/liquid-biopsy/liquid-biopsy-ngs/mumbai /services/liquid-biopsy/liquid-biopsy-ngs/navi-mumbai /services/genetic-testing /services/genetic-testing/whole-exome-sequencing /services/genetic-testing/whole-exome-sequencing/mumbai /services/genetic-testing/whole-exome-sequencing/south-mumbai /services/mri-scan/south-mumbai/prabhadevi /services/mri-scan/south-mumbai/dadar /services/mri-scan/south-mumbai/colaba /services/ct-scan/south-mumbai/prabhadevi /services/ct-scan/south-mumbai/dadar /services/2d-echo/south-mumbai/dadar; do
+for warm_path in / /sitemap /services /about-us /contact /pricing /tools /pay-online /locations /doctors /llms.txt /llms-full.txt /city/mumbai /sitemaps/core.xml /sitemaps/services-ct-scans.xml /sitemaps/services-pet-ct-scans.xml /sitemaps/services-mri-services.xml /sitemaps/services-cardiology.xml /sitemaps/services-liver-fibroscan.xml /sitemaps/services-genomic-sequencing.xml /sitemaps/services-microbiome-testing.xml /sitemaps/services-urology-tests.xml /services/ct-scans /services/ct-scans/ct-scan /services/ct-scans/hrct-chest/navi-mumbai/kharghar /services/ct-scans/ct-brain/pune/ravet /services/pet-ct-scans /services/pet-ct-scans/pet-ct /services/pet-ct-scans/psma-pet-scan/navi-mumbai/kharghar /services/pet-ct-scans/dtpa-scan/pune/ravet /api/schema/pet-ct-scans /guides/digital-tof-pet-ct-vs-spect-gamma-vs-ct-mri /services/cardiology /services/cardiology/2d-echo /services/cardiology/interventional-cardiology /services/cardiology/interventional-cardiology/coronary-angioplasty /api/schema/interventional-cardiology /sitemaps/services-interventional-cardiology.xml /guides/coronary-angioplasty-vs-stenting-vs-ffr-ivus-tavr-guide /guides/ecg-vs-2d-echo-vs-tmt-vs-holter-cardiac-test-guide /services/liver-health /services/liver-health/liver-fibrosis-assessment /services/liver-health/liver-fibrosis-assessment/liver-fibroscan /api/schema/liver-fibroscan /guides/fibroscan-vs-liver-ultrasound-vs-lft-fatty-liver-guide /services/genomic-sequencing /services/genomic-sequencing/whole-genome-sequencing /services/microbiome-testing /services/microbiome-testing/16s-rrna-sequencing /services/urology-tests /services/urology-tests/uroflowmetry /services/bone-health /services/bone-health/dexa-bone-scan /services/bone-health/osteoporosis-screening /services/bone-health/dexa-scan-body-fat /services/bone-health/dexa-bone-scan/mumbai /services/bone-health/dexa-bone-scan/navi-mumbai /services/bone-health/dexa-bone-scan/prabhadevi /services/mri-services /services/mri-services/mri-scan /sitemap-mri-scans.xml /services/health-checkups /services/health-checkups/full-body-checkup /services/health-checkups/master-health-checkup /services/health-checkups/full-body-checkup/mumbai /services/health-checkups/full-body-checkup/navi-mumbai /services/ultrasound-sonography /services/ultrasound-sonography/ultrasound-scan /services/ultrasound-sonography/ultrasound-scan/mumbai /services/ultrasound-sonography/ultrasound-scan/navi-mumbai /services/ultrasound-sonography/ultrasound-scan/kharghar /services/pregnancy-fetal-medicine /services/pregnancy-fetal-medicine/pregnancy-sonography /services/pregnancy-fetal-medicine/pregnancy-sonography/mumbai /services/pregnancy-fetal-medicine/pregnancy-sonography/navi-mumbai /services/pregnancy-fetal-medicine/pregnancy-sonography/kharghar /services/doppler-studies /services/doppler-studies/color-doppler /services/doppler-studies/color-doppler/mumbai /services/doppler-studies/color-doppler/navi-mumbai /services/doppler-studies/color-doppler/kharghar /services/diagnostic-services /services/diagnostic-services/diagnostic-center /services/diagnostic-services/diagnostic-center/mumbai /services/diagnostic-services/diagnostic-center/navi-mumbai /services/diagnostic-services/diagnostic-center/kharghar /services/pathology-lab-tests /services/pathology-lab-tests/blood-test /services/pathology-lab-tests/blood-test/mumbai /services/pathology-lab-tests/blood-test/navi-mumbai /services/pathology-lab-tests/blood-test/kharghar /services/breast-imaging /services/breast-imaging/mammography /services/breast-imaging/3d-mammography /services/breast-imaging/sonomammography /services/breast-imaging/mammography/mumbai /services/breast-imaging/mammography/navi-mumbai /services/breast-imaging/mammography/kharghar /services/womens-fertility /services/womens-fertility/follicular-study /services/womens-fertility/hsg-test /services/womens-fertility/ssg-test /services/womens-fertility/follicular-study/mumbai /services/womens-fertility/follicular-study/navi-mumbai /services/womens-fertility/follicular-study/kharghar /services/prenatal-testing /services/prenatal-testing/nipt-test /services/prenatal-testing/nipt-test/mumbai /services/prenatal-testing/nipt-test/navi-mumbai /services/allergy-testing /services/allergy-testing/allergy-blood-test /services/allergy-testing/comprehensive-allergy-panel /services/allergy-testing/allergy-blood-test/mumbai /services/allergy-testing/allergy-blood-test/navi-mumbai /services/liquid-biopsy /services/liquid-biopsy/liquid-biopsy-ngs /services/liquid-biopsy/comprehensive-liquid-biopsy-cgp /services/liquid-biopsy/ctdna-mrd-liquid-biopsy /services/liquid-biopsy/liquid-biopsy-ngs/mumbai /services/liquid-biopsy/liquid-biopsy-ngs/navi-mumbai /services/genetic-testing /services/genetic-testing/whole-exome-sequencing /services/genetic-testing/whole-exome-sequencing/mumbai /services/genetic-testing/whole-exome-sequencing/south-mumbai /services/mri-scan/south-mumbai/prabhadevi /services/mri-scan/south-mumbai/dadar /services/mri-scan/south-mumbai/colaba /services/ct-scan/south-mumbai/prabhadevi /services/ct-scan/south-mumbai/dadar /services/2d-echo/south-mumbai/dadar; do
   curl -sf -o /dev/null --max-time 10 \
     -H "Host: www.henoticdiagnostics.com" \
     -H "X-Cache-Refresh: 1" \

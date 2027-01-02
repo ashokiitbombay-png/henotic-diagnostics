@@ -1041,6 +1041,7 @@ describe('GSC Indexing Policy, Deduplication & Sitemap Integrity', () => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
+          if (entry.name === 'node_modules' || entry.name === '.next') continue;
           walk(full);
         } else if (/\.(ts|tsx|js|jsx|mjs|cjs|json|jsonl|txt|html|css|xml|md|sh|conf)$/i.test(entry.name)) {
           if (fs.statSync(full).size > 20 * 1024 * 1024) continue;

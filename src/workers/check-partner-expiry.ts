@@ -17,6 +17,7 @@ import {
 } from '@/lib/pseo/payload-partners';
 import { withWorkerAdvisoryLock } from '@/lib/pseo/worker-lock';
 import { isValidHttpWebhookUrl } from '@/lib/config/integrations';
+import { dispatchSignedWebhook } from '@/lib/webhook/outbound-dispatcher';
 
 export const PARTNER_EXPIRY_LOCK_NAME = 'henotic:worker:check-partner-expiry';
 
@@ -61,13 +62,14 @@ export async function runPartnerExpiryCheck(
       const webhookUrl = (process.env.PARTNER_EXPIRY_ALERT_WEBHOOK_URL || '').trim();
       if (isValidHttpWebhookUrl(webhookUrl) && (report.expiringSoon.length > 0 || report.expired.length > 0)) {
         try {
-          const res = await fetch(webhookUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ event: 'partner_verification.expiring', ...report }),
-            signal: AbortSignal.timeout(5000),
+          const outcome = await dispatchSignedWebhook({
+            eventType: 'partner_verification.expiring',
+            targetUrl: webhookUrl,
+            payload: { event: 'partner_verification.expiring', ...report },
           });
-          console.log(`[check-partner-expiry] Alert webhook responded ${res.status}`);
+          console.log(
+            `[check-partner-expiry] Alert webhook status=${outcome.delivery?.status ?? 'skipped'} http=${outcome.delivery?.lastHttpStatus ?? 'n/a'}`,
+          );
         } catch (err) {
           console.warn(
             '[check-partner-expiry] Alert webhook failed:',

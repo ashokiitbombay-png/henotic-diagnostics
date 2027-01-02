@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import { scheduleAfterInteractionOrDelay } from "@/lib/analytics/defer-third-party";
 
@@ -25,10 +26,13 @@ const ServiceWorkerRegister = dynamic(() => import('@/components/ui/ServiceWorke
 const GA4Script = dynamic(() => import('@/components/monitoring/GA4Script'), { ssr: false });
 const GoogleCustomerReviews = dynamic(() => import('@/components/monitoring/GoogleCustomerReviews'), { ssr: false });
 const SentryInit = dynamic(() => import('@/components/monitoring/SentryInit'), { ssr: false });
+const WebVitalsReporter = dynamic(() => import('@/components/monitoring/WebVitalsReporter'), { ssr: false });
 
 type BookingModalDetail = { service?: string; test?: string; location?: string };
 
 export default function ClientWidgets() {
+  const pathname = usePathname();
+  const isStrictAdmin = pathname === "/admin" || Boolean(pathname?.startsWith("/admin/"));
   const [searchMounted, setSearchMounted] = useState(false);
   const [bookingState, setBookingState] = useState<{
     mounted: boolean;
@@ -37,6 +41,7 @@ export default function ClientWidgets() {
   const [deferredReady, setDeferredReady] = useState(false);
 
   useEffect(() => {
+    if (isStrictAdmin) return;
     const cancelDeferred = scheduleAfterInteractionOrDelay(() => {
       setDeferredReady(true);
     }, 3500);
@@ -71,7 +76,9 @@ export default function ClientWidgets() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('open-booking-modal', handleOpenBooking);
     };
-  }, []);
+  }, [isStrictAdmin]);
+
+  if (isStrictAdmin) return null;
 
   return (
     <>
@@ -88,6 +95,7 @@ export default function ClientWidgets() {
           <MetaPixel />
           <GA4Script />
           <SentryInit />
+          <WebVitalsReporter />
           <GoogleCustomerReviews />
           <ServiceWorkerRegister />
         </>

@@ -23,6 +23,7 @@ export default function SiteFooter() {
               <li><Link prefetch={false} href={routesConfig.getServiceUrl("pet-ct")}>PET-CT Scan</Link></li>
               <li><Link prefetch={false} href={routesConfig.getServiceUrl("ultrasound")}>Ultrasound / USG</Link></li>
               <li><Link prefetch={false} href="/pricing" className="text-emerald-300 font-bold">Test Pricing &amp; Cost Estimator</Link></li>
+              <li><Link prefetch={false} href="/tools" className="text-sky-200 font-bold">Clinical Tools &amp; Symptom Checker</Link></li>
               <li><Link prefetch={false} href="/pay-online" className="text-amber-300 font-bold">Pay Online (UPI / ICICI Bank)</Link></li>
             </ul>
           </div>

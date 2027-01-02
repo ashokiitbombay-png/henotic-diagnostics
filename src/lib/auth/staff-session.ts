@@ -5,5 +5,7 @@ export {
   verifyLeadSessionCookieValue,
   verifyLeadToken,
   verifyAdminLeadRequest,
+  verifyAdminLeadRequestAsync,
+  type LeadAuthMethod,
   type LeadAuthResult,
 } from '@/lib/leads/lead-auth';

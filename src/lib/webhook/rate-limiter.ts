@@ -1,9 +1,9 @@
 import { Ratelimit } from '@upstash/ratelimit';
 import { getRedis, isLocalRedisAdapter } from '@/lib/cache/redis';
-import { rateLimit as inMemoryRateLimit, runLocalRedisFixedWindow } from '@/lib/rate-limit';
+import { rateLimit as inMemoryRateLimit, runLocalRedisSlidingWindow } from '@/lib/rate-limit';
 
 // ── Distributed Rate Limiter ─────────────────────────────────────────────
-// Uses local Redis (REDIS_URL Lua fixed window) or @upstash/ratelimit for cross-worker
+// Uses local Redis (REDIS_URL Lua sliding window) or @upstash/ratelimit for cross-worker
 // rate limiting. Falls back to in-memory rate limiter when Redis is unavailable.
 
 let _webhookLimiter: Ratelimit | null | undefined;
@@ -73,7 +73,7 @@ export async function webhookRateLimit(identifier: string): Promise<RateLimitRes
   const redis = getRedis();
   if (redis && isLocalRedisAdapter(redis)) {
     try {
-      const result = await runLocalRedisFixedWindow(redis, `rl:webhook:${identifier}`, 100, 10_000);
+      const result = await runLocalRedisSlidingWindow(redis, `rl:webhook:${identifier}`, 100, 10_000);
       return {
         success: result.success,
         remaining: result.remaining,
@@ -117,7 +117,7 @@ export async function revalidateRateLimit(identifier: string): Promise<RateLimit
   const redis = getRedis();
   if (redis && isLocalRedisAdapter(redis)) {
     try {
-      const result = await runLocalRedisFixedWindow(redis, `rl:revalidate:${identifier}`, 30, 60_000);
+      const result = await runLocalRedisSlidingWindow(redis, `rl:revalidate:${identifier}`, 30, 60_000);
       return {
         success: result.success,
         remaining: result.remaining,

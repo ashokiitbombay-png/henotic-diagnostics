@@ -7,10 +7,10 @@ export interface WordPressContent {
 }
 
 /** WordPress "service" custom post type — fetched by slug. */
-export interface WordPressService extends WordPressContent {}
+export type WordPressService = WordPressContent;
 
 /** WordPress static page — fetched by URI. */
-export interface WordPressPage extends WordPressContent {}
+export type WordPressPage = WordPressContent;
 
 /** WordPress block data from Gutenberg. */
 export interface WordPressBlock {

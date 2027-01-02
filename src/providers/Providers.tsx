@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ThemeProvider } from './ThemeProvider';
+import { LocaleProvider } from './LocaleProvider';
 
 interface ProvidersProps {
   children: React.ReactNode;
@@ -9,12 +10,12 @@ interface ProvidersProps {
 
 /**
  * Global client context provider wrapper.
- * Can be used to hook up future theme contexts, auth, or query providers.
+ * Wraps theme and zero-URL-breaking locale preferences (defaulting to `'en'` during SSR).
  */
 export default function Providers({ children }: ProvidersProps) {
   return (
     <ThemeProvider>
-      {children}
+      <LocaleProvider>{children}</LocaleProvider>
     </ThemeProvider>
   );
 }

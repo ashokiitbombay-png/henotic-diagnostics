@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { normalizeIndianPhone } from '@/lib/auth/otp';
-import { getAllMergedLeads } from '@/lib/leads/lead-service';
+import { getLeadByIdAsync } from '@/lib/leads/lead-service';
+import {
+  getPatientReportByIdAsync,
+  readPatientReportPdfAsync,
+} from '@/lib/reports/lims-reports';
 import {
   buildReportDeliverySlipHtml,
   buildReportDeskWhatsAppUrl,
@@ -27,6 +31,7 @@ export async function GET(request: NextRequest) {
   }
 
   const id = (request.nextUrl.searchParams.get('id') || '').trim();
+  const isInline = request.nextUrl.searchParams.get('inline') === '1';
   if (!isValidReportId(id)) {
     return NextResponse.json(
       { error: 'Invalid report reference ID.' },
@@ -34,7 +39,59 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const lead = getAllMergedLeads().find((l) => l.id === id);
+  const dispositionType = isInline ? 'inline' : 'attachment';
+
+  // 1. Check LIMS uploaded reports first (strict patient phone binding)
+  const limsReport = await getPatientReportByIdAsync(id);
+  if (limsReport) {
+    if (normalizeIndianPhone(limsReport.patientPhone) !== session.phone) {
+      return NextResponse.json(
+        { error: 'Forbidden. You can only access reports linked to your verified mobile number.' },
+        { status: 403, headers: PRIVATE_DOWNLOAD_HEADERS },
+      );
+    }
+
+    const pdf = await readPatientReportPdfAsync(id);
+    if (pdf) {
+      return new NextResponse(new Uint8Array(pdf.buffer), {
+        status: 200,
+        headers: {
+          ...PRIVATE_DOWNLOAD_HEADERS,
+          'Content-Type': pdf.contentType,
+          'Content-Disposition': `${dispositionType}; filename="${pdf.filename}"`,
+        },
+      });
+    }
+
+    const slipItem: PatientReportItem = {
+      id: limsReport.id,
+      testName: limsReport.testName,
+      date: limsReport.reportDate,
+      status: limsReport.status,
+      doctor: limsReport.doctorName,
+      location: limsReport.location,
+      hasFile: false,
+      downloadUrl: `/api/reports/download?id=${encodeURIComponent(limsReport.id)}`,
+      whatsappUrl: buildReportDeskWhatsAppUrl({
+        phone: session.phone,
+        labId: limsReport.labId,
+        testName: limsReport.testName,
+        patientName: limsReport.patientName,
+      }),
+    };
+    const html = buildReportDeliverySlipHtml(slipItem, session.phone, limsReport.patientName);
+    return new NextResponse(html, {
+      status: 200,
+      headers: {
+        ...PRIVATE_DOWNLOAD_HEADERS,
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Disposition': `attachment; filename="Henotic-Report-Slip-${id}.html"`,
+      },
+    });
+  }
+
+  // 2. Fallback to linked booking lead
+  const lead = await getLeadByIdAsync(id);
   if (!lead) {
     return NextResponse.json(
       { error: 'Report not found.' },
@@ -56,7 +113,7 @@ export async function GET(request: NextRequest) {
       headers: {
         ...PRIVATE_DOWNLOAD_HEADERS,
         'Content-Type': storedFile.contentType,
-        'Content-Disposition': `attachment; filename="${storedFile.filename}"`,
+        'Content-Disposition': `${dispositionType}; filename="${storedFile.filename}"`,
       },
     });
   }

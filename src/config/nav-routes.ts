@@ -8,6 +8,7 @@ export const NAV_ROUTES = {
   aboutUs: '/about-us',
   contact: '/contact',
   services: '/services',
+  tools: '/tools',
   payOnline: '/pay-online',
   privacy: '/privacy',
   terms: '/terms',

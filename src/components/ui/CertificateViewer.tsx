@@ -31,22 +31,6 @@ export default function CertificateViewer({ src, alt, onClose }: CertificateView
   const MIN_SCALE = 0.5;
   const MAX_SCALE = 5;
 
-  // Keyboard handler
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "+" || e.key === "=") zoomIn();
-      if (e.key === "-") zoomOut();
-      if (e.key === "0") resetZoom();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [onClose]);
-
   const zoomIn = useCallback(() => {
     setScale(prev => Math.min(prev + 0.5, MAX_SCALE));
   }, []);
@@ -63,6 +47,22 @@ export default function CertificateViewer({ src, alt, onClose }: CertificateView
     setScale(1);
     setPosition({ x: 0, y: 0 });
   }, []);
+
+  // Keyboard handler
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "+" || e.key === "=") zoomIn();
+      if (e.key === "-") zoomOut();
+      if (e.key === "0") resetZoom();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [onClose, zoomIn, zoomOut, resetZoom]);
 
   const fitToScreen = useCallback(() => {
     setScale(2.5);

@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { ensureOpsSchema, getPostgresPool } from '@/lib/db/postgres';
+import { decryptPrescriptionBuffer } from './prescription-storage';
 import { publishLeadEvent } from './lead-events';
 import type {
   LEAD_BOOKING_CHANNELS,
@@ -182,6 +184,9 @@ export async function recordLead(lead: Omit<BookingLead, 'id' | 'createdAt'>): P
   // 2. Publish real-time event for live SSE dashboard notifications
   publishLeadEvent({ type: 'lead.created', lead: fullLead });
 
+  // 2b. Transactional PostgreSQL persistence (`ops_leads`) when configured
+  await upsertLeadToPostgres(fullLead);
+
   // 3. Cloud Persistence to MongoDB (asynchronous, non-blocking)
   getMongoCollection('leads')
     .then(async (mongo) => {
@@ -239,6 +244,8 @@ export async function recordPayment(payment: Omit<PaymentRecord, 'id' | 'created
     console.error('[LeadService] Error logging payment:', fsErr);
   }
 
+  await upsertPaymentToPostgres(fullRecord);
+
   getMongoCollection('payments')
     .then(async (mongo) => {
       if (mongo) {
@@ -270,6 +277,8 @@ export async function recordInquiry(email: string, source: string = 'newsletter'
   } catch (fsErr) {
     console.error('[LeadService] Error logging inquiry:', fsErr);
   }
+
+  await upsertInquiryToPostgres(inquiry);
 
   getMongoCollection('inquiries')
     .then(async (mongo) => {
@@ -399,7 +408,7 @@ export async function verifyPaymentRecord(
     receiptDispatchedAt?: string;
   } = {},
 ): Promise<PaymentRecord | null> {
-  const existing = getPaymentById(idOrRef);
+  const existing = await getPaymentByIdAsync(idOrRef);
   if (!existing) return null;
 
   const now = new Date().toISOString();
@@ -419,9 +428,13 @@ export async function verifyPaymentRecord(
     updatedAt: now,
   };
 
-  const { dataDir, paymentUpdatesFile } = getLeadDataPaths();
-  ensureDataDirectory(dataDir);
-  fs.appendFileSync(/*turbopackIgnore: true*/ paymentUpdatesFile, JSON.stringify(updateEntry) + '\n', 'utf8');
+  try {
+    const { dataDir, paymentUpdatesFile } = getLeadDataPaths();
+    ensureDataDirectory(dataDir);
+    fs.appendFileSync(/*turbopackIgnore: true*/ paymentUpdatesFile, JSON.stringify(updateEntry) + '\n', 'utf8');
+  } catch (fsErr) {
+    console.error('[LeadService] Error writing payment update:', fsErr);
+  }
 
   const updated: PaymentRecord = {
     ...existing,
@@ -431,6 +444,8 @@ export async function verifyPaymentRecord(
     ...(verificationNotes !== undefined ? { verificationNotes } : {}),
     ...(receiptDispatchedAt !== undefined ? { receiptDispatchedAt } : {}),
   };
+
+  await upsertPaymentToPostgres(updated, now);
 
   getMongoCollection('payments')
     .then(async (mongo) => {
@@ -560,7 +575,7 @@ export async function updateLeadRecord(
     internalNotes?: string;
   },
 ): Promise<BookingLead | null> {
-  const existing = getLeadById(leadId);
+  const existing = await getLeadByIdAsync(leadId);
   if (!existing) return null;
 
   const updatedAt = new Date().toISOString();
@@ -573,9 +588,13 @@ export async function updateLeadRecord(
     ...(patch.internalNotes !== undefined ? { internalNotes: patch.internalNotes } : {}),
   };
 
-  const { dataDir, leadUpdatesFile } = getLeadDataPaths();
-  ensureDataDirectory(dataDir);
-  fs.appendFileSync(/*turbopackIgnore: true*/ leadUpdatesFile, JSON.stringify(patchRecord) + '\n', 'utf8');
+  try {
+    const { dataDir, leadUpdatesFile } = getLeadDataPaths();
+    ensureDataDirectory(dataDir);
+    fs.appendFileSync(/*turbopackIgnore: true*/ leadUpdatesFile, JSON.stringify(patchRecord) + '\n', 'utf8');
+  } catch (fsErr) {
+    console.error('[LeadService] Error writing lead update:', fsErr);
+  }
 
   const updatedLead: BookingLead = {
     ...existing,
@@ -585,6 +604,8 @@ export async function updateLeadRecord(
     ...(patch.internalNotes !== undefined ? { internalNotes: patch.internalNotes } : {}),
     updatedAt,
   };
+
+  await upsertLeadToPostgres(updatedLead);
 
   publishLeadEvent({ type: 'lead.updated', lead: updatedLead });
 
@@ -663,10 +684,368 @@ export function readPrescriptionFile(
             : 'application/octet-stream';
 
   return {
-    buffer: fs.readFileSync(/*turbopackIgnore: true*/ resolvedPath),
+    buffer: decryptPrescriptionBuffer(fs.readFileSync(/*turbopackIgnore: true*/ resolvedPath)),
     mimeType,
     filename,
   };
+}
+
+// ── PostgreSQL Persistence Helpers (`ops_*` tables) ─────────────────────────
+
+export async function upsertLeadToPostgres(lead: BookingLead): Promise<boolean> {
+  const pool = getPostgresPool();
+  if (!pool) return false;
+  try {
+    await ensureOpsSchema(pool);
+    const updatedAt = lead.updatedAt || lead.createdAt || new Date().toISOString();
+    await pool.query(
+      `INSERT INTO ops_leads (
+        id, appointment_id, name, phone, service, service_slug, email, city, location, pincode,
+        workflow_status, assigned_to, assigned_role, internal_notes, status, channel, price,
+        utm_source, utm_campaign, payload, created_at, updated_at
+      ) VALUES (
+        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
+        $11,$12,$13,$14,$15,$16,$17,
+        $18,$19,$20::jsonb,$21,$22
+      )
+      ON CONFLICT (id) DO UPDATE SET
+        appointment_id = EXCLUDED.appointment_id,
+        name = EXCLUDED.name,
+        phone = EXCLUDED.phone,
+        service = EXCLUDED.service,
+        service_slug = EXCLUDED.service_slug,
+        email = EXCLUDED.email,
+        city = EXCLUDED.city,
+        location = EXCLUDED.location,
+        pincode = EXCLUDED.pincode,
+        workflow_status = EXCLUDED.workflow_status,
+        assigned_to = EXCLUDED.assigned_to,
+        assigned_role = EXCLUDED.assigned_role,
+        internal_notes = EXCLUDED.internal_notes,
+        status = EXCLUDED.status,
+        channel = EXCLUDED.channel,
+        price = EXCLUDED.price,
+        utm_source = EXCLUDED.utm_source,
+        utm_campaign = EXCLUDED.utm_campaign,
+        payload = EXCLUDED.payload,
+        updated_at = EXCLUDED.updated_at`,
+      [
+        lead.id,
+        lead.appointmentId ?? null,
+        lead.name,
+        lead.phone,
+        lead.service,
+        lead.serviceSlug ?? null,
+        lead.email ?? null,
+        lead.city ?? null,
+        lead.location ?? null,
+        lead.pincode ?? null,
+        resolveWorkflowStatus(lead),
+        lead.assignedTo ?? null,
+        lead.assignedRole ?? null,
+        lead.internalNotes ?? null,
+        lead.status,
+        lead.channel ?? null,
+        typeof lead.price === 'number' && Number.isFinite(lead.price) ? lead.price : null,
+        lead.utmSource ?? null,
+        lead.utmCampaign ?? null,
+        JSON.stringify(lead),
+        lead.createdAt,
+        updatedAt,
+      ],
+    );
+    return true;
+  } catch (err) {
+    console.warn(
+      '[LeadService] PostgreSQL lead upsert deferred:',
+      err instanceof Error ? err.message : String(err),
+    );
+    return false;
+  }
+}
+
+export async function upsertPaymentToPostgres(
+  payment: PaymentRecord,
+  updatedAtOverride?: string,
+): Promise<boolean> {
+  const pool = getPostgresPool();
+  if (!pool) return false;
+  try {
+    await ensureOpsSchema(pool);
+    const updatedAt = updatedAtOverride || payment.verifiedAt || payment.createdAt || new Date().toISOString();
+    await pool.query(
+      `INSERT INTO ops_payments (
+        id, order_id, payment_id, utr_reference, booking_ref, amount, currency,
+        status, payment_method, patient_phone, verified_at, verified_by,
+        payload, created_at, updated_at
+      ) VALUES (
+        $1,$2,$3,$4,$5,$6,$7,
+        $8,$9,$10,$11,$12,
+        $13::jsonb,$14,$15
+      )
+      ON CONFLICT (id) DO UPDATE SET
+        order_id = EXCLUDED.order_id,
+        payment_id = EXCLUDED.payment_id,
+        utr_reference = EXCLUDED.utr_reference,
+        booking_ref = EXCLUDED.booking_ref,
+        amount = EXCLUDED.amount,
+        currency = EXCLUDED.currency,
+        status = EXCLUDED.status,
+        payment_method = EXCLUDED.payment_method,
+        patient_phone = EXCLUDED.patient_phone,
+        verified_at = EXCLUDED.verified_at,
+        verified_by = EXCLUDED.verified_by,
+        payload = EXCLUDED.payload,
+        updated_at = EXCLUDED.updated_at`,
+      [
+        payment.id,
+        payment.orderId,
+        payment.paymentId,
+        payment.utrReference ?? null,
+        payment.bookingRef ?? null,
+        payment.amount,
+        payment.currency || 'INR',
+        payment.status,
+        payment.paymentMethod ?? null,
+        payment.patientPhone ?? null,
+        payment.verifiedAt ?? null,
+        payment.verifiedBy ?? null,
+        JSON.stringify(payment),
+        payment.createdAt,
+        updatedAt,
+      ],
+    );
+    return true;
+  } catch (err) {
+    console.warn(
+      '[LeadService] PostgreSQL payment upsert deferred:',
+      err instanceof Error ? err.message : String(err),
+    );
+    return false;
+  }
+}
+
+export async function upsertInquiryToPostgres(inquiry: NewsletterInquiry): Promise<boolean> {
+  const pool = getPostgresPool();
+  if (!pool) return false;
+  try {
+    await ensureOpsSchema(pool);
+    await pool.query(
+      `INSERT INTO ops_inquiries (id, email, source, created_at)
+       VALUES ($1,$2,$3,$4)
+       ON CONFLICT (id) DO NOTHING`,
+      [inquiry.id, inquiry.email, inquiry.source, inquiry.createdAt],
+    );
+    return true;
+  } catch (err) {
+    console.warn(
+      '[LeadService] PostgreSQL inquiry insert deferred:',
+      err instanceof Error ? err.message : String(err),
+    );
+    return false;
+  }
+}
+
+function parseJsonbPayload<T>(raw: unknown): T | null {
+  if (!raw) return null;
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  }
+  if (typeof raw === 'object') return raw as T;
+  return null;
+}
+
+/**
+ * PostgreSQL-first lead query with graceful fallback to local JSONL when unconfigured or unreachable.
+ */
+export async function getAllMergedLeadsAsync(
+  options: { limit?: number; offset?: number; workflowStatus?: string; search?: string } = {},
+): Promise<BookingLead[]> {
+  const pool = getPostgresPool();
+  if (pool) {
+    try {
+      await ensureOpsSchema(pool);
+      const clauses: string[] = [];
+      const params: unknown[] = [];
+
+      if (options.workflowStatus && options.workflowStatus !== 'all') {
+        params.push(options.workflowStatus);
+        clauses.push(`workflow_status = $${params.length}`);
+      }
+      if (options.search && options.search.trim()) {
+        params.push(`%${options.search.trim()}%`);
+        const idx = params.length;
+        clauses.push(
+          `(name ILIKE $${idx} OR phone ILIKE $${idx} OR service ILIKE $${idx} OR COALESCE(appointment_id,'') ILIKE $${idx} OR COALESCE(pincode,'') ILIKE $${idx})`,
+        );
+      }
+
+      const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+      let sql = `SELECT payload FROM ops_leads ${whereSql} ORDER BY created_at DESC`;
+      if (typeof options.limit === 'number' && Number.isFinite(options.limit)) {
+        params.push(Math.max(1, Math.floor(options.limit)));
+        sql += ` LIMIT $${params.length}`;
+      }
+      if (typeof options.offset === 'number' && Number.isFinite(options.offset) && options.offset > 0) {
+        params.push(Math.floor(options.offset));
+        sql += ` OFFSET $${params.length}`;
+      }
+
+      const res = await pool.query<{ payload: unknown }>(sql, params);
+      const leads = res.rows
+        .map((row) => parseJsonbPayload<BookingLead>(row.payload))
+        .filter((item): item is BookingLead => Boolean(item && item.id))
+        .map((lead) => ({ ...lead, workflowStatus: resolveWorkflowStatus(lead) }));
+      return leads;
+    } catch (err) {
+      console.warn(
+        '[LeadService] PostgreSQL leads query failed; falling back to JSONL:',
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
+
+  let fallback = getAllMergedLeads();
+  if (options.workflowStatus && options.workflowStatus !== 'all') {
+    fallback = fallback.filter((l) => resolveWorkflowStatus(l) === options.workflowStatus);
+  }
+  if (options.search && options.search.trim()) {
+    const q = options.search.trim().toLowerCase();
+    fallback = fallback.filter(
+      (l) =>
+        l.name.toLowerCase().includes(q) ||
+        l.phone.toLowerCase().includes(q) ||
+        l.service.toLowerCase().includes(q) ||
+        (l.appointmentId || '').toLowerCase().includes(q) ||
+        (l.pincode || '').toLowerCase().includes(q),
+    );
+  }
+  const offset = Math.max(0, Math.floor(options.offset ?? 0));
+  const limit =
+    typeof options.limit === 'number' && Number.isFinite(options.limit)
+      ? Math.max(1, Math.floor(options.limit))
+      : undefined;
+  return limit !== undefined ? fallback.slice(offset, offset + limit) : fallback.slice(offset);
+}
+
+export async function getStoredLeadsAsync(limit: number = 100): Promise<BookingLead[]> {
+  return getAllMergedLeadsAsync({ limit });
+}
+
+export async function getLeadByIdAsync(id: string): Promise<BookingLead | null> {
+  const cleanId = (id || '').trim();
+  if (!cleanId) return null;
+
+  const pool = getPostgresPool();
+  if (pool) {
+    try {
+      await ensureOpsSchema(pool);
+      const res = await pool.query<{ payload: unknown }>(
+        `SELECT payload FROM ops_leads WHERE id = $1 LIMIT 1`,
+        [cleanId],
+      );
+      const parsed = parseJsonbPayload<BookingLead>(res.rows[0]?.payload);
+      if (parsed && parsed.id) {
+        return { ...parsed, workflowStatus: resolveWorkflowStatus(parsed) };
+      }
+      return null;
+    } catch (err) {
+      console.warn(
+        '[LeadService] PostgreSQL lead lookup failed; falling back to JSONL:',
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
+
+  return getLeadById(cleanId);
+}
+
+export async function getStoredPaymentsAsync(limit: number = 200): Promise<PaymentRecord[]> {
+  const safeLimit = Math.max(1, Math.floor(limit));
+  const pool = getPostgresPool();
+  if (pool) {
+    try {
+      await ensureOpsSchema(pool);
+      const res = await pool.query<{ payload: unknown }>(
+        `SELECT payload FROM ops_payments ORDER BY created_at DESC LIMIT $1`,
+        [safeLimit],
+      );
+      return res.rows
+        .map((row) => parseJsonbPayload<PaymentRecord>(row.payload))
+        .filter((item): item is PaymentRecord => Boolean(item && item.id));
+    } catch (err) {
+      console.warn(
+        '[LeadService] PostgreSQL payments query failed; falling back to JSONL:',
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
+
+  return getStoredPayments(safeLimit);
+}
+
+export async function getPaymentByIdAsync(idOrRef: string): Promise<PaymentRecord | null> {
+  const key = (idOrRef || '').trim();
+  if (!key) return null;
+
+  const pool = getPostgresPool();
+  if (pool) {
+    try {
+      await ensureOpsSchema(pool);
+      const res = await pool.query<{ payload: unknown }>(
+        `SELECT payload FROM ops_payments
+         WHERE id = $1 OR order_id = $1 OR payment_id = $1 OR utr_reference = $1
+         LIMIT 1`,
+        [key],
+      );
+      const parsed = parseJsonbPayload<PaymentRecord>(res.rows[0]?.payload);
+      return parsed && parsed.id ? parsed : null;
+    } catch (err) {
+      console.warn(
+        '[LeadService] PostgreSQL payment lookup failed; falling back to JSONL:',
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
+
+  return getPaymentById(key);
+}
+
+export async function getStoredInquiriesAsync(limit: number = 100): Promise<NewsletterInquiry[]> {
+  const safeLimit = Math.max(1, Math.floor(limit));
+  const pool = getPostgresPool();
+  if (pool) {
+    try {
+      await ensureOpsSchema(pool);
+      const res = await pool.query<{
+        id: string;
+        email: string;
+        source: string;
+        created_at: string | Date;
+      }>(
+        `SELECT id, email, source, created_at FROM ops_inquiries ORDER BY created_at DESC LIMIT $1`,
+        [safeLimit],
+      );
+      return res.rows.map((row) => ({
+        id: row.id,
+        email: row.email,
+        source: row.source,
+        createdAt:
+          row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+      }));
+    } catch (err) {
+      console.warn(
+        '[LeadService] PostgreSQL inquiries query failed; falling back to JSONL:',
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
+
+  return getStoredInquiries(safeLimit);
 }
 
 /**

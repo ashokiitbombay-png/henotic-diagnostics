@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
+import { recordSecurityEvent } from '@/lib/security/abuse-telemetry';
 import { getPricingForService } from '@/config/pricing';
 import { isRazorpayConfigured } from '@/config/payment';
 
@@ -12,6 +13,11 @@ export async function POST(request: NextRequest) {
     const ip = getClientIP(request);
     const limiter = await rateLimitDistributed(`payment-create:${ip}`, 10, 60_000);
     if (!limiter.success) {
+      void recordSecurityEvent({
+        eventType: 'rate_limit_exceeded',
+        ip,
+        route: '/api/payment/create-order',
+      });
       return NextResponse.json(
         { error: 'Too many requests. Please try again later.' },
         { status: 429, headers: { 'Retry-After': String(Math.ceil((limiter.resetTime - Date.now()) / 1000)) } }

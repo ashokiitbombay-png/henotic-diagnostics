@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { timingSafeCompare } from '@/lib/webhook/security';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
-import { getStoredPayments, recordLead, recordPayment } from '@/lib/leads/lead-service';
+import { getStoredPaymentsAsync, recordLead, recordPayment } from '@/lib/leads/lead-service';
 import { sendBookingAlerts } from '@/lib/notifications/booking-alerts';
 import { isRazorpayConfigured } from '@/config/payment';
+import { buildPaymentReceiptUrl } from '@/lib/commerce/gst-invoice-pdf';
+import { reconcilePaymentWithLead } from '@/lib/commerce/reconcile-payment';
 
 const HANDLED_PAYMENT_EVENTS = new Set(['payment.captured', 'order.paid']);
 
@@ -66,7 +68,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Idempotent deduplication so Razorpay webhook retries never record duplicate payments
-    const existingPayments = getStoredPayments(500);
+    const existingPayments = await getStoredPaymentsAsync(500);
     const alreadyRecorded = existingPayments.some(
       (p) =>
         p.paymentId === paymentId ||
@@ -87,7 +89,7 @@ export async function POST(request: NextRequest) {
         ? paymentEntity.email.trim()
         : undefined;
 
-    await recordPayment({
+    const recordedPayment = await recordPayment({
       orderId,
       paymentId,
       amount: amountInr,
@@ -95,10 +97,16 @@ export async function POST(request: NextRequest) {
       serviceSlug,
       patientName,
       patientPhone,
+      patientEmail,
       status: 'verified',
     });
 
-    if (patientName || patientPhone) {
+    const reconciliation = await reconcilePaymentWithLead(recordedPayment).catch(() => ({
+      action: 'none' as const,
+      matchedLeadId: undefined,
+    }));
+
+    if (reconciliation.action === 'none' && (patientName || patientPhone)) {
       const appointmentId = `PAY-${paymentId.slice(-8).toUpperCase()}`;
       const resolvedName = patientName?.trim() || 'Paid Online Patient';
       const resolvedPhone = patientPhone?.trim() || '';
@@ -149,7 +157,13 @@ export async function POST(request: NextRequest) {
       }).catch((err) => console.warn('[payment/webhook] Lead persistence note:', err instanceof Error ? err.message : String(err)));
     }
 
-    return NextResponse.json({ received: true, recorded: true, paymentId });
+    return NextResponse.json({
+      received: true,
+      recorded: true,
+      paymentId,
+      reconciledLeadId: reconciliation.matchedLeadId,
+      receiptDownloadUrl: buildPaymentReceiptUrl(recordedPayment.id),
+    });
   } catch (error: any) {
     console.error('[payment/webhook] Unhandled error:', error?.message || error);
     return NextResponse.json({ error: 'Failed to process Razorpay webhook' }, { status: 500 });

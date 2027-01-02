@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { normalizeIndianPhone } from '@/lib/auth/otp';
 import { isConfiguredSecret } from '@/lib/config/integrations';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
+import { isIpLockedOut, recordSecurityEvent } from '@/lib/security/abuse-telemetry';
 import { buildReportDeskWhatsAppUrl } from '@/lib/reports/report-session';
+import { isWhatsAppOtpConfigured, issueAndSendWhatsAppOtp } from '@/lib/auth/whatsapp-otp';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,8 +38,28 @@ export async function POST(request: NextRequest) {
 
     // Rate limit per IP: 15 OTP dispatches per 15 minutes
     const ip = getClientIP(request);
+    const lockout = await isIpLockedOut(ip, 'patient_otp');
+    if (lockout.locked) {
+      return NextResponse.json(
+        { sent: false, message: 'Too many failed attempts. Please try again later.' },
+        {
+          status: 429,
+          headers: {
+            ...NO_STORE_HEADERS,
+            'Retry-After': String(lockout.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const ipLimiter = await rateLimitDistributed(`otp-send-ip:${ip}`, 15, 15 * 60_000);
     if (!ipLimiter.success) {
+      void recordSecurityEvent({
+        eventType: 'rate_limit_exceeded',
+        ip,
+        route: '/api/reports/send-otp',
+        detail: { scope: 'ip' },
+      });
       return NextResponse.json(
         { sent: false, message: 'Too many OTP requests. Please try again later.' },
         {
@@ -53,6 +75,12 @@ export async function POST(request: NextRequest) {
     // Rate limit per phone: 3 OTP dispatches per 15 minutes
     const phoneLimiter = await rateLimitDistributed(`otp-send-phone:${cleanPhone}`, 3, 15 * 60_000);
     if (!phoneLimiter.success) {
+      void recordSecurityEvent({
+        eventType: 'rate_limit_exceeded',
+        ip,
+        route: '/api/reports/send-otp',
+        detail: { scope: 'phone' },
+      });
       return NextResponse.json(
         {
           sent: false,
@@ -201,6 +229,31 @@ export async function POST(request: NextRequest) {
           { status: 502, headers: NO_STORE_HEADERS }
         );
       }
+    }
+
+    // ── Mode C2: Meta WhatsApp Cloud API OTP ──
+    if (otpProvider === 'whatsapp' && isWhatsAppOtpConfigured()) {
+      const waResult = await issueAndSendWhatsAppOtp(cleanPhone);
+      if (waResult.sent) {
+        return NextResponse.json(
+          {
+            sent: true,
+            provider: 'whatsapp',
+            message: 'Verification code sent to your WhatsApp number.',
+          },
+          { status: 200, headers: NO_STORE_HEADERS },
+        );
+      }
+      return NextResponse.json(
+        {
+          sent: false,
+          whatsappDeskUrl,
+          message:
+            waResult.error ||
+            'Unable to send WhatsApp OTP right now. Please contact our 24/7 report desk.',
+        },
+        { status: 502, headers: NO_STORE_HEADERS },
+      );
     }
 
     // ── Mode D: Unconfigured Production Fallback ──

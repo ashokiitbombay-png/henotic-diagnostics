@@ -1,33 +1,69 @@
+import crypto from 'crypto';
 import { Ratelimit } from '@upstash/ratelimit';
 import { getRedis, isLocalRedisAdapter, type LocalRedisAdapter } from '@/lib/cache/redis';
 
 /**
  * Rate limiter for API routes.
- * - `rateLimitDistributed()` uses local Redis (`REDIS_URL` atomic Lua fixed window) OR
- *   Upstash Redis (`@upstash/ratelimit`) across PM2 workers when configured,
+ * - `rateLimitDistributed()` uses local Redis (`REDIS_URL` atomic Lua Sorted-Set sliding window) OR
+ *   Upstash Redis (`@upstash/ratelimit` sliding window) across PM2 workers when configured,
  *   and falls back seamlessly to the in-memory sliding window limiter when Redis is unavailable.
- * - `rateLimit()` remains available for synchronous callers.
+ * - `rateLimit()` remains available for synchronous callers using a true timestamp sliding window.
  */
 
-const FIXED_WINDOW_LUA = `
-local current = redis.call('INCR', KEYS[1])
-if current == 1 then
-  redis.call('PEXPIRE', KEYS[1], ARGV[1])
+/**
+ * Atomic Redis Sorted-Set (ZSET) sliding-window Lua script.
+ * Keeps `ARGV[1]` as `windowMs` for compatibility with lightweight Lua mock adapters.
+ *
+ * KEYS[1] = rate limit key
+ * ARGV[1] = windowMs
+ * ARGV[2] = nowMs
+ * ARGV[3] = limit
+ * ARGV[4] = unique member id
+ *
+ * Returns `{currentCount, resetMs}` where `resetMs` is milliseconds until oldest hit expires.
+ */
+export const SLIDING_WINDOW_LUA = `
+local key = KEYS[1]
+local windowMs = tonumber(ARGV[1])
+local nowMs = tonumber(ARGV[2]) or 0
+local limit = tonumber(ARGV[3]) or 10
+local member = ARGV[4] or tostring(nowMs)
+local minScore = nowMs - windowMs
+
+redis.call('ZREMRANGEBYSCORE', key, '-inf', minScore)
+local current = redis.call('ZCARD', key)
+
+if current >= limit then
+  local oldest = redis.call('ZRANGE', key, 0, 0, 'WITHSCORES')
+  local resetMs = windowMs
+  if oldest and #oldest >= 2 then
+    resetMs = math.max(1, (tonumber(oldest[2]) + windowMs) - nowMs)
+  end
+  redis.call('PEXPIRE', key, windowMs)
+  return {current + 1, resetMs}
 end
-local ttl = redis.call('PTTL', KEYS[1])
-if ttl < 0 then
-  redis.call('PEXPIRE', KEYS[1], ARGV[1])
-  ttl = tonumber(ARGV[1])
+
+redis.call('ZADD', key, nowMs, member)
+redis.call('PEXPIRE', key, windowMs)
+local newCount = current + 1
+local oldest = redis.call('ZRANGE', key, 0, 0, 'WITHSCORES')
+local resetMs = windowMs
+if oldest and #oldest >= 2 then
+  resetMs = math.max(1, (tonumber(oldest[2]) + windowMs) - nowMs)
 end
-return {current, ttl}
+return {newCount, resetMs}
 `;
 
-interface RateLimitEntry {
-  count: number;
-  resetTime: number;
+export type RateLimitBackendKind =
+  | 'local-redis-sliding-window-lua'
+  | 'upstash-sliding-window'
+  | 'memory-sliding-window';
+
+interface SlidingWindowEntry {
+  timestamps: number[];
 }
 
-const rateLimitStore = new Map<string, RateLimitEntry>();
+const rateLimitStore = new Map<string, SlidingWindowEntry>();
 const distributedLimitersByClient = new WeakMap<object, Map<string, Ratelimit>>();
 
 // Periodic cleanup to prevent memory growth (every 60s)
@@ -39,7 +75,7 @@ function cleanup() {
   if (now - lastCleanup < CLEANUP_INTERVAL) return;
   lastCleanup = now;
   for (const [key, entry] of rateLimitStore) {
-    if (now > entry.resetTime) {
+    if (entry.timestamps.length === 0 || now - entry.timestamps[entry.timestamps.length - 1] > CLEANUP_INTERVAL * 15) {
       rateLimitStore.delete(key);
     }
   }
@@ -50,46 +86,70 @@ export function resetRateLimitMemoryStore(): void {
   rateLimitStore.clear();
 }
 
-/** Atomic fixed-window counter executed via Lua on a local `ioredis` adapter. */
-export async function runLocalRedisFixedWindow(
+/** Reports which distributed rate-limiter backend is currently active. */
+export function getRateLimitBackendInfo(): { backend: RateLimitBackendKind } {
+  const redis = getRedis();
+  if (!redis) return { backend: 'memory-sliding-window' };
+  if (isLocalRedisAdapter(redis)) return { backend: 'local-redis-sliding-window-lua' };
+  return { backend: 'upstash-sliding-window' };
+}
+
+/** Atomic Sorted-Set sliding-window limiter executed via Lua on a local `ioredis` adapter. */
+export async function runLocalRedisSlidingWindow(
   client: LocalRedisAdapter,
   key: string,
   limit: number,
   windowMs: number,
 ): Promise<{ success: boolean; remaining: number; resetTime: number }> {
   const safeWindowMs = Math.max(1000, Math.floor(windowMs));
+  const safeLimit = Math.max(1, Math.floor(limit));
+  const nowMs = Date.now();
+  const member = `${nowMs}:${crypto.randomUUID()}`;
+
   const raw = await client.eval<[number | string, number | string]>(
-    FIXED_WINDOW_LUA,
+    SLIDING_WINDOW_LUA,
     [key],
-    [safeWindowMs],
+    [safeWindowMs, nowMs, safeLimit, member],
   );
   const current = Number(raw?.[0] ?? 0);
   const ttlMs = Math.max(0, Number(raw?.[1] ?? safeWindowMs));
   return {
-    success: current <= limit,
-    remaining: Math.max(0, limit - current),
-    resetTime: Date.now() + ttlMs,
+    success: current <= safeLimit,
+    remaining: Math.max(0, safeLimit - current),
+    resetTime: nowMs + ttlMs,
   };
 }
 
 /**
+ * Backward-compatible alias that delegates to the atomic Lua sliding-window limiter.
+ */
+export async function runLocalRedisFixedWindow(
+  client: LocalRedisAdapter,
+  key: string,
+  limit: number,
+  windowMs: number,
+): Promise<{ success: boolean; remaining: number; resetTime: number }> {
+  return runLocalRedisSlidingWindow(client, key, limit, windowMs);
+}
+
+/**
  * Check if a request should be rate-limited using local Redis or Upstash Redis across workers,
- * falling back to the process-local in-memory store if Redis is unconfigured or errors.
+ * falling back to the process-local in-memory sliding window if Redis is unconfigured or errors.
  */
 export async function rateLimitDistributed(
   identifier: string,
   limit: number = 10,
-  windowMs: number = 60_000
+  windowMs: number = 60_000,
 ): Promise<{ success: boolean; remaining: number; resetTime: number }> {
   const redis = getRedis();
   if (redis) {
     if (isLocalRedisAdapter(redis)) {
       try {
-        return await runLocalRedisFixedWindow(redis, `rl:api:${identifier}`, limit, windowMs);
+        return await runLocalRedisSlidingWindow(redis, `rl:api:${identifier}`, limit, windowMs);
       } catch (err) {
         console.warn(
           '[Rate Limit] Local Redis limiter failed, falling back to in-memory:',
-          err instanceof Error ? err.message : String(err)
+          err instanceof Error ? err.message : String(err),
         );
         return rateLimit(identifier, limit, windowMs);
       }
@@ -124,7 +184,7 @@ export async function rateLimitDistributed(
     } catch (err) {
       console.warn(
         '[Rate Limit] Redis limiter failed, falling back to in-memory:',
-        err instanceof Error ? err.message : String(err)
+        err instanceof Error ? err.message : String(err),
       );
     }
   }
@@ -133,32 +193,47 @@ export async function rateLimitDistributed(
 }
 
 /**
- * Check if a request should be rate-limited.
- * @param identifier Unique key (usually IP + route)
- * @param limit Max requests per window
- * @param windowMs Window duration in milliseconds
- * @returns { success: boolean, remaining: number, resetTime: number }
+ * Synchronous in-memory sliding-window rate limiter.
+ * Prunes timestamps older than `now - windowMs` on every check and does NOT pollute
+ * the window with rejected requests.
  */
 export function rateLimit(
   identifier: string,
   limit: number = 10,
-  windowMs: number = 60_000
+  windowMs: number = 60_000,
 ): { success: boolean; remaining: number; resetTime: number } {
   cleanup();
   const now = Date.now();
-  const entry = rateLimitStore.get(identifier);
+  const safeWindowMs = Math.max(1000, Math.floor(windowMs));
+  const safeLimit = Math.max(1, Math.floor(limit));
+  const cutoff = now - safeWindowMs;
 
-  if (!entry || now > entry.resetTime) {
-    rateLimitStore.set(identifier, { count: 1, resetTime: now + windowMs });
-    return { success: true, remaining: limit - 1, resetTime: now + windowMs };
+  let entry = rateLimitStore.get(identifier);
+  if (!entry) {
+    entry = { timestamps: [now] };
+    rateLimitStore.set(identifier, entry);
+    return { success: true, remaining: Math.max(0, safeLimit - 1), resetTime: now + safeWindowMs };
   }
 
-  entry.count++;
-  if (entry.count > limit) {
-    return { success: false, remaining: 0, resetTime: entry.resetTime };
+  // Drop timestamps outside the rolling window
+  entry.timestamps = entry.timestamps.filter((ts) => ts > cutoff);
+
+  if (entry.timestamps.length >= safeLimit) {
+    const oldest = entry.timestamps[0] ?? now;
+    return {
+      success: false,
+      remaining: 0,
+      resetTime: Math.max(now + 1, oldest + safeWindowMs),
+    };
   }
 
-  return { success: true, remaining: limit - entry.count, resetTime: entry.resetTime };
+  entry.timestamps.push(now);
+  const oldest = entry.timestamps[0] ?? now;
+  return {
+    success: true,
+    remaining: Math.max(0, safeLimit - entry.timestamps.length),
+    resetTime: oldest + safeWindowMs,
+  };
 }
 
 /**

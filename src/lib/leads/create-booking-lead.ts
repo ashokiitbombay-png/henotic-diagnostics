@@ -1,11 +1,12 @@
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
+import { recordSecurityEvent } from '@/lib/security/abuse-telemetry';
 import {
   recordLead,
-  savePrescriptionFile,
   type BookingLead,
   type BookingLeadChannel,
   type PrescriptionMetadata,
 } from '@/lib/leads/lead-service';
+import { savePrescriptionEncryptedAsync } from '@/lib/leads/prescription-storage';
 import {
   validateLeadSubmission,
   validatePrescriptionFile,
@@ -121,14 +122,20 @@ export async function createBookingLead(
     skipRateLimit = false,
   } = options;
 
+  const ip = clientIp || (request ? getClientIP(request) : 'unknown');
   if (!skipRateLimit) {
-    const ip = clientIp || (request ? getClientIP(request) : 'unknown');
     const limiter = await rateLimitDistributed(
       `${rateLimitPrefix}:${ip}`,
       rateLimitMax,
       rateLimitWindowMs,
     );
     if (!limiter.success) {
+      void recordSecurityEvent({
+        eventType: 'rate_limit_exceeded',
+        ip,
+        route: `/${rateLimitPrefix}`,
+        detail: { limit: rateLimitMax, windowMs: rateLimitWindowMs },
+      });
       return {
         ok: false,
         status: 429,
@@ -153,6 +160,11 @@ export async function createBookingLead(
   const validation = validateLeadSubmission(normalizedPayload);
 
   if (validation.isHoneypotTriggered) {
+    void recordSecurityEvent({
+      eventType: 'honeypot_triggered',
+      ip,
+      route: `/${rateLimitPrefix}`,
+    });
     return {
       ok: true,
       status: 200,
@@ -193,12 +205,26 @@ export async function createBookingLead(
       };
     }
     const buffer = Buffer.from(await prescriptionFile.arrayBuffer());
-    prescriptionMeta = savePrescriptionFile(
-      buffer,
-      prescriptionFile.name,
-      prescriptionFile.type,
-      fileCheck.extension,
-    );
+    try {
+      const savedRx = await savePrescriptionEncryptedAsync(
+        buffer,
+        prescriptionFile.name,
+        prescriptionFile.type,
+        fileCheck.extension,
+      );
+      prescriptionMeta = {
+        filename: savedRx.filename,
+        originalName: savedRx.originalName,
+        mimeType: savedRx.mimeType,
+        sizeBytes: savedRx.sizeBytes,
+      };
+    } catch (rxErr) {
+      return {
+        ok: false,
+        status: 400,
+        error: rxErr instanceof Error ? rxErr.message : 'Invalid prescription attachment.',
+      };
+    }
   }
 
   const clean = validation.data;

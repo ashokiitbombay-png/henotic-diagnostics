@@ -2,22 +2,38 @@ import { NextRequest, NextResponse } from 'next/server';
 import { AppointmentReminder } from '@/config/reminders';
 import { rateLimitDistributed, getClientIP } from '@/lib/rate-limit';
 import { verifyRemindersAuth } from '@/lib/reminders/auth';
-import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
+import { verifyAdminLeadRequestAsync } from '@/lib/leads/lead-auth';
+import { verifyStaffCsrfRequest } from '@/lib/auth/csrf';
+import { recordSecurityEvent } from '@/lib/security/abuse-telemetry';
 import {
   createReminderRecord,
   listReminders,
   updateReminderStatus,
 } from '@/lib/reminders/reminder-store';
 
-/** Verify header-only API key (or unified admin HttpOnly session cookie) across reminder endpoints */
-function requireRemindersAuth(request: NextRequest): NextResponse | null {
+/** Verify header-only API key (or unified admin HttpOnly session cookie + CSRF) across reminder endpoints */
+async function requireRemindersAuth(request: NextRequest): Promise<NextResponse | null> {
   const auth = verifyRemindersAuth(request.headers);
   if (!auth.configured) {
     return NextResponse.json({ error: 'Reminder service not configured' }, { status: 503 });
   }
   if (!auth.authorized) {
-    const sessionAuth = verifyAdminLeadRequest(request);
+    const sessionAuth = await verifyAdminLeadRequestAsync(request);
     if (sessionAuth.authorized && sessionAuth.role === 'admin') {
+      const csrf = verifyStaffCsrfRequest(request, sessionAuth.authMethod);
+      if (!csrf.ok) {
+        void recordSecurityEvent({
+          eventType: 'csrf_rejected',
+          severity: 'high',
+          route: '/api/reminders',
+          actorRole: sessionAuth.role,
+          detail: { reason: csrf.reason },
+        });
+        return NextResponse.json(
+          { error: 'CSRF validation failed. Refresh the page and try again.' },
+          { status: 403 },
+        );
+      }
       return null;
     }
     return NextResponse.json(
@@ -29,7 +45,7 @@ function requireRemindersAuth(request: NextRequest): NextResponse | null {
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const authError = requireRemindersAuth(request);
+  const authError = await requireRemindersAuth(request);
   if (authError) return authError;
 
   const dateFilter = request.nextUrl.searchParams.get('date') || undefined;
@@ -44,7 +60,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    const authError = requireRemindersAuth(request);
+    const authError = await requireRemindersAuth(request);
     if (authError) return authError;
 
     // Rate limit: 10 reminder requests per minute per IP
@@ -121,7 +137,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
 export async function DELETE(request: NextRequest): Promise<NextResponse> {
   try {
-    const authError = requireRemindersAuth(request);
+    const authError = await requireRemindersAuth(request);
     if (authError) return authError;
     let id: string | null = null;
     

@@ -82,6 +82,8 @@ async function checkLive(baseUrl: string) {
     '/services/microbiome-testing/16s-rrna-sequencing/navi-mumbai/kharghar',
     '/services/genomic-sequencing/whole-genome-sequencing/navi-mumbai/kharghar',
     '/pay-online',
+    '/tools',
+    '/api/tools/nearest-centers?pincode=410210',
     '/reports',
     '/api/products/feed',
   ];

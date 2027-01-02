@@ -1,20 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminLeadRequest } from '@/lib/leads/lead-auth';
-import { readPrescriptionFile } from '@/lib/leads/lead-service';
-import { recordStaffAuditLog } from '@/lib/leads/audit-log';
+import { verifyAdminLeadRequestAsync } from '@/lib/leads/lead-auth';
+import { readPrescriptionDecryptedAsync } from '@/lib/leads/prescription-storage';
+import { recordStaffAuditLogAsync } from '@/lib/leads/audit-log';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 /**
- * Serves privately stored doctor prescriptions strictly to authenticated staff.
- * Logs every view in append-only `StaffAuditLogs` for DPDP Act compliance.
+ * Serves privately stored encrypted doctor prescriptions strictly to authenticated staff.
+ * Logs every view in append-only `ops_staff_audit_logs` / `StaffAuditLogs` for DPDP Act compliance.
  */
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ filename: string }> },
 ) {
-  const auth = verifyAdminLeadRequest(request, { allowQueryToken: true });
+  const auth = await verifyAdminLeadRequestAsync(request, { allowQueryToken: true });
   if (!auth.authorized) {
     return NextResponse.json(
       { error: 'Unauthorized prescription access.' },
@@ -23,7 +23,7 @@ export async function GET(
   }
 
   const { filename } = await context.params;
-  const file = readPrescriptionFile(filename);
+  const file = await readPrescriptionDecryptedAsync(filename);
   if (!file) {
     return NextResponse.json(
       { error: 'Prescription file not found.' },
@@ -31,7 +31,7 @@ export async function GET(
     );
   }
 
-  recordStaffAuditLog({
+  await recordStaffAuditLogAsync({
     request,
     actorRole: auth.role || 'admin',
     action: 'view_prescription',

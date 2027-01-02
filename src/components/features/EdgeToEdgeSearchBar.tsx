@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { 
   MapPin, Search, ChevronDown, Activity, Orbit, Droplets, Heart, Baby, 
@@ -421,30 +422,30 @@ export default function EdgeToEdgeSearchBar() {
             <span className="text-amber-400 font-extrabold flex items-center gap-1">
               <Sparkles size={12} /> Explore Sitemap:
             </span>
-            <a href="/services/mri-services/mri-scan" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            <Link prefetch={false} href="/services/mri-services/mri-scan" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               🧲 3T MRI
-            </a>
-            <a href="/services/ct-scan" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            </Link>
+            <Link prefetch={false} href="/services/ct-scan" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               🔬 128-Slice CT
-            </a>
-            <a href="/services/pathology-lab-tests/blood-test" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            </Link>
+            <Link prefetch={false} href="/services/pathology-lab-tests/blood-test" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               🧪 Blood Tests
-            </a>
-            <a href="/services/ultrasound-sonography" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            </Link>
+            <Link prefetch={false} href="/services/ultrasound-sonography" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               📡 4D Sonography
-            </a>
-            <a href="/services/2d-echo" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            </Link>
+            <Link prefetch={false} href="/services/2d-echo" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               ❤️ 2D Echo
-            </a>
-            <a href="/conditions" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            </Link>
+            <Link prefetch={false} href="/conditions" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               🩺 Conditions
-            </a>
-            <a href="/compare/3t-mri-vs-15t-mri" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+            </Link>
+            <Link prefetch={false} href="/compare/3t-mri-vs-15t-mri" className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
               ⚖️ Comparisons
-            </a>
-            <a href="/sitemap" className="px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 hover:bg-pink-500/30 transition-colors">
+            </Link>
+            <Link prefetch={false} href="/sitemap" className="px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 hover:bg-pink-500/30 transition-colors">
               🗺️ Full Sitemap (37k+ Pages)
-            </a>
+            </Link>
           </div>
         </div>
 
